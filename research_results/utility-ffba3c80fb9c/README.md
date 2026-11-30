@@ -36,3 +36,12 @@ Model weights and checkpoints (`.pt`, `.pth`, `.ckpt`, and related files), datas
 ## Provenance and scope
 
 The snapshot records source revision `ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3` and the full ledger hash in `campaign_snapshot.json`. Do not treat this folder as a final consolidated analysis of the unfinished suite, and do not combine its results with the compact campaign unless their configurations and source provenance are explicitly reconciled.
+
+
+## Completed results transfer snapshot (2026-11-30T20:50:06+00:00)
+
+This supplementary snapshot records all **254 jobs marked `VERIFIED_COMPLETE`** in the 528-job campaign ledger at capture time. It includes each verified job's collected result artifacts and available remote verification receipt. The campaign was still active at capture; this does not claim the full 528-job campaign is complete. The point-in-time job and state inventory is in `campaign_snapshot_20261201.json`.
+
+The complete per-file transfer inventory is `COMPLETED_RESULTS_TRANSFER_20261201.jsonl`. It records source and repository paths, source and stored SHA-256 values, byte counts, storage encoding, and excluded payload paths. Included JSONL files use deterministic gzip; each compressed file was decompressed and checked against the source and collection-receipt SHA-256.
+
+The transfer includes 4917 result files (7,968,576,314 raw source bytes) and 232 remote verification receipts. It excludes 946 model/checkpoint and dataset/array payload files (91,648,727,353 bytes), including `.pt` model/checkpoint files and `.npz` arrays. Textual dataset manifests, specifications, schedules, configurations, metrics, communications, decisions, summaries, and validation/collection receipts are retained.

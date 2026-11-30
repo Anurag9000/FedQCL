@@ -50,3 +50,8 @@ The transfer includes 4917 result files (7,968,576,314 raw source bytes) and 232
 ## Follow-up completion snapshot (2026-11-30T21:08:17+00:00)
 
 Three additional jobs reached `VERIFIED_COMPLETE` while the first results push was in progress, bringing the ledger snapshot to **257 verified jobs**. Their outputs and terminal receipts are recorded in `COMPLETED_RESULTS_SUPPLEMENT_20261201.jsonl`; the refreshed full job/state snapshot is `campaign_snapshot_20261201_latest.json`. Together with the base transfer manifest, these files cover every job verified at 2026-11-30T21:08:17+00:00. The supplement includes 64 result files (58,442,490 raw bytes) and 3 remote verification receipts, and excludes 12 model/checkpoint and array payloads (1,122,927,600 bytes).
+
+
+## Current verified results update (2026-11-30T21:15:36+00:00)
+
+Two more jobs reached `VERIFIED_COMPLETE` after the prior snapshot, bringing the ledger to **259 verified jobs**. Their outputs and receipts are in `COMPLETED_RESULTS_SUPPLEMENT_20261201_B.jsonl`; `campaign_snapshot_20261201_current.json` contains the full updated job list and state counts. Use it alongside the base manifest and prior supplement for complete coverage. This update adds 40 result files (10,289,023 raw bytes) and 2 remote verification receipts, excluding 8 model/checkpoint and array payloads (698,167,199 bytes).

@@ -1,0 +1,17 @@
+
+COMMAND: /home/anurag-basistha/venvs/ai-stack/bin/python scripts/validate_streams.py /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed43-ab0bf722e3ab-a434e45e2a6f --receipt /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed43-ab0bf722e3ab-a434e45e2a6f/validation_receipt.json --verify-source
+{
+  "manifest_id": "e4d319911be957d7b49dff6008780bd5f749d625b08e6b6b734d718b037fdd97",
+  "train_and_validation": 49600,
+  "test": 10000,
+  "valid": true,
+  "public_probe": 400,
+  "verified_source_examples": 60000,
+  "source_verified": true,
+  "ground_truth_hash": "73a4bca2a8d221cc362bbd0919bf213cf9f646ef951fa61b67b90ac304445650",
+  "ground_truth_files": {
+    "distributions.npz": "ac247b30ce784af581494515828d998113f0f573385a43f249cb77e87b29c8f2",
+    "specification.json": "51410088c76e0f0e55215cb3fa86613cb7cbeff2c9f114313628e92777a79d75",
+    "allocation_index.npz": "9df12f813f0dfe91a7ec74e55084306742fc0e59801cf0500e68539a0af4081f"
+  }
+}

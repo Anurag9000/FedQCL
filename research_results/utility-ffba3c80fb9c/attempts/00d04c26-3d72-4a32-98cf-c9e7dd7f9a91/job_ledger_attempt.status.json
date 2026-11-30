@@ -1,0 +1,122 @@
+{
+  "24a7752c71480634": {
+    "artifact_sha256": {
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/ground_truth/allocation_index.npz": "f0743b11dfb7630c8e1ed0f5a2c28cb1b48c1023183673bd351e5539dcb6b0ce",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/ground_truth/distributions.npz": "ac247b30ce784af581494515828d998113f0f573385a43f249cb77e87b29c8f2",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/ground_truth/specification.json": "c0100e6ac588282de4307239ba8950922740bb06fb8488a8e45f054840e8de14",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/validation_receipt.json": "7a131c7835e1ce471292e2756209db74194f5f1baeab6ca299cda7c99a28550b"
+    },
+    "dependency_artifacts": {
+      "88c4f1a9f6e9fd8f": {
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/manifest.json": "b44d83a25c140b8a3bd645045e80796599b29eaff1ca778ffa105cd153405b91"
+      }
+    },
+    "exit_code": 0,
+    "status": "completed"
+  },
+  "7ddca0fad0b57489": {
+    "command": [
+      "/home/anurag-basistha/venvs/ai-stack/bin/python",
+      "main.py",
+      "-data",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f",
+      "-m",
+      "resnet18",
+      "-algo",
+      "FedAvg",
+      "-tasks",
+      "5",
+      "-nb",
+      "20",
+      "-nc",
+      "5",
+      "-gr",
+      "49",
+      "-lbs",
+      "13",
+      "-lr",
+      "0.01",
+      "-ls",
+      "5",
+      "-memory_size",
+      "500",
+      "-memory_batch_size",
+      "13",
+      "-seed",
+      "42",
+      "--sync-er",
+      "--sync-memory-profile",
+      "uniform",
+      "--sync-aggregation",
+      "complete",
+      "--sync-weighting",
+      "current",
+      "--sync-local-capture",
+      "--sync-policy",
+      "server",
+      "--sync-k",
+      "3",
+      "--sync-mode",
+      "fixed",
+      "--sync-threshold",
+      ".1",
+      "--sync-max-skip",
+      "4",
+      "--sync-output",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14-seed42-tune-rmp-retention",
+      "--sync-checkpoint",
+      "--sync-eval-split",
+      "validation",
+      "--sync-windowed",
+      "--sync-controlled-stream",
+      "--sync-audit-references",
+      "--sync-counterfactual",
+      "--sync-charge-control",
+      "--sync-bandwidth-audit",
+      "--sync-utility",
+      "server",
+      "--sync-sketch-dim",
+      "1024",
+      "--sync-observation-size",
+      "64",
+      "--sync-min-observation",
+      "1",
+      "--sync-utility-budget",
+      "0.0",
+      "--sync-all-subsets",
+      "--sync-fresh-start",
+      "--sync-bank-reference",
+      "aggregate",
+      "--sync-representative-beta",
+      ".5",
+      "--sync-utility-past",
+      "2",
+      "--sync-utility-retention",
+      ".01",
+      "-dev",
+      "cuda",
+      "-did",
+      "0"
+    ],
+    "dependency_artifacts": {
+      "24a7752c71480634": {
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/ground_truth/allocation_index.npz": "f0743b11dfb7630c8e1ed0f5a2c28cb1b48c1023183673bd351e5539dcb6b0ce",
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/ground_truth/distributions.npz": "ac247b30ce784af581494515828d998113f0f573385a43f249cb77e87b29c8f2",
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/ground_truth/specification.json": "c0100e6ac588282de4307239ba8950922740bb06fb8488a8e45f054840e8de14",
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/validation_receipt.json": "7a131c7835e1ce471292e2756209db74194f5f1baeab6ca299cda7c99a28550b"
+      }
+    },
+    "device": "cuda",
+    "device_slot": "0",
+    "exit_code": 1,
+    "status": "failed"
+  },
+  "88c4f1a9f6e9fd8f": {
+    "artifact_sha256": {
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f/manifest.json": "b44d83a25c140b8a3bd645045e80796599b29eaff1ca778ffa105cd153405b91"
+    },
+    "dependency_artifacts": {},
+    "exit_code": 0,
+    "status": "completed"
+  }
+}

@@ -1,0 +1,28 @@
+
+COMMAND: /home/anurag-basistha/venvs/ai-stack/bin/python main.py -data /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f -m resnet18 -algo FedAvg -tasks 5 -nb 20 -nc 5 -gr 49 -lbs 13 -lr 0.01 -ls 5 -memory_size 500 -memory_batch_size 13 -seed 42 --sync-er --sync-memory-profile uniform --sync-aggregation complete --sync-weighting current --sync-local-capture --sync-policy own --sync-k 3 --sync-mode fixed --sync-threshold .1 --sync-max-skip 4 --sync-output /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14-seed42-fresh-A03-M1 --sync-checkpoint --sync-eval-split validation --sync-windowed --sync-controlled-stream --sync-audit-references --sync-counterfactual --sync-charge-control --sync-bandwidth-audit --sync-utility off --sync-sketch-dim 1024 --sync-observation-size 64 --sync-min-observation 1 --sync-utility-budget 0.0 --sync-all-subsets --sync-fresh-start --sync-signal tier_a_replay_loss --sync-local-reference last_sync -dev cuda -did 0
+==================================================
+Algorithm: FedAvg
+Local batch size: 13
+Local epochs: 5
+Local learing rate: 0.01
+Local learing rate decay: False
+Total number of clients: 5
+Clients join in each round: 1.0
+Clients randomly join: False
+Client drop rate: 0.0
+Client select regarding time: False
+Running times: 1
+Dataset: /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f
+Number of classes: 20
+Backbone: resnet18
+Using device: cuda
+Using DP: False
+Auto break: False
+Global rounds: 49
+Cuda device id: 0
+DLG attack: False
+Total number of new clients: 0
+Fine tuning epoches on new clients: 0
+==================================================
+
+Total time cost: 1348.24s.

@@ -1,0 +1,38 @@
+# FedQCL utility campaign results snapshot
+
+This folder contains a point-in-time copy of the verified results collected for the `ffba3c80fb9c` utility-representative-matched-off campaign. It is separate from the already completed compact 179-job campaign.
+
+## Snapshot status
+
+The ledger contained 528 logical jobs when this snapshot was captured at **2026-11-30 06:23:52 UTC**. Of those, 202 had reached `VERIFIED_COMPLETE`:
+
+| Job type | Verified |
+|---|---:|
+| Training | 179 |
+| Dataset generation | 11 |
+| Dataset validation | 11 |
+| Analysis | 1 |
+| **Total** | **202** |
+
+The other 326 logical jobs were still outstanding at capture time: 45 running, 58 ready, 211 retry-ready, and 12 dependency-blocked. This is therefore a snapshot of completed results, not evidence that the full 528-job suite had finished. The fleet supervisor may have advanced since this timestamp; consult `campaign_snapshot.json` for the exact captured counts.
+
+## What is included
+
+- One output folder for every one of the 202 ledger jobs marked verified at capture time.
+- Terminal attempt metadata and available diagnostic logs for failed, interrupted, and completed attempts. The 45 active attempts were omitted so the snapshot would not contain changing logs.
+- The portable 528-entry job ledger, its status file, available remote verification receipts, and a separately labeled auxiliary archive audit.
+- `ARTIFACT_MANIFEST.jsonl`, which maps each copied artifact to its source-relative path, original SHA-256 and size, stored SHA-256 and size, and storage encoding.
+
+## Storage and exclusions
+
+The original campaign files were left unchanged under the local campaign archive. JSONL records are stored here as deterministic gzip files ending in `.jsonl.gz`; decompress one with:
+
+```bash
+gzip -dk path/to/file.jsonl.gz
+```
+
+Model weights and checkpoints (`.pt`, `.pth`, `.ckpt`, and related files), dataset and array payloads (`.npy`, `.npz`, pickle and archive payloads), environment folders, caches, locks, and partial checkpoint files are excluded. The manifest's source and stored hashes allow the copied files to be checked; for compressed JSONL, decompressing yields the recorded source SHA-256.
+
+## Provenance and scope
+
+The snapshot records source revision `ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3` and the full ledger hash in `campaign_snapshot.json`. Do not treat this folder as a final consolidated analysis of the unfinished suite, and do not combine its results with the compact campaign unless their configurations and source provenance are explicitly reconciled.

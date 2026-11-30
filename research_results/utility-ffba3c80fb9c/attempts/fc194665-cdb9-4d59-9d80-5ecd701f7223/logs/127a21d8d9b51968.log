@@ -1,0 +1,73 @@
+
+COMMAND: /home/anurag-basistha/venvs/ai-stack/bin/python main.py -data /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f -m resnet18 -algo FedAvg -tasks 5 -nb 20 -nc 5 -gr 49 -lbs 13 -lr 0.01 -ls 5 -memory_size 500 -memory_batch_size 13 -seed 42 --sync-er --sync-memory-profile uniform --sync-aggregation complete --sync-weighting current --sync-local-capture --sync-policy own --sync-k 3 --sync-mode fixed --sync-threshold .1 --sync-max-skip 4 --sync-output /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14-seed42-fresh-A03-M1 --sync-checkpoint --sync-eval-split validation --sync-windowed --sync-controlled-stream --sync-audit-references --sync-counterfactual --sync-charge-control --sync-bandwidth-audit --sync-utility off --sync-sketch-dim 1024 --sync-observation-size 64 --sync-min-observation 1 --sync-utility-budget 0.0 --sync-all-subsets --sync-fresh-start --sync-signal tier_a_replay_loss --sync-local-reference last_sync -dev cuda -did 0
+==================================================
+Algorithm: FedAvg
+Local batch size: 13
+Local epochs: 5
+Local learing rate: 0.01
+Local learing rate decay: False
+Total number of clients: 5
+Clients join in each round: 1.0
+Clients randomly join: False
+Client drop rate: 0.0
+Client select regarding time: False
+Running times: 1
+Dataset: /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f
+Number of classes: 20
+Backbone: resnet18
+Using device: cuda
+Using DP: False
+Auto break: False
+Global rounds: 49
+Cuda device id: 0
+DLG attack: False
+Total number of new clients: 0
+Fine tuning epoches on new clients: 0
+==================================================
+Traceback (most recent call last):
+  File "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/system/flcore/sync/counterfactual.py", line 102, in analyze
+    rows=evaluate(m,loaders,task,r,ctl.model_version+bool(s),device,classes)
+  File "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/system/flcore/sync/engine.py", line 187, in evaluate
+    loss+=torch.nn.functional.cross_entropy(logits,y,reduction="sum").item()
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+torch.AcceleratorError: CUDA error: unspecified launch failure
+Search for `cudaErrorLaunchFailure' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/system/main.py", line 267, in <module>
+    run(args)
+    ~~~^^^^^^
+  File "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/system/main.py", line 85, in run
+    return run_research(args)
+  File "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/system/flcore/sync/engine.py", line 443, in run_research
+    counterfactual_rows.extend(analyze(model,clients,datasets,t,r,ctl,selected,validation_loaders,
+                               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                       complete_state,device,a.num_classes))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/system/flcore/sync/counterfactual.py", line 141, in analyze
+    if rng[3]:torch.cuda.set_rng_state_all(rng[3])
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/anurag-basistha/venvs/ai-stack/lib/python3.14/site-packages/torch/cuda/random.py", line 86, in set_rng_state_all
+    set_rng_state(state, i)
+    ~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/anurag-basistha/venvs/ai-stack/lib/python3.14/site-packages/torch/cuda/random.py", line 76, in set_rng_state
+    _lazy_call(cb)
+    ~~~~~~~~~~^^^^
+  File "/home/anurag-basistha/venvs/ai-stack/lib/python3.14/site-packages/torch/cuda/__init__.py", line 409, in _lazy_call
+    callable()
+    ~~~~~~~~^^
+  File "/home/anurag-basistha/venvs/ai-stack/lib/python3.14/site-packages/torch/cuda/random.py", line 74, in cb
+    default_generator.set_state(new_state)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: unspecified launch failure
+Search for `cudaErrorLaunchFailure' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+

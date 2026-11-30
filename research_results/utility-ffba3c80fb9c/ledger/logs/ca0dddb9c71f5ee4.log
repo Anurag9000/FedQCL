@@ -1,0 +1,3 @@
+
+COMMAND: /home/anurag-basistha/venvs/ai-stack/bin/python scripts/generate_streams.py --regime clustered --dataset cifar100 --seed 44 --clients 5 --output /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14-seed44-ab0bf722e3ab-a434e45e2a6f --public-probe-per-class 4 --controlled-stream /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/configs/sync/settings/S14.json --download
+e794e513f9457288b5d64145a6752873edc1e7dba3b26dc1ce5282f7607dde1b

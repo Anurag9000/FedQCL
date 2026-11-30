@@ -1,0 +1,22 @@
+{
+  "attempt_id": "fabed593-01b7-46fa-af31-6345f39dd61a",
+  "logical_job_id": "fa6849f44947c0fc",
+  "output_files": {
+    "checkpoint.pt": {
+      "mtime": 1795896672,
+      "size_bytes": 270238156
+    },
+    "rounds.jsonl": {
+      "mtime": 1795896671,
+      "size_bytes": 238135
+    },
+    "server_metrics.jsonl": {
+      "mtime": 1795896671,
+      "size_bytes": 676
+    }
+  },
+  "reason": "resume flag absent; fresh-start output is not the migrated round-44 continuation",
+  "recorded_at": 1795896698.5993223,
+  "remote_output_preserved_as": "/home/anurag/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_results/utility-ffba3c80fb9c/S04-seed42-rmp-peer-k2.fresh-start-invalid-fabed593-01b7-46fa-af31-6345f39dd61a",
+  "state": "INTERRUPTED"
+}

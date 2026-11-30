@@ -1,0 +1,7 @@
+
+COMMAND: /home/anurag-basistha/venvs/ai-stack/bin/python main.py -data /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed42-ab0bf722e3ab-184096137e32 -m resnet18 -algo FedAvg -tasks 5 -nb 20 -nc 5 -gr 49 -lbs 13 -lr 0.01 -ls 5 -memory_size 500 -memory_batch_size 13 -seed 42 --sync-er --sync-memory-profile uniform --sync-aggregation complete --sync-weighting current --sync-local-capture --sync-policy peer --sync-k 5 --sync-mode fixed --sync-threshold .1 --sync-max-skip 4 --sync-output /home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-peer-b60 --sync-checkpoint --sync-eval-split validation --sync-windowed --sync-controlled-stream --sync-audit-references --sync-counterfactual --sync-charge-control --sync-bandwidth-audit --sync-utility peer --sync-sketch-dim 1024 --sync-observation-size 64 --sync-min-observation 1 --sync-utility-budget 0.6 --sync-all-subsets --sync-fresh-start -dev cuda -did 0
+Traceback (most recent call last):
+  File "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/system/main.py", line 227, in <module>
+    if args.sync_policy!="legacy":raise RuntimeError("CUDA requested but unavailable")
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: CUDA requested but unavailable

@@ -1,0 +1,33 @@
+{
+  "active_attempt_ids_excluded_from_attempt_logs": 45,
+  "attempt_states": {
+    "FAILED": 459,
+    "INTERRUPTED": 3,
+    "RUNNING": 45,
+    "VERIFIED_COMPLETE": 179
+  },
+  "campaign": "FedQCL utility-representative-matched-off fleet campaign",
+  "campaign_root_id": "ffba3c80fb9c",
+  "captured_at_utc": "2026-11-30T06:23:52.989841+00:00",
+  "dataset_payloads_excluded": true,
+  "job_states": {
+    "BLOCKED_DEPENDENCY": 12,
+    "READY": 58,
+    "RETRY_READY": 211,
+    "RUNNING": 45,
+    "VERIFIED_COMPLETE": 202
+  },
+  "jsonl_compressed_with_gzip": true,
+  "ledger_sha256": "a4bb59eafbcee85e0735e7fceb7d1f968d89a0094e5da81af64b5036d1b2bf0a",
+  "model_and_checkpoint_files_excluded": true,
+  "outstanding_logical_job_count": 326,
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "total_logical_jobs": 528,
+  "verified_by_kind": {
+    "analysis": 1,
+    "generate": 11,
+    "train": 179,
+    "validate": 11
+  },
+  "verified_job_count": 202
+}

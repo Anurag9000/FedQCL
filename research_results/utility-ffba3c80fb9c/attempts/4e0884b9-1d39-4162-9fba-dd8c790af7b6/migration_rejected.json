@@ -1,0 +1,14 @@
+{
+  "checkpoint_sha256": "b1f16867c33b702814a60f2e05519ba3370d1c6a5370340b44ab4aecf009bf85",
+  "decision": "Do not resume this cross-host/device checkpoint; retry from a fresh attempt-specific output directory.",
+  "destination_gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+  "destination_host": "MtechDEServer1",
+  "evidence": "Mtech remote attempt log fa6849f44947c0fc.log, 2026-11-30 15:37:20 IST",
+  "failed_resume_attempt_id": "4cc61bba-57f7-40e9-9f29-197429eb060c",
+  "logical_job_id": "fa6849f44947c0fc",
+  "reason": "execution-host engine rejected the checkpoint with ValueError: checkpoint configuration mismatch",
+  "recorded_at": 1796034213.400717,
+  "schema": "fedqcl-migration-rejection-v1",
+  "semantic_id": "S04-seed42-rmp-peer-k2",
+  "source_attempt_id": "4e0884b9-1d39-4162-9fba-dd8c790af7b6"
+}

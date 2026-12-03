@@ -55,3 +55,8 @@ Three additional jobs reached `VERIFIED_COMPLETE` while the first results push w
 ## Current verified results update (2026-11-30T21:15:36+00:00)
 
 Two more jobs reached `VERIFIED_COMPLETE` after the prior snapshot, bringing the ledger to **259 verified jobs**. Their outputs and receipts are in `COMPLETED_RESULTS_SUPPLEMENT_20261201_B.jsonl`; `campaign_snapshot_20261201_current.json` contains the full updated job list and state counts. Use it alongside the base manifest and prior supplement for complete coverage. This update adds 40 result files (10,289,023 raw bytes) and 2 remote verification receipts, excluding 8 model/checkpoint and array payloads (698,167,199 bytes).
+
+
+## Latest ledger snapshot
+
+The live database was inspected at 2026-12-01T14:58:04.320725+00:00. It contains 528 logical jobs and 327 verified completions. The detailed state counts and timestamp of the last fleet event are in [`campaign_snapshot_20261201_1450UTC.json`](campaign_snapshot_20261201_1450UTC.json). The snapshot records all currently verified outputs in the manifest. It does not claim that the remaining jobs have finished.

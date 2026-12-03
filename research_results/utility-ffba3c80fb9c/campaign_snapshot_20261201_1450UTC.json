@@ -1,0 +1,35 @@
+{
+  "attempt_states": {
+    "FAILED": 459,
+    "INTERRUPTED": 3,
+    "NEEDS_AUDIT": 12,
+    "RETRY_READY": 40,
+    "RUNNING": 102,
+    "VERIFIED_COMPLETE": 305
+  },
+  "campaign": "FedQCL utility-representative-matched-off",
+  "campaign_root_id": "ffba3c80fb9c",
+  "captured_at_utc": "2026-12-01T14:58:04.320725+00:00",
+  "job_states": {
+    "BLOCKED_DEPENDENCY": 10,
+    "NEEDS_AUDIT": 11,
+    "READY": 56,
+    "RETRY_READY": 22,
+    "RUNNING": 102,
+    "VERIFIED_COMPLETE": 327
+  },
+  "last_database_event": {
+    "name": "VRAM_SAMPLE",
+    "utc": "2026-12-01T07:11:15.217324+00:00"
+  },
+  "ledger_job_count": 528,
+  "ledger_sha256": "a4bb59eafbcee85e0735e7fceb7d1f968d89a0094e5da81af64b5036d1b2bf0a",
+  "note": "Counts are a database snapshot. The last fleet event is timestamped separately; the snapshot is not a claim of a live poll on every host. No model/checkpoint or dataset payloads are included in the synchronized artifacts.",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "verified_jobs_by_kind": {
+    "analysis": 1,
+    "generate": 11,
+    "train": 304,
+    "validate": 11
+  }
+}

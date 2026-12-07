@@ -1,0 +1,129 @@
+{
+  "attempts": [
+    {
+      "attempt_id": "d45b09b4-ded3-4411-9b66-590459103b0c",
+      "descendant_gpu_allocations_mib": [
+        1954
+      ],
+      "expected_vram_mib": 2742,
+      "gpu_free_mib": 2260,
+      "gpu_index": "0",
+      "host": "v100",
+      "pid": 2194997,
+      "semantic_id": "S14-seed42-local-k1",
+      "state": "RUNNING",
+      "visible_process": "2194997 Sl+        04:18 /home/anurag24092/.venvs/fedqcl-sync-py312/bin/python /home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/scripts/run_campaign.py --ledger /home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/d45b09b4-ded3-4411-9b66-590459103b0c/job_ledger_attempt.jsonl --job-id f63456cbd171c9b5 --resume --device cuda --gpu-id 0 --workers 1"
+    },
+    {
+      "attempt_id": "df1e5f5e-a75d-44c5-b340-0e289ed2a28f",
+      "descendant_gpu_allocations_mib": [
+        1910
+      ],
+      "expected_vram_mib": 4684,
+      "gpu_free_mib": 45943,
+      "gpu_index": "0",
+      "host": "h100",
+      "pid": 1897591,
+      "semantic_id": "S14-seed42-server-proxy",
+      "state": "RUNNING",
+      "visible_process": "1897591 Sl+        03:22 /home/rl-group4/.venvs/fedqcl-sync-py312/bin/python /home/rl-group4/Projects/FedQCL_Task-utility-ffba3c80fb9c/scripts/run_campaign.py --ledger /home/rl-group4/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/df1e5f5e-a75d-44c5-b340-0e289ed2a28f/job_ledger_attempt.jsonl --job-id c948d55642ff9e76 --resume --device cuda --gpu-id 0 --workers 1"
+    },
+    {
+      "attempt_id": "910f64f6-28e4-45bb-9fa9-c5c0750c4d28",
+      "descendant_gpu_allocations_mib": [
+        1910
+      ],
+      "expected_vram_mib": 4648,
+      "gpu_free_mib": 44721,
+      "gpu_index": "1",
+      "host": "h100",
+      "pid": 1898260,
+      "semantic_id": "S14-seed42-random-skip8",
+      "state": "RUNNING",
+      "visible_process": "1898260 Sl+        03:14 /home/rl-group4/.venvs/fedqcl-sync-py312/bin/python /home/rl-group4/Projects/FedQCL_Task-utility-ffba3c80fb9c/scripts/run_campaign.py --ledger /home/rl-group4/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/910f64f6-28e4-45bb-9fa9-c5c0750c4d28/job_ledger_attempt.jsonl --job-id cfe63d12b67c7514 --resume --device cuda --gpu-id 1 --workers 1"
+    },
+    {
+      "attempt_id": "b94d7121-f9ef-4a45-ac6c-9fe4c5f879b6",
+      "descendant_gpu_allocations_mib": [
+        1276
+      ],
+      "expected_vram_mib": 4684,
+      "gpu_free_mib": 45943,
+      "gpu_index": "0",
+      "host": "h100",
+      "pid": 1898698,
+      "semantic_id": "S14-seed42-server-no-risk",
+      "state": "RUNNING",
+      "visible_process": "1898698 Sl+        03:06 /home/rl-group4/.venvs/fedqcl-sync-py312/bin/python /home/rl-group4/Projects/FedQCL_Task-utility-ffba3c80fb9c/scripts/run_campaign.py --ledger /home/rl-group4/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/b94d7121-f9ef-4a45-ac6c-9fe4c5f879b6/job_ledger_attempt.jsonl --job-id f18ce3f41cf61128 --resume --device cuda --gpu-id 0 --workers 1"
+    },
+    {
+      "attempt_id": "94fd969d-906b-45ac-9d9f-ed817ae86925",
+      "descendant_gpu_allocations_mib": [
+        1276
+      ],
+      "expected_vram_mib": 4648,
+      "gpu_free_mib": 44721,
+      "gpu_index": "1",
+      "host": "h100",
+      "pid": 1899160,
+      "semantic_id": "S14-seed42-server-skip8",
+      "state": "RUNNING",
+      "visible_process": "1899160 Sl+        02:55 /home/rl-group4/.venvs/fedqcl-sync-py312/bin/python /home/rl-group4/Projects/FedQCL_Task-utility-ffba3c80fb9c/scripts/run_campaign.py --ledger /home/rl-group4/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/94fd969d-906b-45ac-9d9f-ed817ae86925/job_ledger_attempt.jsonl --job-id fafc7d9f8480d54f --resume --device cuda --gpu-id 1 --workers 1"
+    }
+  ],
+  "campaign": "FedQCL_Utility_ffba3c80fb9c",
+  "job_counts_after_batch": {
+    "BLOCKED_DEPENDENCY": 7,
+    "READY": 58,
+    "RUNNING": 54,
+    "VERIFIED_COMPLETE": 409
+  },
+  "notes": "An initial H100 one-off attempt raised a local KeyError before any H100 claim; the dispatch tracker was corrected and all four requested H100 starts then succeeded. The V100 start remained active. No existing training process was stopped.",
+  "observed_at": "2026-12-06T01:47:13+05:30",
+  "one_command_admission_override": {
+    "H100_combined_25GB_floor_ignored_for_this_batch": true,
+    "existing_active_growth_reservations_ignored": true,
+    "pending_launch_growth_counted_until_visible": true,
+    "per_gpu_floor": 0,
+    "persistent_admission_policy_restored_after_batch": true,
+    "ram_and_disk_gates_retained": true,
+    "raw_physical_free_vram_checked_before_each_start": true
+  },
+  "remaining_retry_ready": [],
+  "resource_snapshot": {
+    "h100": {
+      "disk_available_bytes": 7371107233792,
+      "gpus": [
+        {
+          "free_mib": 45943,
+          "index": "0",
+          "model": "NVIDIA H100 NVL",
+          "total_mib": 95830
+        },
+        {
+          "free_mib": 44721,
+          "index": "1",
+          "model": "NVIDIA H100 NVL",
+          "total_mib": 95830
+        }
+      ],
+      "observed_at": "2026-12-06T01:47:12+05:30",
+      "ram_available_mib": 359614
+    },
+    "v100": {
+      "disk_available_bytes": 148329205760,
+      "gpus": [
+        {
+          "free_mib": 2260,
+          "index": "0",
+          "model": "Tesla V100-PCIE-32GB",
+          "total_mib": 32768
+        }
+      ],
+      "observed_at": "2026-12-06T01:47:11+05:30",
+      "ram_available_mib": 39940
+    }
+  },
+  "source_revision": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "user_directive": "For this specific batch only, start one retry on V100 and the remaining four retries on H100; do not start new work on Mtech or L40."
+}

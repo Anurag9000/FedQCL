@@ -1,0 +1,28 @@
+{
+  "calibration": {
+    "MtechDEServer1": {
+      "latest_free_mib": 10835,
+      "latest_reserved_growth_mib": 8852,
+      "profile_peak_mib": 2470,
+      "profile_runs": 118,
+      "target_mib": 2726
+    },
+    "V100-server": {
+      "latest_free_mib": 8320,
+      "latest_reserved_growth_mib": 5932,
+      "profile_peak_mib": 2486,
+      "profile_runs": 54,
+      "target_mib": 2742
+    }
+  },
+  "policy": "For Mtech and V100 profiles with at least 50 completed runs in the n5-cf10-all1-fixed class, reserve up to the observed/profile peak plus 256 MiB. Keep sequential fresh raw-VRAM confirmation before every launch and zero post-launch floor as explicitly directed.",
+  "recorded_at": "2026-12-06T00:11:38+0530",
+  "retained_constraints": {
+    "H100_pair_combined_floor_mib": 47684,
+    "L40_post_launch_free_floor_mib": 9537,
+    "minimum_host_disk_bytes": 21474836480,
+    "minimum_host_ram_mib": 8192
+  },
+  "risk_controls": "Sequential launch and memory-telemetry confirmation remain enabled. Previous same-class OOMs occurred under near-zero-free-VRAM launch oversubscription; the 256 MiB cushion is above each host historical completed-run maximum.",
+  "scope": "Coordinator admission estimates only; no experiment settings or remote workers changed."
+}

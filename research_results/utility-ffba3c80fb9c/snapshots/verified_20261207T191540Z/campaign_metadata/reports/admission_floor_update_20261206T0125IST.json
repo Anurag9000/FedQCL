@@ -1,0 +1,108 @@
+{
+  "additional_attempts_launched": [
+    {
+      "attempt_id": "8bb868d3-22d1-4229-802d-7ba76a8057c6",
+      "attempt_number": 3,
+      "expected_vram_mib": 4684,
+      "gpu_index": "0",
+      "host": "H100 server",
+      "process_id": 1883438,
+      "semantic_id": "S14-seed42-peer-k2"
+    },
+    {
+      "attempt_id": "c70d885f-bcf5-4a4c-9eaf-1067caa49f8d",
+      "attempt_number": 3,
+      "expected_vram_mib": 4648,
+      "gpu_index": "1",
+      "host": "H100 server",
+      "process_id": 1883804,
+      "semantic_id": "S14-seed42-fixed-A03-M3-k5"
+    },
+    {
+      "attempt_id": "5e7c9fbd-5997-442b-adec-0b42e408b92d",
+      "attempt_number": 4,
+      "expected_vram_mib": 4684,
+      "gpu_index": "0",
+      "host": "H100 server",
+      "process_id": 1884203,
+      "semantic_id": "S04-seed42-fixed-A08-M1-k4"
+    },
+    {
+      "attempt_id": "d047c5aa-600b-4f1c-95cf-0ef56920b7bf",
+      "attempt_number": 3,
+      "expected_vram_mib": 4648,
+      "gpu_index": "1",
+      "host": "H100 server",
+      "process_id": 1884673,
+      "semantic_id": "S14-seed42-fixed-A07-M2-k2"
+    },
+    {
+      "attempt_id": "a0ff8762-d504-4636-b5eb-058e1839450a",
+      "attempt_number": 3,
+      "expected_vram_mib": 4684,
+      "gpu_index": "0",
+      "host": "H100 server",
+      "process_id": 1885171,
+      "semantic_id": "S04-seed42-fixed-A06-M3-k2"
+    }
+  ],
+  "campaign": "FedQCL_Utility_ffba3c80fb9c",
+  "change": "User-directed reduction of H100 pair minimum projected combined free VRAM from 47684 MiB (50 decimal GB) to 23842 MiB (25 decimal GB). No per-GPU floor; the constraint is combined across both H100 GPUs.",
+  "job_counts_after_dispatch": {
+    "BLOCKED_DEPENDENCY": 7,
+    "READY": 58,
+    "RETRY_READY": 5,
+    "RUNNING": 49,
+    "VERIFIED_COMPLETE": 409
+  },
+  "notes": "The five newly launched jobs use H100 only. Mtech, V100 and L40 were evaluated but no candidate passed the existing projected VRAM rules. Existing remote training attempts were not stopped.",
+  "observed_at": "2026-12-06T01:25:42+05:30",
+  "other_floors_mib": {
+    "L40": 9537,
+    "MtechDEServer1": 0,
+    "V100-server": 0
+  },
+  "prechange_backup": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/backups/fleet_supervisor.py.20261206T012242+0530.bak",
+  "remaining_retry_ready": [
+    "S14-seed42-local-k1",
+    "S14-seed42-random-skip8",
+    "S14-seed42-server-no-risk",
+    "S14-seed42-server-proxy",
+    "S14-seed42-server-skip8"
+  ],
+  "resource_admission_evidence_mib": {
+    "H100_pair": {
+      "active_growth_reservations": 69700,
+      "combined_free": 98113,
+      "decision": "wait; next retry would cross floor by 77 MiB",
+      "minimum_combined_free_floor": 23842,
+      "next_retry_expected": 4648,
+      "projected_after_candidate": 23765,
+      "projected_before_candidate": 28413
+    },
+    "L40": {
+      "active_growth_reservations": 14244,
+      "decision": "wait; projected headroom already below floor",
+      "free": 17714,
+      "minimum_free_floor": 9537,
+      "next_retry_expected": 4096,
+      "projected_before_candidate": 3470
+    },
+    "MtechDEServer1": {
+      "active_growth_reservations": 3538,
+      "decision": "wait; projected shortfall 219 MiB",
+      "free": 6045,
+      "next_retry_expected": 2726,
+      "projected_before_candidate": 2507
+    },
+    "V100-server": {
+      "active_growth_reservations": 2274,
+      "decision": "wait; projected shortfall 1134 MiB",
+      "free": 3882,
+      "next_retry_expected": 2742,
+      "projected_before_candidate": 1608
+    }
+  },
+  "source_revision": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "supervisor_script_sha256": "002ca065fea72e283afb424649df6c30772d85bf4e92dfb1d6625ff3e38f34bd"
+}

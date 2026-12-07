@@ -1,0 +1,35 @@
+{
+  "backup": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/backups/fleet_supervisor.py.20261206T022448+0530.bak",
+  "campaign": "FedQCL_Utility_ffba3c80fb9c",
+  "host_floors_mib": {
+    "H100_pair_combined": 23842,
+    "L40": 9537,
+    "MtechDEServer1": 0,
+    "V100-server": 0
+  },
+  "implementation": "Terminal-attempt reconciliation now invokes a completion-refill admission path. It uses current physical free VRAM plus the configured host free-space floor, excludes growth reservations from pre-existing jobs, retains pending-growth reservations for jobs launched in the same refill burst, and continues to enforce RAM, disk, dependency, dataset, configuration and source checks.",
+  "job_counts_after_refill": {
+    "BLOCKED_DEPENDENCY": 7,
+    "READY": 57,
+    "RUNNING": 52,
+    "VERIFIED_COMPLETE": 412
+  },
+  "observed_at": "2026-12-06T02:26:24+05:30",
+  "observed_refill": {
+    "attempt_id": "5f491540-2d56-48ef-9f49-c210775ebd5e",
+    "attempt_state": "RUNNING",
+    "completed_on_v100": [
+      "S14-seed42-fixed-A05-M1-k1",
+      "S14-seed42-random-k2"
+    ],
+    "expected_vram_mib": 5936,
+    "free_vram_after_start_mib": 4606,
+    "free_vram_before_mib": 6742,
+    "notes": "Only one of the two completed slots could be refilled because the next ready job estimate (5936 MiB) exceeds the fresh 4606 MiB free after the replacement allocated GPU memory.",
+    "replacement_started": "S14-seed42-peer-b60-count",
+    "visible_process_allocation_mib": 1760
+  },
+  "script_sha256": "4339dd9100354e3da20e6114f3412b921cd6b9dd7a12deb2462591457293e936",
+  "source_revision": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "user_directive": "Whenever a job completes, immediately refill available VRAM with another eligible job."
+}

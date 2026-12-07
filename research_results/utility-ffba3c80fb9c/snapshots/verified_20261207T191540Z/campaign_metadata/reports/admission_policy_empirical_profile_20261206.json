@@ -1,0 +1,43 @@
+{
+  "calibration": {
+    "mtech": {
+      "active_n5_jobs": 6,
+      "live_free_vram_mib": 15617,
+      "new_target_mib": 3494,
+      "observed_max_peak_mib": 2470,
+      "previous_target_mib": 5452,
+      "verified_profile_runs": 118
+    },
+    "v100": {
+      "active_n5_jobs": 3,
+      "live_free_vram_mib": 1368,
+      "new_target_mib": 3510,
+      "observed_max_peak_mib": 2486,
+      "previous_target_mib": 5484,
+      "verified_profile_runs": 54
+    }
+  },
+  "evidence_limit": "Resource readings were live at approximately 00:00 IST on 2026-12-06. V100 was not expected to admit a job while unrelated process usage left only 1368 MiB raw free.",
+  "historical_ooms": {
+    "additional_gpu_server_same_n5_class": 7,
+    "mtech_same_n5_class": 6,
+    "v100_same_n5_class": 5
+  },
+  "other_host_admission_floors_unchanged": {
+    "H100_combined_free_mib": 47684,
+    "L40_free_mib": 9537
+  },
+  "policy": {
+    "active_reservation": "max(0, target_vram_mib - observed_peak_mib)",
+    "eligible_profile": "n5-cf10-all1-fixed",
+    "hosts": [
+      "mtech",
+      "v100"
+    ],
+    "minimum_verified_profile_runs": 50,
+    "sequential_launch_and_fresh_raw_vram_confirmation": true,
+    "target_vram_mib": "max(profile_peak_mib, live_peak_mib) + 1024"
+  },
+  "recorded_at": "2026-12-06T00:03:24+0530",
+  "scope": "Coordinator admission estimates only; no scientific configuration, seed, dataset, schedule, objective, or active remote training process changed."
+}

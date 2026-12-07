@@ -1,0 +1,57 @@
+{
+  "recorded_at_ist": "2026-11-28T19:02:30+05:30",
+  "source_checkout": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "working_tree": "clean",
+  "specification": "/home/anurag-basistha/.codex/attachments/e9defa9e-70e9-48fa-9cf5-cb37da974979/goal-objective.md:378-423",
+  "reviewed_files": [
+    "system/flcore/sync/representative.py",
+    "system/flcore/sync/utility.py",
+    "system/flcore/sync/engine.py",
+    "system/flcore/sync/counterfactual.py",
+    "system/flcore/sync/backbone.py",
+    "system/flcore/sync/protocol.py",
+    "tests/test_utility.py",
+    "tests/test_utility_training.py"
+  ],
+  "findings": {
+    "live_aggregation": "utility.decide creates the representation plan from delivered utility reports and the selected clients; engine.py applies that plan to selected clients' dataset-size weights before aggregate(). fedavg normalizes weights and rejects nonfinite or nonpositive values.",
+    "counterfactual_aggregation": "counterfactual.py creates a representation plan for each subset from the same delivered utility reports and applies represented_weights before aggregate(). The actual branch stores representation and aggregation weights.",
+    "peer_agreement": "utility.decide computes peer representation plans at each peer and checks exact plan agreement; messages are sent through the charged transport.",
+    "no_source_defect_found": "Reviewed paths implement the specified effective-mass rule in live aggregation and counterfactual aggregation. No source edit was made."
+  },
+  "unit_test": {
+    "command": "/home/anurag-basistha/venvs/ai-stack/bin/python -m unittest discover -s tests -p test_utility.py -v",
+    "result": "passed",
+    "tests_passed": 10,
+    "synthetic_tensor_case": "passed beta=0, 0.5, and 1; verifies finite-positive effective weights, normalized ratios, and actual FedAvg tensor outcomes."
+  },
+  "integration_test": {
+    "file": "tests/test_utility_training.py",
+    "status": "not_run",
+    "reason": "Opt-in CPU training and exhaustive counterfactual integration tests can contend with currently running campaign jobs; deferred to preserve live-job performance.",
+    "coverage_when_run": "five-client server beta=0.5 exhaustive subsets; ten-client peer common-proxy beta=1; checks actual branch, representation consistency, communication artifacts, and decision verification."
+  },
+  "live_campaign_snapshot": {
+    "at_ist": "2026-11-28T19:02:20+05:30",
+    "job_states": {
+      "BLOCKED_DEPENDENCY": 20,
+      "READY": 83,
+      "RETRY_READY": 380,
+      "RUNNING": 14,
+      "VERIFIED_COMPLETE": 31
+    },
+    "running_by_host": {
+      "Additional GPU server": 3,
+      "H100 server": 6,
+      "Kakarot": 1,
+      "MtechDEServer1": 3,
+      "V100-server": 1
+    },
+    "supervisor_pid": 837905,
+    "kakarot_training_pid": 812151,
+    "note": "Both processes were alive at the check; no training process was signaled or restarted. Fleet cycle at 19:02 reported progress=false with all four remote hosts reachable and 13 remote jobs active. VRAM samples were current through 19:02 except Kakarot's last supervisor sample at 18:56."
+  },
+  "prior_attempt_recovery": "397 historical attempts are labeled PREPARATION_FAILURE at one timestamp with exit_code 255. Their RETRY_READY events state the pre-launch serialization bug was corrected, attempt directories were empty, and no training process had started; current jobs were relaunched/retried under the corrected supervisor.",
+  "current_source_changes": []
+}

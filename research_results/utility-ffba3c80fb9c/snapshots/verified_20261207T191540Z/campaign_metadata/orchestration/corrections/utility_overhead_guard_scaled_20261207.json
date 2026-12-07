@@ -1,0 +1,28 @@
+{
+  "base_source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "change": "Scale the audit-only per-round ceiling with directed client-pair count, preserving the existing 2 MB bound for five clients. Participant selection, messages, utility budget, data, seed, tasks, and schedule are unchanged.",
+  "correction_id": "utility-overhead-guard-scale-20261207",
+  "deployed_hosts": [
+    "MtechDEServer1",
+    "V100-server",
+    "l40"
+  ],
+  "files": [
+    "system/flcore/sync/utility.py",
+    "tests/test_utility.py"
+  ],
+  "patch_path": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/corrections/utility_overhead_guard_scaled_20261207.patch",
+  "patch_sha256": "dc3500bd3f95d64fc44d2cb9cd3f0431cac68af7ffd9f801223a8873eb2632f2",
+  "reason": "A 10-client peer run aborted at round 41 because measured per-round utility telemetry exceeded a hard-coded 2,000,000-byte sanity bound by 148 bytes. The run sets sync_utility_budget=0.0, so no configured utility budget is being relaxed.",
+  "remote_import_checks": [
+    "MtechDEServer1: passed",
+    "V100-server: passed",
+    "l40: passed"
+  ],
+  "remote_utility_sha256": "6faaa765de9120929cd4d92d3680f19eaccef5bcbc3600cbcd7664aa8cbecac8",
+  "source_commit_unchanged": true,
+  "verification": [
+    "targeted regression test passed",
+    "all 11 tests in test_utility passed"
+  ]
+}

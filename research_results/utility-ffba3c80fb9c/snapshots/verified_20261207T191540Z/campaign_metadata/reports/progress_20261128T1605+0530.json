@@ -1,0 +1,70 @@
+{
+  "active_attempts": [
+    {
+      "attempt_id": "bf42c5a9-fa51-4f91-8fda-ae7f693dff2a",
+      "expected_vram_mib": 4400,
+      "gpu_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+      "host": "Kakarot",
+      "logical_job_id": "00646f24e3ad3b55",
+      "persistent_session": "fedqclutil-bf42c5a9",
+      "process_id": 582171,
+      "reserved_vram_mib": 3090,
+      "semantic_id": "S14-seed42-full",
+      "started_at": 1795861527.6273882
+    }
+  ],
+  "job_states": {
+    "BLOCKED_DEPENDENCY": 20,
+    "READY": 87,
+    "RETRY_READY": 396,
+    "RUNNING": 1,
+    "VERIFIED_COMPLETE": 24
+  },
+  "ledger_sha256": "a4bb59eafbcee85e0735e7fceb7d1f968d89a0094e5da81af64b5036d1b2bf0a",
+  "operational_incidents": [
+    {
+      "event": "397 empty pre-launch attempts recorded NEEDS_AUDIT after ledger serialization TypeError; preserved rows and attempt records, converted jobs to RETRY_READY after confirming all attempt dirs empty and no live processes"
+    },
+    {
+      "event": "one subsequent training process started before post-launch NameError; verified live PID and screen session, restored its coordinator state to RUNNING with 4400 MiB reservation; training was left running"
+    }
+  ],
+  "recorded_at_local": "2026-11-28T16:09:27+0530",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "supervisor": {
+    "pid": 583355,
+    "session": "fedqclutil-supervisor",
+    "state": "running; monitoring adopted active attempt"
+  },
+  "transfer_state": {
+    "b550_data": {
+      "bytes": 592347136,
+      "remote_path": "/home/anurag/Projects/FedQCL_Utility_ffba3c80fb9c/datasets/datasets.tar.gz.partial"
+    },
+    "b550_raw": {
+      "bytes": 169001437,
+      "remote_path": "/home/anurag/Projects/FedQCL_Utility_ffba3c80fb9c/datasets/cifar-100-python.tar.gz"
+    },
+    "b550_source": {
+      "bytes": 4715544576,
+      "remote_path": "/home/anurag/Projects/FedQCL_Utility_ffba3c80fb9c/source/source.bundle"
+    },
+    "h100_bundle": {
+      "log": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/logs/bundle-h100.log",
+      "tail": "HOST_CONNECTED h100 192.168.3.215; staging 5160114550 bytes\nTRANSFER 134217728/5160114550\nTRANSFER 268435456/5160114550\nTRANSFER 402653184/5160114550\nTRANSFER 536870912/5160114550\nTRANSFER 671088640/5160114550\nTRANSFER 805306368/5160114550\nTRANSFER 939524096/5160114550\n"
+    },
+    "h100_data": {
+      "log": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/logs/datasets-h100.log",
+      "tail": "TRANSFER_START h100 datasets.tar.gz bytes=2773981647\nTRANSFER h100 datasets.tar.gz 134217728/2773981647\nTRANSFER h100 datasets.tar.gz 268435456/2773981647\n"
+    },
+    "iiitd_bundle": {
+      "log": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/logs/bundle-iiitd.log",
+      "tail": "HOST_CONNECTED iiitd 192.168.3.160; staging 5160114550 bytes\nTRANSFER 134217728/5160114550\nTRANSFER 268435456/5160114550\nTRANSFER 402653184/5160114550\nTRANSFER 536870912/5160114550\nTRANSFER 671088640/5160114550\nTRANSFER 805306368/5160114550\nTRANSFER 939524096/5160114550\n"
+    },
+    "iiitd_data": {
+      "log": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/logs/datasets-iiitd.log",
+      "tail": "TRANSFER_START iiitd datasets.tar.gz bytes=2773981647\nTRANSFER iiitd datasets.tar.gz 134217728/2773981647\nTRANSFER iiitd datasets.tar.gz 268435456/2773981647\n"
+    }
+  },
+  "unrelated_live_jobs_or_checkouts_modified": 0
+}

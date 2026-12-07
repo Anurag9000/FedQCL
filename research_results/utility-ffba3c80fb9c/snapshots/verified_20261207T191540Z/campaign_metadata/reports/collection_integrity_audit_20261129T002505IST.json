@@ -1,0 +1,21 @@
+{
+  "collected_artifacts_sha256_recomputed": 733,
+  "collection_receipts": 51,
+  "database_sha256_entries_reconciled": 703,
+  "direct_validator_pass": 44,
+  "execution_path_mapped_receipt_pass": 7,
+  "issues": [],
+  "observed_at": "2026-11-29T00:25:05+05:30",
+  "overall_pass": true,
+  "path_mapped_jobs": [
+    "S04-seed42-full",
+    "S04-seed42-server-b60",
+    "S14-seed42-balanced",
+    "S14-seed42-local-b60",
+    "S14-seed42-loss",
+    "S14N10-seed42-rmp-peer-k3",
+    "S14N10-seed42-rmp-server-k7"
+  ],
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "verified_jobs": 51
+}

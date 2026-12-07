@@ -1,0 +1,106 @@
+{
+  "active_training_by_host": {
+    "Additional GPU server": 6,
+    "H100 server": 45,
+    "MtechDEServer1": 11,
+    "V100-server": 7
+  },
+  "campaign": "FedQCL_Utility_ffba3c80fb9c",
+  "controller_restarted_only": true,
+  "correction": "Completion refills now subtract projected growth reservations for every active job on the target GPU and all active H100 jobs from admission capacity. Configured raw-free floors, RAM/disk limits, dependency checks, and same-burst pending allocations remain enforced.",
+  "event": "ADMISSION_POLICY_CORRECTION",
+  "events_during_prior_controller_window": {
+    "COMPLETION_REFILL_STARTED": 17,
+    "REMOTE_DISPATCH_CYCLE_ERROR": 0,
+    "REMOTE_HOST_UNAVAILABLE": 0,
+    "REMOTE_JOB_FAILED": 0,
+    "REMOTE_JOB_STARTED": 18,
+    "REMOTE_JOB_VERIFIED": 1
+  },
+  "job_states": {
+    "BLOCKED_DEPENDENCY": 7,
+    "READY": 39,
+    "RUNNING": 69,
+    "VERIFIED_COMPLETE": 413
+  },
+  "latest_resources": [
+    {
+      "disk_available_bytes": 5421489852416,
+      "free_vram_mib": 17936,
+      "gpu_index": "0",
+      "host": "Additional GPU server",
+      "model": "NVIDIA L40",
+      "ram_available_mib": 13112,
+      "reservations_mib": 14232,
+      "sample_at": 1796504839.7227876,
+      "total_vram_mib": 46068,
+      "used_vram_mib": 27559
+    },
+    {
+      "disk_available_bytes": 7365366734848,
+      "free_vram_mib": 31142,
+      "gpu_index": "0",
+      "host": "H100 server",
+      "model": "NVIDIA H100 NVL",
+      "ram_available_mib": 340856,
+      "reservations_mib": 80356,
+      "sample_at": 1796504840.7084131,
+      "total_vram_mib": 95830,
+      "used_vram_mib": 64170
+    },
+    {
+      "disk_available_bytes": 7365366734848,
+      "free_vram_mib": 29697,
+      "gpu_index": "1",
+      "host": "H100 server",
+      "model": "NVIDIA H100 NVL",
+      "ram_available_mib": 340856,
+      "reservations_mib": 72812,
+      "sample_at": 1796504840.7235847,
+      "total_vram_mib": 95830,
+      "used_vram_mib": 65616
+    },
+    {
+      "disk_available_bytes": 383173152768,
+      "free_vram_mib": 4346,
+      "gpu_index": "0",
+      "host": "Kakarot",
+      "model": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "ram_available_mib": 5016,
+      "reservations_mib": 3058,
+      "sample_at": 1795893555.0082307,
+      "total_vram_mib": 6144,
+      "used_vram_mib": 1459
+    },
+    {
+      "disk_available_bytes": 909301936128,
+      "free_vram_mib": 9741,
+      "gpu_index": "0",
+      "host": "MtechDEServer1",
+      "model": "Tesla V100-PCIE-32GB",
+      "ram_available_mib": 79704,
+      "reservations_mib": 9306,
+      "sample_at": 1796504846.1964526,
+      "total_vram_mib": 32768,
+      "used_vram_mib": 22760
+    },
+    {
+      "disk_available_bytes": 147193417728,
+      "free_vram_mib": 8908,
+      "gpu_index": "0",
+      "host": "V100-server",
+      "model": "Tesla V100-PCIE-32GB",
+      "ram_available_mib": 50126,
+      "reservations_mib": 5604,
+      "sample_at": 1796504839.213111,
+      "total_vram_mib": 32768,
+      "used_vram_mib": 23592
+    }
+  ],
+  "observed_at": "2026-12-06T02:37:55.909041+05:30",
+  "outcome": "No further refills are admitted unless the candidate fits current physical free VRAM after reserving remaining growth for all active attempts, and respects all configured host floors.",
+  "reason": "Prior completion-refill implementation excluded growth reservations for pre-existing active attempts. This violated the campaign admission policy and allowed refills beyond projected capacity.",
+  "source_revision": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "supervisor_sha256": "903fedadf05d11f5c529a3bb2fdba1fc26255c0805fa8c2df2cf030c8d66fbcd",
+  "training_attempts_stopped": 0
+}

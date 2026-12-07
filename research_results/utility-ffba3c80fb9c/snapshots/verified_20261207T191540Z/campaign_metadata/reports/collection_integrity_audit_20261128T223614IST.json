@@ -1,0 +1,24 @@
+{
+  "artifact_sha256_values_recomputed": 613,
+  "audit": "verified results collection and terminal validation cross-check",
+  "collection_receipts_checked": 46,
+  "current_campaign_validator_passes": 39,
+  "database_artifact_sha256_values_reconciled": 588,
+  "database_validation_result_empty_rows": 23,
+  "execution_receipt_path_mapped_validator_passes": 7,
+  "issues": [],
+  "observed_at": "2026-11-28T22:36:14+05:30",
+  "path_mapped_validator_jobs": [
+    "S04-seed42-full",
+    "S04-seed42-server-b60",
+    "S14-seed42-balanced",
+    "S14-seed42-local-b60",
+    "S14-seed42-loss",
+    "S14N10-seed42-rmp-peer-k3",
+    "S14N10-seed42-rmp-server-k7"
+  ],
+  "resolution": "The 22 generate/validate jobs and archive audit pass run_campaign.valid directly; the remaining seven training outputs were validated with execution-host paths translated in their saved remote validation receipts. Their checked artifacts are preserved in Trash and match the corresponding collection receipts.",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "source_database": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/campaign.sqlite3",
+  "verified_jobs_checked": 46
+}

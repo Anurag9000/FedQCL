@@ -1,0 +1,2144 @@
+{
+  "blocked_by_stage": {
+    "calibration": 1,
+    "learned": 6,
+    "matched": 10,
+    "postprocess": 1
+  },
+  "blocked_entries": [
+    {
+      "kind": "analysis",
+      "semantic_id": "utility-calibration",
+      "stage": "calibration",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S14-seed42-server-b40",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-b60",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-server-b40",
+          "state": "RETRY_READY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S01-seed43-server-learned",
+      "stage": "learned",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "utility-calibration",
+          "state": "BLOCKED_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S04-seed43-server-learned",
+      "stage": "learned",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "utility-calibration",
+          "state": "BLOCKED_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S08-seed43-server-learned",
+      "stage": "learned",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "utility-calibration",
+          "state": "BLOCKED_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S13-seed43-server-learned",
+      "stage": "learned",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "utility-calibration",
+          "state": "BLOCKED_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S14-seed43-server-learned",
+      "stage": "learned",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "utility-calibration",
+          "state": "BLOCKED_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S18-seed43-server-learned",
+      "stage": "learned",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "utility-calibration",
+          "state": "BLOCKED_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S04-seed42-local-b40-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S04-seed42-local-b40",
+          "state": "RETRY_READY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S04-seed42-local-b60-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S04-seed42-local-b60",
+          "state": "RETRY_READY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S04-seed42-peer-b40-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S04-seed42-peer-b40",
+          "state": "RETRY_READY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S04-seed42-peer-b60-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S04-seed42-peer-b60",
+          "state": "RETRY_READY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S04-seed42-server-b40-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S04-seed42-server-b40",
+          "state": "RETRY_READY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S14-seed42-local-b40-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S14-seed42-local-b40",
+          "state": "RETRY_READY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S14-seed42-peer-b40-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S14-seed42-peer-b40",
+          "state": "RETRY_READY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S14-seed42-peer-b60-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S14-seed42-peer-b60",
+          "state": "RUNNING"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S14-seed42-server-b40-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S14-seed42-server-b40",
+          "state": "RETRY_READY"
+        }
+      ]
+    },
+    {
+      "kind": "train",
+      "semantic_id": "S14-seed42-server-b60-count",
+      "stage": "matched",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S14-seed42-server-b60",
+          "state": "RUNNING"
+        }
+      ]
+    },
+    {
+      "kind": "analysis",
+      "semantic_id": "utility-analysis",
+      "stage": "postprocess",
+      "unresolved_dependencies": [
+        {
+          "semantic_id": "S04-seed42-local",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-stale-random",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-fresh-A03-M2",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-stale-A03-M2",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-delta-A03-M2",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-fresh-A05-M3",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-random-b40",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-server-b40",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-server-b40-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S04-seed42-local-b40",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-local-b40-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S04-seed42-peer-b40",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-peer-b40-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S04-seed42-random-b60",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-server-b60-count",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-local-b60",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-local-b60-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S04-seed42-peer-b60",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-peer-b60-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S14-seed42-random",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-stale-random",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-fresh-A03-M2",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-delta-A03-M2",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-fresh-A05-M3",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-random-b40",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-server-b40",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-b40-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S14-seed42-local-b40",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-local-b40-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S14-seed42-peer-b40",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-peer-b40-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S14-seed42-random-b60",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-b60",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-server-b60-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S14-seed42-local-b60-count",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-peer-b60",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-peer-b60-count",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-no-mass",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-no-match",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-no-fair",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-no-risk",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-no-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-fp16",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-int8",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-small-sketch",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-large-sketch",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-skip2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-skip8",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-horizon3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-proxy",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-adaptive-precision",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S01-seed43-random",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S01-seed43-server",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S01-seed43-server-learned",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S08-seed43-random",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S08-seed43-server",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S08-seed43-server-learned",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S13-seed43-random",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S13-seed43-server",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S13-seed43-server-learned",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S18-seed43-random",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S18-seed43-server",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S18-seed43-server-learned",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S04-seed43-random",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-server",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-server-learned",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S14-seed43-random",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-server",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-server-learned",
+          "state": "BLOCKED_DEPENDENCY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-random",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S04-seed42-random-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-local-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-server-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-peer-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-rmp-server-k1",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-rmp-peer-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-random-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-local-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-server-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-peer-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-rmp-server-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-rmp-peer-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-random-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-local-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-server-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-peer-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-rmp-server-k4",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S04-seed42-rmp-peer-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A01-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A02-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A03-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A04-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A05-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A06-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A07-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-fixed-A08-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-local-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-server-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-peer-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-rmp-server-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-random-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M2-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M1-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M3-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-local-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-peer-k1",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-server-k1",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-peer-k1",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-random-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M2-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M1-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M3-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-local-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-peer-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-server-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-peer-k2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M2-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M1-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M3-k3",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-server-k3",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-peer-k3",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-random-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M2-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M1-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M3-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-local-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-peer-k4",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-server-k4",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-peer-k4",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A01-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A02-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A03-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A04-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A05-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A06-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A07-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M1-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M2-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-fixed-A08-M3-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-local-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-server-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-peer-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-server-k5",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-rmp-peer-k5",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14N10-seed42-random-k1",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M1-k1",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M2-k1",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A05-M3-k1",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k1",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server-k1",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer-k1",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-server-k1",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-peer-k1",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-random-k2",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M1-k2",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M2-k2",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A05-M3-k2",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k2",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server-k2",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer-k2",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-server-k2",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-peer-k2",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14N10-seed42-random-k3",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M1-k3",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M2-k3",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A05-M3-k3",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k3",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server-k3",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer-k3",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-server-k3",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14N10-seed42-random-k4",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M1-k4",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M2-k4",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A05-M3-k4",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k4",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server-k4",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer-k4",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-server-k4",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-peer-k4",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14N10-seed42-random-k5",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M1-k5",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M2-k5",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A05-M3-k5",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k5",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server-k5",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer-k5",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-server-k5",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-peer-k5",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k6",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-server-k6",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-peer-k6",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14N10-seed42-random-k7",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M1-k7",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M2-k7",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A05-M3-k7",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k7",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server-k7",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer-k7",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-peer-k7",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-random-k8",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M1-k8",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M2-k8",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A05-M3-k8",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k8",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server-k8",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer-k8",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-server-k8",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-peer-k8",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-random-k9",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M1-k9",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M2-k9",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A05-M3-k9",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k9",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server-k9",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer-k9",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-server-k9",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-peer-k9",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14N10-seed42-full",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M1-k10",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A03-M2-k10",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-fixed-A05-M3-k10",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-local-k10",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-server-k10",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-peer-k10",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-server-k10",
+          "state": "READY"
+        },
+        {
+          "semantic_id": "S14N10-seed42-rmp-peer-k10",
+          "state": "RUNNING"
+        },
+        {
+          "semantic_id": "S14-seed42-random-skip2",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-random-skip8",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-geometry",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-fair",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-acquisition",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-rmp-half",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-rmp-full",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-rmp-proxy",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-rmp-proxy-strict",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-rmp-proxy-broad",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-rmp-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed42-tune-joint-tuned",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-geometry",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-fair",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-acquisition",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-rmp-half",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-rmp-full",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-rmp-proxy",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-rmp-proxy-strict",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-rmp-proxy-broad",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-rmp-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed43-tune-joint-tuned",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-random",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-geometry",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-fair",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-acquisition",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-rmp-half",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-rmp-full",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-rmp-proxy",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-rmp-proxy-strict",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-rmp-proxy-broad",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-rmp-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-tune-joint-tuned",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S04-seed44-server",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-geometry",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-fair",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-acquisition",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-rmp-half",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-rmp-full",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-rmp-proxy",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-rmp-proxy-strict",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-rmp-proxy-broad",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-rmp-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed42-tune-joint-tuned",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-geometry",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-fair",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-acquisition",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-rmp-half",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-rmp-full",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-rmp-proxy",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-rmp-proxy-strict",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-rmp-proxy-broad",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-rmp-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed43-tune-joint-tuned",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-random",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-geometry",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-fair",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-acquisition",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-rmp-half",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-rmp-full",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-rmp-proxy",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-rmp-proxy-strict",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-rmp-proxy-broad",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-rmp-retention",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-tune-joint-tuned",
+          "state": "RETRY_READY"
+        },
+        {
+          "semantic_id": "S14-seed44-server",
+          "state": "RETRY_READY"
+        }
+      ]
+    }
+  ],
+  "blocked_jobs": 18,
+  "database": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/campaign.sqlite3",
+  "failed_or_audit_prerequisites": 0,
+  "finding": "All 18 blocked entries are awaiting existing prerequisites that are READY, RETRY_READY, RUNNING, or themselves transitively BLOCKED_DEPENDENCY. No missing or failed prerequisite reference was found; the downstream states are consistent with dependency gates rather than ledger corruption.",
+  "missing_prerequisite_references": 0,
+  "observed_at": "2026-11-28T22:29:07+05:30",
+  "unresolved_prerequisite_states": {
+    "BLOCKED_DEPENDENCY": 22,
+    "READY": 76,
+    "RETRY_READY": 364,
+    "RUNNING": 37
+  }
+}

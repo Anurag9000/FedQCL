@@ -1,0 +1,15 @@
+{
+  "manifest_id": "5aa342e6b17c4a1905f291daeaad383f4ebf20cd9f6fc9414b5790f0646eca0d",
+  "train_and_validation": 49600,
+  "test": 10000,
+  "valid": true,
+  "public_probe": 400,
+  "verified_source_examples": 60000,
+  "source_verified": true,
+  "ground_truth_hash": "aca595854383423adbe76b8c20f90009cea18e31ddf5d6ce7f79ea6f375008ec",
+  "ground_truth_files": {
+    "distributions.npz": "6b9e522cd465825a5d29a39cdb6f47c6bb27ae55c7a77341b1c8635ed24d24f8",
+    "specification.json": "44cfc9ac3a6d00ceb4569ce6986f0d8a711f803b3d642ce4b62c5a34fe6a78bf",
+    "allocation_index.npz": "85e1451120cff37f75f06ddf7ee298d6e2603088b6f5160f35386bbc46c7aeab"
+  }
+}

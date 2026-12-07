@@ -1,0 +1,73 @@
+{
+  "devices": [
+    {
+      "active_growth_reservations_mib": 8072,
+      "floor_mib": 0,
+      "free_mib": 8381,
+      "gpu_index": "0",
+      "host": "MtechDEServer1",
+      "safe_new_slots": 0,
+      "smallest_ready_job_expected_mib": 7224
+    },
+    {
+      "active_growth_reservations_mib": 5000,
+      "floor_mib": 0,
+      "free_mib": 210,
+      "gpu_index": "0",
+      "host": "V100-server",
+      "safe_new_slots": 0,
+      "smallest_ready_job_expected_mib": 7096
+    },
+    {
+      "active_growth_reservations_mib": 14232,
+      "floor_mib": 9537,
+      "free_mib": 18554,
+      "gpu_index": "0",
+      "host": "l40",
+      "safe_new_slots": 0,
+      "smallest_ready_job_expected_mib": 5820
+    },
+    {
+      "active_growth_reservations_mib": 80356,
+      "floor_mib": 0,
+      "free_mib": 27618,
+      "gpu_index": "0",
+      "host": "H100 server",
+      "safe_new_slots": 0,
+      "smallest_ready_job_expected_mib": 6388
+    },
+    {
+      "active_growth_reservations_mib": 72812,
+      "floor_mib": 0,
+      "free_mib": 28107,
+      "gpu_index": "1",
+      "host": "H100 server",
+      "safe_new_slots": 0,
+      "smallest_ready_job_expected_mib": 6368
+    }
+  ],
+  "eligible_unique_ready_training_jobs": 39,
+  "h100_pair": {
+    "active_growth_reservations_mib": 153168,
+    "projected_headroom_after_floor_mib": -121285,
+    "raw_free_mib": 55725,
+    "required_combined_floor_mib": 23842
+  },
+  "job_counts": {
+    "BLOCKED_DEPENDENCY": 7,
+    "READY": 39,
+    "RUNNING": 66,
+    "VERIFIED_COMPLETE": 416
+  },
+  "launches_made": 0,
+  "observed_at": "2026-12-06T02:48:47.922608+05:30",
+  "reason": "No unique READY job fits the current free VRAM after reserving projected growth for active attempts while preserving the configured per-host floors.",
+  "requested_new_jobs": {
+    "H100_GPU0": 5,
+    "H100_GPU1": 5,
+    "L40_GPU0": 3,
+    "MtechDEServer1_GPU0": 3,
+    "V100-server_GPU0": 4
+  },
+  "source_supervisor_sha256": "903fedadf05d11f5c529a3bb2fdba1fc26255c0805fa8c2df2cf030c8d66fbcd"
+}

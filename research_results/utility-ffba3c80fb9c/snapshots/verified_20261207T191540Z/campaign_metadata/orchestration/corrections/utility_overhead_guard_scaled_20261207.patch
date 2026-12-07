@@ -1,0 +1,74 @@
+diff --git a/system/flcore/sync/utility.py b/system/flcore/sync/utility.py
+index a8287cd..16fbab8 100644
+--- a/system/flcore/sync/utility.py
++++ b/system/flcore/sync/utility.py
+@@ -126,6 +126,21 @@ def objective(view,s,a,version,visits):
+ # Upper bounds are deliberately conservative; audit rejects any violation.
+ OVERHEAD=2_000_000
+ MODEL_ENVELOPE=4096
++
++def overhead_limit(a):
++    """Scale the telemetry sanity bound with the all-to-all client roster.
++
++    The 2 MB baseline covers the 5-client suite. Peer telemetry exchanges one
++    report per directed client pair, so a fixed per-round bound incorrectly
++    rejects otherwise valid larger-roster runs once their measured metadata
++    crosses that baseline. This limit is an audit guard; it does not enter
++    participant selection or the configured utility budget.
++    """
++    clients=max(1,int(a.num_clients))
++    directed_pairs=clients*(clients-1)
++    baseline_pairs=5*4
++    return max(OVERHEAD,(OVERHEAD*directed_pairs+baseline_pairs-1)//baseline_pairs)
++
+ def ceiling(a,schema):
+     return math.floor(a.sync_utility_budget*(a.num_clients*schema["tensor_bytes"]+2*a.num_clients*(a.global_rounds+1)*schema["tensor_bytes"])) if a.sync_utility_budget else None
+ 
+@@ -212,7 +227,7 @@ def decide(ctl,r,ids,last,due):
+         for i in ids:
+             if tr.send(r,"observe","server",i,"UTILITY_CONTEXT",context)!=context:raise ValueError("peer context disagreement")
+     observed=sum(e["serialized_bytes"] for e in tr.events if e["round"]==r)
+-    if observed>OVERHEAD:raise ValueError("utility telemetry overhead bound exceeded")
++    if observed>overhead_limit(a):raise ValueError("utility telemetry overhead bound exceeded")
+     selected,info=choose(a,ids,last,due,r,ctl.model_version,visits,view,used,ctl.utility_schema)
+     from .representative import plan
+     representation=plan(view,selected,a)
+@@ -237,7 +252,7 @@ def decide(ctl,r,ids,last,due):
+ 
+ def check_budget(ctl,r):
+     events=[e for e in ctl.transport.events if e["round"]==r]
+-    if sum(e["serialized_bytes"]-e["tensor_bytes"] for e in events)>OVERHEAD:raise ValueError("utility overhead bound exceeded")
++    if sum(e["serialized_bytes"]-e["tensor_bytes"] for e in events)>overhead_limit(ctl.args):raise ValueError("utility overhead bound exceeded")
+     cap=ceiling(ctl.args,ctl.utility_schema)
+     if cap is not None and sum(e["serialized_bytes"] for e in ctl.transport.events)>cap:raise ValueError("utility budget exceeded")
+ 
+diff --git a/tests/test_utility.py b/tests/test_utility.py
+index cd0372e..b338a37 100644
+--- a/tests/test_utility.py
++++ b/tests/test_utility.py
+@@ -2,7 +2,7 @@ import sys,unittest
+ from pathlib import Path
+ from types import SimpleNamespace
+ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
+-from flcore.sync.utility import encode_vector,choose,feasible,ceiling
++from flcore.sync.utility import encode_vector,choose,feasible,ceiling,check_budget,overhead_limit,OVERHEAD
+ from flcore.sync.wire import pack,unpack
+ class Utility(unittest.TestCase):
+     def args(self,**kw):
+@@ -19,6 +19,16 @@ class Utility(unittest.TestCase):
+         s,_=choose(a,ids,last,(0,),5,4,visits,{},700000000,schema)
+         self.assertIn(0,s);self.assertTrue(feasible(a,ids,last,5,700000000,schema,s))
+         self.assertFalse(feasible(a,ids,last,5,ceiling(a,schema),schema,s))
++
++    def test_peer_overhead_guard_scales_with_directed_roster(self):
++        five=self.args(num_clients=5)
++        ten=self.args(num_clients=10)
++        self.assertEqual(overhead_limit(five),OVERHEAD)
++        self.assertEqual(overhead_limit(ten),9*OVERHEAD//2)
++        events=[{"round":41,"serialized_bytes":2_000_148,"tensor_bytes":0}]
++        with self.assertRaises(ValueError):
++            check_budget(SimpleNamespace(args=five,transport=SimpleNamespace(events=events),utility_schema={}),41)
++        check_budget(SimpleNamespace(args=ten,transport=SimpleNamespace(events=events),utility_schema={}),41)
+     def test_missing_and_equal(self):
+         a=self.args(sync_utility="local")
+         ids=tuple(range(5));last={i:0 for i in ids};visits={i:1 for i in ids}

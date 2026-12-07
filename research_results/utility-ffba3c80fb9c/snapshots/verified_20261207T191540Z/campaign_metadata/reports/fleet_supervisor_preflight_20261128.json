@@ -1,0 +1,37 @@
+{
+  "created_at": "2026-11-28T17:37:09+0530",
+  "production_started_by_this_preflight": false,
+  "py_compile": "PASS",
+  "remote_inventory_read_only": "PASS; see inventory/fleet_readonly_refresh.json",
+  "sampled_ledger_jobs": [
+    {
+      "closure_count": 3,
+      "dependency_order": "PASS",
+      "expected_vram_mib": 4400,
+      "logical_identity_preserved": "PASS",
+      "memory_class": "n5-cf10-all1-fixed",
+      "path_translation": "PASS",
+      "semantic_id": "S04-seed42-loss"
+    },
+    {
+      "closure_count": 3,
+      "dependency_order": "PASS",
+      "expected_vram_mib": 8800,
+      "logical_identity_preserved": "PASS",
+      "memory_class": "n10-cf2-all0-fixed",
+      "path_translation": "PASS",
+      "semantic_id": "S14N10-seed42-server"
+    },
+    {
+      "closure_count": 4,
+      "dependency_order": "PASS",
+      "expected_vram_mib": 5936,
+      "logical_identity_preserved": "PASS",
+      "memory_class": "n5-cf10-all1-matched_count",
+      "path_translation": "PASS",
+      "semantic_id": "S04-seed42-server-b40-count"
+    }
+  ],
+  "script": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/fleet_supervisor.py",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3"
+}

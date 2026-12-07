@@ -1,0 +1,38 @@
+{
+  "verified_at_ist": "2026-11-28T19:04:30+05:30",
+  "commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "verification": "git rev-parse HEAD matched the campaign commit and git status --porcelain was empty for each isolated worktree.",
+  "machines": [
+    {
+      "machine": "Kakarot",
+      "path": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800",
+      "status": "verified clean"
+    },
+    {
+      "machine": "B550 gateway",
+      "path": "/home/anurag/Projects/FedQCL_Task-utility-ffba3c80fb9c",
+      "status": "verified clean; original main checkout remains at 65ced6195777d824c77f3c26152b066ef5f47f18"
+    },
+    {
+      "machine": "MtechDEServer1",
+      "path": "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c",
+      "status": "verified clean"
+    },
+    {
+      "machine": "V100-server",
+      "path": "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c",
+      "status": "verified clean"
+    },
+    {
+      "machine": "Additional GPU server",
+      "path": "/home/anurag/Projects/FedQCL_Task-utility-ffba3c80fb9c",
+      "status": "verified clean"
+    },
+    {
+      "machine": "H100 server",
+      "path": "/home/rl-group4/Projects/FedQCL_Task-utility-ffba3c80fb9c",
+      "status": "verified clean"
+    }
+  ],
+  "non_interference": "Only read-only Git metadata checks were run on remote machines; no original checkout or live job was changed."
+}

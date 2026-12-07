@@ -1,0 +1,46 @@
+{
+  "campaign_attempt_profiles": [
+    {
+      "attempt_id": "877ee276-ee41-4fdc-a538-f6ad397edae4",
+      "completed_at": 1795861411.4699607,
+      "expected_vram_mib": 4400,
+      "logical_job_id": "045bc70cf9ba5a45",
+      "observed_peak_vram_mib": 1322,
+      "reserved_vram_mib": 0,
+      "resource_samples": 3,
+      "semantic_id": "S04-seed42-server",
+      "started_at": 1795859936.271473,
+      "state": "VERIFIED_COMPLETE",
+      "validation_result": "run_campaign.valid passed"
+    },
+    {
+      "attempt_id": "bf42c5a9-fa51-4f91-8fda-ae7f693dff2a",
+      "completed_at": 1795863026.186326,
+      "expected_vram_mib": 4400,
+      "logical_job_id": "00646f24e3ad3b55",
+      "observed_peak_vram_mib": 1342,
+      "reserved_vram_mib": 0,
+      "resource_samples": 2,
+      "semantic_id": "S14-seed42-full",
+      "started_at": 1795861527.6273882,
+      "state": "VERIFIED_COMPLETE",
+      "validation_result": "run_campaign.valid passed"
+    },
+    {
+      "attempt_id": "d13cd1f3-0c5f-4bc7-ac77-e35b06ce25b1",
+      "completed_at": null,
+      "expected_vram_mib": 4400,
+      "logical_job_id": "032bc97c6337b864",
+      "observed_peak_vram_mib": null,
+      "reserved_vram_mib": 4400,
+      "resource_samples": 0,
+      "semantic_id": "S14-seed42-local",
+      "started_at": 1795863027.261294,
+      "state": "RUNNING",
+      "validation_result": null
+    }
+  ],
+  "gpu_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+  "method": "nvidia-smi process memory; no utilization fields queried; controller samples no more frequently than its ten-minute interval during steady work",
+  "recorded_at_local": "2026-11-28T16:28:47+0530"
+}

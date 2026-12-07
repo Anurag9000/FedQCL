@@ -1,0 +1,99 @@
+{
+  "active_attempts_metadata_only": 11,
+  "attempt_count": 1099,
+  "attempt_state_counts": {
+    "FAILED": 459,
+    "INTERRUPTED": 4,
+    "NEEDS_AUDIT": 47,
+    "RETRY_READY": 91,
+    "RUNNING": 11,
+    "VERIFIED_COMPLETE": 487
+  },
+  "campaign": "FedQCL utility-representative-matched-off campaign",
+  "campaign_id": "ffba3c80fb9c",
+  "campaign_state_authority": "campaign_state/campaign.sqlite3.gz",
+  "collection_receipts_checked": 509,
+  "excluded_file_count": 2170,
+  "excluded_payload_policy": [
+    "model/checkpoint weights",
+    "dataset and array payloads",
+    "environment/cache files",
+    "live attempt payloads",
+    "credential/access inventory",
+    "temporary database sidecars"
+  ],
+  "excluded_source_bytes": 222224595044,
+  "exclusions_by_reason": {
+    "active_attempt_payload_omitted_mutable": {
+      "files": 12,
+      "source_bytes": 3520364
+    },
+    "dataset_archive_payload": {
+      "files": 6,
+      "source_bytes": 5885976352
+    },
+    "dataset_or_array_payload": {
+      "files": 1044,
+      "source_bytes": 251349761
+    },
+    "model_or_checkpoint_payload": {
+      "files": 1021,
+      "source_bytes": 210701498465
+    },
+    "partial_model_checkpoint": {
+      "files": 1,
+      "source_bytes": 222135552
+    },
+    "repository_bundle_duplicate_of_target_git_history": {
+      "files": 1,
+      "source_bytes": 5160114550
+    },
+    "transient_lock_file": {
+      "files": 85,
+      "source_bytes": 0
+    }
+  },
+  "export_encoding": "deterministic gzip for JSONL/log/text and large JSON; identity otherwise",
+  "final_aggregate_analysis_status": "not complete; utility-analysis remains blocked in snapshot",
+  "git_lfs_tracked_in_checkout": 0,
+  "included_file_count": 15739,
+  "included_source_bytes": 19075613523,
+  "included_stored_bytes": 6344189206,
+  "job_state_counts": {
+    "BLOCKED_DEPENDENCY": 7,
+    "NEEDS_AUDIT": 1,
+    "RUNNING": 11,
+    "VERIFIED_COMPLETE": 509
+  },
+  "ledger_sha256": "a4bb59eafbcee85e0735e7fceb7d1f968d89a0094e5da81af64b5036d1b2bf0a",
+  "live_verified_count_after_export": 509,
+  "logical_job_count": 528,
+  "newly_verified_after_snapshot_started": [],
+  "receipt_source_host_counts": {
+    "Additional GPU server": 136,
+    "H100 server": 95,
+    "Kakarot": 22,
+    "MtechDEServer1": 164,
+    "UNATTRIBUTED": 23,
+    "V100-server": 69
+  },
+  "runner_status_is_supplemental": true,
+  "secondary_mirror_audit": "SECONDARY_MIRROR_AUDIT.json",
+  "secondary_mirror_audit_status": "all 9465 identical references resolved to included canonical artifacts and source hashes matched; 789 different or unique non-payload files archived with stored/source hashes",
+  "secondary_mirror_comparison_coverage": 10254,
+  "secondary_mirror_historical_files_archived": 789,
+  "secondary_mirror_reference_count": 9465,
+  "snapshot_at_utc": "2026-12-07T19:15:40.847835+00:00",
+  "source_collection_root": "verified_results/outputs",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "sqlite_integrity_check": "ok",
+  "terminal_attempts_included": 1088,
+  "verified_complete_by_kind": {
+    "analysis": 1,
+    "generate": 11,
+    "train": 486,
+    "validate": 11
+  },
+  "verified_complete_count": 509,
+  "verified_output_directories": 509
+}

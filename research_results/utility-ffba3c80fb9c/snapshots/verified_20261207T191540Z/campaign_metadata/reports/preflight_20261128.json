@@ -1,0 +1,61 @@
+{
+  "source": {
+    "repository": "https://github.com/Anurag9000/FedQCL",
+    "branch": "utility-representative-matched-off",
+    "base_commit": "0df5b466a62688fa6868e9918785fc1cde07e419",
+    "tested_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+    "github_ref_verified": true,
+    "source_bundle": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/source.bundle",
+    "source_bundle_sha256": "31c445f6b4ddf0ac8ca26f39e9241022c0cc351acd025a5ef520a2c2a8578423"
+  },
+  "tests": {
+    "compileall_system_scripts_tests": "passed",
+    "test_utility": "10 passed",
+    "test_sync_policies": "12 passed",
+    "full_unittest_suite": "110 tests; OK; 10 skipped",
+    "FEDQCL_TRAINING_TEST_sync_training": "3 passed",
+    "utility_training_integration": "2 passed; server 5-client beta=0.5 and peer 10-client beta=1; validation passed",
+    "TASK_IL_TRAINING_TEST_task_il": "9 passed",
+    "TASK_IL_TRAINING_TEST_task_il_joint": "6 passed"
+  },
+  "scientific_ledger": {
+    "jobs_total": 528,
+    "training": 503,
+    "data_generation": 11,
+    "data_validation": 11,
+    "analysis": 3,
+    "unique_job_ids": true,
+    "unique_semantic_ids": true,
+    "unique_training_roots": true,
+    "dependency_dag_valid": true,
+    "ledger": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/ledger/job_ledger_utility.jsonl"
+  },
+  "operational_state": {
+    "coordinator": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/campaign.sqlite3",
+    "coordinator_import_test": "passed on disposable database; one atomic claim, duplicate rejected, transitions persisted",
+    "data_preparation": "all 11 datasets generated and all 22 generation/validation jobs completed and validated",
+    "bundle_staging": "active to B550",
+    "production_jobs_launched": 1,
+    "preexisting_remote_jobs_modified": 0,
+    "preexisting_remote_checkouts_modified": 0,
+    "gpu_peak_profiles_complete": false,
+    "archive_audit": "completed and validator accepted artifacts",
+    "currently_running": {
+      "logical_job_id": "045bc70cf9ba5a45",
+      "semantic_id": "S04-seed42-server",
+      "host": "Kakarot",
+      "gpu_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+      "screen_session": "fedqclutil-877ee276",
+      "observed_rounds": 11,
+      "observed_vram_peak_mib": 1296,
+      "reservation_remaining_mib": 3104
+    },
+    "source_transfers": {
+      "B550": "active; partial copy not yet checksum-verified",
+      "Additional GPU server": "active over verified B550 ProxyJump; session fedqcl-upload-iiitd",
+      "H100 server": "active over verified B550 ProxyJump; session fedqcl-upload-h100"
+    },
+    "existing_remote_jobs_modified": 0,
+    "existing_remote_checkouts_modified": 0
+  }
+}

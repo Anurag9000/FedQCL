@@ -1,0 +1,32 @@
+{
+  "recorded_at_ist": "2026-11-28T19:21:36+05:30",
+  "incident_window_ist": "2026-11-28T19:03:00+05:30 through 2026-11-28T19:08:42+05:30",
+  "evidence": {
+    "first_job": "S14-seed42-fresh-A03-M1 ran on Kakarot for about 3 minutes, then failed in counterfactual evaluation with torch.AcceleratorError: CUDA error: unspecified launch failure; RNG restoration then also failed because the CUDA context was unusable.",
+    "subsequent_failures": "61 following Kakarot launches exited immediately with RuntimeError: CUDA requested but unavailable.",
+    "host_restart": "uptime -s and who -b reported a Kakarot boot at 2026-11-28 19:10:36+05:30. The prior job failures occurred before that boot.",
+    "cuda_recovery": "At 19:17, a lightweight availability probe using the campaign Python environment and the RTX 3050 UUID returned torch 2.11.0+cu128, CUDA 12.8, is_available=True, device_count=1.",
+    "automatic_requeue": "The coordinator recorded 62 REQUEUED events at 19:17:22 with reason \"confirmed transient CUDA initialization failure after host restart\"; no manual job-state update was performed."
+  },
+  "current_retry": {
+    "logical_job_id": "127a21d8d9b51968",
+    "semantic_id": "S14-seed42-fresh-A03-M1",
+    "active_attempt_id": "49ab13bb-1b69-4e2c-b368-01fecccdeac8",
+    "attempt_number": 3,
+    "host": "Kakarot",
+    "pid": 26840,
+    "started_at_ist": "2026-11-28T19:17:23+05:30",
+    "observed_at_ist": "2026-11-28T19:21:10+05:30",
+    "status": "RUNNING; GPU utilization 76%, campaign memory about 1296 MiB; process and supervisors alive."
+  },
+  "campaign_at_observation": {
+    "verified_complete": 32,
+    "running": 14,
+    "ready": 83,
+    "retry_ready": 379,
+    "blocked_dependency": 20,
+    "failed": 0,
+    "notes": "All 62 transient failure attempts are preserved in history and their logical jobs are requeued or running. The remote workers were not signaled or restarted."
+  },
+  "actions_taken": "Read logs, coordinator events, kernel boot time, process state, nvidia-smi, and ran a small torch CUDA availability probe while no Kakarot campaign worker was running. No source changes or manual supervisor/job restart was made."
+}

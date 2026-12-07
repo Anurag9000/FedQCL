@@ -1,0 +1,378 @@
+{
+  "admission_correction": {
+    "cause": "An extra guard serialized each unprofiled memory class to one active attempt per physical GPU. Since every currently ready H100 class already had one active run and no profile for that H100 UUID, GPU 1 was denied further jobs despite about 42 GiB remaining after reservations.",
+    "change": "Operational fleet_supervisor.py now uses the existing conservative per-job expected-VRAM reservation and 2 GiB safety-margin capacity gate without waiting for a first same-class attempt to finish. All outstanding reservations are still subtracted before each dispatch.",
+    "scientific_source_unchanged": true,
+    "test_artifact": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/test_fleet_supervisor_admission.py",
+    "tests": "7 focused admission and shared-session reconciliation tests passed; both operational scripts py_compile passed."
+  },
+  "campaign_source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "correction": [
+    "Operational fleet_supervisor.py now passes str(gpu['index']) as --gpu-id rather than hard-coded 0.",
+    "Three attempts and their active jobs were reconciled transactionally to physical H100 index 0 and UUID GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa. Each attempt.json preserves requested_gpu_index/requested_gpu_uuid and records the observed binding.",
+    "Three DEVICE_BINDING_RECONCILED events were added to the canonical campaign SQLite database.",
+    "Fleet supervisor restarted in persistent screen fedqclutil-fleet with the ai-stack site-packages path on PYTHONPATH so local result validation can import NumPy and Torch. A direct module-load check passed."
+  ],
+  "defect": {
+    "affected_attempts": [
+      {
+        "attempt_id": "9dd3b61d-f597-40ac-95fb-061ce2fc2f52",
+        "observed_cuda_child_pid": 25063,
+        "runner_pid": 24982,
+        "semantic_id": "S14-seed42-random"
+      },
+      {
+        "attempt_id": "673f48a7-5875-4314-8ae9-2a59dc1eefd7",
+        "observed_cuda_child_pid": 45430,
+        "runner_pid": 45024,
+        "semantic_id": "S14N10-seed42-rmp-server-k6"
+      },
+      {
+        "attempt_id": "900c9e84-ad68-461d-8480-04629ccc370c",
+        "observed_cuda_child_pid": 64548,
+        "runner_pid": 63928,
+        "semantic_id": "S14-seed42-peer-b60"
+      }
+    ],
+    "cause": "fleet_supervisor.py generated --gpu-id 0 for every remote dispatch. run_campaign passed this value to main.py, which replaced the launcher CUDA_VISIBLE_DEVICES UUID mask with the numeric device index.",
+    "impact": "Three active H100 attempts reserved against physical GPU 1 were actually running on physical GPU 0. Three other H100 attempts were correctly assigned to physical GPU 0. The H100 NVL devices are the same model; the defect affected placement and capacity accounting, not model choice."
+  },
+  "evidence": [
+    "Live H100 ps showed each affected run_campaign.py invoked with --gpu-id 0.",
+    "nvidia-smi compute-app UUID mapping placed child PIDs 25063, 45430, and 64548 on GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa (physical index 0).",
+    "A 12-second, 1 MiB CUDA allocation smoke with CUDA_VISIBLE_DEVICES=1 printed NVIDIA H100 NVL and nvidia-smi mapped its PID to GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9 (physical index 1). Peak smoke allocation reported 634 MiB; process exited."
+  ],
+  "latest_observation": {
+    "campaign_state": "45 VERIFIED_COMPLETE, 33 RUNNING, 356 RETRY_READY, 76 READY, 18 BLOCKED_DEPENDENCY",
+    "gateway_authentication": {
+      "check": "ssh -o BatchMode=yes -o ConnectTimeout=8 b550 true reported that Tailscale SSH needs an additional identity check.",
+      "effect": "Remote reconciliation and admission are paused pending the user completing the Tailscale check.",
+      "h100": "not attempted in the new supervisor cycle before it was stopped",
+      "new_coordinator_failures": [
+        "Mtech at 21:44:21 IST",
+        "V100 at 21:45:51 IST",
+        "Additional GPU server at 21:47:22 IST"
+      ]
+    },
+    "kakarot_admission": "Kakarot worker remains running but queue-waited with 4,724 MiB free; next 5-client job requires 4,400 MiB plus 1,200 MiB safety margin.",
+    "kakarot_progress": {
+      "attempt_id": "e10a59de-209a-4eaa-ac6f-149034772f88",
+      "completed_at": "2026-11-28T21:33:05+05:30",
+      "semantic_id": "S04-seed42-rmp-peer-k5",
+      "validation": "run_campaign.valid passed"
+    },
+    "protocol": "Classical server-reference jobs retain documented piggyback behavior; no protocol or byte-accounting changes.",
+    "remote_active": "33 detached attempts remain RUNNING in the canonical ledger: 10 Additional GPU server, 7 H100 GPU 0, 9 H100 GPU 1, 5 Mtech and 2 V100. No remote training process was interrupted.",
+    "results_collection": {
+      "already_collected": 45,
+      "destination": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/verified_results/outputs",
+      "method": "fleet_supervisor.py --collect-only",
+      "new_files": 0,
+      "result": "All 45 verified jobs are already represented in the authoritative collection.",
+      "verified_jobs": 45
+    },
+    "source_checkout": "branch codex/utility-campaign-audit-20261128 at ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3; clean worktree.",
+    "supervisors": {
+      "fleet": "stopped at PID 342342 after three sequential gateway authentication timeouts",
+      "kakarot": "persistent screen fedqclutil-supervisor remains running"
+    }
+  },
+  "latest_observation_at": "2026-11-28T21:49:28+05:30",
+  "ledger_inventory_audit": {
+    "campaign_inventory_matches": true,
+    "checked_at": "2026-11-28T22:20:57+05:30",
+    "expected_training_stage_counts": {
+      "ablation": 16,
+      "aggregation": 13,
+      "budget": 16,
+      "confirmation": 12,
+      "development": 14,
+      "fixed": 301,
+      "learned": 6,
+      "matched": 12,
+      "representation": 40,
+      "scale": 3,
+      "tuning": 22,
+      "tuning-confirmation": 48
+    },
+    "job_kind_counts": {
+      "analysis": 3,
+      "generate": 11,
+      "train": 503,
+      "validate": 11
+    },
+    "ledger": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/ledger/job_ledger_utility.jsonl",
+    "removed_configuration_hits": [],
+    "removed_configuration_target_count": 31,
+    "removed_configurations_absent": true,
+    "total_jobs": 528,
+    "training_jobs": 503,
+    "training_stage_counts": {
+      "ablation": 16,
+      "aggregation": 13,
+      "budget": 16,
+      "confirmation": 12,
+      "development": 14,
+      "fixed": 301,
+      "learned": 6,
+      "matched": 12,
+      "representation": 40,
+      "scale": 3,
+      "tuning": 22,
+      "tuning-confirmation": 48
+    },
+    "training_stages_match": true,
+    "unique_logical_job_ids": 528
+  },
+  "local_completion_and_dispatch": {
+    "campaign_state": [
+      [
+        "BLOCKED_DEPENDENCY",
+        18
+      ],
+      [
+        "READY",
+        76
+      ],
+      [
+        "RETRY_READY",
+        354
+      ],
+      [
+        "RUNNING",
+        34
+      ],
+      [
+        "VERIFIED_COMPLETE",
+        46
+      ]
+    ],
+    "collection": {
+      "collected_jobs": 1,
+      "destination": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/verified_results/outputs",
+      "missing_or_mismatched_files": [],
+      "new_files": 24,
+      "receipt_hashes": 24,
+      "receipt_hashes_verified": 24,
+      "receipt_validation": "run_campaign.valid passed",
+      "verified_jobs": 46
+    },
+    "completed_job": {
+      "attempt_id": "c9b9dd4b-d088-4d5b-863d-10a56de7dc6c",
+      "exit_code": 0,
+      "logical_job_id": "90cbd3376d0f29a8",
+      "semantic_id": "S04-seed42-rmp-server-k3",
+      "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+      "validation": "run_campaign.valid passed"
+    },
+    "gpu_process_snapshot": {
+      "additional_cuda_pid": 410401,
+      "additional_gpu_memory_mib": 1048,
+      "additional_process": "/home/anurag-basistha/Projects/Untapped/Correlation-Aware-FCL/.venv/bin/python .venv/bin/pytest -q",
+      "campaign_cuda_pid": 402555,
+      "campaign_gpu_memory_mib": 1310,
+      "campaign_process": "main.py for S04-seed42-rmp-server-k4",
+      "gpu_free_mib": 3325,
+      "gpu_total_mib": 6144,
+      "gpu_used_mib": 2480,
+      "gpu_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+      "observed_at": "2026-11-28T22:23:11+05:30",
+      "treatment": "identified as unrelated worktree process; left running and included as non-campaign device use"
+    },
+    "next_local_attempt": {
+      "admission_note": "The concurrent non-campaign pytest process remains present; free VRAM is below a 4400 MiB reservation plus 1200 MiB margin, so do not overlap another Kakarot job until capacity recovers.",
+      "attempt_id": "604a4988-715a-4d4b-ae40-7ad79acad5dd",
+      "gpu_index": "0",
+      "gpu_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+      "latest_finite_metrics": {
+        "accuracy": 0.294,
+        "brier": 0.8527667112350464,
+        "ece": 0.12551838977634908,
+        "loss": 2.377720628738403,
+        "round": 20,
+        "task": 2
+      },
+      "latest_gpu_free_mib": 3325,
+      "latest_metric_age_seconds": 32.4,
+      "logical_job_id": "93924292b7e9898f",
+      "metric_records": 33,
+      "nvml_cuda_pid": 402555,
+      "nvml_gpu_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+      "nvml_used_mib": 1310,
+      "round_records": 21,
+      "runner_pid": 402532,
+      "semantic_id": "S04-seed42-rmp-server-k4",
+      "state": "RUNNING"
+    },
+    "observed_at": "2026-11-28T22:18:21+05:30"
+  },
+  "observed_at": "2026-11-28T20:02:00+05:30",
+  "post_correction": {
+    "active_h100_assignments": "6 active attempts on GPU index 0; no active H100 attempt on index 1 at reconciliation time.",
+    "campaign_state_at_latest_observation": "42 VERIFIED_COMPLETE, 23 RUNNING, 363 RETRY_READY, 82 READY, 18 BLOCKED_DEPENDENCY",
+    "campaign_state_at_record": "34 VERIFIED_COMPLETE, 14 RUNNING, 377 RETRY_READY, 83 READY, 20 BLOCKED_DEPENDENCY; statuses may advance.",
+    "fleet_supervisor": "running in persistent screen fedqclutil-fleet; local Python 3.14 launched with ai-stack site-packages for controller imports.",
+    "gpu1_launch_validation": {
+      "host": "H100 server",
+      "launches": [
+        {
+          "attempt_id": "617b936f-cee0-4b6d-afd7-e929efe05689",
+          "cuda_pid": 1941856,
+          "gpu_id_argument": 1,
+          "runner_pid": 1941709,
+          "semantic_id": "S14-seed42-rmp-server-k3"
+        },
+        {
+          "attempt_id": "a45a2aaf-19e0-41f3-af5b-fa5e5ab9359f",
+          "cuda_pid": 1943925,
+          "gpu_id_argument": 1,
+          "runner_pid": 1943435,
+          "semantic_id": "S14N10-seed42-rmp-peer-k10"
+        },
+        {
+          "attempt_id": "84eefff1-345e-4514-b686-5a388c7c63b3",
+          "cuda_pid": 1945116,
+          "gpu_id_argument": 1,
+          "runner_pid": 1945024,
+          "semantic_id": "S14-seed42-random-b40"
+        },
+        {
+          "attempt_id": "15fcc9f0-7290-4801-8bae-77531e3bc6dd",
+          "cuda_pid": 2090778,
+          "gpu_id_argument": 1,
+          "runner_pid": 2090634,
+          "semantic_id": "S14-seed42-local-b60-count"
+        }
+      ],
+      "observation": "All three runner commands used --gpu-id 1, and NVML mapped their CUDA child PIDs to the physical GPU 1 UUID.",
+      "physical_gpu_index": 1,
+      "physical_gpu_uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9"
+    },
+    "h100_active_assignment": "7 active attempts on GPU index 0; 4 active attempts on GPU index 1, all mapped by NVML to their assigned UUIDs.",
+    "later_observation_at": "2026-11-28T20:22:08+05:30",
+    "later_observations": {
+      "campaign_state": "38 VERIFIED_COMPLETE, 10 RUNNING, 377 RETRY_READY, 84 READY, 19 BLOCKED_DEPENDENCY",
+      "h100_active_assignment": "six running attempts on GPU index 0; no GPU 1 campaign attempt yet",
+      "remaining": "The coordinator is reconciling finished outputs sequentially; next resource admission and physical GPU 1 launch remain pending.",
+      "verified_attempts_since_restart": [
+        {
+          "artifact_count": 23,
+          "attempt_id": "0445b7e0-1e9c-427d-8e9b-cd5fc2549db3",
+          "host": "Additional GPU server",
+          "semantic_id": "S14-seed42-loss"
+        },
+        {
+          "artifact_count": 23,
+          "attempt_id": "0bacec36-273d-46e3-a8dd-071620870f45",
+          "host": "Additional GPU server",
+          "semantic_id": "S14N10-seed42-rmp-peer-k3"
+        },
+        {
+          "artifact_count": 23,
+          "attempt_id": "b71cf553-d267-4833-ab68-0eca210dc2a5",
+          "host": "Additional GPU server",
+          "semantic_id": "S04-seed42-server-b60"
+        },
+        {
+          "artifact_count": 23,
+          "attempt_id": "ee6f3451-840e-4502-baca-8de0b4161cc8",
+          "host": "MtechDEServer1",
+          "semantic_id": "S04-seed42-full"
+        }
+      ]
+    },
+    "latest_observation_at": "2026-11-28T20:50:19+05:30",
+    "limitations": "The new GPU-1 dispatch and finalizer retry are pending observation of the restarted supervisor cycle. No existing training attempt was interrupted.",
+    "validator_resolution": {
+      "cause": "Python 3.14 local exact JSON comparison differed by 1.1e-16 in a derived candidate score although selected clients matched.",
+      "manually_reconciled_attempts": [
+        {
+          "attempt_id": "27b8f23c-476e-4445-af34-994760244cac",
+          "result": "valid; 23 artifact hashes matched",
+          "semantic_id": "S14N10-seed42-rmp-server-k7"
+        },
+        {
+          "attempt_id": "4da6bd0e-73a5-4502-9088-458a7da66c99",
+          "result": "valid; 23 artifact hashes matched",
+          "semantic_id": "S14-seed42-local-b60"
+        }
+      ],
+      "method": "Remote run_campaign.valid executed in each completed job execution host Python 3.12.15 with frozen source commit; all transferred files are checked against runner SHA256 receipts.",
+      "operational_change": "fleet_supervisor.py now performs runtime-matched validation plus transferred-file SHA256 verification; campaign source remains ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3."
+    }
+  },
+  "remote_reconciliation_correction": {
+    "activation": "Supervisor restarted with the change; then stopped after B550 required an interactive Tailscale check and Mtech, V100 and IIITD gateway sessions each timed out. Detached remote training processes were not stopped.",
+    "cause": "The supervisor previously opened a new Kakarot-to-B550 gateway authentication for every active attempt during each 10-minute cycle. With 33 remote attempts this produced repeated ~90-second Tailscale authentication timeouts and delayed resource refresh/dispatch.",
+    "change": "Operational fleet_supervisor.py now groups active attempts by execution host and reuses one SSH/SFTP connection per host for all finalizers in a cycle. The per-host finalizer retains connection ownership when called in standalone mode.",
+    "source_checkout_unchanged": true,
+    "tests": "Two added tests verify host grouping and that finalizing an active attempt leaves the shared connection open; 7 focused tests total passed."
+  },
+  "resume_observation": {
+    "campaign_state": "46 VERIFIED_COMPLETE, 34 RUNNING (33 remote ledger attempts, 1 Kakarot), 354 RETRY_READY, 76 READY, 18 BLOCKED_DEPENDENCY",
+    "collection": "All 45 verified jobs were already represented in authoritative outputs during the prior collect-only pass; no new completion is confirmed in this observation.",
+    "dispatch_policy": "Kakarot persistent supervisor admitted the next unique ready job at its scheduled 10-minute queue check; no duplicate was launched.",
+    "gateway_authentication_check": "Five separate batch-mode, read-only ssh b550 true probes timed out; most recent recorded at 22:01:39 IST. Output was suppressed. Fleet supervisor remains stopped; no bypass or remote process interruption.",
+    "local_dispatch": {
+      "attempt_id": "c9b9dd4b-d088-4d5b-863d-10a56de7dc6c",
+      "cuda_pid": 363576,
+      "evidence": "rounds.jsonl has 49 records and server_metrics.jsonl has 145 records; latest metric mtime age 13.9 seconds. NVML maps CUDA child PID 363576 to reserved GPU UUID; runner PID 363549 exists.",
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+      "latest_finite_metrics": {
+        "accuracy": 0.491,
+        "brier": 0.6482580241560936,
+        "ece": 0.04472528844326735,
+        "loss": 1.614801817893982,
+        "round": 48,
+        "task": 4
+      },
+      "latest_progress_age_seconds": 13.9,
+      "latest_task_round": 48,
+      "logical_job_id": "90cbd3376d0f29a8",
+      "metric_records": 145,
+      "progress_records": 49,
+      "reservation_mib": 4400,
+      "runner_pid": 363549,
+      "safety_margin_mib": 1200,
+      "semantic_id": "S04-seed42-rmp-server-k3"
+    },
+    "local_resource_sample": {
+      "at": "2026-11-28T22:13:07+05:30",
+      "campaign_cuda_processes": 1,
+      "campaign_gpu_mib": 1342,
+      "disk_available_bytes": 390659006464,
+      "gpu_free_mib": 4346,
+      "gpu_total_mib": 6144,
+      "gpu_used_mib": 1459,
+      "gpu_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+      "host": "Kakarot",
+      "host_ram_available_mib": 7270,
+      "reservation_remaining_mib": 3058,
+      "unrelated_gpu_processes": 0
+    },
+    "local_stall_diagnostic": {
+      "child_cpu_percent": 214,
+      "child_cpu_time": "00:38:57",
+      "cuda_child_pid": 363576,
+      "elapsed": "18:11",
+      "gpu_memory_mib": 1342,
+      "interpretation": "round counter advanced from 40 to 42 and these artifacts were written recently; no stall classified.",
+      "recent_files": [
+        "checkpoint.pt",
+        "counterfactuals.jsonl",
+        "communication_events.jsonl",
+        "decisions.jsonl",
+        "rounds.jsonl",
+        "server_metrics.jsonl"
+      ],
+      "runner_pid": 363549
+    },
+    "observed_at": "2026-11-28T22:22:32+05:30",
+    "protocol": "User selected documented piggyback for classical M2 server-reference jobs; no protocol or byte-accounting changes.",
+    "remote_status": "33 remote attempts remain RUNNING in canonical ledger state; live process liveness and progress cannot be freshly reconciled without gateway access. No remote jobs were stopped.",
+    "source_checkout": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800 is on codex/utility-campaign-audit-20261128 at ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3; worktree status was clean."
+  },
+  "scope": "Operational coordinator and ledger correction; no research source changes and no training process interruption.",
+  "title": "H100 physical GPU binding correction"
+}

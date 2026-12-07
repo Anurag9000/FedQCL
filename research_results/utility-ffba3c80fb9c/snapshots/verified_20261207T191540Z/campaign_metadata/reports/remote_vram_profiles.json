@@ -1,0 +1,162 @@
+{
+  "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a:n10-cf2-all0-fixed": {
+    "clients": 10,
+    "expected_vram_mib": 5908,
+    "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+    "memory_class": "n10-cf2-all0-fixed",
+    "peak_mib": 2698,
+    "runs": 29
+  },
+  "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a:n5-cf10-all1-fixed": {
+    "clients": 5,
+    "expected_vram_mib": 4096,
+    "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+    "memory_class": "n5-cf10-all1-fixed",
+    "peak_mib": 1792,
+    "runs": 103
+  },
+  "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a:n5-cf10-all1-matched_count": {
+    "clients": 5,
+    "expected_vram_mib": 3968,
+    "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+    "memory_class": "n5-cf10-all1-matched_count",
+    "peak_mib": 1728,
+    "runs": 3
+  },
+  "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a:n5-cf10-all1-threshold": {
+    "clients": 5,
+    "expected_vram_mib": 4008,
+    "gpu_uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a",
+    "memory_class": "n5-cf10-all1-threshold",
+    "peak_mib": 1748,
+    "runs": 5
+  },
+  "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9:n10-cf2-all0-fixed": {
+    "clients": 10,
+    "expected_vram_mib": 7264,
+    "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+    "memory_class": "n10-cf2-all0-fixed",
+    "peak_mib": 3376,
+    "runs": 31
+  },
+  "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9:n5-cf10-all1-fixed": {
+    "clients": 5,
+    "expected_vram_mib": 5452,
+    "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+    "memory_class": "n5-cf10-all1-fixed",
+    "peak_mib": 2470,
+    "runs": 134
+  },
+  "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9:n5-cf10-all1-matched_count": {
+    "clients": 5,
+    "expected_vram_mib": 5408,
+    "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+    "memory_class": "n5-cf10-all1-matched_count",
+    "peak_mib": 2448,
+    "runs": 5
+  },
+  "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9:n5-cf10-all1-threshold": {
+    "clients": 5,
+    "expected_vram_mib": 5376,
+    "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+    "memory_class": "n5-cf10-all1-threshold",
+    "peak_mib": 2432,
+    "runs": 2
+  },
+  "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9:n10-cf2-all0-fixed": {
+    "clients": 10,
+    "expected_vram_mib": 6388,
+    "gpu_uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9",
+    "memory_class": "n10-cf2-all0-fixed",
+    "peak_mib": 2938,
+    "runs": 6
+  },
+  "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9:n5-cf10-all1-fixed": {
+    "clients": 5,
+    "expected_vram_mib": 4648,
+    "gpu_uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9",
+    "memory_class": "n5-cf10-all1-fixed",
+    "peak_mib": 2068,
+    "runs": 21
+  },
+  "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9:n5-cf10-all1-matched_count": {
+    "clients": 5,
+    "expected_vram_mib": 4580,
+    "gpu_uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9",
+    "memory_class": "n5-cf10-all1-matched_count",
+    "peak_mib": 2034,
+    "runs": 1
+  },
+  "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9:n5-cf10-all1-threshold": {
+    "clients": 5,
+    "expected_vram_mib": 4580,
+    "gpu_uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9",
+    "memory_class": "n5-cf10-all1-threshold",
+    "peak_mib": 2034,
+    "runs": 2
+  },
+  "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9:n10-cf2-all0-fixed": {
+    "clients": 10,
+    "expected_vram_mib": 7160,
+    "gpu_uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9",
+    "memory_class": "n10-cf2-all0-fixed",
+    "peak_mib": 3324,
+    "runs": 6
+  },
+  "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9:n5-cf10-all1-fixed": {
+    "clients": 5,
+    "expected_vram_mib": 5484,
+    "gpu_uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9",
+    "memory_class": "n5-cf10-all1-fixed",
+    "peak_mib": 2486,
+    "runs": 64
+  },
+  "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9:n5-cf10-all1-matched_count": {
+    "clients": 5,
+    "expected_vram_mib": 5340,
+    "gpu_uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9",
+    "memory_class": "n5-cf10-all1-matched_count",
+    "peak_mib": 2414,
+    "runs": 1
+  },
+  "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9:n5-cf10-all1-threshold": {
+    "clients": 5,
+    "expected_vram_mib": 5368,
+    "gpu_uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9",
+    "memory_class": "n5-cf10-all1-threshold",
+    "peak_mib": 2428,
+    "runs": 1
+  },
+  "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa:n10-cf2-all0-fixed": {
+    "clients": 10,
+    "expected_vram_mib": 6448,
+    "gpu_uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa",
+    "memory_class": "n10-cf2-all0-fixed",
+    "peak_mib": 2968,
+    "runs": 8
+  },
+  "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa:n5-cf10-all1-fixed": {
+    "clients": 5,
+    "expected_vram_mib": 4684,
+    "gpu_uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa",
+    "memory_class": "n5-cf10-all1-fixed",
+    "peak_mib": 2086,
+    "runs": 52
+  },
+  "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa:n5-cf10-all1-matched_count": {
+    "clients": 5,
+    "expected_vram_mib": 4580,
+    "gpu_uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa",
+    "memory_class": "n5-cf10-all1-matched_count",
+    "peak_mib": 2034,
+    "runs": 2
+  },
+  "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa:n5-cf10-all1-threshold": {
+    "clients": 5,
+    "expected_vram_mib": 4580,
+    "gpu_uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa",
+    "memory_class": "n5-cf10-all1-threshold",
+    "peak_mib": 2034,
+    "runs": 5
+  }
+}

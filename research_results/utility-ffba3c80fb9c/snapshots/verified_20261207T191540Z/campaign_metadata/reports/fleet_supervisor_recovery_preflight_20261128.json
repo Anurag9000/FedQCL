@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-28T18:49:24+0530",
+  "campaign_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "dataset_readiness": {
+    "H100": "11 streams verified",
+    "L40": "11 streams verified",
+    "MtechDEServer1": "11 streams verified",
+    "V100-server": "11 streams verified"
+  },
+  "findings_and_corrections": [
+    {
+      "correction": "Use the target logical job and its memory-class key",
+      "issue": "VRAM profiles were written with a different key from the scheduler lookup and could select the wrong ledger row",
+      "verification": "targeted isolated profile lookup check passed"
+    },
+    {
+      "correction": "Adopt a live process only when PID command, logical job ID and isolated attempt ledger match; mark absent sessions NEEDS_AUDIT without signaling any process",
+      "issue": "A restarted dispatcher could leave an active STARTING attempt without its process ID",
+      "verification": "targeted fake-host adoption check moved the matching STARTING attempt to RUNNING"
+    },
+    {
+      "correction": "Cache dataset manifest and validation-receipt checks by unique data root before evaluating dependency eligibility",
+      "issue": "Hosts without extracted datasets incurred repeated per-job remote checks",
+      "verification": "dispatcher emitted REMOTE_DATA_NOT_READY for Mtech and V100 with 0 of 11 roots, then continued to ready hosts"
+    },
+    {
+      "correction": "Use an Event wait that wakes on the stop signal",
+      "issue": "SIGTERM did not interrupt the supervisor polling sleep promptly",
+      "verification": "py_compile passed; new supervisor instance will use the interruptible wait"
+    }
+  ],
+  "helper_sha256": "9807b6c639313fa49f83f75b0052682c3b71bd30b18033dfcd47ef59f0d214b5",
+  "live_execution_at_record_time": {
+    "local_kakarot_training_attempts": 1,
+    "preexisting_remote_jobs_interfered_with": false,
+    "remote_training_attempts": 9
+  },
+  "operational_helper": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/fleet_supervisor.py",
+  "source_audit_finding_server_reference_delivery": {
+    "action": "No code change; preserve the explicit delivery protocol and its scientific identity.",
+    "files_reviewed": [
+      "system/flcore/sync/protocol.py",
+      "system/flcore/sync/engine.py",
+      "system/flcore/sync/config.py",
+      "tests/test_sync_policies.py",
+      "docs/FEDQCL_CLIENT_SYNC_PROTOCOLS.md",
+      "scripts/utility_campaign.py"
+    ],
+    "finding": "No M2 broadcast defect found in the frozen source. Delivery is explicitly configured: piggyback updates downloaded clients, broadcast updates all available clients, and telemetry has a separate all-client charged observe phase. The docs distinguish these contracts. The newer utility server mechanism does not set sync_delivery and remains distinct from original M2.",
+    "test": "tests/test_sync_policies.py: 12 tests passed, including fresh-start delivery-recipient and per-recipient byte checks."
+  },
+  "verification": {
+    "py_compile": "passed",
+    "targeted_profile_class_and_job_selection": "passed",
+    "targeted_remote_starting_session_adoption": "passed"
+  }
+}

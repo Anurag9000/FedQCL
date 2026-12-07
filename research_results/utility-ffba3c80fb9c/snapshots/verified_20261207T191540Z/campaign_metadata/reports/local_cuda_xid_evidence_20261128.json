@@ -1,0 +1,21 @@
+{
+  "observed_at_ist": "2026-11-28T19:22:00+05:30",
+  "source": "journalctl -k --boot=-1",
+  "incident_time_ist": "2026-11-28T19:06:10+05:30",
+  "kernel_evidence": {
+    "event": "NVIDIA GSP-CrashCat report and Xid 120",
+    "device_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+    "kernel_reported_pid": 865504,
+    "kernel_reported_process_name": "pytest",
+    "campaign_worker_pid_at_that_time": 860221,
+    "interpretation": "The recorded GPU fault was associated by the kernel with a PID/process name different from the FedQCL run_campaign worker. The process owner and relationship to other work were not established. No attempt was made to signal or inspect its files."
+  },
+  "recovery_evidence": {
+    "host_boot_time_ist": "2026-11-28T19:10:36+05:30",
+    "cuda_probe_after_boot": "torch.cuda.is_available=True; one RTX 3050 device visible using the campaign Python environment and UUID.",
+    "requeue_events": 62,
+    "reason": "confirmed transient CUDA initialization failure after host restart",
+    "current_retry": "S14-seed42-fresh-A03-M1 is running as attempt 3; PID 26840 was alive at 19:21:10 with GPU utilization 76% and 1296 MiB reported for the campaign process."
+  },
+  "non_interference": "The reboot and kernel fault were observed, not initiated. The remote campaign workers were not signaled or restarted; no unrelated process was touched."
+}

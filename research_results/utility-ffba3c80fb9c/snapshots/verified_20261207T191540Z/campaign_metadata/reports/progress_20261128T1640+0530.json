@@ -1,0 +1,40 @@
+{
+  "active_attempts": [
+    {
+      "attempt_id": "d13cd1f3-0c5f-4bc7-ac77-e35b06ce25b1",
+      "gpu_uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080",
+      "host": "Kakarot",
+      "persistent_session": "fedqclutil-d13cd1f3",
+      "process_id": 617275,
+      "reserved_vram_mib": 3058,
+      "semantic_id": "S14-seed42-local"
+    }
+  ],
+  "job_states": {
+    "BLOCKED_DEPENDENCY": 20,
+    "READY": 87,
+    "RETRY_READY": 395,
+    "RUNNING": 1,
+    "VERIFIED_COMPLETE": 25
+  },
+  "ledger_sha256": "a4bb59eafbcee85e0735e7fceb7d1f968d89a0094e5da81af64b5036d1b2bf0a",
+  "preexisting_live_jobs_or_checkouts_modified": 0,
+  "recorded_at_local": "2026-11-28T16:42:55+0530",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "sync": {
+    "B550_bundle": "SHA-256 verified against local bundle; complete history",
+    "B550_dataset_archive": "partial transfer in progress",
+    "B550_dataset_manifest": "SHA-256 verified",
+    "B550_raw_source": "SHA-256 verified",
+    "B550_to_Mtech_V100": "persistent relay active; Mtech bundle partially copied; V100 pending",
+    "B550_worktree": "verified clean at ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3; original HEAD unchanged at 65ced6195777d824c77f3c26152b066ef5f47f18",
+    "L40_H100": "direct-through-B550 source and dataset transfers active; not yet checksum-verified"
+  },
+  "transfer_log_tails": {
+    "h100_bundle": "HOST_CONNECTED h100 192.168.3.215; staging 5160114550 bytes\nTRANSFER 134217728/5160114550\nTRANSFER 268435456/5160114550\nTRANSFER 402653184/5160114550\nTRANSFER 536870912/5160114550\nTRANSFER 671088640/5160114550\nTRANSFER 805306368/5160114550\nTRANSFER 939524096/5160114550\nTRANSFER 1073741824/5160114550\nTRANSFER 1207959552/5160114550\nTRANSFER 1342177280/5160114550\nTRANSFER 1476395008/5160114550\nTRANSFER 1610612736/5160114550\nTRANSFER 1744830464/5160114550\n",
+    "h100_data": "TRANSFER_START h100 datasets.tar.gz bytes=2773981647\nTRANSFER h100 datasets.tar.gz 134217728/2773981647\nTRANSFER h100 datasets.tar.gz 268435456/2773981647\nTRANSFER h100 datasets.tar.gz 402653184/2773981647\nTRANSFER h100 datasets.tar.gz 536870912/2773981647\nTRANSFER h100 datasets.tar.gz 671088640/2773981647\nTRANSFER h100 datasets.tar.gz 805306368/2773981647\nTRANSFER h100 datasets.tar.gz 939524096/2773981647\n",
+    "l40_bundle": "HOST_CONNECTED iiitd 192.168.3.160; staging 5160114550 bytes\nTRANSFER 134217728/5160114550\nTRANSFER 268435456/5160114550\nTRANSFER 402653184/5160114550\nTRANSFER 536870912/5160114550\nTRANSFER 671088640/5160114550\nTRANSFER 805306368/5160114550\nTRANSFER 939524096/5160114550\nTRANSFER 1073741824/5160114550\nTRANSFER 1207959552/5160114550\nTRANSFER 1342177280/5160114550\nTRANSFER 1476395008/5160114550\nTRANSFER 1610612736/5160114550\nTRANSFER 1744830464/5160114550\nTRANSFER 1879048192/5160114550\n",
+    "l40_data": "TRANSFER_START iiitd datasets.tar.gz bytes=2773981647\nTRANSFER iiitd datasets.tar.gz 134217728/2773981647\nTRANSFER iiitd datasets.tar.gz 268435456/2773981647\nTRANSFER iiitd datasets.tar.gz 402653184/2773981647\nTRANSFER iiitd datasets.tar.gz 536870912/2773981647\nTRANSFER iiitd datasets.tar.gz 671088640/2773981647\nTRANSFER iiitd datasets.tar.gz 805306368/2773981647\nTRANSFER iiitd datasets.tar.gz 939524096/2773981647\nTRANSFER iiitd datasets.tar.gz 1073741824/2773981647\n",
+    "mtech_v100_bundle_relay": ""
+  }
+}

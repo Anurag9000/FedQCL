@@ -1,0 +1,24 @@
+{
+  "change": "For Mtech/V100 memory classes with at least 50 completed profiled runs, target the larger of the measured profile peak and active attempt peak plus 512 MiB. Recompute active reservations from this target, then admit sequentially against fresh physical VRAM.",
+  "hosts": {
+    "MtechDEServer1": {
+      "post_launch_floor_mib": 0,
+      "profile_peak_mib": 2470,
+      "profile_runs": 118,
+      "target_mib": 2982
+    },
+    "V100-server": {
+      "post_launch_floor_mib": 0,
+      "profile_peak_mib": 2486,
+      "profile_runs": 54,
+      "target_mib": 2998
+    }
+  },
+  "other_policy_unchanged": {
+    "H100_pair_combined_floor_mib": 47684,
+    "L40_post_launch_free_floor_mib": 9537
+  },
+  "recorded_at": "2026-12-06T00:09:33+0530",
+  "safety_evidence": "512 MiB above a maximum measured peak; sequential allocation confirmation remains enabled. Historical same-class OOMs were recorded on Mtech/V100 during prior oversubscribed launch conditions; this admission pass will use a fresh memory sample after each start.",
+  "scope": "Admission policy only. No scientific settings or live remote workers changed."
+}

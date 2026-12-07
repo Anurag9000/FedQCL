@@ -60,3 +60,10 @@ Two more jobs reached `VERIFIED_COMPLETE` after the prior snapshot, bringing the
 ## Latest ledger snapshot
 
 The live database was inspected at 2026-12-01T14:58:04.320725+00:00. It contains 528 logical jobs and 327 verified completions. The detailed state counts and timestamp of the last fleet event are in [`campaign_snapshot_20261201_1450UTC.json`](campaign_snapshot_20261201_1450UTC.json). The snapshot records all currently verified outputs in the manifest. It does not claim that the remaining jobs have finished.
+
+
+## Latest verified artifacts snapshot (2026-12-07 19:15:40 UTC)
+
+The dated directory [`snapshots/verified_20261207T191540Z`](snapshots/verified_20261207T191540Z) captures the 528-job utility campaign at one point in time: **509 jobs were VERIFIED_COMPLETE**, 11 RUNNING, 7 BLOCKED_DEPENDENCY and 1 NEEDS_AUDIT. It contains all 509 receipt-backed output directories, terminal attempt evidence and metadata for active attempts. This is not a final campaign analysis or a claim that all 528 jobs completed.
+
+The snapshot has 15,739 included non-payload files (19,075,613,523 source bytes, 6,344,189,206 stored bytes), 2,170 individually listed exclusions (222,224,595,044 bytes), and hash-checked coverage for 9,465 identical files in 490 secondary mirrors; 789 distinct/additional non-payload mirror files are preserved as historical records. Model/checkpoint and dataset/array payloads are excluded. See the dated snapshot README and manifest for per-file provenance and checksums.

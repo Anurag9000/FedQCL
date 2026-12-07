@@ -1,0 +1,78 @@
+{
+  "artifact_checksums": {
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/analysis/ground_truth_comparison.json": "0619d0aef8821c022bd7aa0e3bde8598d84b7cb6f27d02754647b6252e485108",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/communication_clients.jsonl": "bea25bd49599c279f53e34b2d7ca3c8a136dc72abbf617fca8fe9e03f7f53b1b",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/communication_events.jsonl": "74da5861fbf4c24d19d3cd0b4245c4140a8e00c9e396b5c6bce261bd9eba9ccf",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/communication_rounds.jsonl": "923d73f9fde21ee7b9d29b8b8b8260ab3027e0c341dc6f6f235341efc7715b67",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/communication_summary.json": "fe16341f96694d5d997d270c9c2de5e805c54846e6574892620ea1caea88a7ee",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/config.json": "6f839302ebc83627cb6517e1c548e612db4c30370edcb3aa100b14e48b305e47",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/counterfactuals.jsonl": "45e94f08404858bf769f15ecc838c61a8afa1917018628fff48cd6bcab22eab5",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/decisions.jsonl": "2b4cc255018cae082083311eb8a8878e505a5da62d0feba227b5412cdba8e6ec",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/final_summary.json": "947adbc0551afce8c3b8330e60d32d9c4445463c5a676ec20282481f599c4e51",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/allocation_index.npz": "6a92838873bae5136a6ec197a270e32b9bc5992db67805fa29f28f11169c61db",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/dataset_manifest.json": "4f31c5e8c2ea169c1f34b714d6cd141f9383d24593b56bb166f187b53935e2de",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/distributions.npz": "75033a5c9f4f0faab18c273f7ec9d4840f9f15f8168650d9d24a00f2b92a0599",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/specification.json": "70acfd0a48afab29fc1180723428c94d9d394b9d8e5e93f527b3333fc51269b3",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/validation_receipt.json": "3c39307a8f55005f8e80f8d585f93ad10dbe738f5ef3cb04cceeaafc2af4bc11",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/heldout_test_metrics.json": "d47018c76df3da836a3e002eb01ddb27797a13e5080da342cb50038d70103d64",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/model_wire_schema.json": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/participation_schedule.json": "5be49aaabe30cab843046876baae818d40b7ba4fb9ee28e122caf5ae3d33ff78",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/provenance.json": "ce0766969f49d09ec4e5fc94fc86f1c9397af15e7e1e2e11f5f3e44e192517c6",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/report_arrivals.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/rounds.jsonl": "bd586cf65641b88d8eac36a9ba6a852b8e132b2a9370a2a324ca5b4e5bd33dcf",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/server.pt": "ac598a9017e211b691e3cf62e09ae1b3a3f65167d3212cea0397520ad8668b46",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/server_metrics.jsonl": "55e49e8e4a4bb088cee723c3b48c5441617c925c86511852e50f12bbacb6eb2c",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/status.json": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+  },
+  "attempt_id": "46a0a52f-10ef-4327-ae2a-34c2c9947237",
+  "completed_at": 1796586409.47897,
+  "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+  "host": "mtech",
+  "logical_job_id": "da8e87e418534fdc",
+  "runner_entry": {
+    "artifact_sha256": {
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/analysis/ground_truth_comparison.json": "0619d0aef8821c022bd7aa0e3bde8598d84b7cb6f27d02754647b6252e485108",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/communication_clients.jsonl": "bea25bd49599c279f53e34b2d7ca3c8a136dc72abbf617fca8fe9e03f7f53b1b",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/communication_events.jsonl": "74da5861fbf4c24d19d3cd0b4245c4140a8e00c9e396b5c6bce261bd9eba9ccf",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/communication_rounds.jsonl": "923d73f9fde21ee7b9d29b8b8b8260ab3027e0c341dc6f6f235341efc7715b67",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/communication_summary.json": "fe16341f96694d5d997d270c9c2de5e805c54846e6574892620ea1caea88a7ee",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/config.json": "6f839302ebc83627cb6517e1c548e612db4c30370edcb3aa100b14e48b305e47",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/counterfactuals.jsonl": "45e94f08404858bf769f15ecc838c61a8afa1917018628fff48cd6bcab22eab5",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/decisions.jsonl": "2b4cc255018cae082083311eb8a8878e505a5da62d0feba227b5412cdba8e6ec",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/final_summary.json": "947adbc0551afce8c3b8330e60d32d9c4445463c5a676ec20282481f599c4e51",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/allocation_index.npz": "6a92838873bae5136a6ec197a270e32b9bc5992db67805fa29f28f11169c61db",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/dataset_manifest.json": "4f31c5e8c2ea169c1f34b714d6cd141f9383d24593b56bb166f187b53935e2de",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/distributions.npz": "75033a5c9f4f0faab18c273f7ec9d4840f9f15f8168650d9d24a00f2b92a0599",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/specification.json": "70acfd0a48afab29fc1180723428c94d9d394b9d8e5e93f527b3333fc51269b3",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/ground_truth/validation_receipt.json": "3c39307a8f55005f8e80f8d585f93ad10dbe738f5ef3cb04cceeaafc2af4bc11",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/heldout_test_metrics.json": "d47018c76df3da836a3e002eb01ddb27797a13e5080da342cb50038d70103d64",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/model_wire_schema.json": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/participation_schedule.json": "5be49aaabe30cab843046876baae818d40b7ba4fb9ee28e122caf5ae3d33ff78",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/provenance.json": "ce0766969f49d09ec4e5fc94fc86f1c9397af15e7e1e2e11f5f3e44e192517c6",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/report_arrivals.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/rounds.jsonl": "bd586cf65641b88d8eac36a9ba6a852b8e132b2a9370a2a324ca5b4e5bd33dcf",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/server.pt": "ac598a9017e211b691e3cf62e09ae1b3a3f65167d3212cea0397520ad8668b46",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/server_metrics.jsonl": "55e49e8e4a4bb088cee723c3b48c5441617c925c86511852e50f12bbacb6eb2c",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S14N10-seed42-server-k4/status.json": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+    },
+    "dependency_artifacts": {
+      "34f49ac79a0025a8": {
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/ground_truth/allocation_index.npz": "6a92838873bae5136a6ec197a270e32b9bc5992db67805fa29f28f11169c61db",
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/ground_truth/distributions.npz": "75033a5c9f4f0faab18c273f7ec9d4840f9f15f8168650d9d24a00f2b92a0599",
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/ground_truth/specification.json": "70acfd0a48afab29fc1180723428c94d9d394b9d8e5e93f527b3333fc51269b3",
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/validation_receipt.json": "d3aa1c50b579ec716f1c1565642337478bb30499f57eea05a89460699ed106fa"
+      }
+    },
+    "exit_code": 0,
+    "status": "completed"
+  },
+  "runtime_validation": {
+    "python": "3.12.15",
+    "semantic_id": "S14N10-seed42-server-k4",
+    "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+    "valid": true
+  },
+  "semantic_id": "S14N10-seed42-server-k4",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "validation": "run_campaign.valid passed on execution host mtech with Python 3.12.15 at frozen source commit ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3; all 23 transferred artifact SHA256 values matched the runner receipt"
+}

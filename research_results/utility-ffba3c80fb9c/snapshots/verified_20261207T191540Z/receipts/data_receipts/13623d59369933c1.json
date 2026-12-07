@@ -1,0 +1,39 @@
+{
+  "artifact_checksums": {
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed43-ab0bf722e3ab-184096137e32/ground_truth/allocation_index.npz": "ccb2987bf5d82617575351f94544bee4675620dee6f1c801b5707cc6e81b207c",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed43-ab0bf722e3ab-184096137e32/ground_truth/distributions.npz": "2aee7214cbd43f9d56d8d6af583747f084bc403f962a7b5437163496be969d29",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed43-ab0bf722e3ab-184096137e32/ground_truth/specification.json": "955c1188c16f13f75cd781f0d6e2ddb93437047be5bdc41c883db75477132b02",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed43-ab0bf722e3ab-184096137e32/validation_receipt.json": "26348348c5c65dcd2764577db505e603edcce3d8bf12cdc0eaf5ce146acc390e"
+  },
+  "attempt_provenance": "No coordinator attempt record exists for these imported data jobs; no attempt identifier or execution host is inferred.",
+  "execution_attempt_id": null,
+  "execution_host": null,
+  "job_kind": "validate",
+  "logical_job_id": "13623d59369933c1",
+  "runner_entry": {
+    "artifact_sha256": {
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed43-ab0bf722e3ab-184096137e32/ground_truth/allocation_index.npz": "ccb2987bf5d82617575351f94544bee4675620dee6f1c801b5707cc6e81b207c",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed43-ab0bf722e3ab-184096137e32/ground_truth/distributions.npz": "2aee7214cbd43f9d56d8d6af583747f084bc403f962a7b5437163496be969d29",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed43-ab0bf722e3ab-184096137e32/ground_truth/specification.json": "955c1188c16f13f75cd781f0d6e2ddb93437047be5bdc41c883db75477132b02",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed43-ab0bf722e3ab-184096137e32/validation_receipt.json": "26348348c5c65dcd2764577db505e603edcce3d8bf12cdc0eaf5ce146acc390e"
+    },
+    "dependency_artifacts": {
+      "419274d79866d29e": {
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed43-ab0bf722e3ab-184096137e32/manifest.json": "3e2d0daaaee0fcb29478876a63c5eab7705104c92fd4ea2e9f1e138d257ba1b4"
+      }
+    },
+    "exit_code": 0,
+    "status": "completed"
+  },
+  "runner_status_sha256": "5248ddf870b43cec949d2c183313c7dd5edd3f5cb321c16f779a74f4e5c6968e",
+  "runtime_validation": {
+    "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+    "valid": true,
+    "validator": "run_campaign.valid"
+  },
+  "semantic_id": "S04-seed43-validate",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "validation": "run_campaign.valid passed on Kakarot; runner status is completed with exit_code 0; every artifact checksum matched runner status and SQLite ledger",
+  "verification_host": "Kakarot",
+  "verified_at": 1796601061.0914307
+}

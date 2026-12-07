@@ -1,0 +1,33 @@
+{
+  "artifact_checksums": {
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/archive_audit/archive_interactions.csv": "c58c7c5bbb4cf310b6edd08e30f3aeb02f9bc3adba51f419a3016bdd890c8371",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/archive_audit/archive_rounds.csv": "7aabd544e4a14d59c4b5afee5a2273032c3b4f2a780b16e8c89f054a2c1779d1",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/archive_audit/archive_shapley.csv": "4e9d401b7ef48dd39e6d205dd4075db7523089d19d45ea9b619427aa7757f732",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/archive_audit/archive_summary.json": "e5952ec4a74785be2ef18f981fd82a9b4bca5a17f6c749e56ddcfa60bcfa7670"
+  },
+  "attempt_id": "06576268-a894-4e9c-81e7-f4c09ad7bb38",
+  "completed_at": 1796046771.6145415,
+  "gpu_uuid": null,
+  "host": "h100",
+  "logical_job_id": "b5e6e02eb34326cb",
+  "runner_entry": {
+    "artifact_sha256": {
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/archive_audit/archive_interactions.csv": "c58c7c5bbb4cf310b6edd08e30f3aeb02f9bc3adba51f419a3016bdd890c8371",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/archive_audit/archive_rounds.csv": "7aabd544e4a14d59c4b5afee5a2273032c3b4f2a780b16e8c89f054a2c1779d1",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/archive_audit/archive_shapley.csv": "4e9d401b7ef48dd39e6d205dd4075db7523089d19d45ea9b619427aa7757f732",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/archive_audit/archive_summary.json": "e5952ec4a74785be2ef18f981fd82a9b4bca5a17f6c749e56ddcfa60bcfa7670"
+    },
+    "dependency_artifacts": {},
+    "exit_code": 0,
+    "status": "completed"
+  },
+  "runtime_validation": {
+    "python": "3.12.3",
+    "semantic_id": "utility-archive-audit",
+    "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+    "valid": true
+  },
+  "semantic_id": "utility-archive-audit",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "validation": "run_campaign.valid passed on execution host h100 with Python 3.12.3 at frozen source commit ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3; all 4 transferred artifact SHA256 values matched the runner receipt"
+}

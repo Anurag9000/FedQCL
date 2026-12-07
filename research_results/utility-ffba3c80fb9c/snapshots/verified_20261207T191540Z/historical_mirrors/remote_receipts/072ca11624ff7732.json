@@ -1,0 +1,78 @@
+{
+  "artifact_checksums": {
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/analysis/ground_truth_comparison.json": "e7b8d5de258efd6a50d6993a64c7f10e9438df136e3cb3835324f000b1ab5901",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/communication_clients.jsonl": "ba2ad2d71f1e8d9f17684ee2b3b456c932fbd3161ebec49ac43bbfeadc1ab0a7",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/communication_events.jsonl": "dd6ece805251065e2b993cb4db24e4e5b2f0afbb42e778ed083f174170be65b8",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/communication_rounds.jsonl": "d0b64f2b5259e1c5f5921e607c71af919dfe64b3e83ec5e26a088c57371e8b15",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/communication_summary.json": "fabb1cf6e6501935d959dc9c2da1e41d5c2dcc2f602d39a30a97a824ef906d87",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/config.json": "8ba0d3d6fdcae3c90e54a290c3bf807521ffd060289dd7028ebcdc2766555e53",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/counterfactuals.jsonl": "8a290f0271f996fcee322a2f246bcb4e43a78599c95d0efc99eb275567d6ff33",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/decisions.jsonl": "bc756902e692b949255e3134a92f895ee23fc10584a0095cec6b2433d892be18",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/final_summary.json": "a3df2597ccde300fd4f1b1fc756bfc63bc56f86c3932d7ef8d9ec27f96317817",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/allocation_index.npz": "3c3314ec699b4b374b2ea9fc7f2f1a7429e75a72f6e5d56608931ce4bc0099ef",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/dataset_manifest.json": "58471a72a5235fbdced3cf19d099ef094d06815f3f207455fd8911763fd6ba70",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/distributions.npz": "2aee7214cbd43f9d56d8d6af583747f084bc403f962a7b5437163496be969d29",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/specification.json": "f529ef9da624403951d8f40550bdfd3162a0468d08621fc4893b63916d1952e3",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/validation_receipt.json": "81f8a449765604401a2adbaa2cc70c54e831f16d8735be84a80b2028bb5327c3",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/heldout_test_metrics.json": "8df90eb7d409001d8dba3e7fc5f51d3eca847bddfea2b51560080561d326fec2",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/model_wire_schema.json": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/participation_schedule.json": "559859cc517f4a34527604d7600a0f01fa055ac70af25acff9e03abfc1109388",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/provenance.json": "07f1e412ea8312652d2ccd8ccefdb95df9f20a9836065f840a0e0d3662129299",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/report_arrivals.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/rounds.jsonl": "87c1e2397a5d8da18e07d47080d81abe79860de1718593103454d95cfaff4fc7",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/server.pt": "05648396640cdadb0d00d4dcc3543898a20db14e671a59052b05f7b8f6b93a58",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/server_metrics.jsonl": "b701e44562e9212ccfcfeaf03088fd344bb5b6e9f2e53fb8bbcc59dfd8b3663c",
+    "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/status.json": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+  },
+  "attempt_id": "ac9fb8f8-be6d-45f8-af37-382517598ee2",
+  "completed_at": 1795916571.0489666,
+  "gpu_uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9",
+  "host": "mtech",
+  "logical_job_id": "072ca11624ff7732",
+  "runner_entry": {
+    "artifact_sha256": {
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/analysis/ground_truth_comparison.json": "e7b8d5de258efd6a50d6993a64c7f10e9438df136e3cb3835324f000b1ab5901",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/communication_clients.jsonl": "ba2ad2d71f1e8d9f17684ee2b3b456c932fbd3161ebec49ac43bbfeadc1ab0a7",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/communication_events.jsonl": "dd6ece805251065e2b993cb4db24e4e5b2f0afbb42e778ed083f174170be65b8",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/communication_rounds.jsonl": "d0b64f2b5259e1c5f5921e607c71af919dfe64b3e83ec5e26a088c57371e8b15",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/communication_summary.json": "fabb1cf6e6501935d959dc9c2da1e41d5c2dcc2f602d39a30a97a824ef906d87",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/config.json": "8ba0d3d6fdcae3c90e54a290c3bf807521ffd060289dd7028ebcdc2766555e53",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/counterfactuals.jsonl": "8a290f0271f996fcee322a2f246bcb4e43a78599c95d0efc99eb275567d6ff33",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/decisions.jsonl": "bc756902e692b949255e3134a92f895ee23fc10584a0095cec6b2433d892be18",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/final_summary.json": "a3df2597ccde300fd4f1b1fc756bfc63bc56f86c3932d7ef8d9ec27f96317817",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/allocation_index.npz": "3c3314ec699b4b374b2ea9fc7f2f1a7429e75a72f6e5d56608931ce4bc0099ef",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/dataset_manifest.json": "58471a72a5235fbdced3cf19d099ef094d06815f3f207455fd8911763fd6ba70",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/distributions.npz": "2aee7214cbd43f9d56d8d6af583747f084bc403f962a7b5437163496be969d29",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/specification.json": "f529ef9da624403951d8f40550bdfd3162a0468d08621fc4893b63916d1952e3",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/ground_truth/validation_receipt.json": "81f8a449765604401a2adbaa2cc70c54e831f16d8735be84a80b2028bb5327c3",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/heldout_test_metrics.json": "8df90eb7d409001d8dba3e7fc5f51d3eca847bddfea2b51560080561d326fec2",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/model_wire_schema.json": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/participation_schedule.json": "559859cc517f4a34527604d7600a0f01fa055ac70af25acff9e03abfc1109388",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/provenance.json": "07f1e412ea8312652d2ccd8ccefdb95df9f20a9836065f840a0e0d3662129299",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/report_arrivals.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/rounds.jsonl": "87c1e2397a5d8da18e07d47080d81abe79860de1718593103454d95cfaff4fc7",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/server.pt": "05648396640cdadb0d00d4dcc3543898a20db14e671a59052b05f7b8f6b93a58",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/server_metrics.jsonl": "b701e44562e9212ccfcfeaf03088fd344bb5b6e9f2e53fb8bbcc59dfd8b3663c",
+      "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c/S04-seed42-tune-fair/status.json": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+    },
+    "dependency_artifacts": {
+      "a3d2a7975ae1af49": {
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed42-ab0bf722e3ab-184096137e32/ground_truth/allocation_index.npz": "3c3314ec699b4b374b2ea9fc7f2f1a7429e75a72f6e5d56608931ce4bc0099ef",
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed42-ab0bf722e3ab-184096137e32/ground_truth/distributions.npz": "2aee7214cbd43f9d56d8d6af583747f084bc403f962a7b5437163496be969d29",
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed42-ab0bf722e3ab-184096137e32/ground_truth/specification.json": "f529ef9da624403951d8f40550bdfd3162a0468d08621fc4893b63916d1952e3",
+        "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_data/S04-seed42-ab0bf722e3ab-184096137e32/validation_receipt.json": "c2c0df8ddea88b65a8623e5901b748d4390ac67cc1b75468afb4f4be1a3ff4a9"
+      }
+    },
+    "exit_code": 0,
+    "status": "completed"
+  },
+  "runtime_validation": {
+    "python": "3.12.15",
+    "semantic_id": "S04-seed42-tune-fair",
+    "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+    "valid": true
+  },
+  "semantic_id": "S04-seed42-tune-fair",
+  "source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "validation": "run_campaign.valid passed on execution host mtech with Python 3.12.15 at frozen source commit ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3; all 23 transferred artifact SHA256 values matched the runner receipt"
+}

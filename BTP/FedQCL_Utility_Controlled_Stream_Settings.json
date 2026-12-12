@@ -1,0 +1,330 @@
+[
+  {
+    "alpha": 10,
+    "analysis_thresholds": {
+      "distribution_tv": 0.2,
+      "signal_distance": 0.1
+    },
+    "clients": 5,
+    "counterfactual_rounds": [
+      1,
+      3,
+      11,
+      13,
+      21,
+      23,
+      31,
+      33,
+      41,
+      43
+    ],
+    "domain": "brightness",
+    "domain_bins": 5,
+    "domain_specialization": 0.9,
+    "label_specialization": 0.9,
+    "mode": "named",
+    "regimes": [
+      "similar",
+      "clustered",
+      "separated",
+      "reassigned",
+      "conditional"
+    ],
+    "schema": 1,
+    "setting": "similar",
+    "setting_id": "S01",
+    "setting_name": "Near-IID stable",
+    "tasks": 5,
+    "temporal_persistence": 0.75,
+    "tolerances": {
+      "between_cluster_tv": 0.65,
+      "conditional_joint_tv": 0.55,
+      "joint_tv": 0.25,
+      "label_tv": 0.12,
+      "near_pair_tv": 0.15,
+      "separated_tv": 0.65,
+      "within_cluster_tv": 0.18
+    },
+    "windows": 10
+  },
+  {
+    "alpha": 10,
+    "analysis_thresholds": {
+      "distribution_tv": 0.2,
+      "signal_distance": 0.1
+    },
+    "clients": 5,
+    "counterfactual_rounds": [
+      1,
+      3,
+      11,
+      13,
+      21,
+      23,
+      31,
+      33,
+      41,
+      43
+    ],
+    "domain": "brightness",
+    "domain_bins": 5,
+    "domain_specialization": 0.9,
+    "label_specialization": 0.9,
+    "mode": "named",
+    "regimes": [
+      "similar",
+      "clustered",
+      "separated",
+      "reassigned",
+      "conditional"
+    ],
+    "schema": 1,
+    "setting": "clustered",
+    "setting_id": "S04",
+    "setting_name": "Two fixed groups",
+    "tasks": 5,
+    "temporal_persistence": 0.75,
+    "tolerances": {
+      "between_cluster_tv": 0.65,
+      "conditional_joint_tv": 0.55,
+      "joint_tv": 0.25,
+      "label_tv": 0.12,
+      "near_pair_tv": 0.15,
+      "separated_tv": 0.65,
+      "within_cluster_tv": 0.18
+    },
+    "windows": 10
+  },
+  {
+    "alpha": 10,
+    "analysis_thresholds": {
+      "distribution_tv": 0.2,
+      "signal_distance": 0.1
+    },
+    "clients": 5,
+    "counterfactual_rounds": [
+      1,
+      3,
+      11,
+      13,
+      21,
+      23,
+      31,
+      33,
+      41,
+      43
+    ],
+    "domain": "brightness",
+    "domain_bins": 5,
+    "domain_specialization": 0.9,
+    "label_specialization": 0.9,
+    "mode": "named",
+    "regimes": [
+      "similar",
+      "clustered",
+      "separated",
+      "reassigned",
+      "conditional"
+    ],
+    "schema": 1,
+    "setting": "asynchronous",
+    "setting_id": "S08",
+    "setting_name": "Asynchronous client-specific drift",
+    "tasks": 5,
+    "temporal_persistence": 0.75,
+    "tolerances": {
+      "between_cluster_tv": 0.65,
+      "conditional_joint_tv": 0.55,
+      "joint_tv": 0.25,
+      "label_tv": 0.12,
+      "near_pair_tv": 0.15,
+      "separated_tv": 0.65,
+      "within_cluster_tv": 0.18
+    },
+    "windows": 10
+  },
+  {
+    "alpha": 10,
+    "analysis_thresholds": {
+      "distribution_tv": 0.2,
+      "signal_distance": 0.1
+    },
+    "clients": 5,
+    "counterfactual_rounds": [
+      1,
+      3,
+      11,
+      13,
+      21,
+      23,
+      31,
+      33,
+      41,
+      43
+    ],
+    "domain": "brightness",
+    "domain_bins": 5,
+    "domain_specialization": 0.9,
+    "label_specialization": 0.9,
+    "mode": "named",
+    "regimes": [
+      "similar",
+      "clustered",
+      "separated",
+      "reassigned",
+      "conditional"
+    ],
+    "schema": 1,
+    "setting": "history_different_current_similar",
+    "setting_id": "S13",
+    "setting_name": "Divergent history, matched current labels",
+    "tasks": 5,
+    "temporal_persistence": 0.75,
+    "tolerances": {
+      "between_cluster_tv": 0.65,
+      "conditional_joint_tv": 0.55,
+      "joint_tv": 0.25,
+      "label_tv": 0.12,
+      "near_pair_tv": 0.15,
+      "separated_tv": 0.65,
+      "within_cluster_tv": 0.18
+    },
+    "windows": 10
+  },
+  {
+    "alpha": 10,
+    "analysis_thresholds": {
+      "distribution_tv": 0.2,
+      "signal_distance": 0.1
+    },
+    "clients": 5,
+    "counterfactual_rounds": [
+      1,
+      3,
+      11,
+      13,
+      21,
+      23,
+      31,
+      33,
+      41,
+      43
+    ],
+    "domain": "brightness",
+    "domain_bins": 5,
+    "domain_specialization": 0.9,
+    "label_specialization": 0.9,
+    "mode": "balanced_dynamic",
+    "regimes": [
+      "similar",
+      "clustered",
+      "separated",
+      "reassigned",
+      "conditional"
+    ],
+    "schema": 1,
+    "setting": "balanced_dynamic",
+    "setting_id": "S14",
+    "setting_name": "Combined cyclic stress test",
+    "tasks": 5,
+    "temporal_persistence": 0.75,
+    "tolerances": {
+      "between_cluster_tv": 0.65,
+      "conditional_joint_tv": 0.55,
+      "joint_tv": 0.25,
+      "label_tv": 0.12,
+      "near_pair_tv": 0.15,
+      "separated_tv": 0.65,
+      "within_cluster_tv": 0.18
+    },
+    "windows": 10
+  },
+  {
+    "alpha": 10,
+    "analysis_thresholds": {
+      "distribution_tv": 0.2,
+      "signal_distance": 0.1
+    },
+    "clients": 5,
+    "counterfactual_rounds": [
+      1,
+      3,
+      11,
+      13,
+      21,
+      23,
+      31,
+      33,
+      41,
+      43
+    ],
+    "domain": "brightness",
+    "domain_bins": 5,
+    "domain_specialization": 0.9,
+    "label_specialization": 0.9,
+    "mode": "named",
+    "regimes": [
+      "similar",
+      "clustered",
+      "separated",
+      "reassigned",
+      "conditional"
+    ],
+    "schema": 1,
+    "setting": "history_similar_current_different",
+    "setting_id": "S18",
+    "setting_name": "Matched history, divergent current labels",
+    "tasks": 5,
+    "temporal_persistence": 0.75,
+    "tolerances": {
+      "between_cluster_tv": 0.65,
+      "conditional_joint_tv": 0.55,
+      "joint_tv": 0.25,
+      "label_tv": 0.12,
+      "near_pair_tv": 0.15,
+      "separated_tv": 0.65,
+      "within_cluster_tv": 0.18
+    },
+    "windows": 10
+  },
+  {
+    "alpha": 10,
+    "analysis_thresholds": {
+      "distribution_tv": 0.2,
+      "signal_distance": 0.1
+    },
+    "clients": 10,
+    "counterfactual_rounds": [
+      13,
+      33
+    ],
+    "domain": "brightness",
+    "domain_bins": 5,
+    "domain_specialization": 0.9,
+    "label_specialization": 0.9,
+    "mode": "split_dynamic",
+    "regimes": [
+      "similar",
+      "clustered",
+      "separated",
+      "reassigned",
+      "conditional"
+    ],
+    "schema": 1,
+    "setting": "split_dynamic",
+    "setting_id": "S14N10",
+    "setting_name": "S14 paired split, ten clients",
+    "tasks": 5,
+    "temporal_persistence": 0.75,
+    "tolerances": {
+      "between_cluster_tv": 0.55,
+      "conditional_joint_tv": 0.45,
+      "joint_tv": 0.4,
+      "label_tv": 0.2,
+      "near_pair_tv": 0.25,
+      "separated_tv": 0.55,
+      "within_cluster_tv": 0.3
+    },
+    "windows": 10
+  }
+]

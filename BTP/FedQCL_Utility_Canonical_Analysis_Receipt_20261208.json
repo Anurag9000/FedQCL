@@ -1,0 +1,31 @@
+{
+  "archive_reconciliation": {
+    "archive_interaction_rows": 10100,
+    "archive_round_rows": 1054,
+    "archive_shapley_rows": 5050,
+    "cell_by_cell_match_to_local_final_csvs": true
+  },
+  "corrected_existing_training_rows": 22,
+  "created_at": "2026-12-08T13:45:23+05:30",
+  "current_verified_state_counts": {
+    "BLOCKED_DEPENDENCY": 7,
+    "NEEDS_AUDIT": 1,
+    "RUNNING": 6,
+    "VERIFIED_COMPLETE": 514
+  },
+  "files": {
+    "analysis": "FedQCL_Utility_Canonical_Results_Update_20261208.md",
+    "coverage": "FedQCL_Utility_Current_Completed_Job_Coverage_20261208.csv",
+    "paired": "FedQCL_Utility_Current_Paired_Comparisons_20261208.csv",
+    "paired_summary": "FedQCL_Utility_Current_Paired_Comparison_Summary_20261208.csv",
+    "register": "FedQCL_Utility_Current_Verified_Job_Register_20261208.jsonl.gz",
+    "strata": "FedQCL_Utility_Current_Stratum_Summary_20261208.csv",
+    "trajectory_overlay": "FedQCL_Utility_Current_Round_Trajectory_Overlay_20261208.jsonl.gz"
+  },
+  "jobs": 514,
+  "new_training_rows": 5,
+  "training_jobs": 491,
+  "trajectory_overlay_jobs": 27,
+  "trajectory_overlay_rows": 1350,
+  "unmatched_existing_pairs": []
+}

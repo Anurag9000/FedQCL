@@ -1,0 +1,14 @@
+[Unit]
+Description=FedQCL campaign exit-event coordinator
+After=default.target
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=/home/anurag-basistha/Projects/Untapped/FedQCL_Task
+ExecStart=/usr/bin/python3 /home/anurag-basistha/.local/state/fedqcl-sync-campaign-65ced6195777/event_coordinator.py
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=default.target

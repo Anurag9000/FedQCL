@@ -1,0 +1,28 @@
+{
+  "artifact_sha256": {
+    "client_metrics.jsonl": "19c66819d3052fe39674c241a558bfdf5faa120fb2f987cfc518fe7b9d0d5c10",
+    "communication_events.jsonl": "0b364e451638aa61e7e4dd4d3c70dc8953fe53d1130f9882325e4ae310290123",
+    "config.json": "10e98250f556a61e6f3340251724dffc5aa7eff4542464ce383e6a152bcbde9b",
+    "final_summary.json": "04dd4373d5fe007fa9c6686eb449f52cac868c79d7ec001727832ea8ffe9debf",
+    "provenance.json": "324d1a04cf084599daff0ef067176407ac0180dd6517b42585793663c29f9776",
+    "rounds.jsonl": "fe3f685598f10fcbbf1672e85dcbcfdd8c965a1ff61c74e84f286761174f86ca",
+    "schedule.json": "09df46ac1814aa4d374e938082792d79ad4528106b16f55fd839078693caa0c7",
+    "server.pt": "08a56fdc88eb9bd1dcda2577c3ff2a0290fb4f313f4e573f0ee930e02b625403",
+    "server_metrics.jsonl": "dc211329a5930ef2ddcbb41e476780fd5cfef09389a376f3fccc32b1df1b8dd9",
+    "status.json": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+  },
+  "dataset_manifest_id": null,
+  "evaluation_split": "test",
+  "expected_schedule_sha256": "3e04ee14454e3b9e51be24e6cb97bfee46bad1e10ab50306c91ce114e9b5c9b2",
+  "experiment_id": "E07-06",
+  "job_id": "E07-06-s95307-80d3e2c66304",
+  "passed": true,
+  "rounds": 50,
+  "schedule_file_sha256": "09df46ac1814aa4d374e938082792d79ad4528106b16f55fd839078693caa0c7",
+  "schedule_sha256": "3e04ee14454e3b9e51be24e6cb97bfee46bad1e10ab50306c91ce114e9b5c9b2",
+  "schema": 1,
+  "seed": 95307,
+  "source_commit": "856e82d24ee838485af4e2819113b30468d6ccb2",
+  "validator": "scripts/run_campaign.py::valid",
+  "verified_at": "2026-11-29T06:00:31.062188+00:00"
+}

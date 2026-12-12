@@ -1,0 +1,1214 @@
+{
+  "active_count": 2,
+  "capacity_blocked": false,
+  "dependency_total": 68,
+  "gpu_memory_mib": {
+    "0": {
+      "free": 85548,
+      "total": 95830,
+      "used": 9764,
+      "uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa"
+    },
+    "1": {
+      "free": 89590,
+      "total": 95830,
+      "used": 5723,
+      "uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9"
+    }
+  },
+  "host": "gpu2",
+  "host_available_mib": 450046,
+  "jobs": {
+    "E01-05-s25719-4aea77213168": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s25719-4aea77213168-a01",
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "launched_at": "2026-11-27T18:53:34.812890+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s25719-4aea77213168-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s25719-4aea77213168-a01/runner.log",
+      "process_id": 3639385,
+      "state": "RUNNING"
+    },
+    "E01-05-s43277-c2ee4a2cc3f1": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s43277-c2ee4a2cc3f1-a01",
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "launched_at": "2026-11-27T18:53:39.516188+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s43277-c2ee4a2cc3f1-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s43277-c2ee4a2cc3f1-a01/runner.log",
+      "process_id": 3641082,
+      "state": "RUNNING"
+    },
+    "E01-05-s68814-1ea6d82ca612": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s68814-1ea6d82ca612-a01",
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:01:57.114898+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s68814-1ea6d82ca612-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s68814-1ea6d82ca612-a01/runner.log",
+      "process_id": 3781034,
+      "state": "RUNNING"
+    },
+    "E01-05-s81653-7391f5af4ea1": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s81653-7391f5af4ea1-a01",
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:02.694737+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s81653-7391f5af4ea1-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s81653-7391f5af4ea1-a01/runner.log",
+      "process_id": 3782561,
+      "state": "RUNNING"
+    },
+    "E01-05-s95307-358f6089a25c": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s95307-358f6089a25c-a01",
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:07.453229+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s95307-358f6089a25c-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s95307-358f6089a25c-a01/runner.log",
+      "process_id": 3783604,
+      "state": "RUNNING"
+    },
+    "E01-06-s25719-9a5d7a706b6f": {
+      "attempt": 1,
+      "attempt_id": "E01-06-s25719-9a5d7a706b6f-a01",
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:12.151009+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s25719-9a5d7a706b6f-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s25719-9a5d7a706b6f-a01/runner.log",
+      "process_id": 3784620,
+      "state": "RUNNING"
+    },
+    "E01-06-s43277-3152a6d46c50": {
+      "attempt": 1,
+      "attempt_id": "E01-06-s43277-3152a6d46c50-a01",
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:19.122345+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s43277-3152a6d46c50-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s43277-3152a6d46c50-a01/runner.log",
+      "process_id": 3787517,
+      "state": "RUNNING"
+    },
+    "E01-06-s68814-f2506aaeeb6d": {
+      "attempt": 1,
+      "attempt_id": "E01-06-s68814-f2506aaeeb6d-a01",
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:26.522029+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s68814-f2506aaeeb6d-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s68814-f2506aaeeb6d-a01/runner.log",
+      "process_id": 3788843,
+      "state": "RUNNING"
+    },
+    "E01-06-s81653-38c0ea513721": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-06-s95307-81cc754e9bac": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-07-s25719-310a9cff9ed0": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-07-s43277-3cfa2bf58129": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-07-s68814-2f8229f99d75": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-07-s81653-f91848515de0": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-07-s95307-dc7a0de07038": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-08-s25719-318b961377ea": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-08-s43277-9d44302c9fd9": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-08-s68814-ba0706ce694f": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-08-s81653-fcc7e8ce185d": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E01-08-s95307-bd120332eb9f": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-01-s25719-ce79cf6a9f3f": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-01-s43277-285bf15bb861": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-01-s68814-ba504b1deecd": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-01-s81653-85bf699950fd": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-01-s95307-a1b60d63e3b6": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-02-s25719-461bd793c005": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-02-s43277-7b5851603313": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-02-s68814-3e04e23549de": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-02-s81653-37de461e4a2c": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-02-s95307-9b446b831423": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-03-s25719-862c68f6000a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-03-s43277-811a19679c3e": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-03-s68814-b02fb41f5203": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-03-s81653-fc37e07c04ba": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E02-03-s95307-86aebcc5ab9c": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E03-02-s43277-634c1dee10f6": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E03-02-s68814-a282a9be98e3": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E03-02-s81653-e57a0abec94f": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E03-02-s95307-94e62db24b7b": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E03-04-s25719-3d85754c30a1": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E03-04-s43277-0d624b11269f": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E03-04-s68814-34a7be1a3940": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E03-04-s81653-ede987b893ca": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E03-04-s95307-f8b5d3627ed7": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-01-s43277-a168f080661b": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-01-s68814-93a3a921d6c9": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-01-s81653-3d918efdf6f5": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-01-s95307-b3084737f266": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-02-s25719-db2fafb558b2": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-02-s43277-a1cc75c75ef1": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-02-s68814-a2834ea59c5a": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-02-s81653-e0e0cbb2421c": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-02-s95307-77c758e58cc8": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-03-s25719-7ebf5aaeee1a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-03-s43277-922aaa802730": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-03-s68814-4dacbf20bdaf": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-03-s81653-887838961982": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-03-s95307-291c7961d3a9": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-04-s25719-1729fcb2620a": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-04-s43277-1ba583352770": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-04-s68814-a7d84b039bd3": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-04-s81653-88a7e4453dc7": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-04-s95307-439bc069ad0a": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-05-s25719-ab28f0454459": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-05-s43277-4d8ba1afb991": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-05-s68814-ab63e9d771f7": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-05-s81653-ed226100e3e0": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-05-s95307-3265f58c8715": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-06-s25719-59e8a6378b4e": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-06-s43277-e24a5a5929a9": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-06-s68814-d18238c44c2d": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-06-s81653-c3abe39a8320": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-06-s95307-5c4cd50cf8f6": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-07-s25719-ab3a1ac1d7a2": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-07-s43277-c2aa94828c6b": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-07-s68814-d1dc8454dbd0": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-07-s81653-226072ae8335": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-07-s95307-344356e20233": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-08-s25719-17adedf9990d": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-08-s43277-fce6464c3ab5": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-08-s68814-2480cd8fa8b4": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-08-s81653-2e79cff73948": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E05-08-s95307-e80c96c7773a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-01-s25719-7063bdf95b73": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-01-s43277-0aaac38b8ee0": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-01-s68814-27c96aad5d7a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-01-s81653-80fa45e56d87": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-01-s95307-c84f57fe0850": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-02-s25719-88bb6f839377": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-02-s43277-939d0a19847c": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-02-s68814-c7e56a5ff664": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-02-s81653-4eceac51a456": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-02-s95307-334c6488667b": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-03-s25719-1f37665f6e18": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-03-s43277-86dcffb9bf2f": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-03-s68814-b2f43f2f9e6d": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-03-s81653-d22ed6ebeada": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-03-s95307-92233e85002b": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-04-s25719-9841fd3f63dc": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-04-s43277-780cf55a3368": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-04-s68814-56509160ba90": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-04-s81653-f72f477a2bcb": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-04-s95307-2539b8b448b5": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-05-s25719-2a7d237c31c1": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-05-s43277-cd6420be8e10": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-05-s68814-0d394c16f930": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-05-s81653-09664a253074": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-05-s95307-79a57a860d5c": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-06-s25719-99ad79598c5c": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-06-s43277-2db5a379193b": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-06-s68814-ea45c3dec2f3": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-06-s81653-76b46e03a7f5": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E07-06-s95307-80d3e2c66304": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-01-s25719-10ec877e4fb9": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-01-s43277-499ce47b7c83": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-01-s68814-c752bb3c174b": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-01-s81653-54676bf13c78": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-01-s95307-8f4b0086700a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-02-s25719-552b62311e6a": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-02-s43277-57da5caabb1e": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-02-s68814-f905cd0ab94d": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-02-s81653-4797f37fc2a6": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-02-s95307-313b143d066c": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-03-s25719-cb5f2f3a0123": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-03-s43277-96834914599c": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-03-s68814-8d2bc9ce41c3": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-03-s81653-7a0ae1833d3e": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "E10-03-s95307-9c3bcf8dea74": {
+      "attempt": 0,
+      "gpu_index": "1",
+      "host": "gpu2",
+      "kind": "train",
+      "state": "PENDING"
+    },
+    "data-046c7e67c07296ae5d69": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/046c7e67c07296ae5d69/manifest.json": "555e69b1d9c9d51fa44864f9bd8737f1389ec8cdd26003b1f8f21a0b7336a32b"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:25.829459+00:00"
+    },
+    "data-05c01cd6aeaff2950ce2": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/05c01cd6aeaff2950ce2/manifest.json": "99a8728c83a16c218ac1bd1c70fcc9a05a63d590a4d6d925ffff709e1b734a6e"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:08.439632+00:00"
+    },
+    "data-0a04db2167b9c38f966a": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0a04db2167b9c38f966a/manifest.json": "daa32f3d223704a2c6bd84e490f56300c3408f90f2f6e432cac1d16fe701c022"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:23.680839+00:00"
+    },
+    "data-4b095cecb534f20e88f7": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/4b095cecb534f20e88f7/manifest.json": "ec21bf35f216aa41e696d2916b01408c3d65bc08e3562a87e8eb6d74c224e1f5"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:15.027626+00:00"
+    },
+    "data-51f1068afcdee852f0bb": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/51f1068afcdee852f0bb/manifest.json": "182a26b17e81daa3d1b13dfe96507952ade53b712cea8ac824029dd8d3f57cee"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:12.779989+00:00"
+    },
+    "data-7be441f571dc6ba7954c": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/7be441f571dc6ba7954c/manifest.json": "6dd2f7d7752a8d15ef2963ed809e37c6606994af300081febf38d7c7e50731c9"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:28.046042+00:00"
+    },
+    "data-8cd413c055b86745bc2f": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/8cd413c055b86745bc2f/manifest.json": "ce7a80f7ec9cf70c1f8a6545cb9212bfbe07aabecc462e18fc006d6e70b798af"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:21.518725+00:00"
+    },
+    "data-b330d5660be9446cd82d": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/b330d5660be9446cd82d/manifest.json": "6ec976f79236720d217cc4a3a7c044d17487af57ed861c34e4ca07826277aee5"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:10.603925+00:00"
+    },
+    "data-f4a1f1b9d00ed3776cb1": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/f4a1f1b9d00ed3776cb1/manifest.json": "41abb885a2f9a0a259edc663db739919d5ff267ab47bb616ebab0fb94d93588f"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:17.183046+00:00"
+    },
+    "data-f71e4717df0a925e42b2": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/f71e4717df0a925e42b2/manifest.json": "5d61be579275517264e685ae1522012b76ae22172b17f936a12117baaf3c91d6"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "generate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:19.344133+00:00"
+    },
+    "validate-046c7e67c07296ae5d69": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/046c7e67c07296ae5d69/validation_receipt.json": "25d6bb6a5f68d7d0dcbeb717bb8bcb8e606371e347709cdfce96ae8f1421113b"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:28.045868+00:00"
+    },
+    "validate-05c01cd6aeaff2950ce2": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/05c01cd6aeaff2950ce2/validation_receipt.json": "25cca3836381b8c6ce474c1898588f830242edbd527d7daec0d8b12a2ddcfef5"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:10.603740+00:00"
+    },
+    "validate-0a04db2167b9c38f966a": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0a04db2167b9c38f966a/validation_receipt.json": "95ba64aab69095caffb38d555800aa9c64d10ac7437b4a047a0c72bb126690e8"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:25.829273+00:00"
+    },
+    "validate-4b095cecb534f20e88f7": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/4b095cecb534f20e88f7/validation_receipt.json": "782b1c113b38c654592c29b98bc52478c12e036482bfb7bfc28beecacbed161c"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:17.182848+00:00"
+    },
+    "validate-51f1068afcdee852f0bb": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/51f1068afcdee852f0bb/validation_receipt.json": "a834673fa693ad7dc27527c98d8cbb57a0a5d7d04f6d4be0d5cc447337bc7846"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:15.027324+00:00"
+    },
+    "validate-7be441f571dc6ba7954c": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/7be441f571dc6ba7954c/validation_receipt.json": "3cd639b7cb735769ae1a86ad0d86f7d6727b47d757074bfa79f9ee7cd194cbac"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:30.265346+00:00"
+    },
+    "validate-8cd413c055b86745bc2f": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/8cd413c055b86745bc2f/validation_receipt.json": "503862ad974ab4d64a23f95fde6faa1ef6d982658c4016551a05881928abb8cd"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:23.680677+00:00"
+    },
+    "validate-b330d5660be9446cd82d": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/b330d5660be9446cd82d/validation_receipt.json": "a2f6469133df0bbf7e68902d829e89885cd47d5dc6e3fd77d7cfb1239330ddfb"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:12.779699+00:00"
+    },
+    "validate-f4a1f1b9d00ed3776cb1": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/f4a1f1b9d00ed3776cb1/validation_receipt.json": "7f2d63b71a6a2b9d6f6f2e5e80caeaa277455575621956aeffb8ddfc7dc36387"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:19.343941+00:00"
+    },
+    "validate-f71e4717df0a925e42b2": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/f71e4717df0a925e42b2/validation_receipt.json": "f9e07168a11883c342ffb34cc419e7aea878ffbf673f4c3a5c92d1d7b1b4c26b"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "gpu2",
+      "kind": "validate",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:21.518436+00:00"
+    }
+  },
+  "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/job_ledger.jsonl",
+  "migration_updated_at": "2026-11-28T04:11:05.557898+00:00",
+  "mode": "ACTIVE_ADMISSION",
+  "peak_estimate_mib": {
+    "0": 2048,
+    "1": 2048
+  },
+  "pending_training": 19,
+  "preparation_finished_at": "2026-11-27T18:53:30.265515+00:00",
+  "preparation_started_at": "2026-11-27T18:52:35.021910+00:00",
+  "profiled_gpus": [],
+  "status": null,
+  "training_started_at": "2026-11-27T18:53:30.266898+00:00",
+  "training_total": 128,
+  "updated_at": "2026-11-27T19:01:46.584757+00:00"
+}

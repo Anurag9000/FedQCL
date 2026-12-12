@@ -1,0 +1,173 @@
+{
+  "selected": [
+    {
+      "expected_rounds": 100,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.6,
+          "pid": 3868748,
+          "ppid": 1,
+          "run_id_in_command": true,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 34517.3,
+          "pid": 3869314,
+          "ppid": 3868748,
+          "run_id_in_command": true,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 923,
+      "round_records": 79,
+      "run_id": "E02-03-s95307-86aebcc5ab9c"
+    },
+    {
+      "expected_rounds": 125,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.6,
+          "pid": 4134799,
+          "ppid": 4111602,
+          "run_id_in_command": true,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 21705.8,
+          "pid": 4147055,
+          "ppid": 4134799,
+          "run_id_in_command": true,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 909,
+      "round_records": 71,
+      "run_id": "E03-02-s68814-a282a9be98e3"
+    },
+    {
+      "expected_rounds": 85,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.5,
+          "pid": 4135271,
+          "ppid": 4111602,
+          "run_id_in_command": true,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 21527.1,
+          "pid": 4139059,
+          "ppid": 4135271,
+          "run_id_in_command": true,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1028,
+      "round_records": 57,
+      "run_id": "E03-04-s43277-0d624b11269f"
+    },
+    {
+      "expected_rounds": 85,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.3,
+          "pid": 4135343,
+          "ppid": 4111602,
+          "run_id_in_command": true,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 21581.5,
+          "pid": 4142210,
+          "ppid": 4135343,
+          "run_id_in_command": true,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1638,
+      "round_records": 57,
+      "run_id": "E03-04-s68814-34a7be1a3940"
+    },
+    {
+      "expected_rounds": 85,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.7,
+          "pid": 4136058,
+          "ppid": 4111602,
+          "run_id_in_command": true,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 20023.4,
+          "pid": 4138743,
+          "ppid": 4136058,
+          "run_id_in_command": true,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1451,
+      "round_records": 54,
+      "run_id": "E03-04-s95307-f8b5d3627ed7"
+    },
+    {
+      "expected_rounds": 50,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 5.6,
+          "pid": 3944394,
+          "ppid": 1,
+          "run_id_in_command": true,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 30369.2,
+          "pid": 3946084,
+          "ppid": 3944394,
+          "run_id_in_command": true,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 3224,
+      "round_records": 47,
+      "run_id": "E07-01-s95307-c84f57fe0850"
+    },
+    {
+      "expected_rounds": 50,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.3,
+          "pid": 4039667,
+          "ppid": 1,
+          "run_id_in_command": true,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 31405.1,
+          "pid": 4041276,
+          "ppid": 4039667,
+          "run_id_in_command": true,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1847,
+      "round_records": 49,
+      "run_id": "E07-06-s43277-2db5a379193b"
+    }
+  ],
+  "snapshot": "2026-11-28T21:29:59.698547+00:00"
+}

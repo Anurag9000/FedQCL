@@ -1,0 +1,25 @@
+{
+  "purpose": "Lossless storage of aggregate CSVs exceeding GitHub regular-Git per-file limit; no LFS.",
+  "files": [
+    {
+      "original": "observations_by_seed.csv",
+      "stored": "observations_by_seed.csv.gz",
+      "original_bytes": 679661747,
+      "stored_bytes": 54095667,
+      "original_sha256": "0c6a3c076da4ba474526b04b24943df990241c0e8f41b078d29c176a42f98bdc",
+      "stored_sha256": "dc38820210a847fdd6dea0afa1033302bce19516001f84aa953bfe5088443446",
+      "encoding": "gzip level 6, mtime=0",
+      "reconstruct": "gzip -cd observations_by_seed.csv.gz > observations_by_seed.csv"
+    },
+    {
+      "original": "metric_averages.csv",
+      "stored": "metric_averages.csv.gz",
+      "original_bytes": 233369175,
+      "stored_bytes": 41586410,
+      "original_sha256": "6760bb9fc6a51eb300b287e63a7b8cb74a8f7069d75db627df34f3ac46068673",
+      "stored_sha256": "be60b761efea43b480c7146286384f6d5e01fbd6fabbf317150dd3c34f4e349b",
+      "encoding": "gzip level 6, mtime=0",
+      "reconstruct": "gzip -cd metric_averages.csv.gz > metric_averages.csv"
+    }
+  ]
+}

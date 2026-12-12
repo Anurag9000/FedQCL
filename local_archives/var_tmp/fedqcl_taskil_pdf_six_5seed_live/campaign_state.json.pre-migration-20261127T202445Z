@@ -1,0 +1,3169 @@
+{
+  "campaign": "task_il_pdf_six_5seed",
+  "dependency_total": 90,
+  "host_states": {
+    "h100": {
+      "active_count": 90,
+      "mode": "ACTIVE_ADMISSION",
+      "pending_training": 0,
+      "source_state_file": "/tmp/taskil_h100_live.json",
+      "status": null,
+      "training_total": 90,
+      "updated_at": "2026-11-27T20:07:46.090723+00:00"
+    },
+    "iiitd": {
+      "active_count": 14,
+      "mode": "WAITING_FOR_CAPACITY",
+      "pending_training": 6,
+      "source_state_file": "/tmp/taskil_iiitd_live.json",
+      "status": null,
+      "training_total": 20,
+      "updated_at": "2026-11-27T20:04:03.800922+00:00"
+    },
+    "mtech": {
+      "active_count": 1,
+      "mode": "WAITING_FOR_CAPACITY",
+      "pending_training": 29,
+      "source_state_file": "/tmp/taskil_mtech_live.json",
+      "status": null,
+      "training_total": 30,
+      "updated_at": "2026-11-27T20:07:18.341960+00:00"
+    },
+    "v100": {
+      "active_count": 10,
+      "mode": "WAITING_FOR_CAPACITY",
+      "pending_training": 20,
+      "source_state_file": "/tmp/taskil_v100_live.json",
+      "status": null,
+      "training_total": 30,
+      "updated_at": "2026-11-27T20:06:35.553974+00:00"
+    }
+  },
+  "jobs": {
+    "E01-01-s25719-4fbed19a2eae": {
+      "attempt": 1,
+      "attempt_id": "E01-01-s25719-4fbed19a2eae-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T18:53:44.966846+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s25719-4fbed19a2eae-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s25719-4fbed19a2eae-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 230312,
+      "state": "RUNNING"
+    },
+    "E01-01-s43277-6bf6b6e0e429": {
+      "attempt": 1,
+      "attempt_id": "E01-01-s43277-6bf6b6e0e429-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:00:10.800236+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s43277-6bf6b6e0e429-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s43277-6bf6b6e0e429-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 230678,
+      "state": "RUNNING"
+    },
+    "E01-01-s68814-fb58f812abd3": {
+      "attempt": 1,
+      "attempt_id": "E01-01-s68814-fb58f812abd3-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:00:19.639361+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s68814-fb58f812abd3-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s68814-fb58f812abd3-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 230764,
+      "state": "RUNNING"
+    },
+    "E01-01-s81653-4f95ca2e3e76": {
+      "attempt": 1,
+      "attempt_id": "E01-01-s81653-4f95ca2e3e76-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:00:26.958234+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s81653-4f95ca2e3e76-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s81653-4f95ca2e3e76-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 230853,
+      "state": "RUNNING"
+    },
+    "E01-01-s95307-1ac5cbca3720": {
+      "attempt": 1,
+      "attempt_id": "E01-01-s95307-1ac5cbca3720-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:00:40.602085+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s95307-1ac5cbca3720-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-01-s95307-1ac5cbca3720-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 230941,
+      "state": "RUNNING"
+    },
+    "E01-02-s25719-c1150688c44d": {
+      "attempt": 1,
+      "attempt_id": "E01-02-s25719-c1150688c44d-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:00:51.357174+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s25719-c1150688c44d-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s25719-c1150688c44d-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 231091,
+      "state": "RUNNING"
+    },
+    "E01-02-s43277-b71c5dc5e494": {
+      "attempt": 1,
+      "attempt_id": "E01-02-s43277-b71c5dc5e494-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:01:06.919636+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s43277-b71c5dc5e494-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s43277-b71c5dc5e494-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 231179,
+      "state": "RUNNING"
+    },
+    "E01-02-s68814-0b0a94b42702": {
+      "attempt": 1,
+      "attempt_id": "E01-02-s68814-0b0a94b42702-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:01:23.646104+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s68814-0b0a94b42702-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s68814-0b0a94b42702-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 231267,
+      "state": "RUNNING"
+    },
+    "E01-02-s81653-a3f159637bed": {
+      "attempt": 1,
+      "attempt_id": "E01-02-s81653-a3f159637bed-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:01:40.428655+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s81653-a3f159637bed-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s81653-a3f159637bed-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 231355,
+      "state": "RUNNING"
+    },
+    "E01-02-s95307-966579871e58": {
+      "attempt": 1,
+      "attempt_id": "E01-02-s95307-966579871e58-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:01.876582+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s95307-966579871e58-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-02-s95307-966579871e58-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 231443,
+      "state": "RUNNING"
+    },
+    "E01-03-s25719-8e7ce41d8273": {
+      "attempt": 1,
+      "attempt_id": "E01-03-s25719-8e7ce41d8273-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:53:58.789812+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-03-s25719-8e7ce41d8273-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-03-s25719-8e7ce41d8273-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 232999,
+      "process_start_ticks": 438463623,
+      "state": "RUNNING"
+    },
+    "E01-03-s43277-f36f2c96622a": {
+      "attempt": 1,
+      "attempt_id": "E01-03-s43277-f36f2c96622a-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:53:58.976164+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-03-s43277-f36f2c96622a-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-03-s43277-f36f2c96622a-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 233035,
+      "process_start_ticks": 438463641,
+      "state": "RUNNING"
+    },
+    "E01-03-s68814-48316a98e5c6": {
+      "attempt": 1,
+      "attempt_id": "E01-03-s68814-48316a98e5c6-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:53:59.338278+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-03-s68814-48316a98e5c6-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-03-s68814-48316a98e5c6-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 233071,
+      "process_start_ticks": 438463676,
+      "state": "RUNNING"
+    },
+    "E01-03-s81653-f1b6b428651c": {
+      "attempt": 1,
+      "attempt_id": "E01-03-s81653-f1b6b428651c-a01",
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "launched_at": "2026-11-27T20:03:43.185161+00:00",
+      "ledger": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-03-s81653-f1b6b428651c-a01/job_ledger.jsonl",
+      "log": "/home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-03-s81653-f1b6b428651c-a01/runner.log",
+      "physical_host": "iiitd",
+      "process_id": 233817,
+      "process_start_ticks": 438522060,
+      "state": "RUNNING"
+    },
+    "E01-03-s95307-96eb1e40a3c5": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "physical_host": "iiitd",
+      "state": "PENDING"
+    },
+    "E01-04-s25719-af0d069f5ea4": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "physical_host": "iiitd",
+      "state": "PENDING"
+    },
+    "E01-04-s43277-dbaf3fdf1a94": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "physical_host": "iiitd",
+      "state": "PENDING"
+    },
+    "E01-04-s68814-ac81e11aed48": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "physical_host": "iiitd",
+      "state": "PENDING"
+    },
+    "E01-04-s81653-ce2d21f1ad01": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "physical_host": "iiitd",
+      "state": "PENDING"
+    },
+    "E01-04-s95307-0d9d4dcbf26f": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "iiitd",
+      "kind": "train",
+      "physical_host": "iiitd",
+      "state": "PENDING"
+    },
+    "E01-05-s25719-4aea77213168": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s25719-4aea77213168-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T18:53:34.812890+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s25719-4aea77213168-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s25719-4aea77213168-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3639385,
+      "state": "RUNNING"
+    },
+    "E01-05-s43277-c2ee4a2cc3f1": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s43277-c2ee4a2cc3f1-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T18:53:39.516188+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s43277-c2ee4a2cc3f1-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s43277-c2ee4a2cc3f1-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3641082,
+      "state": "RUNNING"
+    },
+    "E01-05-s68814-1ea6d82ca612": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s68814-1ea6d82ca612-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:01:57.114898+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s68814-1ea6d82ca612-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s68814-1ea6d82ca612-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3781034,
+      "state": "RUNNING"
+    },
+    "E01-05-s81653-7391f5af4ea1": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s81653-7391f5af4ea1-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:02.694737+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s81653-7391f5af4ea1-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s81653-7391f5af4ea1-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3782561,
+      "state": "RUNNING"
+    },
+    "E01-05-s95307-358f6089a25c": {
+      "attempt": 1,
+      "attempt_id": "E01-05-s95307-358f6089a25c-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:07.453229+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s95307-358f6089a25c-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-05-s95307-358f6089a25c-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3783604,
+      "state": "RUNNING"
+    },
+    "E01-06-s25719-9a5d7a706b6f": {
+      "attempt": 1,
+      "attempt_id": "E01-06-s25719-9a5d7a706b6f-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:12.151009+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s25719-9a5d7a706b6f-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s25719-9a5d7a706b6f-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3784620,
+      "state": "RUNNING"
+    },
+    "E01-06-s43277-3152a6d46c50": {
+      "attempt": 1,
+      "attempt_id": "E01-06-s43277-3152a6d46c50-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:19.122345+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s43277-3152a6d46c50-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s43277-3152a6d46c50-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3787517,
+      "state": "RUNNING"
+    },
+    "E01-06-s68814-f2506aaeeb6d": {
+      "attempt": 1,
+      "attempt_id": "E01-06-s68814-f2506aaeeb6d-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:26.522029+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s68814-f2506aaeeb6d-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s68814-f2506aaeeb6d-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3788843,
+      "state": "RUNNING"
+    },
+    "E01-06-s81653-38c0ea513721": {
+      "attempt": 1,
+      "attempt_id": "E01-06-s81653-38c0ea513721-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:37.269646+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s81653-38c0ea513721-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s81653-38c0ea513721-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3792041,
+      "state": "RUNNING"
+    },
+    "E01-06-s95307-81cc754e9bac": {
+      "attempt": 1,
+      "attempt_id": "E01-06-s95307-81cc754e9bac-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:50.369374+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s95307-81cc754e9bac-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-06-s95307-81cc754e9bac-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3795432,
+      "state": "RUNNING"
+    },
+    "E01-07-s25719-310a9cff9ed0": {
+      "attempt": 1,
+      "attempt_id": "E01-07-s25719-310a9cff9ed0-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:03:00.707079+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s25719-310a9cff9ed0-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s25719-310a9cff9ed0-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3799584,
+      "state": "RUNNING"
+    },
+    "E01-07-s43277-3cfa2bf58129": {
+      "attempt": 1,
+      "attempt_id": "E01-07-s43277-3cfa2bf58129-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:03:10.802383+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s43277-3cfa2bf58129-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s43277-3cfa2bf58129-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3802021,
+      "state": "RUNNING"
+    },
+    "E01-07-s68814-2f8229f99d75": {
+      "attempt": 1,
+      "attempt_id": "E01-07-s68814-2f8229f99d75-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:03:22.689720+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s68814-2f8229f99d75-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s68814-2f8229f99d75-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3804971,
+      "state": "RUNNING"
+    },
+    "E01-07-s81653-f91848515de0": {
+      "attempt": 1,
+      "attempt_id": "E01-07-s81653-f91848515de0-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:03:33.149142+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s81653-f91848515de0-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s81653-f91848515de0-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3807628,
+      "state": "RUNNING"
+    },
+    "E01-07-s95307-dc7a0de07038": {
+      "attempt": 1,
+      "attempt_id": "E01-07-s95307-dc7a0de07038-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:03:46.366278+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s95307-dc7a0de07038-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-07-s95307-dc7a0de07038-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3811734,
+      "state": "RUNNING"
+    },
+    "E01-08-s25719-318b961377ea": {
+      "attempt": 1,
+      "attempt_id": "E01-08-s25719-318b961377ea-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:03:59.264760+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s25719-318b961377ea-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s25719-318b961377ea-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3814793,
+      "state": "RUNNING"
+    },
+    "E01-08-s43277-9d44302c9fd9": {
+      "attempt": 1,
+      "attempt_id": "E01-08-s43277-9d44302c9fd9-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:04:10.150030+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s43277-9d44302c9fd9-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s43277-9d44302c9fd9-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3818066,
+      "state": "RUNNING"
+    },
+    "E01-08-s68814-ba0706ce694f": {
+      "attempt": 1,
+      "attempt_id": "E01-08-s68814-ba0706ce694f-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:04:19.365847+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s68814-ba0706ce694f-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s68814-ba0706ce694f-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3821570,
+      "state": "RUNNING"
+    },
+    "E01-08-s81653-fcc7e8ce185d": {
+      "attempt": 1,
+      "attempt_id": "E01-08-s81653-fcc7e8ce185d-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:04:30.831158+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s81653-fcc7e8ce185d-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s81653-fcc7e8ce185d-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3824948,
+      "state": "RUNNING"
+    },
+    "E01-08-s95307-bd120332eb9f": {
+      "attempt": 1,
+      "attempt_id": "E01-08-s95307-bd120332eb9f-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:04:39.825580+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s95307-bd120332eb9f-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E01-08-s95307-bd120332eb9f-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3828016,
+      "state": "RUNNING"
+    },
+    "E02-01-s25719-ce79cf6a9f3f": {
+      "attempt": 1,
+      "attempt_id": "E02-01-s25719-ce79cf6a9f3f-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:04:48.969194+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s25719-ce79cf6a9f3f-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s25719-ce79cf6a9f3f-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3830534,
+      "state": "RUNNING"
+    },
+    "E02-01-s43277-285bf15bb861": {
+      "attempt": 1,
+      "attempt_id": "E02-01-s43277-285bf15bb861-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:04:57.521370+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s43277-285bf15bb861-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s43277-285bf15bb861-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3832906,
+      "state": "RUNNING"
+    },
+    "E02-01-s68814-ba504b1deecd": {
+      "attempt": 1,
+      "attempt_id": "E02-01-s68814-ba504b1deecd-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:05:09.362674+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s68814-ba504b1deecd-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s68814-ba504b1deecd-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3836722,
+      "state": "RUNNING"
+    },
+    "E02-01-s81653-85bf699950fd": {
+      "attempt": 1,
+      "attempt_id": "E02-01-s81653-85bf699950fd-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:05:20.825321+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s81653-85bf699950fd-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s81653-85bf699950fd-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3839661,
+      "state": "RUNNING"
+    },
+    "E02-01-s95307-a1b60d63e3b6": {
+      "attempt": 1,
+      "attempt_id": "E02-01-s95307-a1b60d63e3b6-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:05:30.898523+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s95307-a1b60d63e3b6-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-01-s95307-a1b60d63e3b6-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3842564,
+      "state": "RUNNING"
+    },
+    "E02-02-s25719-461bd793c005": {
+      "attempt": 1,
+      "attempt_id": "E02-02-s25719-461bd793c005-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:05:45.423377+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s25719-461bd793c005-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s25719-461bd793c005-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3847736,
+      "state": "RUNNING"
+    },
+    "E02-02-s43277-7b5851603313": {
+      "attempt": 1,
+      "attempt_id": "E02-02-s43277-7b5851603313-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:05:54.917161+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s43277-7b5851603313-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s43277-7b5851603313-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3850815,
+      "state": "RUNNING"
+    },
+    "E02-02-s68814-3e04e23549de": {
+      "attempt": 1,
+      "attempt_id": "E02-02-s68814-3e04e23549de-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:06:03.889996+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s68814-3e04e23549de-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s68814-3e04e23549de-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3853238,
+      "state": "RUNNING"
+    },
+    "E02-02-s81653-37de461e4a2c": {
+      "attempt": 1,
+      "attempt_id": "E02-02-s81653-37de461e4a2c-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:06:12.481690+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s81653-37de461e4a2c-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s81653-37de461e4a2c-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3856198,
+      "state": "RUNNING"
+    },
+    "E02-02-s95307-9b446b831423": {
+      "attempt": 1,
+      "attempt_id": "E02-02-s95307-9b446b831423-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:06:20.240375+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s95307-9b446b831423-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-02-s95307-9b446b831423-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3858297,
+      "state": "RUNNING"
+    },
+    "E02-03-s25719-862c68f6000a": {
+      "attempt": 1,
+      "attempt_id": "E02-03-s25719-862c68f6000a-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:06:27.697893+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s25719-862c68f6000a-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s25719-862c68f6000a-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3860665,
+      "state": "RUNNING"
+    },
+    "E02-03-s43277-811a19679c3e": {
+      "attempt": 1,
+      "attempt_id": "E02-03-s43277-811a19679c3e-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:06:35.619685+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s43277-811a19679c3e-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s43277-811a19679c3e-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3863110,
+      "state": "RUNNING"
+    },
+    "E02-03-s68814-b02fb41f5203": {
+      "attempt": 1,
+      "attempt_id": "E02-03-s68814-b02fb41f5203-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:06:42.234576+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s68814-b02fb41f5203-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s68814-b02fb41f5203-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3864603,
+      "state": "RUNNING"
+    },
+    "E02-03-s81653-fc37e07c04ba": {
+      "attempt": 1,
+      "attempt_id": "E02-03-s81653-fc37e07c04ba-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:06:48.992467+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s81653-fc37e07c04ba-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s81653-fc37e07c04ba-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3866061,
+      "state": "RUNNING"
+    },
+    "E02-03-s95307-86aebcc5ab9c": {
+      "attempt": 1,
+      "attempt_id": "E02-03-s95307-86aebcc5ab9c-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:06:56.424383+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s95307-86aebcc5ab9c-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E02-03-s95307-86aebcc5ab9c-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3868748,
+      "state": "RUNNING"
+    },
+    "E03-01-s25719-d24a5897cd8d": {
+      "attempt": 1,
+      "attempt_id": "E03-01-s25719-d24a5897cd8d-a01",
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:32:43.976143+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/mtech/attempts/attempts/E03-01-s25719-d24a5897cd8d-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/mtech/attempts/attempts/E03-01-s25719-d24a5897cd8d-a01/runner.log",
+      "physical_host": "MtechDEServer1",
+      "process_id": 36104,
+      "state": "RUNNING"
+    },
+    "E03-01-s43277-d5734146564b": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-01-s68814-598e04968ae2": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-01-s81653-ff3300cd3d41": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-01-s95307-085a8c94446c": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-02-s25719-192f143c2ef8": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-02-s43277-634c1dee10f6": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-02-s68814-a282a9be98e3": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-02-s81653-e57a0abec94f": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-02-s95307-94e62db24b7b": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-03-s25719-a00f0c8932d6": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-03-s43277-ef847cf8562e": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-03-s68814-d2686b6ad139": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-03-s81653-fdab29795cdd": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-03-s95307-dc61ac9bc8df": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-04-s25719-3d85754c30a1": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-04-s43277-0d624b11269f": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-04-s68814-34a7be1a3940": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-04-s81653-ede987b893ca": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-04-s95307-f8b5d3627ed7": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E03-05-s25719-bc88c69a1b01": {
+      "attempt": 1,
+      "attempt_id": "E03-05-s25719-bc88c69a1b01-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T18:54:43.967042+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s25719-bc88c69a1b01-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s25719-bc88c69a1b01-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1120250,
+      "state": "RUNNING"
+    },
+    "E03-05-s43277-21514ca0242c": {
+      "attempt": 1,
+      "attempt_id": "E03-05-s43277-21514ca0242c-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:01:29.307184+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s43277-21514ca0242c-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s43277-21514ca0242c-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1120947,
+      "state": "RUNNING"
+    },
+    "E03-05-s68814-852516aa58c1": {
+      "attempt": 1,
+      "attempt_id": "E03-05-s68814-852516aa58c1-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:01:38.243241+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s68814-852516aa58c1-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s68814-852516aa58c1-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1121062,
+      "state": "RUNNING"
+    },
+    "E03-05-s81653-0d58f24cc480": {
+      "attempt": 1,
+      "attempt_id": "E03-05-s81653-0d58f24cc480-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:01:47.202680+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s81653-0d58f24cc480-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s81653-0d58f24cc480-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1121170,
+      "state": "RUNNING"
+    },
+    "E03-05-s95307-21ba96910c8e": {
+      "attempt": 1,
+      "attempt_id": "E03-05-s95307-21ba96910c8e-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:01:56.357978+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s95307-21ba96910c8e-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-05-s95307-21ba96910c8e-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1121277,
+      "state": "RUNNING"
+    },
+    "E03-06-s25719-aaad611cbe6c": {
+      "attempt": 1,
+      "attempt_id": "E03-06-s25719-aaad611cbe6c-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:05.801272+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s25719-aaad611cbe6c-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s25719-aaad611cbe6c-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1121394,
+      "state": "RUNNING"
+    },
+    "E03-06-s43277-261ade58875b": {
+      "attempt": 1,
+      "attempt_id": "E03-06-s43277-261ade58875b-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:14.998840+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s43277-261ade58875b-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s43277-261ade58875b-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1121503,
+      "state": "RUNNING"
+    },
+    "E03-06-s68814-7e40315a4f1a": {
+      "attempt": 1,
+      "attempt_id": "E03-06-s68814-7e40315a4f1a-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:24.207763+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s68814-7e40315a4f1a-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s68814-7e40315a4f1a-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1121612,
+      "state": "RUNNING"
+    },
+    "E03-06-s81653-26052fd804e2": {
+      "attempt": 1,
+      "attempt_id": "E03-06-s81653-26052fd804e2-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:02:33.485300+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s81653-26052fd804e2-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s81653-26052fd804e2-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1121719,
+      "state": "RUNNING"
+    },
+    "E03-06-s95307-f6d359533ab6": {
+      "attempt": 1,
+      "attempt_id": "E03-06-s95307-f6d359533ab6-a01",
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:56:15.322502+00:00",
+      "ledger": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s95307-f6d359533ab6-a01/job_ledger.jsonl",
+      "log": "/home/anurag24092/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/v100/attempts/attempts/E03-06-s95307-f6d359533ab6-a01/runner.log",
+      "physical_host": "V100-server",
+      "process_id": 1126195,
+      "process_start_ticks": 441815161,
+      "state": "RUNNING"
+    },
+    "E05-01-s25719-37721fa44466": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-01-s43277-a168f080661b": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-01-s68814-93a3a921d6c9": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-01-s81653-3d918efdf6f5": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-01-s95307-b3084737f266": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-02-s25719-db2fafb558b2": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-02-s43277-a1cc75c75ef1": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-02-s68814-a2834ea59c5a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-02-s81653-e0e0cbb2421c": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-02-s95307-77c758e58cc8": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-03-s25719-7ebf5aaeee1a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-03-s43277-922aaa802730": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-03-s68814-4dacbf20bdaf": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-03-s81653-887838961982": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-03-s95307-291c7961d3a9": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-04-s25719-1729fcb2620a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-04-s43277-1ba583352770": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-04-s68814-a7d84b039bd3": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-04-s81653-88a7e4453dc7": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-04-s95307-439bc069ad0a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "v100",
+      "kind": "train",
+      "physical_host": "V100-server",
+      "state": "PENDING"
+    },
+    "E05-05-s25719-ab28f0454459": {
+      "attempt": 1,
+      "attempt_id": "E05-05-s25719-ab28f0454459-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:07:02.902346+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s25719-ab28f0454459-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s25719-ab28f0454459-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3870485,
+      "state": "RUNNING"
+    },
+    "E05-05-s43277-4d8ba1afb991": {
+      "attempt": 1,
+      "attempt_id": "E05-05-s43277-4d8ba1afb991-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:07:09.466933+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s43277-4d8ba1afb991-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s43277-4d8ba1afb991-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3873092,
+      "state": "RUNNING"
+    },
+    "E05-05-s68814-ab63e9d771f7": {
+      "attempt": 1,
+      "attempt_id": "E05-05-s68814-ab63e9d771f7-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:07:16.226169+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s68814-ab63e9d771f7-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s68814-ab63e9d771f7-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3875110,
+      "state": "RUNNING"
+    },
+    "E05-05-s81653-ed226100e3e0": {
+      "attempt": 1,
+      "attempt_id": "E05-05-s81653-ed226100e3e0-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:07:24.528435+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s81653-ed226100e3e0-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s81653-ed226100e3e0-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3877711,
+      "state": "RUNNING"
+    },
+    "E05-05-s95307-3265f58c8715": {
+      "attempt": 1,
+      "attempt_id": "E05-05-s95307-3265f58c8715-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:07:33.299826+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s95307-3265f58c8715-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-05-s95307-3265f58c8715-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3880396,
+      "state": "RUNNING"
+    },
+    "E05-06-s25719-59e8a6378b4e": {
+      "attempt": 1,
+      "attempt_id": "E05-06-s25719-59e8a6378b4e-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:07:41.224572+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s25719-59e8a6378b4e-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s25719-59e8a6378b4e-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3882163,
+      "state": "RUNNING"
+    },
+    "E05-06-s43277-e24a5a5929a9": {
+      "attempt": 1,
+      "attempt_id": "E05-06-s43277-e24a5a5929a9-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:07:49.056415+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s43277-e24a5a5929a9-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s43277-e24a5a5929a9-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3884276,
+      "state": "RUNNING"
+    },
+    "E05-06-s68814-d18238c44c2d": {
+      "attempt": 1,
+      "attempt_id": "E05-06-s68814-d18238c44c2d-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:07:56.670422+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s68814-d18238c44c2d-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s68814-d18238c44c2d-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3885860,
+      "state": "RUNNING"
+    },
+    "E05-06-s81653-c3abe39a8320": {
+      "attempt": 1,
+      "attempt_id": "E05-06-s81653-c3abe39a8320-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:08:05.122819+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s81653-c3abe39a8320-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s81653-c3abe39a8320-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3888429,
+      "state": "RUNNING"
+    },
+    "E05-06-s95307-5c4cd50cf8f6": {
+      "attempt": 1,
+      "attempt_id": "E05-06-s95307-5c4cd50cf8f6-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:08:15.572199+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s95307-5c4cd50cf8f6-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-06-s95307-5c4cd50cf8f6-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3890717,
+      "state": "RUNNING"
+    },
+    "E05-07-s25719-ab3a1ac1d7a2": {
+      "attempt": 1,
+      "attempt_id": "E05-07-s25719-ab3a1ac1d7a2-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:08:25.841438+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s25719-ab3a1ac1d7a2-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s25719-ab3a1ac1d7a2-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3893430,
+      "state": "RUNNING"
+    },
+    "E05-07-s43277-c2aa94828c6b": {
+      "attempt": 1,
+      "attempt_id": "E05-07-s43277-c2aa94828c6b-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:08:37.972950+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s43277-c2aa94828c6b-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s43277-c2aa94828c6b-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3896452,
+      "state": "RUNNING"
+    },
+    "E05-07-s68814-d1dc8454dbd0": {
+      "attempt": 1,
+      "attempt_id": "E05-07-s68814-d1dc8454dbd0-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:08:47.681349+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s68814-d1dc8454dbd0-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s68814-d1dc8454dbd0-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3899863,
+      "state": "RUNNING"
+    },
+    "E05-07-s81653-226072ae8335": {
+      "attempt": 1,
+      "attempt_id": "E05-07-s81653-226072ae8335-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:08:58.367610+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s81653-226072ae8335-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s81653-226072ae8335-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3902521,
+      "state": "RUNNING"
+    },
+    "E05-07-s95307-344356e20233": {
+      "attempt": 1,
+      "attempt_id": "E05-07-s95307-344356e20233-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:09:09.083060+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s95307-344356e20233-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-07-s95307-344356e20233-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3906324,
+      "state": "RUNNING"
+    },
+    "E05-08-s25719-17adedf9990d": {
+      "attempt": 1,
+      "attempt_id": "E05-08-s25719-17adedf9990d-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:09:21.740208+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s25719-17adedf9990d-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s25719-17adedf9990d-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3909124,
+      "state": "RUNNING"
+    },
+    "E05-08-s43277-fce6464c3ab5": {
+      "attempt": 1,
+      "attempt_id": "E05-08-s43277-fce6464c3ab5-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:09:31.937830+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s43277-fce6464c3ab5-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s43277-fce6464c3ab5-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3912446,
+      "state": "RUNNING"
+    },
+    "E05-08-s68814-2480cd8fa8b4": {
+      "attempt": 1,
+      "attempt_id": "E05-08-s68814-2480cd8fa8b4-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:09:42.919114+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s68814-2480cd8fa8b4-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s68814-2480cd8fa8b4-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3914418,
+      "state": "RUNNING"
+    },
+    "E05-08-s81653-2e79cff73948": {
+      "attempt": 1,
+      "attempt_id": "E05-08-s81653-2e79cff73948-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:09:55.398590+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s81653-2e79cff73948-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s81653-2e79cff73948-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3918030,
+      "state": "RUNNING"
+    },
+    "E05-08-s95307-e80c96c7773a": {
+      "attempt": 1,
+      "attempt_id": "E05-08-s95307-e80c96c7773a-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:10:06.377282+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s95307-e80c96c7773a-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s95307-e80c96c7773a-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3921019,
+      "state": "RUNNING"
+    },
+    "E07-01-s25719-7063bdf95b73": {
+      "attempt": 1,
+      "attempt_id": "E07-01-s25719-7063bdf95b73-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:10:20.139999+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s25719-7063bdf95b73-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s25719-7063bdf95b73-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3924236,
+      "state": "RUNNING"
+    },
+    "E07-01-s43277-0aaac38b8ee0": {
+      "attempt": 1,
+      "attempt_id": "E07-01-s43277-0aaac38b8ee0-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:10:38.960252+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s43277-0aaac38b8ee0-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s43277-0aaac38b8ee0-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3929362,
+      "state": "RUNNING"
+    },
+    "E07-01-s68814-27c96aad5d7a": {
+      "attempt": 1,
+      "attempt_id": "E07-01-s68814-27c96aad5d7a-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:11:08.969123+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s68814-27c96aad5d7a-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s68814-27c96aad5d7a-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3936905,
+      "state": "RUNNING"
+    },
+    "E07-01-s81653-80fa45e56d87": {
+      "attempt": 1,
+      "attempt_id": "E07-01-s81653-80fa45e56d87-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:11:22.239746+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s81653-80fa45e56d87-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s81653-80fa45e56d87-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3940597,
+      "state": "RUNNING"
+    },
+    "E07-01-s95307-c84f57fe0850": {
+      "attempt": 1,
+      "attempt_id": "E07-01-s95307-c84f57fe0850-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:11:35.613771+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s95307-c84f57fe0850-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-01-s95307-c84f57fe0850-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3944394,
+      "state": "RUNNING"
+    },
+    "E07-02-s25719-88bb6f839377": {
+      "attempt": 1,
+      "attempt_id": "E07-02-s25719-88bb6f839377-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:11:50.239536+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s25719-88bb6f839377-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s25719-88bb6f839377-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3947340,
+      "state": "RUNNING"
+    },
+    "E07-02-s43277-939d0a19847c": {
+      "attempt": 1,
+      "attempt_id": "E07-02-s43277-939d0a19847c-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:12:07.353111+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s43277-939d0a19847c-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s43277-939d0a19847c-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3952744,
+      "state": "RUNNING"
+    },
+    "E07-02-s68814-c7e56a5ff664": {
+      "attempt": 1,
+      "attempt_id": "E07-02-s68814-c7e56a5ff664-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:12:24.240014+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s68814-c7e56a5ff664-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s68814-c7e56a5ff664-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3956926,
+      "state": "RUNNING"
+    },
+    "E07-02-s81653-4eceac51a456": {
+      "attempt": 1,
+      "attempt_id": "E07-02-s81653-4eceac51a456-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:12:41.187757+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s81653-4eceac51a456-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s81653-4eceac51a456-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3960380,
+      "state": "RUNNING"
+    },
+    "E07-02-s95307-334c6488667b": {
+      "attempt": 1,
+      "attempt_id": "E07-02-s95307-334c6488667b-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:12:52.646501+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s95307-334c6488667b-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-02-s95307-334c6488667b-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3964181,
+      "state": "RUNNING"
+    },
+    "E07-03-s25719-1f37665f6e18": {
+      "attempt": 1,
+      "attempt_id": "E07-03-s25719-1f37665f6e18-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:13:08.018753+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s25719-1f37665f6e18-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s25719-1f37665f6e18-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3969073,
+      "state": "RUNNING"
+    },
+    "E07-03-s43277-86dcffb9bf2f": {
+      "attempt": 1,
+      "attempt_id": "E07-03-s43277-86dcffb9bf2f-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:13:31.871987+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s43277-86dcffb9bf2f-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s43277-86dcffb9bf2f-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3975248,
+      "state": "RUNNING"
+    },
+    "E07-03-s68814-b2f43f2f9e6d": {
+      "attempt": 1,
+      "attempt_id": "E07-03-s68814-b2f43f2f9e6d-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:13:44.915939+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s68814-b2f43f2f9e6d-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s68814-b2f43f2f9e6d-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3979542,
+      "state": "RUNNING"
+    },
+    "E07-03-s81653-d22ed6ebeada": {
+      "attempt": 1,
+      "attempt_id": "E07-03-s81653-d22ed6ebeada-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:13:57.428482+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s81653-d22ed6ebeada-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s81653-d22ed6ebeada-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3982868,
+      "state": "RUNNING"
+    },
+    "E07-03-s95307-92233e85002b": {
+      "attempt": 1,
+      "attempt_id": "E07-03-s95307-92233e85002b-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:14:12.918687+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s95307-92233e85002b-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-03-s95307-92233e85002b-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3987943,
+      "state": "RUNNING"
+    },
+    "E07-04-s25719-9841fd3f63dc": {
+      "attempt": 1,
+      "attempt_id": "E07-04-s25719-9841fd3f63dc-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:14:33.285409+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s25719-9841fd3f63dc-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s25719-9841fd3f63dc-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3992877,
+      "state": "RUNNING"
+    },
+    "E07-04-s43277-780cf55a3368": {
+      "attempt": 1,
+      "attempt_id": "E07-04-s43277-780cf55a3368-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:14:51.921009+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s43277-780cf55a3368-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s43277-780cf55a3368-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 3998503,
+      "state": "RUNNING"
+    },
+    "E07-04-s68814-56509160ba90": {
+      "attempt": 1,
+      "attempt_id": "E07-04-s68814-56509160ba90-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:15:06.746473+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s68814-56509160ba90-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s68814-56509160ba90-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4002049,
+      "state": "RUNNING"
+    },
+    "E07-04-s81653-f72f477a2bcb": {
+      "attempt": 1,
+      "attempt_id": "E07-04-s81653-f72f477a2bcb-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:15:20.389890+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s81653-f72f477a2bcb-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s81653-f72f477a2bcb-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4004719,
+      "state": "RUNNING"
+    },
+    "E07-04-s95307-2539b8b448b5": {
+      "attempt": 1,
+      "attempt_id": "E07-04-s95307-2539b8b448b5-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:15:34.074452+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s95307-2539b8b448b5-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-04-s95307-2539b8b448b5-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4009061,
+      "state": "RUNNING"
+    },
+    "E07-05-s25719-2a7d237c31c1": {
+      "attempt": 1,
+      "attempt_id": "E07-05-s25719-2a7d237c31c1-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:15:50.965021+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s25719-2a7d237c31c1-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s25719-2a7d237c31c1-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4012208,
+      "state": "RUNNING"
+    },
+    "E07-05-s43277-cd6420be8e10": {
+      "attempt": 1,
+      "attempt_id": "E07-05-s43277-cd6420be8e10-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:16:04.575035+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s43277-cd6420be8e10-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s43277-cd6420be8e10-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4014953,
+      "state": "RUNNING"
+    },
+    "E07-05-s68814-0d394c16f930": {
+      "attempt": 1,
+      "attempt_id": "E07-05-s68814-0d394c16f930-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:16:20.886395+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s68814-0d394c16f930-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s68814-0d394c16f930-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4018935,
+      "state": "RUNNING"
+    },
+    "E07-05-s81653-09664a253074": {
+      "attempt": 1,
+      "attempt_id": "E07-05-s81653-09664a253074-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:16:36.357868+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s81653-09664a253074-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s81653-09664a253074-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4022388,
+      "state": "RUNNING"
+    },
+    "E07-05-s95307-79a57a860d5c": {
+      "attempt": 1,
+      "attempt_id": "E07-05-s95307-79a57a860d5c-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:16:54.148425+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s95307-79a57a860d5c-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-05-s95307-79a57a860d5c-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4026950,
+      "state": "RUNNING"
+    },
+    "E07-06-s25719-99ad79598c5c": {
+      "attempt": 1,
+      "attempt_id": "E07-06-s25719-99ad79598c5c-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:17:09.368822+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s25719-99ad79598c5c-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s25719-99ad79598c5c-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4030935,
+      "state": "RUNNING"
+    },
+    "E07-06-s43277-2db5a379193b": {
+      "attempt": 1,
+      "attempt_id": "E07-06-s43277-2db5a379193b-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:17:37.098643+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s43277-2db5a379193b-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s43277-2db5a379193b-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4039667,
+      "state": "RUNNING"
+    },
+    "E07-06-s68814-ea45c3dec2f3": {
+      "attempt": 1,
+      "attempt_id": "E07-06-s68814-ea45c3dec2f3-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:17:53.659848+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s68814-ea45c3dec2f3-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s68814-ea45c3dec2f3-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4044535,
+      "state": "RUNNING"
+    },
+    "E07-06-s81653-76b46e03a7f5": {
+      "attempt": 1,
+      "attempt_id": "E07-06-s81653-76b46e03a7f5-a01",
+      "gpu_index": "0",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:18:24.749381+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s81653-76b46e03a7f5-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s81653-76b46e03a7f5-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 4052140,
+      "state": "RUNNING"
+    },
+    "E07-06-s95307-80d3e2c66304": {
+      "attempt": 1,
+      "attempt_id": "E07-06-s95307-80d3e2c66304-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:58:23.900038+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s95307-80d3e2c66304-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E07-06-s95307-80d3e2c66304-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 433277,
+      "process_start_ticks": 441827148,
+      "state": "RUNNING"
+    },
+    "E10-01-s25719-10ec877e4fb9": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E10-01-s43277-499ce47b7c83": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E10-01-s68814-c752bb3c174b": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E10-01-s81653-54676bf13c78": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E10-01-s95307-8f4b0086700a": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E10-02-s25719-552b62311e6a": {
+      "attempt": 1,
+      "attempt_id": "E10-02-s25719-552b62311e6a-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:58:24.497142+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s25719-552b62311e6a-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s25719-552b62311e6a-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 433554,
+      "process_start_ticks": 441827208,
+      "state": "RUNNING"
+    },
+    "E10-02-s43277-57da5caabb1e": {
+      "attempt": 1,
+      "attempt_id": "E10-02-s43277-57da5caabb1e-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:58:25.106676+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s43277-57da5caabb1e-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s43277-57da5caabb1e-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 433691,
+      "process_start_ticks": 441827269,
+      "state": "RUNNING"
+    },
+    "E10-02-s68814-f905cd0ab94d": {
+      "attempt": 1,
+      "attempt_id": "E10-02-s68814-f905cd0ab94d-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:58:25.754547+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s68814-f905cd0ab94d-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s68814-f905cd0ab94d-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 433855,
+      "process_start_ticks": 441827334,
+      "state": "RUNNING"
+    },
+    "E10-02-s81653-4797f37fc2a6": {
+      "attempt": 1,
+      "attempt_id": "E10-02-s81653-4797f37fc2a6-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:58:26.336236+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s81653-4797f37fc2a6-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s81653-4797f37fc2a6-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 434007,
+      "process_start_ticks": 441827392,
+      "state": "RUNNING"
+    },
+    "E10-02-s95307-313b143d066c": {
+      "attempt": 1,
+      "attempt_id": "E10-02-s95307-313b143d066c-a01",
+      "gpu_index": "1",
+      "host": "h100",
+      "kind": "train",
+      "launched_at": "2026-11-27T19:58:26.849771+00:00",
+      "ledger": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s95307-313b143d066c-a01/job_ledger.jsonl",
+      "log": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E10-02-s95307-313b143d066c-a01/runner.log",
+      "physical_host": "gpu2",
+      "process_id": 434114,
+      "process_start_ticks": 441827443,
+      "state": "RUNNING"
+    },
+    "E10-03-s25719-cb5f2f3a0123": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E10-03-s43277-96834914599c": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E10-03-s68814-8d2bc9ce41c3": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E10-03-s81653-7a0ae1833d3e": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "E10-03-s95307-9c3bcf8dea74": {
+      "attempt": 0,
+      "gpu_index": "0",
+      "host": "mtech",
+      "kind": "train",
+      "physical_host": "MtechDEServer1",
+      "state": "PENDING"
+    },
+    "data-00f4f239b52581f31077": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/00f4f239b52581f31077/manifest.json": "a1af418b56ef869fa6437119dd9e83bba1c0c7b5f725581e834675fb6a4cf78f"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:05.512118+00:00"
+    },
+    "data-046c7e67c07296ae5d69": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/046c7e67c07296ae5d69/manifest.json": "555e69b1d9c9d51fa44864f9bd8737f1389ec8cdd26003b1f8f21a0b7336a32b"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:25.829459+00:00"
+    },
+    "data-05c01cd6aeaff2950ce2": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/05c01cd6aeaff2950ce2/manifest.json": "99a8728c83a16c218ac1bd1c70fcc9a05a63d590a4d6d925ffff709e1b734a6e"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:08.439632+00:00"
+    },
+    "data-0996d00410462621f92d": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0996d00410462621f92d/manifest.json": "e011a252a851b38d9e17a165a0ebeefd54b3a18d2db21829d516126dc0aaa060"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:52.346080+00:00"
+    },
+    "data-0a04db2167b9c38f966a": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0a04db2167b9c38f966a/manifest.json": "daa32f3d223704a2c6bd84e490f56300c3408f90f2f6e432cac1d16fe701c022"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:23.680839+00:00"
+    },
+    "data-0b797aa3fa95b57638d4": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0b797aa3fa95b57638d4/manifest.json": "ce42a6fb91a43beea0b91a4c99ddea139d8d283b143d30c080189592c9aaa01f"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:10:36.527230+00:00"
+    },
+    "data-0b89ebff24aee45c0e44": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0b89ebff24aee45c0e44/manifest.json": "5a174ad39b738dc537ef6bac1f867b4a22df0048dd8beb6579b7bb7f00a11d34"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:56.699120+00:00"
+    },
+    "data-0d90bbf7c8248e221ded": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0d90bbf7c8248e221ded/manifest.json": "be1b36f693d752ec3c4175344ae539dd49c7b9c45b3323476dde24c72083c1c3"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:04:54.978614+00:00"
+    },
+    "data-10be38780504516786e7": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/10be38780504516786e7/manifest.json": "051513dd356187d7df5cf457b1b961ae32c4ee3b748508d7535fb9636ad488c1"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:06:26.734704+00:00"
+    },
+    "data-16432a4c6cdba7962ad4": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/16432a4c6cdba7962ad4/manifest.json": "a534b3c02d8a2f717facb22ab1029fa6e6d651fe105aad4fc140c5e1d5e737da"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:03:31.328884+00:00"
+    },
+    "data-24cfe1f56f1de3b68562": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/24cfe1f56f1de3b68562/manifest.json": "f8f16392a5328711ad585f06b76cb5d844d462b88006bcbd616c1ca21362105a"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:05:25.553164+00:00"
+    },
+    "data-2a73a1bc162e43eb0c86": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/2a73a1bc162e43eb0c86/manifest.json": "76755ed871d14bb079e8fba941bcfd1b01a175e71b0b70298b084f53db5db0a4"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:05:59.450152+00:00"
+    },
+    "data-335a9e61d096cd8ff703": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/335a9e61d096cd8ff703/manifest.json": "a0ed49a236cbd41018dbbccc5beb9c045bf322776a8a6afe39a2e518704c4269"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:22.731826+00:00"
+    },
+    "data-41360bbfea31baefd0d8": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/41360bbfea31baefd0d8/manifest.json": "102c1ff868d223a8aa494fa186483e8c9b7137dc73178fe3eb0f346281c95b93"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:04:29.529295+00:00"
+    },
+    "data-423f80ed637b05c52b40": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/423f80ed637b05c52b40/manifest.json": "73fb954b06a932213d05bbc4616de80070d9c8b350d25a32612618e9bf7bd4d0"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:08:47.576273+00:00"
+    },
+    "data-48fb2d751fa7cb4d4496": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/48fb2d751fa7cb4d4496/manifest.json": "9c7e16e158c6b01911b0f04cb6557fb9aba008735ece41a9a3568c9bc1d00cd7"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:06:51.942595+00:00"
+    },
+    "data-4b095cecb534f20e88f7": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/4b095cecb534f20e88f7/manifest.json": "ec21bf35f216aa41e696d2916b01408c3d65bc08e3562a87e8eb6d74c224e1f5"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:15.027626+00:00"
+    },
+    "data-51f1068afcdee852f0bb": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/51f1068afcdee852f0bb/manifest.json": "182a26b17e81daa3d1b13dfe96507952ade53b712cea8ac824029dd8d3f57cee"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:12.779989+00:00"
+    },
+    "data-63c2189221cfb26cc0fc": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/63c2189221cfb26cc0fc/manifest.json": "bbb139b36b732046029b1d6647ddfb6f84d918b1287375883962baa28293b7f4"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "generate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:25.943441+00:00"
+    },
+    "data-6cafd9c1c7c6563774ba": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/6cafd9c1c7c6563774ba/manifest.json": "42b9bcb4d32f4c8b71fa920ec87d304b1c497c9d468790a14d337044d88dba9e"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:11:33.839605+00:00"
+    },
+    "data-7150177ca38e4aa7418b": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/7150177ca38e4aa7418b/manifest.json": "735814385c178246124c4ee8d87207c0f6562272d33160c704d4df7dfc8397c5"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "generate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:29.356766+00:00"
+    },
+    "data-7be441f571dc6ba7954c": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/7be441f571dc6ba7954c/manifest.json": "6dd2f7d7752a8d15ef2963ed809e37c6606994af300081febf38d7c7e50731c9"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:28.046042+00:00"
+    },
+    "data-8320447ab2236e93818f": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/8320447ab2236e93818f/manifest.json": "50960e2bbfe9e3962e71a9ed13aa28ab40cb934bb1636c1d64851be2c1340871"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "generate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:32.741944+00:00"
+    },
+    "data-83de1522d4775843e627": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/83de1522d4775843e627/manifest.json": "ecd787d5ff38e9250bd7d82c64dd86269da8163387e96596b6d4e25905715908"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "generate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:22.528487+00:00"
+    },
+    "data-84dd4ee552acf9fc23b1": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/84dd4ee552acf9fc23b1/manifest.json": "44572b20f45385fcf145d4ac7f76f49d74c06715356db30bea3f959133b2b9db"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:03:00.948205+00:00"
+    },
+    "data-858605bf50a10a8ffe11": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/858605bf50a10a8ffe11/manifest.json": "3e606308bd144472c138c99f2b1b562650eefe049202e693de0d6cec82e9eb3e"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:11:06.438401+00:00"
+    },
+    "data-8cd413c055b86745bc2f": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/8cd413c055b86745bc2f/manifest.json": "ce7a80f7ec9cf70c1f8a6545cb9212bfbe07aabecc462e18fc006d6e70b798af"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:21.518725+00:00"
+    },
+    "data-932ee03dd193698e43af": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/932ee03dd193698e43af/manifest.json": "74a48a12279ce86f9c7dccf805c6c3db36864873593a83a65be743cb914f0a13"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:08:21.082320+00:00"
+    },
+    "data-93bf57c585154a07bbbb": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/93bf57c585154a07bbbb/manifest.json": "b74311feeb28154bc1d92c429406be80da45672530b7ebc9020116b474a17f40"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:09:14.786625+00:00"
+    },
+    "data-a33e0c03b8618350947b": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/a33e0c03b8618350947b/manifest.json": "296f5e0d83ade569767e58f37de530c4e15e996e23cf58763db12884d6fb822d"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:07:46.357852+00:00"
+    },
+    "data-ac9c3be7f7410f04981c": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ac9c3be7f7410f04981c/manifest.json": "6556340d2861f3691699e9ce065be4e6373cccb575424e65f1dbf0bf6a41f945"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:09.831882+00:00"
+    },
+    "data-b330d5660be9446cd82d": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/b330d5660be9446cd82d/manifest.json": "6ec976f79236720d217cc4a3a7c044d17487af57ed861c34e4ca07826277aee5"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:10.603925+00:00"
+    },
+    "data-b52b1a92ac4da5d0c572": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/b52b1a92ac4da5d0c572/manifest.json": "921506c98560d5261605148ef0a41de77c899e7f1ebc5977a6759544afc6113c"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:02:33.163634+00:00"
+    },
+    "data-ca139dd5836c0c19c8e4": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ca139dd5836c0c19c8e4/manifest.json": "814a34c3aa4202e49327f8d18a4a74e6ae94a7d181a8c37120298ae821c292af"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:09:43.918953+00:00"
+    },
+    "data-cd5d4a3f1b72939629e6": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/cd5d4a3f1b72939629e6/manifest.json": "6e678949e337819142bee5b58bf8bf60b0b0fbf5026ae1676caee339ec0c6008"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:31.084818+00:00"
+    },
+    "data-ced69aefda6f3880b9e6": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ced69aefda6f3880b9e6/manifest.json": "3f3c694459b4d71205333b6f1f87fff6c989abda4474b05e5381e31f7181ed67"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "generate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:36.218570+00:00"
+    },
+    "data-cfd906ce42a87a3aa50f": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/cfd906ce42a87a3aa50f/manifest.json": "35218362024d159c260effaf0a47339bb7c0b4b869677b51a6d1a7d27c59a736"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:04:00.847438+00:00"
+    },
+    "data-e0423b3fd1631acb12a3": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/e0423b3fd1631acb12a3/manifest.json": "7d736175965e5d9f4521c52aac433923abaf7d4382f9e2249a4141147da95b1a"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:18.571800+00:00"
+    },
+    "data-e2d84d8dcb5465763414": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/e2d84d8dcb5465763414/manifest.json": "bf2411dfdd91820aa89824eb7441b55ee5e8557d7b91589c7be90cd0d5d9bdce"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:01.064903+00:00"
+    },
+    "data-eb8edd08a88d9e304155": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/eb8edd08a88d9e304155/manifest.json": "98340c8c8ad9792e70e0bf4b4f897de81e45beea7f774bb7c4b48ee944a0e6af"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:07:20.834867+00:00"
+    },
+    "data-ebaf29e158d2f78d0381": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ebaf29e158d2f78d0381/manifest.json": "4bb0a59a25c81498aa01b0fd6523694fbdf4cac2f70f748a47edb3b93b2ed032"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:26.903425+00:00"
+    },
+    "data-f4a1f1b9d00ed3776cb1": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/f4a1f1b9d00ed3776cb1/manifest.json": "41abb885a2f9a0a259edc663db739919d5ff267ab47bb616ebab0fb94d93588f"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:17.183046+00:00"
+    },
+    "data-f71e4717df0a925e42b2": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/f71e4717df0a925e42b2/manifest.json": "5d61be579275517264e685ae1522012b76ae22172b17f936a12117baaf3c91d6"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "generate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:19.344133+00:00"
+    },
+    "data-fd67b2e5f25773f85e5d": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/fd67b2e5f25773f85e5d/manifest.json": "8b3126c2e02d2f843d005c0c23468a97e23c7198b810b722104136789e931eaf"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "generate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:10:08.647753+00:00"
+    },
+    "data-ff3e044fd0922881cacd": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ff3e044fd0922881cacd/manifest.json": "da220e32cce5bedf835bc71a2e28bdaf8f373bf577d974ce7d0cc490b172a4fa"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "generate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:14.215361+00:00"
+    },
+    "validate-00f4f239b52581f31077": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/00f4f239b52581f31077/validation_receipt.json": "b4d2a02e03df930cba4a7bff7894d541f6d36df66838ef36d8ecccba649d2638"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:09.831649+00:00"
+    },
+    "validate-046c7e67c07296ae5d69": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/046c7e67c07296ae5d69/validation_receipt.json": "25d6bb6a5f68d7d0dcbeb717bb8bcb8e606371e347709cdfce96ae8f1421113b"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:28.045868+00:00"
+    },
+    "validate-05c01cd6aeaff2950ce2": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/05c01cd6aeaff2950ce2/validation_receipt.json": "25cca3836381b8c6ce474c1898588f830242edbd527d7daec0d8b12a2ddcfef5"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:10.603740+00:00"
+    },
+    "validate-0996d00410462621f92d": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0996d00410462621f92d/validation_receipt.json": "32f10e182b5fc242e9b310f5cf0ffa9542277299c97cc9db336a162a325b4b5f"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:56.698668+00:00"
+    },
+    "validate-0a04db2167b9c38f966a": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0a04db2167b9c38f966a/validation_receipt.json": "95ba64aab69095caffb38d555800aa9c64d10ac7437b4a047a0c72bb126690e8"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:25.829273+00:00"
+    },
+    "validate-0b797aa3fa95b57638d4": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0b797aa3fa95b57638d4/validation_receipt.json": "8853d3d4b94aa8f9f6470cab6f9019c5d672d2a73247ac8cf8e057a75f9c8521"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:11:06.438183+00:00"
+    },
+    "validate-0b89ebff24aee45c0e44": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0b89ebff24aee45c0e44/validation_receipt.json": "46fd281ee424d13ad68f881fcc7256ebdbc625a257d4e9eaf487d351538cc15b"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:01.064641+00:00"
+    },
+    "validate-0d90bbf7c8248e221ded": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0d90bbf7c8248e221ded/validation_receipt.json": "d75e215b90ee9ac26e4584cd64747af11c6090088559a572d59b72205d365ac2"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:05:25.552911+00:00"
+    },
+    "validate-10be38780504516786e7": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/10be38780504516786e7/validation_receipt.json": "cac2a786bb62310e2a282d8ec54f7dd934c0016e391d7729c05ff943a603bde0"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:06:51.942381+00:00"
+    },
+    "validate-16432a4c6cdba7962ad4": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/16432a4c6cdba7962ad4/validation_receipt.json": "c5e70ba7bfbcc0b9f5182eff388e0f7adc9fe799bd73923dadd0f3e52c4e2511"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:04:00.847185+00:00"
+    },
+    "validate-24cfe1f56f1de3b68562": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/24cfe1f56f1de3b68562/validation_receipt.json": "5296c09308a060bd5ceaf489be25e8585327a4736d88b10057ab9442e526856c"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:05:59.449941+00:00"
+    },
+    "validate-2a73a1bc162e43eb0c86": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/2a73a1bc162e43eb0c86/validation_receipt.json": "188e0a4374165051265a32f1276f3e957d58bf3eb8e79e80b5d1c39f30f5ef65"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:06:26.734493+00:00"
+    },
+    "validate-335a9e61d096cd8ff703": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/335a9e61d096cd8ff703/validation_receipt.json": "6e9a83dd1a918ddd094ddd9f0c68aa3eb2e645f428efd09ae96e19b8c426d6e1"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:26.903242+00:00"
+    },
+    "validate-41360bbfea31baefd0d8": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/41360bbfea31baefd0d8/validation_receipt.json": "d45133ade18d242004b952e056fac8a98e5e737543eec4987d717cf23ca00db2"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:04:54.978382+00:00"
+    },
+    "validate-423f80ed637b05c52b40": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/423f80ed637b05c52b40/validation_receipt.json": "f80d0234547530321d18b12306fb036675102cfb6e88277bd5d926760324f9ab"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:09:14.786414+00:00"
+    },
+    "validate-48fb2d751fa7cb4d4496": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/48fb2d751fa7cb4d4496/validation_receipt.json": "65955cd17e469f19dd4512a7d3f43e30f8bca75a4d4566f25d857c32ed9f8319"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:07:20.834665+00:00"
+    },
+    "validate-4b095cecb534f20e88f7": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/4b095cecb534f20e88f7/validation_receipt.json": "782b1c113b38c654592c29b98bc52478c12e036482bfb7bfc28beecacbed161c"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:17.182848+00:00"
+    },
+    "validate-51f1068afcdee852f0bb": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/51f1068afcdee852f0bb/validation_receipt.json": "a834673fa693ad7dc27527c98d8cbb57a0a5d7d04f6d4be0d5cc447337bc7846"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:15.027324+00:00"
+    },
+    "validate-63c2189221cfb26cc0fc": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/63c2189221cfb26cc0fc/validation_receipt.json": "4817fdc4bef77bf0886f24717d62e1243bb108e2ffa4a0046a0297ba4e455112"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "validate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:29.356629+00:00"
+    },
+    "validate-6cafd9c1c7c6563774ba": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/6cafd9c1c7c6563774ba/validation_receipt.json": "9797c723cedd70ecc85c3b4f2e0f8691cd0b755ec2d4a9fd771be0dcb7d07ccd"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:12:02.562052+00:00"
+    },
+    "validate-7150177ca38e4aa7418b": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/7150177ca38e4aa7418b/validation_receipt.json": "248eb65353f0d48a7455adb225df73259d8376cb22bfe139d65967667753d2cc"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "validate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:32.741785+00:00"
+    },
+    "validate-7be441f571dc6ba7954c": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/7be441f571dc6ba7954c/validation_receipt.json": "3cd639b7cb735769ae1a86ad0d86f7d6727b47d757074bfa79f9ee7cd194cbac"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:30.265346+00:00"
+    },
+    "validate-8320447ab2236e93818f": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/8320447ab2236e93818f/validation_receipt.json": "8b6f23ad8f51b7709c0797ea39cbafab887f3f32f898666ad10645277a35bb2d"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "validate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:36.218429+00:00"
+    },
+    "validate-83de1522d4775843e627": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/83de1522d4775843e627/validation_receipt.json": "bd1cd8e060e18e860c04a6b835c96fa01c1f016d1c45a440d02224e916586c8e"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "validate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:25.943277+00:00"
+    },
+    "validate-84dd4ee552acf9fc23b1": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/84dd4ee552acf9fc23b1/validation_receipt.json": "a15e07ade236d8dd64eaf3a1542398f859f29a8bacd592050cac933f6cbf2ddc"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:03:31.328625+00:00"
+    },
+    "validate-858605bf50a10a8ffe11": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/858605bf50a10a8ffe11/validation_receipt.json": "046efd878e671d97a0394a5ce9b5a2c0a7dbf914a1fabdb6b7801d84224d1f02"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:11:33.839379+00:00"
+    },
+    "validate-8cd413c055b86745bc2f": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/8cd413c055b86745bc2f/validation_receipt.json": "503862ad974ab4d64a23f95fde6faa1ef6d982658c4016551a05881928abb8cd"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:23.680677+00:00"
+    },
+    "validate-932ee03dd193698e43af": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/932ee03dd193698e43af/validation_receipt.json": "305b07c0d8abe094e5c52468bc7b1221b1575b62a98d3cc2a8e45bb606ee2110"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:08:47.575988+00:00"
+    },
+    "validate-93bf57c585154a07bbbb": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/93bf57c585154a07bbbb/validation_receipt.json": "ef42916307a8d952866e8f8b1e8d4ff407135b7eb83621dd74ab8083468bc720"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:09:43.918740+00:00"
+    },
+    "validate-a33e0c03b8618350947b": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/a33e0c03b8618350947b/validation_receipt.json": "447d7824c21b32a2a8a9ba6dcb3f661fe28834fb9de461a6456f2d97dec44584"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:08:21.082122+00:00"
+    },
+    "validate-ac9c3be7f7410f04981c": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ac9c3be7f7410f04981c/validation_receipt.json": "f6a98fa133494ff35efa049c61fa7982a6157d9f682063f96109052f329d2192"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:14.215150+00:00"
+    },
+    "validate-b330d5660be9446cd82d": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/b330d5660be9446cd82d/validation_receipt.json": "a2f6469133df0bbf7e68902d829e89885cd47d5dc6e3fd77d7cfb1239330ddfb"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:12.779699+00:00"
+    },
+    "validate-b52b1a92ac4da5d0c572": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/b52b1a92ac4da5d0c572/validation_receipt.json": "ffae2978213007891142012a640d61218a19cda235319a43b3faa87d6bd5ec43"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:03:00.947806+00:00"
+    },
+    "validate-ca139dd5836c0c19c8e4": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ca139dd5836c0c19c8e4/validation_receipt.json": "132c81153a916d6dbe27b363a5c1a0996b7ff1b96bfc9189e9948a0e9d35f369"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:10:08.647545+00:00"
+    },
+    "validate-cd5d4a3f1b72939629e6": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/cd5d4a3f1b72939629e6/validation_receipt.json": "ab42050b8d5c2fbe4523074b0e231e07f2f54f1dac3b94a1932e5c022c2bbb96"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:35.252961+00:00"
+    },
+    "validate-ced69aefda6f3880b9e6": {
+      "artifact_sha256": {
+        "/home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ced69aefda6f3880b9e6/validation_receipt.json": "9aa13f05634c9d830e90b5fc48b94432e8e8ccfef13defec7989d8a5d59e773a"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "iiitd",
+      "kind": "validate",
+      "physical_host": "iiitd",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:39.437550+00:00"
+    },
+    "validate-cfd906ce42a87a3aa50f": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/cfd906ce42a87a3aa50f/validation_receipt.json": "30b719074aa7b44e4cdf2c1c7d226c5d85ec77b6e88779d9b802a4ee4a4b5860"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:04:29.523297+00:00"
+    },
+    "validate-e0423b3fd1631acb12a3": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/e0423b3fd1631acb12a3/validation_receipt.json": "a386c507a34d29960e03c33905bd1101d747bcbfae6b1127566432df4e5a969d"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:22.731593+00:00"
+    },
+    "validate-e2d84d8dcb5465763414": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/e2d84d8dcb5465763414/validation_receipt.json": "8a2aac996b893c24f762306d6d93507bb049b8e71e35e0bb772eb30828c794f1"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:05.511926+00:00"
+    },
+    "validate-eb8edd08a88d9e304155": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/eb8edd08a88d9e304155/validation_receipt.json": "a62ef9201512f4ec6a47c36ad98df4ee6a8f389a2fb9d47c00d3836db86510ae"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:07:46.357631+00:00"
+    },
+    "validate-ebaf29e158d2f78d0381": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ebaf29e158d2f78d0381/validation_receipt.json": "0d1b822a8d4b4c3bfcc3c54a2767ea5b400b90c6199e2631d323d63070cf1261"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:31.084636+00:00"
+    },
+    "validate-f4a1f1b9d00ed3776cb1": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/f4a1f1b9d00ed3776cb1/validation_receipt.json": "7f2d63b71a6a2b9d6f6f2e5e80caeaa277455575621956aeffb8ddfc7dc36387"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:19.343941+00:00"
+    },
+    "validate-f71e4717df0a925e42b2": {
+      "artifact_sha256": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/f71e4717df0a925e42b2/validation_receipt.json": "f9e07168a11883c342ffb34cc419e7aea878ffbf673f4c3a5c92d1d7b1b4c26b"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "h100",
+      "kind": "validate",
+      "physical_host": "gpu2",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:53:21.518436+00:00"
+    },
+    "validate-fd67b2e5f25773f85e5d": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/fd67b2e5f25773f85e5d/validation_receipt.json": "6f642dd211aeb4286cd534db9e45995ef52f978cef819be5f519ff566bde4116"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "mtech",
+      "kind": "validate",
+      "physical_host": "MtechDEServer1",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T19:10:36.527010+00:00"
+    },
+    "validate-ff3e044fd0922881cacd": {
+      "artifact_sha256": {
+        "/home/anurag24092/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/ff3e044fd0922881cacd/validation_receipt.json": "eb7fc7201699dd5bb0b670f73726bcea3722066fb0b1e7988e61c94ff2341e30"
+      },
+      "attempt": 0,
+      "exit_code": 0,
+      "gpu_index": null,
+      "host": "v100",
+      "kind": "validate",
+      "physical_host": "V100-server",
+      "state": "VERIFIED_COMPLETE",
+      "verified_at": "2026-11-27T18:54:18.571620+00:00"
+    }
+  },
+  "ledger": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/task_il_pdf_six_5seed/job_ledger.jsonl",
+  "reconciled_at": "2026-11-27T20:07:47.750016+00:00",
+  "reconciled_counts": {
+    "PENDING": 55,
+    "RUNNING": 115,
+    "VERIFIED_COMPLETE": 90
+  },
+  "source_commit": "856e82d24ee838485af4e2819113b30468d6ccb2",
+  "training_total": 170
+}

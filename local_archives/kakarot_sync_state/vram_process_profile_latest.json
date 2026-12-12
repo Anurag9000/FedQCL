@@ -1,0 +1,119 @@
+{
+  "b550": {
+    "gpu_present": false,
+    "raw_vram_query": "iiitd-B550M-DS3H\nNO_NVIDIA_SMI",
+    "reachable": true,
+    "returncode": 0,
+    "stderr": ""
+  },
+  "devices": [
+    {
+      "free_mib": 5721,
+      "host": "kakarot",
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "processes": [],
+      "total_mib": 6144,
+      "used_mib": 105,
+      "uuid": "GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080"
+    },
+    {
+      "free_mib": 94739,
+      "host": "h100",
+      "index": 0,
+      "name": "NVIDIA H100 NVL",
+      "processes": [
+        {
+          "job_id": null,
+          "pid": 2236772,
+          "used_mib": 564,
+          "uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa"
+        }
+      ],
+      "total_mib": 95830,
+      "used_mib": 573,
+      "uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa"
+    },
+    {
+      "free_mib": 95312,
+      "host": "h100",
+      "index": 1,
+      "name": "NVIDIA H100 NVL",
+      "processes": [],
+      "total_mib": 95830,
+      "used_mib": 0,
+      "uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9"
+    },
+    {
+      "free_mib": 34804,
+      "host": "l40",
+      "index": 0,
+      "name": "NVIDIA L40",
+      "processes": [
+        {
+          "job_id": null,
+          "pid": 1368876,
+          "used_mib": 4216,
+          "uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a"
+        },
+        {
+          "job_id": null,
+          "pid": 1655790,
+          "used_mib": 4062,
+          "uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a"
+        },
+        {
+          "job_id": null,
+          "pid": 1656283,
+          "used_mib": 2394,
+          "uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a"
+        }
+      ],
+      "total_mib": 46068,
+      "used_mib": 10691,
+      "uuid": "GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a"
+    },
+    {
+      "free_mib": 32497,
+      "host": "mtech",
+      "index": 0,
+      "name": "Tesla V100-PCIE-32GB",
+      "processes": [],
+      "total_mib": 32768,
+      "used_mib": 4,
+      "uuid": "GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9"
+    },
+    {
+      "free_mib": 9110,
+      "host": "v100",
+      "index": 0,
+      "name": "Tesla V100-PCIE-32GB",
+      "processes": [
+        {
+          "job_id": null,
+          "pid": 2021120,
+          "used_mib": 10900,
+          "uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9"
+        },
+        {
+          "job_id": null,
+          "pid": 3486421,
+          "used_mib": 410,
+          "uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9"
+        },
+        {
+          "job_id": null,
+          "pid": 2794954,
+          "used_mib": 12068,
+          "uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9"
+        }
+      ],
+      "total_mib": 32768,
+      "used_mib": 23390,
+      "uuid": "GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9"
+    }
+  ],
+  "measurement_scope": "VRAM only; no GPU utilization queried",
+  "observed_at": "2026-12-12T16:33:15.409005+00:00",
+  "unreachable_hosts": []
+}

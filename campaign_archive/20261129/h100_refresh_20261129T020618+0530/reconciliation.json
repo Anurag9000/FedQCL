@@ -1,0 +1,86 @@
+{
+  "global_training": {
+    "dependencies_verified": 90,
+    "dependency_total": 90,
+    "failed": 0,
+    "pending_unique": 0,
+    "running": 30,
+    "total": 170,
+    "verified_complete": 140
+  },
+  "h100_live": {
+    "capacity_blocked": false,
+    "gpu_memory_mib": {
+      "0": {
+        "free": 52565,
+        "total": 95830,
+        "used": 42747,
+        "uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa"
+      },
+      "1": {
+        "free": 50772,
+        "total": 95830,
+        "used": 44540,
+        "uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9"
+      }
+    },
+    "live_suite_processes_confirmed": 30,
+    "mismatched_or_missing_processes": 0,
+    "mode": "ACTIVE_ADMISSION",
+    "process_identity_checked_at": "2026-11-28T20:30:33Z"
+  },
+  "h100_results": {
+    "all_source_hashes_match": true,
+    "canonical_noncheckpoint_files": 882,
+    "checkpoint_files_copied": 0,
+    "copied_file_index_rows_total": 1400,
+    "portable_receipts_passed": 98,
+    "run_index_rows_total": 140,
+    "strictly_validated_runs": 98
+  },
+  "host_training": {
+    "h100": {
+      "pending_training": 0,
+      "running": 30,
+      "verified": 98
+    },
+    "iiitd": {
+      "pending_training": 0,
+      "running": 0,
+      "verified": 20
+    },
+    "mtech": {
+      "pending_training": 0,
+      "running": 0,
+      "verified": 2
+    },
+    "v100": {
+      "pending_training": 0,
+      "running": 0,
+      "verified": 20
+    }
+  },
+  "ledger_mirror": {
+    "append_only_reconciliation_written": true,
+    "campaign_state_snapshot_utc": "2026-11-28T19:16:40.697375+00:00",
+    "snapshot_training_running": 39,
+    "snapshot_training_verified": 131
+  },
+  "mtech_migrated_pending_reconciliation": {
+    "action": "left stale Mtech entries unchanged; no duplicate dispatch",
+    "matched_elsewhere": {
+      "h100_RUNNING": 9,
+      "h100_VERIFIED_COMPLETE": 10,
+      "v100_verified": 9
+    },
+    "mtech_dispatcher_active": 0,
+    "mtech_dispatcher_mode": "COMPLETE",
+    "mtech_pending_training": 0,
+    "stale_pending_entries": 28,
+    "unresolved": 0
+  },
+  "observed_local": "2026-11-29T02:06:18.325225+05:30",
+  "observed_utc": "2026-11-28T20:30:54.764205+00:00",
+  "source": "H100 suite live state; Mtech, V100-server, and IIITD suite states and VRAM snapshots",
+  "source_file": "/home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/live_state.json"
+}

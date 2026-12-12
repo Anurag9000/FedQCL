@@ -1,0 +1,383 @@
+{
+  "active": 23,
+  "pending": 0,
+  "quiet_rounds": [
+    {
+      "expected_rounds": 50,
+      "last_round": 48,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.3,
+          "identity_match": true,
+          "pid": 4039667,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 31691.3,
+          "identity_match": true,
+          "pid": 4041276,
+          "ppid": 4039667,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 2596,
+      "round_records": 49,
+      "run_id": "E07-06-s43277-2db5a379193b"
+    },
+    {
+      "expected_rounds": 50,
+      "last_round": 46,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 4.2,
+          "identity_match": true,
+          "pid": 3998503,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 31222.0,
+          "identity_match": true,
+          "pid": 4000334,
+          "ppid": 3998503,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1646,
+      "round_records": 47,
+      "run_id": "E07-04-s43277-780cf55a3368"
+    },
+    {
+      "expected_rounds": 85,
+      "last_round": 57,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.5,
+          "identity_match": true,
+          "pid": 4135200,
+          "ppid": 4111602,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 22099.2,
+          "identity_match": true,
+          "pid": 4136782,
+          "ppid": 4135200,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1526,
+      "round_records": 58,
+      "run_id": "E03-04-s25719-3d85754c30a1"
+    },
+    {
+      "expected_rounds": 50,
+      "last_round": 46,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.6,
+          "identity_match": true,
+          "pid": 4009061,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 31226.2,
+          "identity_match": true,
+          "pid": 4010607,
+          "ppid": 4009061,
+          "state": "S"
+        }
+      ],
+      "round_age_sec": 1457,
+      "round_records": 47,
+      "run_id": "E07-04-s95307-2539b8b448b5"
+    },
+    {
+      "expected_rounds": 125,
+      "last_round": 70,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.7,
+          "identity_match": true,
+          "pid": 4135101,
+          "ppid": 4111602,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 21861.2,
+          "identity_match": true,
+          "pid": 4136696,
+          "ppid": 4135101,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1439,
+      "round_records": 71,
+      "run_id": "E03-02-s95307-94e62db24b7b"
+    },
+    {
+      "expected_rounds": 50,
+      "last_round": 46,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.9,
+          "identity_match": true,
+          "pid": 4002049,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 31204.4,
+          "identity_match": true,
+          "pid": 4003880,
+          "ppid": 4002049,
+          "state": "S"
+        }
+      ],
+      "round_age_sec": 1437,
+      "round_records": 47,
+      "run_id": "E07-04-s68814-56509160ba90"
+    },
+    {
+      "expected_rounds": 125,
+      "last_round": 70,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.6,
+          "identity_match": true,
+          "pid": 4134961,
+          "ppid": 4111602,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 21856.5,
+          "identity_match": true,
+          "pid": 4135832,
+          "ppid": 4134961,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1363,
+      "round_records": 71,
+      "run_id": "E03-02-s81653-e57a0abec94f"
+    },
+    {
+      "expected_rounds": 85,
+      "last_round": 57,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.4,
+          "identity_match": true,
+          "pid": 4135444,
+          "ppid": 4111602,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 22110.9,
+          "identity_match": true,
+          "pid": 4138698,
+          "ppid": 4135444,
+          "state": "S"
+        }
+      ],
+      "round_age_sec": 1286,
+      "round_records": 58,
+      "run_id": "E03-04-s81653-ede987b893ca"
+    },
+    {
+      "expected_rounds": 50,
+      "last_round": 47,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 4.1,
+          "identity_match": true,
+          "pid": 4012208,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 31663.2,
+          "identity_match": true,
+          "pid": 4013539,
+          "ppid": 4012208,
+          "state": "S"
+        }
+      ],
+      "round_age_sec": 1270,
+      "round_records": 48,
+      "run_id": "E07-05-s25719-2a7d237c31c1"
+    },
+    {
+      "expected_rounds": 100,
+      "last_round": 79,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.2,
+          "identity_match": true,
+          "pid": 3866061,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 35231.5,
+          "identity_match": true,
+          "pid": 3866758,
+          "ppid": 3866061,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1258,
+      "round_records": 80,
+      "run_id": "E02-03-s81653-fc37e07c04ba"
+    },
+    {
+      "expected_rounds": 50,
+      "last_round": 46,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 4.0,
+          "identity_match": true,
+          "pid": 4014953,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 30904.4,
+          "identity_match": true,
+          "pid": 4017063,
+          "ppid": 4014953,
+          "state": "S"
+        }
+      ],
+      "round_age_sec": 1256,
+      "round_records": 47,
+      "run_id": "E07-05-s43277-cd6420be8e10"
+    },
+    {
+      "expected_rounds": 50,
+      "last_round": 46,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.3,
+          "identity_match": true,
+          "pid": 4022388,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 30939.1,
+          "identity_match": true,
+          "pid": 4023537,
+          "ppid": 4022388,
+          "state": "S"
+        }
+      ],
+      "round_age_sec": 1198,
+      "round_records": 47,
+      "run_id": "E07-05-s81653-09664a253074"
+    },
+    {
+      "expected_rounds": 100,
+      "last_round": 78,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.5,
+          "identity_match": true,
+          "pid": 3864603,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 35551.2,
+          "identity_match": true,
+          "pid": 3865471,
+          "ppid": 3864603,
+          "state": "S"
+        }
+      ],
+      "round_age_sec": 1089,
+      "round_records": 79,
+      "run_id": "E02-03-s68814-b02fb41f5203"
+    },
+    {
+      "expected_rounds": 125,
+      "last_round": 70,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.6,
+          "identity_match": true,
+          "pid": 4134713,
+          "ppid": 4111602,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 21741.7,
+          "identity_match": true,
+          "pid": 4135353,
+          "ppid": 4134713,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1077,
+      "round_records": 71,
+      "run_id": "E03-02-s43277-634c1dee10f6"
+    },
+    {
+      "expected_rounds": 100,
+      "last_round": 78,
+      "processes": [
+        {
+          "comm": "python",
+          "cpu_sec": 3.2,
+          "identity_match": true,
+          "pid": 3863110,
+          "ppid": 1,
+          "state": "S"
+        },
+        {
+          "comm": "python",
+          "cpu_sec": 34615.0,
+          "identity_match": true,
+          "pid": 3863749,
+          "ppid": 3863110,
+          "state": "R"
+        }
+      ],
+      "round_age_sec": 1035,
+      "round_records": 79,
+      "run_id": "E02-03-s43277-811a19679c3e"
+    }
+  ],
+  "snapshot": "2026-11-28T21:42:33.521156+00:00",
+  "verified": 105
+}

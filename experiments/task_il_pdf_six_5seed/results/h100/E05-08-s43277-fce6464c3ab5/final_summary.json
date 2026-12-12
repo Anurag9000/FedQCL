@@ -1,0 +1,31 @@
+{
+  "accounting": "logical tensor payload plus serialized envelopes, predeclared schedule local; no physical network measurement",
+  "aggregation": "FedAvg direct current-shard-weighted complete-state average",
+  "backbone": "fedavg_uniform_er_v1",
+  "backward_transfer": 0.0752,
+  "bytes_by_kind": {
+    "MODEL_DOWNLOAD": 1796768402,
+    "MODEL_INITIAL": 224596075,
+    "MODEL_UPLOAD": 1796769748,
+    "SYNC_REQUEST": 5260
+  },
+  "chance_adjusted_accuracy": 0.37449999999999994,
+  "downloads": 40,
+  "evaluation_split": "test",
+  "final_accuracy": 0.49959999999999993,
+  "final_current_task_accuracy": 0.4664,
+  "final_current_task_loss": 1.253452550315857,
+  "final_micro_accuracy": 0.4996,
+  "final_previous_task_accuracy": 0.5106666666666667,
+  "final_test_accuracy": 0.49959999999999993,
+  "forgetting": 0.13279999999999997,
+  "initial_downloads": 5,
+  "model_payload_bytes": 44919088,
+  "optimizer_steps": 34800,
+  "processed_samples": 450000,
+  "replay_samples": 339300,
+  "rounds": 20,
+  "terminal_flush": false,
+  "total_bytes": 3818139485,
+  "uploads": 40
+}

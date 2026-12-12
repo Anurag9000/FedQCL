@@ -1,5 +1,9 @@
 # FedQCL BTP and poster materials
 
-This folder contains the BTP research notes, completed-results analyses, paired comparisons, manifests, and job-register artifacts copied from `/home/anurag-basistha/BTP`. The sibling `POSTER/` folder contains the project poster, appendices, supporting tables, and related analysis documents copied from `/home/anurag-basistha/POSTER`.
+This folder contains the BTP research notes, completed-results analyses, paired comparisons, manifests, and job-register artifacts. The sibling `POSTER/` folder contains the project poster, appendices, supporting tables, and related analysis documents.
 
-Per the user's instruction, the two oversized trajectory data files are intentionally excluded from this GitHub snapshot: `FedQCL_Utility_Completed_Round_Trajectories.jsonl.gz` (3.25 GB) and `FedQCL_Utility_Current_Round_Trajectory_Overlay_20261208.jsonl.gz` (137 MB). The originals remain in the local source folder. The archived SHA-256 manifests therefore refer to the original local collection and may include entries not mirrored here.
+## Large trajectory archives
+
+`FedQCL_Utility_Current_Round_Trajectory_Overlay_20261208.jsonl.gz` is preserved losslessly as ordinary Git chunks under `large_archives/`; use the included README and concatenate the ordered parts to reconstruct it. LFS is not used.
+
+`FedQCL_Utility_Completed_Round_Trajectories.jsonl.gz` is not present in the currently accessible local folders. Its two former LFS part objects return 404 from GitHub, and the original archive was not found in the scanned local storage. The checksum manifests retain the expected source hash for recovery if another copy is found.

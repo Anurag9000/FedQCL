@@ -1,0 +1,52 @@
+{
+  "campaign_state_mirror_utc": "2026-11-28T19:16:40.697375+00:00",
+  "global_training": {
+    "dependencies_total": 90,
+    "dependencies_verified": 90,
+    "failed": 0,
+    "pending_unique": 0,
+    "running": 27,
+    "total": 170,
+    "verified_complete": 143
+  },
+  "gpu_memory_mib": {
+    "0": {
+      "free": 52956,
+      "total": 95830,
+      "used": 42356,
+      "uuid": "GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa"
+    },
+    "1": {
+      "free": 50709,
+      "total": 95830,
+      "used": 44604,
+      "uuid": "GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9"
+    }
+  },
+  "h100_results": {
+    "all_sha256_match": true,
+    "canonical_noncheckpoint_files": 909,
+    "checkpoints_copied": 0,
+    "copied_file_index_total": 1430,
+    "portable_receipts": 101,
+    "run_index_total": 143,
+    "strictly_validated": 101
+  },
+  "h100_training": {
+    "identity_mismatches": 0,
+    "pending_training": 0,
+    "processes_confirmed": 27,
+    "running": 27,
+    "verified": 101
+  },
+  "mtech_stale_pending": {
+    "count": 28,
+    "resolved_elsewhere": {
+      "h100_RUNNING": 9,
+      "h100_VERIFIED_COMPLETE": 10,
+      "v100_verified": 9
+    },
+    "unresolved": 0
+  },
+  "observed_utc": "2026-11-28T20:57:23.530715+00:00"
+}

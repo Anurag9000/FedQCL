@@ -1,0 +1,47 @@
+{
+  "artifact_manifest_rows": 11352,
+  "campaign_source_commit": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "checkout": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800",
+  "checkout_head": "ffba3c80fb9c5ec57f7be1b921302c6ed09c80a3",
+  "completed_jobs_represented": 514,
+  "excluded_lfs_payload_expected": 1495,
+  "excluded_lfs_payload_missing": 0,
+  "excluded_lfs_payload_present_unhashed": 1495,
+  "issues": [],
+  "ledger_path": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/orchestration/campaign.sqlite3",
+  "local_manifest_relative": "sync_audits/20261208/artifact_hashes.jsonl.gz",
+  "logical_job_state_counts": {
+    "BLOCKED_DEPENDENCY": 7,
+    "NEEDS_AUDIT": 1,
+    "RUNNING": 6,
+    "VERIFIED_COMPLETE": 514
+  },
+  "machine": "Kakarot",
+  "new_run_mtech_source_artifact_sha256_matches": 115,
+  "new_run_mtech_source_artifacts_rehashed": 115,
+  "new_runs_note": "The five post-export runs are already present in the local result tree. Their full 23-file source directories were directly SHA-256 checked on Mtech and match the local/ledger expected digests; no duplicate transfer was made.",
+  "newly_completed_after_previous_export": [
+    "S14-seed42-peer-k2",
+    "S14-seed42-peer-k4",
+    "S14-seed42-server-horizon3",
+    "S14-seed42-server-no-risk",
+    "S14-seed42-server-skip8"
+  ],
+  "observed_at_local": "2026-12-08T13:38:57+05:30",
+  "previous_register_final_attempt_checksum_entries_compared": 11182,
+  "previous_register_final_attempt_checksum_entries_equal": 11182,
+  "previous_register_jobs": 509,
+  "previous_register_joined_to_current_verified": 509,
+  "required_non_lfs_expected": 9857,
+  "required_non_lfs_missing_or_mismatched": 0,
+  "required_non_lfs_sha256_matched": 9857,
+  "resolved_local_result_path": "/home/anurag-basistha/Trash/FedQCL_Utility_ffba3c80fb9c/verified_results",
+  "result_path_in_checkout": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task-utility-7d52800/research_results/utility-ffba3c80fb9c",
+  "result_path_is_symlink": true,
+  "verified_job_kind_counts": {
+    "analysis": 1,
+    "generate": 11,
+    "train": 491,
+    "validate": 11
+  }
+}

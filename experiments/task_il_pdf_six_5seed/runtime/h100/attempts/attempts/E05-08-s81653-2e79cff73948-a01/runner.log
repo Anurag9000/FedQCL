@@ -1,0 +1,2 @@
+
+START 2026-11-27T19:09:55.393230+00:00 /home/rl-group4/.venvs/fedqcl-sync-py312/bin/python /home/rl-group4/Projects/FedQCL_Task/scripts/run_campaign.py --ledger /home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/h100/attempts/attempts/E05-08-s81653-2e79cff73948-a01/job_ledger.jsonl --job-id E05-08-s81653-2e79cff73948 --resume --workers 1 --gpu-id 0 --device cuda

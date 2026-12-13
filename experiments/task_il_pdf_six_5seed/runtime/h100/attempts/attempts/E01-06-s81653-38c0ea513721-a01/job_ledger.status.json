@@ -1,0 +1,43 @@
+{
+  "E01-06-s81653-38c0ea513721": {
+    "artifact_sha256": {
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/client_metrics.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/communication_events.jsonl": "08de5b66d126aef5a841f4f36fa6bdc9840099d866769570a412ea95fa33861e",
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/config.json": "7f83cf823833b0258f32193c6ea033b4a00c1f3c13fc8e79ca1b9738a32dd16f",
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/final_summary.json": "f2ef1bb70a891aa6121076adb5172f6f9111f7837b4aefedd059aa94e11db244",
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/provenance.json": "717a0ea5fa05d173be1c7e6f84ac6085eab59678fb18a4905c3cab87833b9b7f",
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/rounds.jsonl": "fc4f6809a9c895bad860f52bc72bc109625d32bc8f058cad8f2c9c9e01162165",
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/schedule.json": "142a2ecf54813ef54831fc4c791a550c848698cecefa50269b1b16b106cfcf57",
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/server.pt": "f2b557514ac33c6630e9d332eb4530eb7cd66f8cb3cf3253a192a662f24aaad9",
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/server_metrics.jsonl": "320be01e05a532c00e2dc93a79f753809b9e90b99d1c3c96e956f28cbca2800c",
+      "/home/rl-group4/Projects/FedQCL_Task/research_results/task_il_pdf_six_5seed/E01-06-s81653-38c0ea513721/status.json": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+    },
+    "dependency_artifacts": {
+      "validate-4b095cecb534f20e88f7": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/4b095cecb534f20e88f7/validation_receipt.json": "782b1c113b38c654592c29b98bc52478c12e036482bfb7bfc28beecacbed161c"
+      }
+    },
+    "exit_code": 0,
+    "status": "completed"
+  },
+  "data-4b095cecb534f20e88f7": {
+    "artifact_sha256": {
+      "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/4b095cecb534f20e88f7/manifest.json": "ec21bf35f216aa41e696d2916b01408c3d65bc08e3562a87e8eb6d74c224e1f5"
+    },
+    "dependency_artifacts": {},
+    "exit_code": 0,
+    "status": "completed"
+  },
+  "validate-4b095cecb534f20e88f7": {
+    "artifact_sha256": {
+      "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/4b095cecb534f20e88f7/validation_receipt.json": "782b1c113b38c654592c29b98bc52478c12e036482bfb7bfc28beecacbed161c"
+    },
+    "dependency_artifacts": {
+      "data-4b095cecb534f20e88f7": {
+        "/home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/4b095cecb534f20e88f7/manifest.json": "ec21bf35f216aa41e696d2916b01408c3d65bc08e3562a87e8eb6d74c224e1f5"
+      }
+    },
+    "exit_code": 0,
+    "status": "completed"
+  }
+}

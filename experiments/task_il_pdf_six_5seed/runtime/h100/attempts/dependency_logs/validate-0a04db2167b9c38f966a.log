@@ -1,0 +1,3 @@
+
+START 2026-11-27T18:52:59.934399+00:00 /home/rl-group4/.venvs/fedqcl-sync-py312/bin/python scripts/task_il_data.py validate --plan /home/rl-group4/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/manifests/5b5f3f7bbf1f/0a04db2167b9c38f966a.data.json --output /home/rl-group4/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/0a04db2167b9c38f966a
+{"valid": true, "manifest_id": "83734ea569309c024eda98f496dee9a49d6026c2bb292b193801ff31f93c271d", "plan_id": "3942573eee529f133f8e959d168fab72c6b742ec6e52533584872336f4e0077e", "private_examples": 45000, "validation_examples": 5000, "test_examples": 10000, "ownership_sha256": "316bc2ef93a56383960e959c6d7161f934588531ae2c02604ce290c7fcf08bd7", "cross_client_overlap": 0}

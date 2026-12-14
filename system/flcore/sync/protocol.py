@@ -5,8 +5,11 @@ import random
 import hashlib
 from .advanced import cached_views, select_cached, update_match, combine_scores, peer_filter
 from .policies import (Report, distance, threshold_value, due_clients, above_threshold,
-                       local_reference, bank_score, novelty_admit, peer_select, pooled,
+                       local_reference, bank_score, novelty_admit, central_peer_select, pooled,
                        baseline_select, coverage)
+
+M3_PROTOCOL = "central-coalition-v1"
+M3_POLICIES = ("peer","combined13","combined23","combined123")
 
 def encoded(payload):
     return json.dumps(payload, sort_keys=True, separators=(",",":"),
@@ -129,6 +132,12 @@ class Controller:
             self.bank_snapshots={k:v for k,v in self.bank_snapshots.items() if k>=self.bank_version-self.args.sync_history}
 
     def deliver_bank(self,r,recipients,phase):
+        # M3-containing hybrids keep their reference snapshots at the server.
+        # No bank or roster is redistributed to clients in the central protocol.
+        def send(r,phase,sender,receiver,kind,payload):
+            if self.args.sync_policy in M3_POLICIES:
+                return json.loads(encoded(payload))
+            return self.transport.send(r,phase,sender,receiver,kind,payload)
         records = tuple(sorted(self.bank.values(),key=lambda x:(x.client,x.task,x.round)))
         for i in recipients:
             local=self.local[i]
@@ -149,7 +158,7 @@ class Controller:
                     aggregates.append(aggregate)
                     if getattr(self.args,"sync_audit_references",False):
                         audit_sources[aggregate.id]=[{"id":x.id,"client":x.client,"round":x.round,"source_round":evidence_round(x),"sample_count":x.sample_count} for x in members]
-                payload=self.transport.send(r,phase,"server",i,"BANK_AGGREGATE",
+                payload=send(r,phase,"server",i,"BANK_AGGREGATE",
                     {"version":self.bank_version,"records":[asdict(x) for x in aggregates]})
                 local.bank=tuple(Report(**{**x,"labels":tuple(x["labels"]),"counts":tuple(x["counts"])}) for x in payload["records"])
                 local.bank_version=payload["version"]
@@ -158,7 +167,7 @@ class Controller:
             if self.args.sync_bank_transfer=="delta" and local.bank_version in self.bank_snapshots:
                 old={x.id:x for x in self.bank_snapshots[local.bank_version]}
                 new={x.id:x for x in records}
-                payload=self.transport.send(r,phase,"server",i,"BANK_DELTA",
+                payload=send(r,phase,"server",i,"BANK_DELTA",
                     {"base":local.bank_version,"version":self.bank_version,
                      "remove":sorted(old.keys()-new.keys()),
                      "upsert":[asdict(x) for key,x in new.items() if old.get(key)!=x]})
@@ -171,8 +180,8 @@ class Controller:
                 local.bank=tuple(sorted(current.values(),key=lambda x:(x.client,x.task,x.round)))
             else:
                 if self.args.sync_bank_transfer=="delta":
-                    self.transport.send(r,phase,i,"server","BANK_CATCHUP_REQUEST",{"base":local.bank_version})
-                payload = self.transport.send(r,phase,"server",i,"BANK_SNAPSHOT",
+                    send(r,phase,i,"server","BANK_CATCHUP_REQUEST",{"base":local.bank_version})
+                payload = send(r,phase,"server",i,"BANK_SNAPSHOT",
                     {"version":self.bank_version,"records":[asdict(x) for x in records]})
                 local.bank = tuple(Report(**{**x,"labels":tuple(x["labels"]),
                                              "counts":tuple(x["counts"])}) for x in payload["records"])
@@ -192,7 +201,9 @@ class Controller:
             for i in self.ids:
                 self.transport.send(r,"observe","server",i,"ROUND_CLOCK",{"task":expected_task,"version":self.model_version})
                 if i in ids:self.transport.send(r,"observe",i,"server","AVAILABILITY",{"available":True})
-            for i in ids:self.transport.send(r,"observe","server",i,"AVAILABLE_ROSTER",{"clients":ids,**({"last_sync":{j:self.local[j].last_sync for j in ids}} if peer and getattr(a,"sync_bandwidth_audit",False) else {})})
+            for i in ids:
+                # A central M3 client needs only its own availability, never the N-client roster.
+                self.transport.send(r,"observe","server",i,"AVAILABLE_ROSTER",{"available":True} if peer else {"clients":ids})
         last = {i:self.local[i].last_sync for i in ids}
         due = due_clients(ids,last,r,a.sync_max_skip)
         if getattr(a,"sync_utility","off")!="off":
@@ -212,12 +223,23 @@ class Controller:
         versions = {i:self.local[i].bank_version for i in ids}
         # Every available client sees the common clock and roster under a declared
         # free common-control convention; all additional messages below are charged.
-        if server and a.sync_delivery=="telemetry":
-            delivered = {}
+        if peer:
+            # One report (including explicit missing evidence) per available client.
+            # All pairwise comparisons and coalition enumeration stay on the server.
+            self.m3_view={}
             for i in ids:
-                if reports[i] is not None:
-                    msg = self.transport.send(r,"observe",i,"server","STAT_REPORT",asdict(reports[i]))
-                    delivered[i] = Report(**{**msg,"labels":tuple(msg["labels"]),"counts":tuple(msg["counts"])})
+                msg=self.transport.send(r,"observe",i,"server","M3_STAT_REPORT",
+                    asdict(reports[i]) if reports[i] is not None else None,
+                    delivered=random.Random(f"{a.seed}:m3-uplink:{r}:{i}").random()>=getattr(a,"sync_peer_loss",0.))
+                self.m3_view[i]=Report(**{**msg,"labels":tuple(msg["labels"]),"counts":tuple(msg["counts"])}) if msg is not None else None
+            reports=self.m3_view
+        if server and a.sync_delivery=="telemetry":
+            delivered = reports if peer else {}
+            if not peer:
+                for i in ids:
+                    if reports[i] is not None:
+                        msg = self.transport.send(r,"observe",i,"server","STAT_REPORT",asdict(reports[i]))
+                        delivered[i] = Report(**{**msg,"labels":tuple(msg["labels"]),"counts":tuple(msg["counts"])})
             self.ingest(delivered,r,(),observed=True)
             self.deliver_bank(r,ids,"observe")
             versions = {i:self.local[i].bank_version for i in ids}
@@ -238,79 +260,23 @@ class Controller:
                     refs[i]={"local":refs[i],"server":ref}
                 else:
                     scores[i],refs[i]=score,ref
-        if peer and policy!="peer":
-            # Hybrid peer election is a charged centralized relay variant:
-            # clients transmit scalar novelty, never their private history.
-            for i in ids:
-                self.transport.send(r,"observe",i,"server","HYBRID_SCORE",
-                    {"score":None if scores[i] is None else float(scores[i])})
-        if peer and a.sync_peer_transport=="distributed_sparse":
-            from .distributed_peer import distributed_election
-            selected,assignments=distributed_election(self.transport,ids,last,due,reports,r,threshold,k,
-                a.sync_peer_degree,a.sync_peer_solver,a.sync_peer_objective,a.seed,a.sync_dynamic_topology,a.sync_peer_loss,a.sync_gossip_fault)
-        elif peer and a.sync_peer_transport=="sparse":
-            from .peer_network import sparse_election
-            selected,assignments=sparse_election(self.transport,ids,last,due,reports,r,threshold,k,
-                getattr(a,"sync_peer_degree",2),a.sync_peer_solver,a.sync_peer_objective)
-            if r==0:selected=ids;assignments={}
-        elif peer:
-            views = {i:{i:reports[i]} for i in ids}
-            if a.sync_peer_transport=="relay":
-                arrived = {}
-                for i in ids:
-                    msg = self.transport.send(r,"observe",i,"server","PEER_STAT_REPORT",
-                                              asdict(reports[i]) if reports[i] else None)
-                    arrived[i] = msg
-                self.relay_view={i:Report(**{**x,"labels":tuple(x["labels"]),"counts":tuple(x["counts"])}) if x else None for i,x in arrived.items()}
-                for j in ids:
-                    payload = self.transport.send(r,"observe","server",j,"PEER_ROSTER",arrived)
-                    views[j] = {i:Report(**{**x,"labels":tuple(x["labels"]),"counts":tuple(x["counts"])})
-                                if x else None for i,x in ((int(i),x) for i,x in payload.items())}
+        if peer:
+            if r==0:
+                selected=ids
+            elif policy=="peer":
+                selected=central_peer_select(ids,last,due,reports,threshold,k,
+                    a.sync_peer_solver,a.sync_peer_objective,getattr(a,"sync_coverage_weight","equal")!="equal")
             else:
-                for i in ids:
-                    for j in ids:
-                        if i==j:
-                            continue
-                        msg = self.transport.send(r,"observe",i,j,"PEER_STAT_REPORT",
-                                                  asdict(reports[i]) if reports[i] else None,
-                                                  delivered=random.Random(f"{a.seed}:peer:{r}:{i}:{j}").random()>=getattr(a,"sync_peer_loss",0.))
-                        views[j][i] = Report(**{**msg,"labels":tuple(msg["labels"]),
-                                                "counts":tuple(msg["counts"])}) if msg else None
-            if getattr(a,"sync_peer_loss",0.)>0:
-                # Digest exchange observes different views; if needed use a paid
-                # reliable relay reconciliation before selection.
-                digests=[]
-                for i in ids:
-                    digest=hashlib.sha256(encoded({j:asdict(x) if x else None for j,x in views[i].items()})).hexdigest()
-                    payload=self.transport.send(r,"observe",i,"server","ROSTER_DIGEST",{"digest":digest})
-                    digests.append(payload["digest"])
-                if len(set(digests))>1:
-                    arrived={}
-                    for i in ids:
-                        arrived[i]=self.transport.send(r,"reconcile",i,"server","PEER_RECOVERY_REPORT",asdict(reports[i]) if reports[i] else None)
-                    for i in ids:
-                        payload=self.transport.send(r,"reconcile","server",i,"PEER_RECOVERY_ROSTER",arrived)
-                        views[i]={int(j):Report(**{**x,"labels":tuple(x["labels"]),"counts":tuple(x["counts"])}) if x else None for j,x in payload.items()}
-            if policy=="peer":
-                elections = [tuple(ids) if r==0 else peer_select(ids,last,due,views[i],threshold,k,
-                               a.sync_peer_solver,a.sync_peer_objective,getattr(a,"sync_coverage_weight","equal")!="equal") for i in ids]
-            else:
-                # Deliver common scalar scores before deterministic hybrid election.
-                for i in ids:
-                    self.transport.send(r,"observe","server",i,"HYBRID_SCORE_ROSTER",
-                        {j:None if scores[j] is None else float(scores[j]) for j in ids})
                 from .advanced import joint_peer_select
                 if getattr(a,"sync_joint_hybrid",False):
-                    elections=[tuple(ids) if r==0 else joint_peer_select(ids,last,due,views[i],scores,threshold,k,a.sync_peer_solver,a.sync_novelty_weight) for i in ids]
+                    selected=joint_peer_select(ids,last,due,reports,scores,threshold,k,a.sync_peer_solver,a.sync_novelty_weight)
                 else:
-                    elections=[tuple(ids) if r==0 else peer_filter(ids,last,due,views[i],scores,threshold,k,
-                            a.sync_peer_solver,a.sync_peer_objective) for i in ids]
-            for i,election in zip(ids,elections):
-                self.transport.send(r,'admission',i,'server','ELECTION_RESULT',{'selected':election})
-            if elections and any(x!=elections[0] for x in elections):
-                raise RuntimeError("peer election disagreement")
-            selected = elections[0] if elections else ()
-            assignments = coverage(ids,selected,reports,threshold)
+                    selected=peer_filter(ids,last,due,reports,scores,threshold,k,
+                        a.sync_peer_solver,a.sync_peer_objective,selector=central_peer_select)
+            assignments=coverage(ids,selected,reports,threshold)
+            if not getattr(a,"sync_bandwidth_audit",False):
+                for i in selected:
+                    self.transport.send(r,"admission","server",i,"ADMISSION_RESPONSE",{"admitted":True})
         if policy=="mass_stratified":
             from .baselines import mass_stratified
             weights={}
@@ -386,6 +352,7 @@ class Controller:
             d["reference_sources"]={i:self.local[i].audit_bank_sources.get(refs.get(i),[]) if server and isinstance(refs.get(i),str) else [] for i in ids}
             if peer:
                 d["peer_distances"]=[{"clients":[i,j],"distance":None if (v:=distance(reports[i],reports[j])) is None else float(v)} for i in ids for j in ids if i<j]
+        if peer:d["m3_protocol"]=M3_PROTOCOL
         self.decisions.append(d)
         return selected
 
@@ -393,6 +360,10 @@ class Controller:
         policy=self.args.sync_policy
         uses_bank=policy in ("server","combined12","combined23","combined123")
         if getattr(self.args,"sync_utility","off")!="off":return
+        if uses_bank and policy in M3_POLICIES:
+            if self.args.sync_delivery!="telemetry":
+                self.ingest({i:self.m3_view.get(i) for i in uploaded},r,accepted)
+            return
         if (uses_bank and self.args.sync_delivery!="telemetry") or policy in ("cached","update_match","adaptive"):
             arrived={}
             for i in uploaded:
@@ -413,8 +384,8 @@ class Controller:
             if getattr(self.args,"sync_utility","off")=="off" and uses_bank:self.deliver_bank(r,downloaded,"reference")
             for i in complete:
                 self.local[i].last_sync=r;self.local[i].last_report=reports.get(i)
-            if policy=="peer" and getattr(self.args,"sync_utility","off")=="off":
-                self.decisions[-1]["accepted_coverage"]=coverage(self.ids,accepted,reports,threshold_value(self.args.sync_threshold))
+            if policy in M3_POLICIES and getattr(self.args,"sync_utility","off")=="off":
+                self.decisions[-1]["accepted_coverage"]=coverage(self.ids,accepted,self.m3_view,threshold_value(self.args.sync_threshold))
             self.decisions[-1].update(accepted=list(accepted),downloaded=list(downloaded),complete=sorted(complete),model_version=self.model_version)
             return complete
         if not ingested:
@@ -428,14 +399,8 @@ class Controller:
         for i in complete:
             self.local[i].last_sync = r
             self.local[i].last_report = reports.get(i)
-        if policy in ("peer","combined13","combined23","combined123"):
-            if self.args.sync_peer_transport in ("sparse","distributed_sparse"):
-                # Sparse graph must not retroactively infer unobserved edges.
-                original=self.decisions[-1]["coverage"]
-                self.decisions[-1]["accepted_coverage"]={i:{**x,"covered":x["covered"] and x["representative"] in accepted} for i,x in original.items()}
-            else:
-                self.decisions[-1]["accepted_coverage"] = coverage(self.ids,accepted,reports,
-                                                                   threshold_value(self.args.sync_threshold))
+        if policy in M3_POLICIES:
+            self.decisions[-1]["accepted_coverage"]=coverage(self.ids,accepted,self.m3_view,threshold_value(self.args.sync_threshold))
         self.decisions[-1].update(accepted=list(accepted),downloaded=list(downloaded),
                                   complete=sorted(complete),model_version=self.model_version)
         return complete

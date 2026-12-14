@@ -79,18 +79,19 @@ def combine_scores(local,server,rule="union"):
     if local is None or server is None:return None
     return max(local,server) if rule=="union" else min(local,server)
 
-def peer_filter(ids,last,due,reports,scores,threshold,k,solver,objective):
+def peer_filter(ids,last,due,reports,scores,threshold,k,solver,objective,selector=None):
     from .policies import above_threshold
     """Sequential hybrid: request/unknown/due first; peer coverage resolves
     redundant requests. Fixed count fills unused slots by original novelty."""
     from .policies import peer_select
+    selector=selector or peer_select
     ids=tuple(sorted(ids))
     mandatory=tuple(due)+tuple(i for i in sorted(ids,key=lambda x:priority(x,last))
                                if i not in due and scores.get(i) is None)
     requests=tuple(i for i in ids if i in mandatory or scores.get(i) is None or above_threshold(scores[i],threshold))
     if k is None:
-        return peer_select(requests,last,mandatory,reports,threshold,None,solver,objective) if requests else ()
-    selected=peer_select(requests,last,mandatory,reports,threshold,min(k,len(requests)),solver,objective) if requests else ()
+        return selector(requests,last,mandatory,reports,threshold,None,solver,objective) if requests else ()
+    selected=selector(requests,last,mandatory,reports,threshold,min(k,len(requests)),solver,objective) if requests else ()
     remaining=sorted((i for i in ids if i not in selected),key=lambda i:(scores.get(i) is not None,-(scores.get(i) or 0),priority(i,last)))
     return tuple(sorted(tuple(selected)+tuple(remaining[:max(0,k-len(selected))])))
 

@@ -133,6 +133,8 @@ def valid(job):
                 elif flag.startswith("--"):expected[flag[2:].replace("-","_")]=flags[pos+1]
             expected.update({flag[2:].replace("-","_"):True for flag in CORE_RUNTIME_FLAGS})
             if cfg.get("all_subsets"):expected["sync_all_subsets"]=True
+            if entry["method"]=="M3" and not resolved_config.get("sync_m3_protocol"):
+                expected["sync_peer_transport"]="direct"  # historical source-bound runs
             if any(resolved_config.get(k)!=v for k,v in expected.items()):return False
             from flcore.sync.bandwidth import verify_artifacts
             verify_artifacts(out,events,rounds,cfg["clients"],summary,cfg["policy"])
@@ -172,7 +174,7 @@ def valid(job):
             if entry["method"]=="M2" and not any(e["kind"]=="BANK_AGGREGATE" for e in events):return False
             if baseline:
                 if any(report is not None for row in rounds for report in row["sampled_reports"].values()):return False
-                if any(e["kind"] in ("STAT_REPORT","BANK_AGGREGATE","PEER_STAT_REPORT") for e in events):return False
+                if any(e["kind"] in ("STAT_REPORT","BANK_AGGREGATE","PEER_STAT_REPORT","M3_STAT_REPORT","M3_UTILITY_REPORT") for e in events):return False
             elif not any(report is not None for row in rounds[1:] for report in row["sampled_reports"].values()):return False
             if entry["signal"]=="model_update_similarity":
                 for row in rounds:

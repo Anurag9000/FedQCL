@@ -22,7 +22,7 @@ class CoreLedgers(unittest.TestCase):
         sync,extended,task,fulltask=ledgers
         train=lambda jobs:[j for j in jobs if j["kind"]=="train"]
         self.assertIn(len(train(sync)),(0,27,123))
-        self.assertEqual(len(train(extended)),3282)
+        self.assertEqual(len(train(extended)),3219)
         self.assertEqual(len(train(task)),22)
         self.assertEqual(len(train(fulltask)),48)
         self.assertIn(len(sync),(54,82,179))

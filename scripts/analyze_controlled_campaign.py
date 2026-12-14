@@ -127,10 +127,12 @@ def plot_threshold(out,rows):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig,axes=plt.subplots(1,3,figsize=(13,4),layout="constrained")
-    for ax,method in zip(axes,("M1","M2","M3")):
+    methods=[m for m in ("M1","M2","M3","M12","M13","M23","M123") if any(x["selector_id"].endswith("-"+m) for x in rows)]
+    if not methods:methods=["M1","M2","M3"]
+    fig,axes=plt.subplots(1,len(methods),figsize=(4*len(methods),4),layout="constrained",squeeze=False)
+    for ax,method in zip(axes[0],methods):
         for tau in (.05,.1,.2,.35):
-            points=[x for x in rows if (x.get("threshold_slot") if x.get("threshold_slot") is not None else x["threshold"])==tau and x["selector_id"].endswith(method)]
+            points=[x for x in rows if (x.get("threshold_slot") if x.get("threshold_slot") is not None else x["threshold"])==tau and x["selector_id"].endswith("-"+method)]
             ax.scatter([x["byte_savings_fraction_vs_full_mean"] for x in points],[x["final_accuracy_delta_vs_full_mean"] for x in points],s=9,alpha=.4,label=str(tau))
         ax.set(title=method,xlabel="Fraction of full-baseline bytes saved",ylabel="Accuracy difference vs full");ax.legend(title="Threshold")
     fig.savefig(out/"threshold_tradeoff.png",dpi=150);plt.close(fig)

@@ -54,7 +54,7 @@ class Training(unittest.TestCase):
             def run(name,policy,extra=()):
                 out=tmp/name
                 run_base=base.copy()
-                if name.startswith(("A0","B-")):run_base[3]=str(controlled)
+                if name.startswith(("A","B-")):run_base[3]=str(controlled)
                 result=subprocess.run(run_base+["--sync-policy",policy,"--sync-output",str(out),*extra],
                      cwd=root/"system",env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=300)
                 self.assertEqual(result.returncode,0,result.stdout[-12000:])
@@ -84,14 +84,14 @@ class Training(unittest.TestCase):
                 if entry["signal"]=="current_historical_js":
                     cases.append((entry["id"]+"-threshold",entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation","--sync-mode","threshold","--sync-threshold","1.0"]))
             for name,policy,extra in cases:
-                if name.startswith(("A0","B-")):extra=[*extra,"--sync-charge-control","--sync-bandwidth-audit"]
+                if name.startswith(("A","B-")):extra=[*extra,"--sync-charge-control","--sync-bandwidth-audit"]
                 out=run(name,policy,extra)
                 if name=="aggregate_cka":
                     self.assertTrue(any(json.loads(l)["kind"]=="BANK_AGGREGATE" for l in (out/"communication_events.jsonl").read_text().splitlines()))
                 rounds=[json.loads(l) for l in (out/"rounds.jsonl").read_text().splitlines()]
                 self.assertEqual(rounds[0]["selected"],[0,1])
                 self.assertEqual(len(rounds),4)
-                if name.startswith("tier_a_") or name.startswith("A0"):
+                if name.startswith("tier_a_") or name.startswith("A"):
                     self.assertTrue(any(v is not None for row in rounds[1:] for v in row["sampled_reports"].values()))
                     self.assertTrue(all("replay_loss_by_task" in v for row in rounds for v in row["probe_cost"].values()))
                     self.assertTrue(any(v["replay_loss_by_task"] for v in rounds[-1]["probe_cost"].values()))
@@ -103,7 +103,7 @@ class Training(unittest.TestCase):
                                     self.assertLess(source,row["round"]);self.assertEqual(rounds[source]["task"],row["task"])
                                     self.assertIn(int(i),rounds[source]["trained"])
                                     self.assertEqual(report["window"],f"cached_update:{source}")
-                    if name.startswith("A0"):
+                    if name.startswith("A"):
                         self.assertTrue(all(sum(hist)==2 for row in rounds for hist in row["population_histograms"].values()))
                         audit=json.loads((out/"analysis"/"ground_truth_comparison.json").read_text())
                         self.assertEqual(audit["ground_truth_hash"],receipt["ground_truth_hash"])
@@ -115,7 +115,7 @@ class Training(unittest.TestCase):
                         if name.startswith("A06"):
                             self.assertLessEqual(audit["summary"]["max_exact_js_error"] or 0.,1e-8)
                         self.assertEqual(len(audit["transitions"]),4)
-                if name.startswith(("A0","B-")):
+                if name.startswith(("A","B-")):
                     sys.path.insert(0,str(root/"system"))
                     from flcore.sync.bandwidth import verify_artifacts
                     events=[json.loads(l) for l in (out/"communication_events.jsonl").read_text().splitlines()]

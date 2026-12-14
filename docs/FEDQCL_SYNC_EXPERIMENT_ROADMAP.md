@@ -1,3 +1,5 @@
+> **Current M3 protocol:** For new runs, [central M3](M3_CENTRAL_PROTOCOL.md) replaces peer fanout and client-side election with one report per available client and one server-side selection. Historical descriptions of direct/relay/gossip traffic below apply only to older source-bound runs. Existing experiment results and counts are not retroactively changed.
+
 > **Current executable campaign:** [101-run compact single-seed design](CONTROLLED_CAMPAIGN.md). This document preserves historical methodology and optional extensions; where counts, default suite names, or execution instructions differ, the compact campaign specification and generated ledger are authoritative. All 24 datasets remain independently validated; only six receive full neural trajectories. The former 35,208-run matrix is opt-in `exhaustive`.
 
 # Implementation and experiment roadmap for selective synchronization

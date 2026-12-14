@@ -232,7 +232,7 @@ def baseline_select(policy, ids, due, last, k, seed, round_id):
 def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",objective="distance",weighted=False):
     """Server-only M3: cache each pair's distance once, then score coalitions.
     Exact fixed-k preserves the previous objective and deterministic tie-break.
-    Exact threshold mode finds a minimum-cardinality directly covering subset.
+    Threshold mode preserves the historical age-ordered direct-cover procedure.
     Explicit greedy remains a computation-only scalability ablation.
     """
     ids=tuple(sorted(ids))
@@ -250,13 +250,13 @@ def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",obj
     def tie(s):
         return tuple(sorted(priority(i,last) for i in s))
     if k is None:
-        mandatory=tuple(i for i in ids if i in due or reports.get(i) is None or not reports[i].valid())
-        for size in range(len(mandatory),len(ids)+1):
-            feasible=(s for s in subsets(mandatory,size)
-                      if all(i in s or ((d:=closest(i,s)) is not None and not above_threshold(d,threshold)) for i in ids))
-            best=min(feasible,key=tie,default=None)
-            if best is not None:return best
-        return ids
+        selected=list(due)
+        for i in sorted(ids,key=lambda i:priority(i,last)):
+            if i not in selected:
+                d=closest(i,selected)
+                if d is None or above_threshold(d,threshold):
+                    selected.append(i)
+        return tuple(sorted(selected))
     k=min(k,len(ids));mandatory=tuple(due[:k])
     def cost(s):
         missing=0;total=0

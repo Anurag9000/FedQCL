@@ -136,6 +136,10 @@ class Controller:
         # No bank or roster is redistributed to clients in the central protocol.
         def send(r,phase,sender,receiver,kind,payload):
             if self.args.sync_policy in M3_POLICIES:
+                # Preserve the prior serialized-reference precision without sending it.
+                if self.transport.wire_format in ("binary","fp16","int8"):
+                    from .wire import pack,unpack
+                    return unpack(pack(payload,self.transport.wire_format))
                 return json.loads(encoded(payload))
             return self.transport.send(r,phase,sender,receiver,kind,payload)
         records = tuple(sorted(self.bank.values(),key=lambda x:(x.client,x.task,x.round)))
@@ -381,7 +385,12 @@ class Controller:
         if getattr(self.args,"sync_fresh_start",False):
             # The physical download preceded training; the client still holds its
             # local post-training state based on the previous global version.
-            if getattr(self.args,"sync_utility","off")=="off" and uses_bank:self.deliver_bank(r,downloaded,"reference")
+            if getattr(self.args,"sync_utility","off")=="off" and uses_bank:
+                if policy not in M3_POLICIES:
+                    self.deliver_bank(r,downloaded,"reference")
+                elif self.args.sync_delivery!="telemetry":
+                    recipients=self.decisions[-1]["available"] if self.args.sync_delivery=="broadcast" else downloaded
+                    self.deliver_bank(r,recipients,"reference")
             for i in complete:
                 self.local[i].last_sync=r;self.local[i].last_report=reports.get(i)
             if policy in M3_POLICIES and getattr(self.args,"sync_utility","off")=="off":

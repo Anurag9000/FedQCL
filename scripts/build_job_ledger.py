@@ -88,7 +88,7 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False):
         for entry in read_core_signal_entries():
             run("signals",entry["policy"],entry["regime"],entry["seed"],entry["k"],flags=[*entry["flags"],*CORE_RUNTIME_FLAGS],entry=entry)
         training=[j["id"] for j in jobs if j["kind"]=="train"]
-        if len(training)!=CORE_SIGNAL_COUNT:raise ValueError("core must contain exactly 24 training jobs")
+        if len(training)!=CORE_SIGNAL_COUNT:raise ValueError("core must contain the configured training jobs")
         results=ROOT/"research_results"/("signal-matrix-"+commit[:12])
         add("postprocess","analysis",{"scope":"signal_matrix"},
             [sys.executable,"scripts/analyze_signal_matrix.py","--ledger",str(output.resolve()),"--output",str(results)],
@@ -177,6 +177,11 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False):
             run("robustness",policy,regime,seed,flags=flags)
             if policy=="peer":
                 run("robustness",policy,regime,seed,flags=flags+("--sync-fallback",))
+        from flcore.sync.expanded_registry import KINDS,NATIVE
+        from core_suite import read_core_signal_entries
+        for entry,regime,seed in itertools.product(
+                [e for e in read_core_signal_entries(True) if e["flags"][1] in KINDS],regimes,(42,43,44)):
+            run("expanded_statistics",entry["policy"],regime,seed,flags=entry["flags"])
         # Focused implementation-extension matrices; no automatic training invocation.
         new_signals=("multichannel","gradient_conflict","information","temporal","bayesian_head",
                      "representation_anchor","replay_diagnostics","fisher_full","parameter_jacobian","head_hessian","conditional_moments")

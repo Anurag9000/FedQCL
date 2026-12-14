@@ -16,11 +16,18 @@ CORE_TASK_IL_IDS=(
     "E10-01","E10-03",
 )
 
-CORE_SIGNAL_COUNT=24
+CORE_FAMILY_COUNT=33
+CORE_SIGNAL_COUNT=3*CORE_FAMILY_COUNT
+SCREEN_COUNT=CORE_SIGNAL_COUNT+3
+COMPACT_PRIMARY_COUNT=SCREEN_COUNT+74
+COMPACT_TRAIN_COUNT=COMPACT_PRIMARY_COUNT+22
+COMPACT_JOB_COUNT=COMPACT_TRAIN_COUNT+56
+EXHAUSTIVE_SELECTOR_COUNT=7*CORE_FAMILY_COUNT
+EXHAUSTIVE_TRAIN_COUNT=648+1440*EXHAUSTIVE_SELECTOR_COUNT
 PUBLIC_PROBE_PER_CLASS=4
 CORE_REGIME='controlled_dynamic'
 CORE_RUNTIME_FLAGS=('--sync-windowed','--sync-controlled-stream','--sync-audit-references','--sync-counterfactual','--sync-charge-control','--sync-bandwidth-audit')
-def read_core_signal_entries():
+def read_core_signal_entries(include_hybrids=False):
     import json
     from pathlib import Path
     rows=[json.loads(line) for line in (Path(__file__).resolve().parents[1]/"configs/sync/core_signal_ledger.jsonl").read_text().splitlines() if line.strip()]
@@ -32,14 +39,27 @@ def read_core_signal_entries():
              "current_historical_js":("tier_a_distributions",[]),
              "model_update_similarity":("tier_a_cached_update",["--sync-native-space"]),
              "replay_aware_gradients":("tier_a_gradients",["--sync-native-space"])}
+    expansion=["virtual_transfer","gradient_covariance","conditional_gradients","joint_observables","kernel_mmd","loss_tails","fisher_structure","activation_gram","sliced_wasserstein","support_coverage","gradient_subspace","gradient_curvature","confusion","decision_geometry","gradient_cancellation","cluster_geometry","replay_age","preactivation","batchnorm_shift","anchor_similarity","robust_quantiles","perturbation","residual_paths","coactivation","temporal_trajectory"]
+    native=["virtual_transfer","gradient_covariance","conditional_gradients","joint_observables","fisher_structure","gradient_subspace","gradient_curvature","gradient_cancellation"]
+    for name in expansion:
+        kind="tier_a_ext_"+name
+        signals[name]=(kind,["--sync-native-space"] if name in native else [])
     methods={"M1":"own","M2":"server","M3":"peer"}
     mechanism_flags={"M1":["--sync-local-reference","last_sync"],"M2":["--sync-bank-reference","aggregate"],"M3":["--sync-peer-transport","central"]}
     if len(rows)!=CORE_SIGNAL_COUNT or len({x["id"] for x in rows})!=CORE_SIGNAL_COUNT or {(x["signal"],x["method"]) for x in rows}!={(s,m) for s in signals for m in methods}:
-        raise ValueError("core requires exactly eight high-priority signal families crossed with three mechanisms")
+        raise ValueError("core requires exactly 33 high-priority signal families crossed with three mechanisms")
     for x in rows:
         extractor,options=signals[x["signal"]]
         if x["flags"]!=["--sync-signal",extractor,*options,*mechanism_flags[x["method"]]]:
             raise ValueError("core signal or mechanism flags differ from fixed contract")
         if x["policy"]!=methods[x["method"]] or (x["regime"],x["seed"],x["k"])!=(CORE_REGIME,42,3):
             raise ValueError("core matrix changes a fixed condition")
+    if include_hybrids:
+        hybrid_flags={"M12":["combined12","--sync-local-reference","last_sync","--sync-bank-reference","aggregate"],"M13":["combined13","--sync-local-reference","last_sync","--sync-peer-transport","central"],"M23":["combined23","--sync-bank-reference","aggregate","--sync-peer-transport","central"],"M123":["combined123","--sync-local-reference","last_sync","--sync-bank-reference","aggregate","--sync-peer-transport","central"]}
+        for row in tuple(rows):
+            if row["method"]!="M1":continue
+            extractor,options=signals[row["signal"]]
+            for method,(policy,*flags) in hybrid_flags.items():
+                rows.append({**row,"id":row["id"].split("-")[0]+"-"+method,"method":method,
+                             "policy":policy,"flags":["--sync-signal",extractor,*options,*flags]})
     return rows

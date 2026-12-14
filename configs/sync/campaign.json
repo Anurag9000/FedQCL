@@ -162,7 +162,7 @@
     "oldest"
   ],
   "full_baseline": true,
-  "notes": "All 24 selectors and matched baselines at every non-full budget; full once per setting/seed; fixed FedAvg + ER. Also sweep threshold-driven admission at four prespecified distances, without a fixed participant cap.",
+  "notes": "All 33 signal families; compact screens M1–M3; exhaustive crosses M1, M2, M3, M12, M13, M23, M123 with fixed and threshold budgets and matched controls.",
   "thresholds": [
     0.05,
     0.1,
@@ -184,7 +184,7 @@
       "S13"
     ],
     "oldest_anchor": "S04",
-    "training_runs": 101,
+    "training_runs": 176,
     "rank_rule": "equal rank sum: validation final accuracy descending, forgetting ascending, total bytes ascending, mean joint coverage regret ascending; selector ID tie break",
     "counterfactual_all_subsets": true,
     "calibration": {

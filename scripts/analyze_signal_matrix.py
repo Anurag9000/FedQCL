@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize exactly the 24 completed signal/mechanism trajectories."""
+"""Summarize exactly the 99 completed signal/mechanism trajectories."""
 import argparse,csv,json
 from pathlib import Path
 from core_suite import read_core_signal_entries,CORE_SIGNAL_COUNT

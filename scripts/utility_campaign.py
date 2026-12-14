@@ -72,7 +72,7 @@ def cases():
         add("scale","S14N10",42,mode,mode,k=6)
     # Complete OFF matrix in both development settings, plus all
     # ten-client budgets for the archived finalists and new utility modes.
-    entries=read_core_signal_entries()
+    entries=read_core_signal_entries(True)
     for sid,n in (("S04",5),("S14",5),("S14N10",10)):
         base_k=3 if n==5 else 6
         for k in range(1,n+1):
@@ -80,7 +80,7 @@ def cases():
                 if n==10:add("fixed",sid,42,"full",policy="full",k=k)
             elif k!=base_k:
                 add("fixed",sid,42,f"random-k{k}","random",k=k)
-            candidates=entries if n==5 else [e for e in entries if e["id"] in FINALISTS.values()]
+            candidates=entries if n==5 else [e for e in entries if e["id"] in FINALISTS.values() or e["flags"][1].startswith("tier_a_ext_")]
             for entry in candidates:
                 selector=entry["id"]
                 if n==5 and k==base_k and selector in FINALISTS.values():continue

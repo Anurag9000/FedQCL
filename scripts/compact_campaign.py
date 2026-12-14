@@ -4,6 +4,7 @@ import argparse,hashlib,json,math
 from pathlib import Path
 from itertools import product,combinations
 from campaign_matrix import variants,experiment_id,threshold_id,read_catalog,CATALOG
+from core_suite import CORE_SIGNAL_COUNT,SCREEN_COUNT,COMPACT_PRIMARY_COUNT,COMPACT_TRAIN_COUNT
 
 EXTRA_OUTPUTS=("all_subset_metrics.jsonl","distribution_subset_metrics.jsonl","decision_sensitivity.jsonl","shortlist.json","calibration.json","scale_comparisons.csv")
 SCREEN="S14"
@@ -22,7 +23,7 @@ def compact_cases(finalists):
         screen.append((sid,"fixed",5,.1,vs["B-FULL"]))
     screen.extend((SCREEN,"fixed",k,.1,x) for k,x in product((1,2,4),[*chosen,vs["B-RANDOM"]]))
     screen.extend((SCREEN,"threshold",5,tau,x) for tau,x in product(THRESHOLDS,chosen))
-    assert len(screen)==77
+    assert len(screen)==SCREEN_COUNT+50
     return screen
 
 def scale_cases(finalists):
@@ -36,13 +37,13 @@ def compact_ids(finalists,include_scale=False):
         ident=experiment_id(sid,42,k,x[0]) if mode=="fixed" else threshold_id(sid,42,tau,x[0])
         result.add(ident)
         if mode=="threshold":result.update((ident+"-B-COUNT",ident+"-B-BYTES"))
-    if finalists is not None:assert len(result)==(123 if include_scale else 101)
+    if finalists is not None:assert len(result)==(COMPACT_TRAIN_COUNT if include_scale else COMPACT_PRIMARY_COUNT)
     return result
 
 RANK_FIELDS=(("final_accuracy",-1),("forgetting",1),("total_bytes",1),("mean_joint_coverage_regret",1))
 def rank(rows):
     # Competition ranks with exact ties; deterministic ID final tie-break.
-    if len(rows)!=24 or {r["selector_id"] for r in rows}!={x[0] for x in variants()[:24]}:raise ValueError("screening selector inventory")
+    if len(rows)!=CORE_SIGNAL_COUNT or {r["selector_id"] for r in rows}!={x[0] for x in variants()[:CORE_SIGNAL_COUNT]}:raise ValueError("screening selector inventory")
     for r in rows:
         if any(not isinstance(r[k],(int,float)) or not math.isfinite(r[k]) for k,_ in RANK_FIELDS):raise ValueError("missing/nonfinite screening evidence")
     scores=[];finalists={}
@@ -56,7 +57,7 @@ def rank(rows):
 
 def choose(screen,verify=True):
     from run_campaign import valid,sha_file
-    if len(screen)!=27 or {j["semantic_id"] for j in screen}!=compact_ids(None):raise ValueError("screening inventory")
+    if len(screen)!=SCREEN_COUNT or {j["semantic_id"] for j in screen}!=compact_ids(None):raise ValueError("screening inventory")
     evidence=[];fingerprints={}
     for job in screen:
         if verify and not valid(job):raise ValueError("unverified screening job "+job["semantic_id"])

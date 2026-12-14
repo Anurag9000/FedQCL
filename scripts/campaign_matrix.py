@@ -2,7 +2,7 @@
 import hashlib,json,sys,subprocess
 from pathlib import Path
 from itertools import product
-from core_suite import read_core_signal_entries,CORE_RUNTIME_FLAGS,PUBLIC_PROBE_PER_CLASS
+from core_suite import read_core_signal_entries,CORE_RUNTIME_FLAGS,PUBLIC_PROBE_PER_CLASS,CORE_SIGNAL_COUNT,SCREEN_COUNT,COMPACT_PRIMARY_COUNT,COMPACT_TRAIN_COUNT,COMPACT_JOB_COUNT,EXHAUSTIVE_TRAIN_COUNT
 ROOT=Path(__file__).resolve().parents[1]
 CATALOG=ROOT/"configs/sync/campaign.json"
 BASELINES={"B-RANDOM":"random","B-OLDEST":"oldest","B-FULL":"full"}
@@ -14,15 +14,15 @@ def read_catalog():
     if c["schema"]!=1 or [x["id"] for x in c["settings"]]!=[f"S{i:02d}" for i in range(1,25)] or c["seeds"]!=[42,43,44] or c["budgets"]!=[1,2,3,4] or c["baselines"]!=["random","oldest"] or not c["full_baseline"] or c["thresholds"]!=[.05,.1,.2,.35] or c["matched_controls"]!=["matched_count","matched_bytes"]:
         raise ValueError("comprehensive campaign catalog contract")
     compact=c.get("compact",{})
-    if compact.get("seed")!=42 or compact.get("screening")!="S14" or compact.get("anchors")!=["S01","S03","S04","S10","S13"] or compact.get("oldest_anchor")!="S04" or compact.get("training_runs")!=101 or compact.get("counterfactual_all_subsets") is not True:
+    if compact.get("seed")!=42 or compact.get("screening")!="S14" or compact.get("anchors")!=["S01","S03","S04","S10","S13"] or compact.get("oldest_anchor")!="S04" or compact.get("training_runs")!=COMPACT_PRIMARY_COUNT or compact.get("counterfactual_all_subsets") is not True:
         raise ValueError("compact campaign catalog contract")
     for entry in c["settings"]:
         s=json.loads((ROOT/entry["path"]).read_text())
         if s["setting_id"]!=entry["id"] or s["setting"]!=entry["kind"]:raise ValueError("setting mismatch")
     return c
 
-def variants():
-    selectors=[(x["id"],x["signal"],x["method"],x["policy"],x["flags"]) for x in read_core_signal_entries()]
+def variants(include_hybrids=False):
+    selectors=[(x["id"],x["signal"],x["method"],x["policy"],x["flags"]) for x in read_core_signal_entries(include_hybrids)]
     return [*selectors,("B-RANDOM","none","baseline","random",[]),("B-OLDEST","none","baseline","oldest",[])]
 
 def experiment_id(setting,seed,k,selector):
@@ -33,11 +33,11 @@ def threshold_id(setting,seed,tau,selector):
 
 def primary_ids():
     c=read_catalog()
-    return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(c["settings"],c["seeds"],c["budgets"],variants())}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(c["settings"],c["seeds"])}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(c["settings"],c["seeds"],c["thresholds"],variants()[:24])}
+    return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(c["settings"],c["seeds"],c["budgets"],variants(True))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(c["settings"],c["seeds"])}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(c["settings"],c["seeds"],c["thresholds"],variants(True)[:-2])}
 
 def expected_ids():
-    base=primary_ids();selectors={x[0] for x in variants()[:24]}
-    sources={x for x in base if any(x.endswith("-"+s) for s in selectors)}
+    base=primary_ids();selectors={x[0] for x in variants(True)[:-2]}
+    sources={x for x in base if '-'.join(x.split('-')[-2:]) in selectors}
     return base|{x+"-B-BYTES" for x in sources}|{x+"-B-COUNT" for x in sources if "-t" in x}
 
 def build(output,compact=False,require_shortlist=False):
@@ -112,14 +112,14 @@ def build(output,compact=False,require_shortlist=False):
         shortlist_key=add("shortlist","analysis","compact-shortlist",{"scope":"compact_shortlist","catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"screening_jobs":screen},[sys.executable,"scripts/compact_campaign.py","--ledger",str(output.resolve()),"--output",str(receipt)],training.copy(),[receipt])
         if shortlist_valid(jobs[-1]):
             selection=json.loads(receipt.read_text());finalists=selection["finalists"]
-            for sid,mode,k,tau,x in [*compact_cases(finalists)[27:],*scale_cases(finalists)]:
+            for sid,mode,k,tau,x in [*compact_cases(finalists)[SCREEN_COUNT:],*scale_cases(finalists)]:
                 actual=selection["thresholds"][x[0]][str(tau)] if mode=="threshold" else tau
                 add_case(sid,42,mode,k,actual,*x,stage="scale" if sid=="S14N10" else "adaptive" if mode=="threshold" else "participation" if sid=="S14" else "generalization",slot=tau if mode=="threshold" else None)
         elif require_shortlist:
-            raise ValueError("complete and verify the 27 screening jobs before expanding the compact ledger")
+            raise ValueError("complete and verify the screening jobs before expanding the compact ledger")
     elif not compact:
         for setting,seed in product(c["settings"],seeds):
-            cases=[("fixed",k,.1,*x) for k,x in product(c["budgets"],variants())]+[("fixed",5,.1,"B-FULL","none","baseline","full",[])]+[("threshold",5,tau,*x) for tau,x in product(c["thresholds"],variants()[:24])]
+            cases=[("fixed",k,.1,*x) for k,x in product(c["budgets"],variants(True))]+[("fixed",5,.1,"B-FULL","none","baseline","full",[])]+[("threshold",5,tau,*x) for tau,x in product(c["thresholds"],variants(True)[:-2])]
             for case in cases:add_case(setting["id"],seed,*case)
     for key,source_id,source_cfg,source_out,source_cmd,source_artifacts,dep in sources:
         if compact and source_cfg["selection_mode"]!="threshold":continue
@@ -141,18 +141,18 @@ def build(output,compact=False,require_shortlist=False):
             from compact_campaign import compact_ids,EXTRA_OUTPUTS
             expected=compact_ids(finalists,include_scale=True)
             deps=[*training,shortlist_key,calibration_key,*[v for _,v,_,_ in data.values()]]
-            cfg={"scope":"controlled_compact","expected_training":123,"expected_ids":sorted(expected),"expected_groups":7,"calibration":str(cal_receipt),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"shortlist":str(receipt)}
+            cfg={"scope":"controlled_compact","expected_training":COMPACT_TRAIN_COUNT,"expected_ids":sorted(expected),"expected_groups":7,"calibration":str(cal_receipt),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"shortlist":str(receipt)}
             outputs=(*OUTPUTS,*EXTRA_OUTPUTS)
         else:
             expected=expected_ids();deps=training;outputs=OUTPUTS
-            cfg={"scope":"controlled_comprehensive","expected_training":35208,"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest()}
+            cfg={"scope":"controlled_comprehensive","expected_training":EXHAUSTIVE_TRAIN_COUNT,"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest()}
         add("postprocess","analysis","compact-analysis" if compact else "comprehensive-analysis",cfg,[sys.executable,"scripts/analyze_controlled_campaign.py","--ledger",str(output.resolve()),"--output",str(result)],deps,[result/name for name in outputs])
-        assert len(training)==len(expected)==(123 if compact else 35208) and {j["semantic_id"] for j in jobs if j["kind"]=="train"}==expected
-    assert len(jobs)==((179 if finalists is not None else 82 if calibration_ready else 54) if compact else 35353)
+        assert len(training)==len(expected)==(COMPACT_TRAIN_COUNT if compact else EXHAUSTIVE_TRAIN_COUNT) and {j["semantic_id"] for j in jobs if j["kind"]=="train"}==expected
+    assert len(jobs)==((COMPACT_JOB_COUNT if finalists is not None else (SCREEN_COUNT+55) if calibration_ready else 54) if compact else (EXHAUSTIVE_TRAIN_COUNT+145))
     assert len({j["id"] for j in jobs})==len(jobs)
     from run_campaign import dependency_order
     dependency_order(jobs)
     output.parent.mkdir(parents=True,exist_ok=True);tmp=output.with_suffix(".tmp")
     tmp.write_text("".join(json.dumps(j,sort_keys=True)+"\n" for j in jobs));tmp.replace(output)
-    print(json.dumps({"suite":suite,"planned_training_jobs":123 if compact else 35208,"planned_jobs":179 if compact else 35353,"calibration_prefixes":3 if compact else 0,"expanded":not compact or finalists is not None,"settings":len(settings),"seeds":seeds,"budgets":c["budgets"],"jobs":len(jobs),"training_jobs":len(training),"baseline_runs":sum(j["kind"]=="train" and j["config"]["mechanism"]=="baseline" for j in jobs)},indent=2))
+    print(json.dumps({"suite":suite,"planned_training_jobs":COMPACT_TRAIN_COUNT if compact else EXHAUSTIVE_TRAIN_COUNT,"planned_jobs":COMPACT_JOB_COUNT if compact else (EXHAUSTIVE_TRAIN_COUNT+145),"calibration_prefixes":3 if compact else 0,"expanded":not compact or finalists is not None,"settings":len(settings),"seeds":seeds,"budgets":c["budgets"],"jobs":len(jobs),"training_jobs":len(training),"baseline_runs":sum(j["kind"]=="train" and j["config"]["mechanism"]=="baseline" for j in jobs)},indent=2))
     return jobs

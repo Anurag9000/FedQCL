@@ -119,7 +119,7 @@ def build(output,compact=False,require_shortlist=False):
             raise ValueError("complete and verify the screening jobs before expanding the compact ledger")
     elif not compact:
         for setting,seed in product(c["settings"],seeds):
-            cases=[("fixed",k,.1,*x) for k,x in product(c["budgets"],variants())]+[("fixed",5,.1,"B-FULL","none","baseline","full",[])]+[("threshold",5,tau,*x) for tau,x in product(c["thresholds"],variants(True)[:-2])]
+            cases=[("fixed",k,.1,*x) for k,x in product(c["budgets"],variants(True))]+[("fixed",5,.1,"B-FULL","none","baseline","full",[])]+[("threshold",5,tau,*x) for tau,x in product(c["thresholds"],variants(True)[:-2])]
             for case in cases:add_case(setting["id"],seed,*case)
     for key,source_id,source_cfg,source_out,source_cmd,source_artifacts,dep in sources:
         if compact and source_cfg["selection_mode"]!="threshold":continue

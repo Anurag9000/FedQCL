@@ -78,6 +78,9 @@ class Training(unittest.TestCase):
             sys.path.insert(0,str(root/"scripts"))
             from core_suite import read_core_signal_entries
             cases.extend((entry["id"],entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]+ (["--sync-verify-branches","--sync-all-subsets"] if entry["id"]=="A01-M1" else [])) for entry in read_core_signal_entries())
+            for entry in read_core_signal_entries(True):
+                if entry["id"].startswith("A13-") and entry["method"] in ("M12","M13","M23","M123"):
+                    cases.append((entry["id"],entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]))
             for policy in ("full","random","oldest"):
                 cases.append(("B-"+policy,policy,["--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation","--sync-k",str(2 if policy=="full" else 1)]))
             for entry in read_core_signal_entries():

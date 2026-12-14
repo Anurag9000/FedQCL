@@ -634,7 +634,7 @@ def run_research(args):
             verify_decisions(config,rounds,ctl.decisions,ctl.transport.events)
             comm,by_round,by_client=audit(ctl.transport.events,rounds,schema,a.num_clients,a.sync_policy)
             write_artifacts(out,comm,by_round,by_client)
-            if a.sync_policy in ("own","server","peer") and not a.sync_refresh and not getattr(a,"sync_fresh_start",False):
+            if a.sync_policy in ("own","server","peer","combined12","combined13","combined23","combined123") and not a.sync_refresh and not getattr(a,"sync_fresh_start",False):
                 from .matched_budget import write_plan
                 write_plan(out,rounds,by_round,schema,a.seed,a.sync_max_skip,a.num_clients)
             summary.update({k:comm[k] for k in ("model_bytes","statistics_bytes","control_bytes","upload_bytes","download_bytes","peer_bytes","model_tensor_bytes","statistic_vector_bytes","full_model_payload_bytes","model_uploads","model_downloads","initial_downloads","model_refreshes","skipped_client_rounds","no_aggregation_rounds","mean_participants","participation_fraction")})

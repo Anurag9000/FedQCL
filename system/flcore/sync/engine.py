@@ -298,7 +298,7 @@ def run_research(args):
     observation_args=copy.copy(a)
     if integrity_manifest:
         observation_args.dataset_manifest={**integrity_manifest,"shards":{k:v for k,v in integrity_manifest.get("shards",{}).items() if "/public_probe/" in k}}
-    extractor=SignalExtractor(observation_args,copy.deepcopy(a.model) if a.sync_signal in ("feature","prototypes","feature_covariance","spectral","multichannel","representation_anchor","conditional_moments","tier_a_features","tier_a_prototypes") else None)
+    extractor=SignalExtractor(observation_args,copy.deepcopy(a.model) if a.sync_signal in ("feature","prototypes","feature_covariance","spectral","multichannel","representation_anchor","conditional_moments","tier_a_features","tier_a_prototypes") or a.sync_signal.startswith("tier_a_ext_") else None)
     clients=[]
     for i in range(a.num_clients):
         task0=os.path.join(a.dataset,"task_0")
@@ -336,7 +336,7 @@ def run_research(args):
         if state["signature"]!=signature:
             raise ValueError("checkpoint configuration mismatch")
         model.load_state_dict(state["server"])
-        if a.sync_signal in ("tier_a_features","tier_a_prototypes"):
+        if (a.sync_signal in ("tier_a_features","tier_a_prototypes") or a.sync_signal.startswith("tier_a_ext_")):
             if state.get("tier_a_anchor") is None:raise ValueError("missing learned feature anchor in checkpoint")
             extractor.anchor.load_state_dict(state["tier_a_anchor"]);extractor.tier_a_anchor_ready=True
         for c,s in zip(clients,state["clients"]):
@@ -549,7 +549,7 @@ def run_research(args):
                     raise RuntimeError("byte-cap invariant violated")
             if r==0 and len(downloaded)!=a.num_clients:
                 raise RuntimeError("bootstrap download incomplete")
-            if r==0 and a.sync_signal in ("tier_a_features","tier_a_prototypes"):
+            if r==0 and (a.sync_signal in ("tier_a_features","tier_a_prototypes") or a.sync_signal.startswith("tier_a_ext_")):
                 extractor.anchor.load_state_dict(model.state_dict());extractor.anchor.eval();extractor.tier_a_anchor_ready=True
             boundary=(r+1)%rpt==0
             if boundary:
@@ -594,7 +594,7 @@ def run_research(args):
             if a.sync_counterfactual:
                 write_jsonl(out/'counterfactuals.jsonl',counterfactual_rows)
             if a.sync_checkpoint:
-                save_checkpoint(ckpt,r,model,clients,ctl,metrics,rounds,signature,counterfactual_rows,extractor.anchor.state_dict() if a.sync_signal in ("tier_a_features","tier_a_prototypes") else None)
+                save_checkpoint(ckpt,r,model,clients,ctl,metrics,rounds,signature,counterfactual_rows,extractor.anchor.state_dict() if (a.sync_signal in ("tier_a_features","tier_a_prototypes") or a.sync_signal.startswith("tier_a_ext_")) else None)
             if getattr(a,"sync_profile",False):
                 import resource
                 profile={"round":r,"task":t,"seconds":time.monotonic()-tick,

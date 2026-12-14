@@ -15,7 +15,7 @@ def args(policy,**kw):
     return SimpleNamespace(**{**dict(sync_policy=policy,sync_mode="threshold",sync_k=3,
         sync_threshold=.1,sync_max_skip=4,sync_history=5,sync_local_reference="last_sync",
         sync_bank_age=5,sync_include_self=False,sync_bank_reference="latest",sync_delivery="piggyback",
-        sync_bank_transfer="snapshot",sync_peer_transport="direct",sync_peer_solver="exact",
+        sync_bank_transfer="snapshot",sync_peer_transport="central",sync_peer_solver="exact",
         sync_peer_objective="distance",seed=42,num_classes=2,sync_observation_size=128,
         sync_min_observation=1),**kw})
 
@@ -66,7 +66,9 @@ class Policies(unittest.TestCase):
         c=Controller(args("peer"),range(5))
         reports={i:report(i,50) for i in range(5)}
         c.decide(0,reports);c.complete(0,reports,range(5),range(5))
-        self.assertEqual(sum(x["kind"]=="PEER_STAT_REPORT" for x in c.transport.events),20)
+        self.assertEqual(sum(x["kind"]=="M3_STAT_REPORT" for x in c.transport.events),5)
+        self.assertTrue(all(x["receiver"]=="server" for x in c.transport.events if x["kind"]=="M3_STAT_REPORT"))
+        self.assertFalse(any(x["direction"]=="peer" or x["kind"]=="ELECTION_RESULT" for x in c.transport.events))
         reports={i:report(i,50,1) for i in range(5)}
         self.assertEqual(c.decide(1,reports),(0,))
         c.complete(1,reports,[],[])

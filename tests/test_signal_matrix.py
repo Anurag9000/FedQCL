@@ -13,7 +13,7 @@ class SignalMatrix(unittest.TestCase):
         self.assertEqual(len({(x["signal"],x["method"]) for x in rows}),24)
         self.assertEqual(len({x["flags"][1] for x in rows}),8)
         for x in rows:
-            self.assertIn({"M1":"last_sync","M2":"aggregate","M3":"direct"}[x["method"]],x["flags"])
+            self.assertIn({"M1":"last_sync","M2":"aggregate","M3":"central"}[x["method"]],x["flags"])
     def test_cka_gram_distance(self):
         a=Report(0,0,0,(0,1,2,3),(1.,0.,0.,0.),kind="cka",space="common",sample_count=32,metric="cka")
         b=Report(1,0,0,(0,1,2,3),(0.,0.,0.,1.),kind="cka",space="common",sample_count=32,metric="cka")

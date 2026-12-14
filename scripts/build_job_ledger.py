@@ -108,7 +108,7 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False):
           "own":[("--sync-local-reference",x) for x in ("previous","window")],
           "server":[("--sync-bank-reference",x) for x in ("prior","mean","weighted_mean","envelope","history")]+
                    [("--sync-delivery",x) for x in ("broadcast","telemetry")]+[("--sync-include-self",),("--sync-bank-transfer","delta")],
-          "peer":[("--sync-peer-transport","relay"),("--sync-peer-solver","greedy"),("--sync-peer-objective","coverage")]}
+          "peer":[("--sync-peer-solver","greedy"),("--sync-peer-objective","coverage")]}
         for policy,opts in variants.items():
             for flags,regime,seed in itertools.product(opts,regimes,(42,43,44)):
                 run("ablation",policy,regime,seed,flags=flags)
@@ -165,7 +165,7 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False):
             result=out/"counterfactual_analysis.json"
             add("counterfactual_analysis","analysis",{"source":job["id"]},[sys.executable,"scripts/analyze_counterfactuals.py",str(out/"counterfactuals.jsonl"),"--output",str(result)],[job["id"]],[str(result)])
         for regime,seed in itertools.product(regimes,(42,43,44)):
-            for flags in (("--sync-peer-transport","sparse"),("--sync-peer-loss",".1"),("--sync-peer-loss",".3")):
+            for flags in (("--sync-peer-loss",".1"),("--sync-peer-loss",".3")):
                 run("network","peer",regime,seed,flags=flags)
         for regime,seed in itertools.product(regimes,(42,43,44)):
             for horizon in (3,12):
@@ -173,7 +173,7 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False):
         failures=ROOT/"configs/sync/robustness_failures.json"
         for policy,regime,seed in itertools.product(("full","random","own","server","peer"),regimes,(42,43,44)):
             flags=("--sync-failures",str(failures))
-            if policy=="peer":flags+=("--sync-peer-transport","relay")
+            if policy=="peer":flags+=("--sync-peer-transport","central")
             run("robustness",policy,regime,seed,flags=flags)
             if policy=="peer":
                 run("robustness",policy,regime,seed,flags=flags+("--sync-fallback",))
@@ -205,8 +205,7 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False):
                 for epsilon in (.5,2.):
                     run("privacy",policy,regime,seed,flags=("--sync-histogram-rr-epsilon",str(epsilon)))
                 run("encoding",policy,regime,seed,flags=("--sync-charge-control",))
-            for fault in ("none","delay","duplicate","reorder","corrupt"):
-                run("distributed", "peer",regime,seed,flags=("--sync-peer-transport","distributed_sparse","--sync-dynamic-topology","--sync-peer-loss",".1","--sync-gossip-fault",fault))
+            # Retired peer gossip/topology jobs remain only in historical ledgers.
             for length in (2,4):
                 run("comparators","block_random",regime,seed,flags=("--sync-block-length",str(length)))
             run("comparators","divfl_sketch",regime,seed,flags=("--sync-signal","gradient","--sync-native-space"))

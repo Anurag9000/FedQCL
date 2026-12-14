@@ -6,7 +6,7 @@ used; delivered aggregate banks are read only after the corresponding round.
 import base64,json,math
 from .wire import unpack
 from .policies import (Report,distance,bank_score,threshold_value,due_clients,
-                       novelty_admit,peer_select,baseline_select,coverage)
+                       novelty_admit,peer_select,central_peer_select,baseline_select,coverage)
 
 def normal(x):
     return json.loads(json.dumps(x,sort_keys=True,allow_nan=False))
@@ -29,6 +29,7 @@ def verify_decisions(config,rounds,decisions,events):
     if config.get("sync_count_schedule"):
         from pathlib import Path
         schedule=json.loads(Path(config["sync_count_schedule"]).read_text())
+    central=config.get("sync_m3_protocol")=="central-coalition-v1"
     policy=config["sync_policy"];mode=config["sync_mode"];tau=threshold_value(config["sync_threshold"])
     if len(rounds)!=len(decisions):raise ValueError("decision count")
     for r,(row,d) in enumerate(zip(rounds,decisions)):
@@ -38,6 +39,13 @@ def verify_decisions(config,rounds,decisions,events):
         reports={int(i):report(x) for i,x in row["sampled_reports"].items()}
         if set(reports)!=set(ids):raise ValueError("incomplete observed roster")
         observed={i:x if x is not None and x.client==i and x.round==r and x.task==row["task"] and x.valid() else None for i,x in reports.items()}
+        if central:
+            if row.get("m3_protocol")!="central-coalition-v1" or d.get("m3_protocol")!="central-coalition-v1":raise ValueError("M3 protocol mismatch")
+            messages=[e for e in events if e["round"]==r and e["kind"]=="M3_STAT_REPORT"]
+            if sorted((e["sender"],e["receiver"]) for e in messages)!=[(i,"server") for i in ids] or any(e["phase"]!="observe" or not e["delivered"] for e in messages):raise ValueError("central M3 report roster")
+            delivered={e["sender"]:report(unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"]) for e in messages}
+            if delivered!=observed:raise ValueError("central M3 report differs from observation")
+            observed=delivered
         scores={};refs={}
         if policy=="own":
             for i in ids:
@@ -52,7 +60,7 @@ def verify_decisions(config,rounds,decisions,events):
         if list(due)!=list(d["due"]) or float(tau)!=d["threshold"]:raise ValueError("due/threshold mismatch")
         if r==0:chosen=ids
         elif policy in ("own","server"):chosen=novelty_admit(ids,last,due,scores,tau,k)
-        elif policy=="peer":chosen=peer_select(ids,last,due,observed,tau,k,config["sync_peer_solver"],config["sync_peer_objective"],config["sync_coverage_weight"]!="equal")
+        elif policy=="peer":chosen=(central_peer_select if central else peer_select)(ids,last,due,observed,tau,k,config["sync_peer_solver"],config["sync_peer_objective"],config["sync_coverage_weight"]!="equal")
         else:chosen=baseline_select(policy,ids,due,last,k,config["seed"],r)
         if list(chosen)!=list(row["selected"]) or list(chosen)!=list(d["selected"]):raise ValueError("causal selection mismatch")
         if [i for i in due if i not in chosen]!=list(d["deadline_cap_violations"]):raise ValueError("deadline record")

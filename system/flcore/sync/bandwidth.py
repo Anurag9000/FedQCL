@@ -3,7 +3,7 @@ import hashlib,json,base64
 from .wire import unpack,binary_vector_bytes
 from pathlib import Path
 MODEL={"MODEL_INITIAL","MODEL_UPLOAD","MODEL_DOWNLOAD","MODEL_REFRESH"}
-STAT={"STAT_REPORT","BANK_AGGREGATE","BANK_DELTA","BANK_SNAPSHOT","PEER_STAT_REPORT","PEER_ROSTER","PEER_RECOVERY_REPORT","PEER_RECOVERY_ROSTER","GRADIENT_PROBE","UTILITY_REPORT","UTILITY_PEER_REPORT","UTILITY_SCALAR"}
+STAT={"STAT_REPORT","BANK_AGGREGATE","BANK_DELTA","BANK_SNAPSHOT","PEER_STAT_REPORT","PEER_ROSTER","PEER_RECOVERY_REPORT","PEER_RECOVERY_ROSTER","GRADIENT_PROBE","UTILITY_REPORT","UTILITY_PEER_REPORT","UTILITY_SCALAR","M3_STAT_REPORT","M3_UTILITY_REPORT"}
 ARTIFACTS=("model_wire_schema.json","communication_summary.json","communication_rounds.jsonl","communication_clients.jsonl","participation_schedule.json")
 def category(kind):
     return "model" if kind in MODEL else "statistics" if kind in STAT else "control"
@@ -61,6 +61,7 @@ def audit(events,rounds,schema,clients,policy=None):
             expected=rounds[r]["version"]-bool(rounds[r]["accepted"]) if rounds[r].get("fresh_start") else rounds[r]["version"]
             if decoded["payload"]["version"]!=expected:raise ValueError("download version")
             if rounds[r].get("fresh_start") and e["phase"]!="pretrain":raise ValueError("fresh download phase")
+        if r>=0 and rounds[r].get("m3_protocol")=="central-coalition-v1" and kind=="AVAILABLE_ROSTER" and decoded["payload"]!={"available":True}:raise ValueError("M3 roster must be constant size")
         if kind=="ADMISSION_REQUEST" and e.get("scalar_admission_score",False)!=(decoded["payload"].get("score") is not None):raise ValueError("scalar score accounting")
         for endpoint in ("sender","receiver"):
             i=e[endpoint]
@@ -94,7 +95,13 @@ def audit(events,rounds,schema,clients,policy=None):
                     timeline=[e["kind"] for e in events if e["round"]==r and i in (e["sender"],e["receiver"]) and e["kind"] in ("MODEL_DOWNLOAD","MODEL_ACK","MODEL_UPLOAD")]
                     if timeline!=["MODEL_DOWNLOAD","MODEL_ACK","MODEL_UPLOAD"]:raise ValueError("fresh transfer order")
             if not utility and policy in ("own","full","random","oldest") and b["statistics_bytes"]:raise ValueError("unexpected statistics delivery")
-            if policy=="peer" and not utility:
+            if row.get("m3_protocol")=="central-coalition-v1":
+                kind="M3_UTILITY_REPORT" if utility else "M3_STAT_REPORT"
+                if sorted(controls[r].get(kind,[]))!=sorted((i,"server") for i in row["available"]):raise ValueError("M3 report roster")
+                forbidden=("PEER_STAT_REPORT","PEER_ROSTER","PEER_RECOVERY_REPORT","PEER_RECOVERY_ROSTER","ROSTER_DIGEST","ELECTION_RESULT","UTILITY_PEER_REPORT","UTILITY_CONTEXT","HYBRID_SCORE","HYBRID_SCORE_ROSTER","BANK_AGGREGATE","BANK_DELTA","BANK_SNAPSHOT","STAT_REPORT")
+                if b["peer_bytes"] or any(controls[r].get(x) for x in forbidden):raise ValueError("nonlinear M3 traffic")
+            elif policy=="peer" and not utility:
+                # Historical results retain their original audited protocol.
                 if sorted(controls[r].get("PEER_STAT_REPORT",[]))!=sorted((i,j) for i in ids for j in ids if i!=j):raise ValueError("peer fanout")
                 if sorted(controls[r].get("ELECTION_RESULT",[]))!=sorted((i,"server") for i in ids):raise ValueError("peer election roster")
             if policy=="server" and not utility:

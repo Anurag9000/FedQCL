@@ -15,10 +15,53 @@ def report(x):
     v=Report(**{k:tuple(x[k]) if k in ("labels","counts") else x[k] for k in Report.__dataclass_fields__})
     if "id" in x and x["id"]!=v.id:raise ValueError("report identity")
     return v
+def verify_hybrid(config,rounds,decisions,events):
+    """Replay the audited controller on logged pre-admission evidence only.
+
+    Central hybrids reconstruct reference snapshots locally at the server.
+    M12 must reproduce the actual transmitted bank and report envelopes.
+    No model weights, training outcomes or future observations enter selection.
+    """
+    from types import SimpleNamespace
+    from .protocol import Controller,M3_PROTOCOL,M3_POLICIES
+    ids=tuple(range(config["num_clients"]))
+    ctl=Controller(SimpleNamespace(**config),ids)
+    if len(rounds)!=len(decisions):raise ValueError("hybrid decision count")
+    relevant={"M3_STAT_REPORT","STAT_REPORT","BANK_AGGREGATE","BANK_DELTA","BANK_SNAPSHOT"}
+    by_round={}
+    for e in events:
+        if e["kind"] in relevant:by_round.setdefault(e["round"],[]).append(e)
+    for r,(row,d) in enumerate(zip(rounds,decisions)):
+        if row["round"]!=r or d["round"]!=r or tuple(row["available"])!=ids or tuple(d["available"])!=ids:
+            raise ValueError("hybrid roster/round")
+        reports={int(i):report(x) for i,x in row["sampled_reports"].items()}
+        if set(reports)!=set(ids):raise ValueError("incomplete hybrid observation roster")
+        chosen=ctl.decide(r,reports,ids)
+        replay=ctl.decisions[-1]
+        for key in ("selected","due","scores","references","bank_versions","coverage","threshold","deadline_cap_violations"):
+            if normal(replay[key])!=normal(d[key]):raise ValueError("hybrid causal replay mismatch: "+key)
+        if config["sync_policy"] in M3_POLICIES and (row.get("m3_protocol")!=M3_PROTOCOL or d.get("m3_protocol")!=M3_PROTOCOL):
+            raise ValueError("hybrid protocol version")
+        if list(chosen)!=row["selected"] or list(chosen)!=row["accepted"] or row["accepted"]!=row["downloaded"]:
+            raise ValueError("hybrid completion mismatch")
+        ctl.ingest_uploads(r,reports,row["accepted"],row["uploaded"])
+        if row["accepted"]:ctl.model_version+=1
+        ctl.complete(r,reports,row["accepted"],row["downloaded"],row["uploaded"],ingested=True)
+        if ctl.model_version!=row["version"] or ctl.model_version!=d["model_version"] or normal({i:ctl.local[i].last_sync for i in ids})!=normal(row["last_complete_sync"]):
+            raise ValueError("hybrid causal completion state")
+        def event_key(e):return (e["kind"],e["sender"],e["receiver"],e["phase"],e["encoded_envelope_b64"])
+        actual=[event_key(e) for e in by_round.get(r,[])]
+        expected=[event_key(e) for e in ctl.transport.events if e["kind"] in relevant]
+        if actual!=expected:raise ValueError("hybrid report or reference transmission mismatch")
+        ctl.transport.events.clear()
+    return True
+
 def verify_decisions(config,rounds,decisions,events):
     if config.get("sync_utility","off")!="off":
         from .utility import verify_decisions as verify_utility
         return verify_utility(config,rounds,decisions,events)
+    if config["sync_policy"] in ("combined12","combined13","combined23","combined123"):
+        return verify_hybrid(config,rounds,decisions,events)
     ids=tuple(range(config["num_clients"]));last={i:-1 for i in ids};references={i:None for i in ids}
     bank={i:() for i in ids};versions={i:0 for i in ids};model_version=0
     by_round={}

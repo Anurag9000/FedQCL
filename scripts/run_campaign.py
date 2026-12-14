@@ -171,7 +171,7 @@ def valid(job):
             from flcore.sync.decision_audit import verify_decisions
             decisions=[json.loads(l) for l in (out/"decisions.jsonl").read_text().splitlines()]
             verify_decisions(resolved_config,rounds,decisions,events)
-            if entry["method"]=="M2" and not any(e["kind"]=="BANK_AGGREGATE" for e in events):return False
+            if entry["method"] in ("M2","M12") and not any(e["kind"]=="BANK_AGGREGATE" for e in events):return False
             if baseline:
                 if any(report is not None for row in rounds for report in row["sampled_reports"].values()):return False
                 if any(e["kind"] in ("STAT_REPORT","BANK_AGGREGATE","PEER_STAT_REPORT","M3_STAT_REPORT","M3_UTILITY_REPORT") for e in events):return False

@@ -157,7 +157,7 @@ def validate(a):
     if getattr(a,"sync_bandwidth_audit",False) and (not a.sync_charge_control or a.sync_byte_cap or a.sync_campaign_byte_cap or a.sync_byte_schedule or a.sync_failures or a.sync_posttrain or not a.sync_controlled_stream):
         raise ValueError("audited traffic requires charged controls and reliable controlled pre-training; hard caps use a separate predictor")
     if getattr(a,"sync_bandwidth_audit",False):
-        if a.sync_wire_format!="binary" or a.sync_dynamic_threshold or (a.sync_policy=="own" and a.sync_local_reference!="last_sync") or (a.sync_policy=="server" and (a.sync_bank_reference!="aggregate" or a.sync_delivery!="piggyback")) or (a.sync_policy=="peer" and (a.sync_peer_transport not in ("central","direct","relay") or a.sync_peer_loss)):
+        if a.sync_wire_format!="binary" or a.sync_dynamic_threshold or (a.sync_policy in ("own","combined12","combined13","combined123") and a.sync_local_reference!="last_sync") or (a.sync_policy in ("server","combined12","combined23","combined123") and (a.sync_bank_reference!="aggregate" or a.sync_delivery!="piggyback")) or (a.sync_policy in M3_POLICIES and (a.sync_peer_transport not in ("central","direct","relay") or a.sync_peer_loss)):
             raise ValueError("primary bandwidth/decision audit requires binary, last-sync, aggregate piggyback or reliable central M3 policy")
     if a.sync_budget_reserve and not a.sync_campaign_byte_cap:
         raise ValueError("future reserve requires campaign byte cap")
@@ -229,7 +229,7 @@ def validate(a):
         raise ValueError("counterfactual reuse assumes reliable model delivery")
     if a.sync_posttrain and (a.sync_refresh or a.sync_counterfactual):
         raise ValueError("post-training admission cannot be combined with refresh or pre-training counterfactual")
-    if getattr(a,"sync_controlled_stream",False) and (not a.sync_windowed or not a.sync_counterfactual or not a.sync_audit_references or a.sync_failures or a.sync_eval_split!="validation" or a.sync_policy not in ("own","server","peer","full","random","oldest")):
+    if getattr(a,"sync_controlled_stream",False) and (not a.sync_windowed or not a.sync_counterfactual or not a.sync_audit_references or a.sync_failures or a.sync_eval_split!="validation" or a.sync_policy not in ("own","server","peer","combined12","combined13","combined23","combined123","full","random","oldest")):
         raise ValueError("controlled stream requires reliable windowed audited selection and counterfactual validation")
     if a.sync_windowed and a.few_shot:
         raise ValueError("windowed few-shot indexing is unsupported")

@@ -104,7 +104,7 @@ def audit(events,rounds,schema,clients,policy=None):
                 # Historical results retain their original audited protocol.
                 if sorted(controls[r].get("PEER_STAT_REPORT",[]))!=sorted((i,j) for i in ids for j in ids if i!=j):raise ValueError("peer fanout")
                 if sorted(controls[r].get("ELECTION_RESULT",[]))!=sorted((i,"server") for i in ids):raise ValueError("peer election roster")
-            if policy=="server" and not utility:
+            if policy in ("server","combined12") and not utility:
                 reports=row["sampled_reports"]
                 expected=[(i,"server") for i in selected if reports.get(i,reports.get(str(i))) is not None]
                 if sorted(controls[r].get("STAT_REPORT",[]))!=sorted(expected):raise ValueError("server report roster")

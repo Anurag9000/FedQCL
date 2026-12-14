@@ -109,10 +109,10 @@ def extract(ex,c,data,t,r,version,kind):
                 if not hist or hist[-1][0]!=r:hist.append((r,z.tolist()))
                 hist[:]=hist[-max(3,ex.args.sync_history):]
                 cost["forward_examples"]+=len(xx)
-            if len(hist)<3 or pair is None:put(k,"trajectory",4);continue
+            if len(hist)<2 or pair is None:put(k,"trajectory",4);continue
             z=torch.tensor([a[1] for a in hist]);ts=torch.tensor([a[0] for a in hist])
             steps=(z[1:]-z[:-1]).norm(dim=1)/(ts[1:]-ts[:-1]).clamp_min(1)
-            put(k,"trajectory",4,flat(steps[-1],steps[-1]-steps[-2],steps.mean(),(z[-1]-z[0]).norm()),len(hist))
+            put(k,"trajectory",4,flat(steps[-1],steps[-1]-steps[-2] if len(steps)>1 else 0.,steps.mean(),(z[-1]-z[0]).norm()),len(hist))
         return finish()
     if name=="anchor_similarity":
         for k in range(t+1):
@@ -124,12 +124,21 @@ def extract(ex,c,data,t,r,version,kind):
                 gen=torch.Generator().manual_seed(seed(ex.args.seed,"expanded_public",k))
                 x=torch.randn((32,*current[0].shape[1:]),generator=gen).to(c.device)
             else:
-                put(k,"gram",32*32);continue
+                put(k,"gram",32*32,metric="cka");put(k,"paired_geometry",10);continue
             # fixed 32 rows, same row order across clients
             if len(x)<32:x=x.repeat((math.ceil(32/len(x)),)+(1,)*(x.ndim-1))
-            h=features(model,x[:32],c.batch_size).cpu();h=h-h.mean(0)
+            idx=torch.linspace(0,len(x)-1,32,device=x.device).round().long()
+            x=x[idx]
+            raw=features(model,x,c.batch_size).cpu();h=raw-raw.mean(0)
             gram=h@h.T
-            put(k,"gram",1024,gram/gram.norm().clamp_min(1e-12),32)
+            put(k,"gram",1024,gram/gram.norm(),32,"cka") if gram.norm()>0 else put(k,"gram",1024,metric="cka")
+            geometry=None
+            if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False):
+                from .representation import measures
+                anchor=features(ex.anchor,x,c.batch_size).cpu()
+                geometry=measures(raw.numpy(),anchor.numpy(),rank=8)
+                cost["forward_examples"]+=32
+            put(k,"paired_geometry",10,geometry,32 if geometry is not None else 0)
             cost["forward_examples"]+=32
         return finish()
     # Fixed-size, task-aware blocks with explicit missing evidence.
@@ -142,10 +151,11 @@ def extract(ex,c,data,t,r,version,kind):
            "robust_quantiles":5*d,"perturbation":3,"residual_paths":4,
            "coactivation":d*d+d}
     conditional=name in ("conditional_gradients","loss_tails","confusion","activation_gram","cluster_geometry")
+    metric={"confusion":"js","kernel_mmd":"bounded_l2","sliced_wasserstein":"bounded_l1","support_coverage":"tv"}.get(name,"relative")
     for k in range(t+1):
         pair=groups.get(k); labels=range(C) if conditional else (None,)
         if pair is None:
-            for label in labels:put(k,str(label),sizes[name])
+            for label in labels:put(k,str(label),sizes[name],metric=metric)
             continue
         x,y=pair
         h,logits,p,residual,design,g,loss=native_head(model,x,y,k,c.batch_size,ex.args,d)
@@ -154,7 +164,7 @@ def extract(ex,c,data,t,r,version,kind):
         feature_names=("kernel_mmd","activation_gram","sliced_wasserstein","support_coverage","cluster_geometry","robust_quantiles")
         if name in feature_names:
             if ex.anchor is None or not getattr(ex,"tier_a_anchor_ready",False):
-                for label in labels:put(k,str(label),sizes[name])
+                for label in labels:put(k,str(label),sizes[name],metric=metric)
                 continue
             z=project(features(ex.anchor,x,c.batch_size),d,ex.args,"frozen_features")
             z=F.normalize(z,dim=1);cost["forward_examples"]+=len(x)
@@ -162,10 +172,10 @@ def extract(ex,c,data,t,r,version,kind):
         for label in labels:
             mask=y==label if label is not None else torch.ones_like(y,dtype=torch.bool)
             n=int(mask.sum())
-            if not n:put(k,str(label),sizes[name]);continue
+            if not n:put(k,str(label),sizes[name],metric=metric);continue
             a=z[mask];b=g[mask];l=loss[mask];pr=p[mask];des=design[mask]
-            if name in ("gradient_covariance","gradient_subspace","joint_observables","activation_gram","cluster_geometry") and n<2:
-                put(k,str(label),sizes[name]);continue
+            if name in ("gradient_covariance","gradient_subspace","joint_observables") and n<2:
+                put(k,str(label),sizes[name],metric=metric);continue
             if name=="gradient_covariance":
                 mu=b.mean(0);v=cov(b);q=flat(mu,v,v.trace(),mu.square().sum())
             elif name=="conditional_gradients":q=flat(b.mean(0),b.square().mean(0))
@@ -178,7 +188,9 @@ def extract(ex,c,data,t,r,version,kind):
                 q=(math.sqrt(2/(4*d))*torch.cos(a@w+phase)).mean(0)
             elif name=="loss_tails":
                 # Five quantiles, mean, empirical top-decile average.
-                q=flat(quant(l),l.mean(),l.topk(max(1,math.ceil(n*.1))).values.mean())
+                tail=n*.1;whole=int(tail);ordered=l.sort(descending=True).values
+                cvar=(ordered[:whole].sum()+(tail-whole)*ordered[min(whole,n-1)])/tail
+                q=flat(quant(l),l.mean(),cvar)
             elif name=="fisher_structure":q=(b.T@b/n).flatten()
             elif name=="activation_gram":q=(a.T@a/n).flatten()
             elif name=="sliced_wasserstein":
@@ -192,8 +204,9 @@ def extract(ex,c,data,t,r,version,kind):
                 q=F.one_hot(bins,4).float().mean(0).flatten()
             elif name=="gradient_subspace":
                 _,_,vh=torch.linalg.svd(b-b.mean(0),full_matrices=False)
-                rank=min(3,n-1,d); basis=vh[:rank]
-                q=(basis.T@basis/rank).flatten()
+                rank=min(3,n-1,d,int(torch.linalg.matrix_rank(b-b.mean(0))))
+                if rank==0:put(k,str(label),sizes[name],metric=metric);continue
+                basis=vh[:rank];q=(basis.T@basis/rank).flatten()
             elif name=="gradient_curvature":
                 # Exact CE Hessian in projected head-design coordinates.
                 u=residual[mask,:,None]*des[:,None,:]
@@ -249,5 +262,5 @@ def extract(ex,c,data,t,r,version,kind):
                        (p*(p.clamp_min(1e-12).log()-pp.clamp_min(1e-12).log())).sum(1).mean())
                 cost["forward_examples"]+=len(x)
             else:raise ValueError(name)
-            put(k,str(label),sizes[name],q,n,"unit_l1" if name=="confusion" else "relative")
+            put(k,str(label),sizes[name],q,n,metric)
     return finish()

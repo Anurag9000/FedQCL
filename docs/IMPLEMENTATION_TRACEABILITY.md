@@ -1,3 +1,5 @@
+> **Current M3 protocol:** For new runs, [central M3](M3_CENTRAL_PROTOCOL.md) replaces peer fanout and client-side election with one report per available client and one server-side selection. Historical descriptions of direct/relay/gossip traffic below apply only to older source-bound runs. Existing experiment results and counts are not retroactively changed.
+
 # Active synchronization campaign: 101 runs (seed 42)
 
 The authoritative current plan is [CONTROLLED_CAMPAIGN.md](CONTROLLED_CAMPAIGN.md). The older material below is historical design context, not the default executable matrix. Default `core` is staged: 27 screening runs then 74 validation-selected runs, 24 generated/verified datasets, six neural streams, 151 total jobs after expansion. The former 35,208-trajectory factorial is available only as `exhaustive`; the original 24-selector single-stream pilot and legacy extended suite remain explicit opt-ins. Do not infer multi-seed robustness or neural results on dataset-only streams.

@@ -1,7 +1,7 @@
 name: Selective synchronization tests
 on:
   push:
-    branches: [main]
+    branches: [main, utility-representative-matched-off]
     paths:
       - 'system/**'
       - 'scripts/**'
@@ -61,7 +61,7 @@ jobs:
             experiments/job_ledger.status.json
   training:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,6 +69,7 @@ jobs:
           python-version: '3.11'
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install numpy scikit-learn scipy
+      - run: python -m unittest discover -s tests -p test_expanded_signals.py -v
       - run: FEDQCL_TRAINING_TEST=1 python -m unittest discover -s tests -p test_sync_training.py -v
       - run: TASK_IL_TRAINING_TEST=1 python -m unittest discover -s tests -p test_task_il.py -v
       - run: TASK_IL_TRAINING_TEST=1 python -m unittest discover -s tests -p test_task_il_joint.py -v

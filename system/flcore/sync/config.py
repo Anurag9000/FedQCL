@@ -14,15 +14,15 @@ def add_arguments(parser):
     p.add_argument("--sync-bank-age",type=int,default=5)
     p.add_argument("--sync-include-self",action="store_true")
     p.add_argument("--sync-delivery",choices=["piggyback","broadcast","telemetry"],default="piggyback")
-    p.add_argument("--sync-peer-transport",choices=["direct","relay","sparse","distributed_sparse"],default="direct")
-    p.add_argument("--sync-fallback",action="store_true",help="Charged replacement after failed model upload; peer relay only")
+    p.add_argument("--sync-peer-transport",choices=["central","direct","relay","sparse","distributed_sparse"],default="central",help="M3 server election; direct/relay are deprecated central aliases; sparse modes retired")
+    p.add_argument("--sync-fallback",action="store_true",help="Charged replacement after failed model upload; central M3 only")
     p.add_argument("--sync-dynamic-topology",action="store_true")
     p.add_argument("--sync-gossip-fault",choices=["none","delay","duplicate","reorder","corrupt"],default="none")
     p.add_argument("--sync-charge-control",action="store_true")
     p.add_argument("--sync-bandwidth-audit",action="store_true",help="Charge initial state and acknowledgements; reconcile logical traffic")
     p.add_argument("--sync-histogram-rr-epsilon",type=float,default=0.,help="Per-observation randomized response; not full training DP")
     p.add_argument("--sync-peer-degree",type=int,default=1)
-    p.add_argument("--sync-peer-loss",type=float,default=0.)
+    p.add_argument("--sync-peer-loss",type=float,default=0.,help="M3 single report uplink loss probability (not pairwise loss)")
     p.add_argument("--sync-peer-solver",choices=["exact","greedy"],default="exact")
     p.add_argument("--sync-coverage-weight",choices=["equal","samples","replay","aggregation"],default="equal")
     p.add_argument("--sync-update-weighted",action="store_true")
@@ -98,6 +98,11 @@ def add_arguments(parser):
 def validate(a):
     if a.sync_policy=="legacy":
         return
+    from .protocol import M3_PROTOCOL,M3_POLICIES
+    if a.sync_policy in M3_POLICIES:
+        if a.sync_peer_transport in ("sparse","distributed_sparse") or a.sync_dynamic_topology or a.sync_gossip_fault!="none":
+            raise ValueError("historical sparse/gossip peer protocols retired; use central M3")
+        a.sync_m3_protocol=M3_PROTOCOL
     import math
     fresh=getattr(a,"sync_fresh_start",False);utility=getattr(a,"sync_utility","off")
     if fresh and (not a.sync_controlled_stream or not a.sync_bandwidth_audit or a.sync_refresh or a.sync_posttrain or a.sync_failures):
@@ -150,8 +155,8 @@ def validate(a):
     if getattr(a,"sync_bandwidth_audit",False) and (not a.sync_charge_control or a.sync_byte_cap or a.sync_campaign_byte_cap or a.sync_byte_schedule or a.sync_failures or a.sync_posttrain or not a.sync_controlled_stream):
         raise ValueError("audited traffic requires charged controls and reliable controlled pre-training; hard caps use a separate predictor")
     if getattr(a,"sync_bandwidth_audit",False):
-        if a.sync_wire_format!="binary" or a.sync_dynamic_threshold or (a.sync_policy=="own" and a.sync_local_reference!="last_sync") or (a.sync_policy=="server" and (a.sync_bank_reference!="aggregate" or a.sync_delivery!="piggyback")) or (a.sync_policy=="peer" and (a.sync_peer_transport!="direct" or a.sync_peer_loss)):
-            raise ValueError("primary bandwidth/decision audit requires binary, last-sync, aggregate piggyback or reliable direct peer policy")
+        if a.sync_wire_format!="binary" or a.sync_dynamic_threshold or (a.sync_policy=="own" and a.sync_local_reference!="last_sync") or (a.sync_policy=="server" and (a.sync_bank_reference!="aggregate" or a.sync_delivery!="piggyback")) or (a.sync_policy=="peer" and (a.sync_peer_transport not in ("central","direct","relay") or a.sync_peer_loss)):
+            raise ValueError("primary bandwidth/decision audit requires binary, last-sync, aggregate piggyback or reliable central M3 policy")
     if a.sync_budget_reserve and not a.sync_campaign_byte_cap:
         raise ValueError("future reserve requires campaign byte cap")
     if a.sync_bootstrap_byte_cap and not (a.sync_byte_cap or a.sync_campaign_byte_cap):
@@ -168,8 +173,8 @@ def validate(a):
         raise ValueError("research requires current-shard-weighted full-state FedAvg and uniform task-balanced replay")
     if a.sync_sketch_dim<1:
         raise ValueError("invalid sketch dimension")
-    if a.sync_fallback and (a.sync_policy!="peer" or a.sync_peer_transport!="relay" or a.sync_posttrain or a.sync_counterfactual or a.sync_byte_cap or a.sync_campaign_byte_cap):
-        raise ValueError("fallback requires reliable peer relay, pre-training, and no hard cap/counterfactual")
+    if a.sync_fallback and (a.sync_policy!="peer" or a.sync_peer_transport not in ("central","direct","relay") or a.sync_posttrain or a.sync_counterfactual or a.sync_byte_cap or a.sync_campaign_byte_cap):
+        raise ValueError("fallback requires reliable central M3, pre-training, and no hard cap/counterfactual")
     if a.sync_peer_degree<1 or not 0<=a.sync_peer_loss<=1:
         raise ValueError("invalid peer topology/loss")
     if a.sync_histogram_rr_epsilon<0 or a.sync_histogram_rr_epsilon>50:
@@ -180,8 +185,8 @@ def validate(a):
         raise ValueError("gossip fault/topology options require distributed_sparse")
     if a.sync_peer_transport in ("sparse","distributed_sparse") and a.sync_policy!="peer":
         raise ValueError("sparse graph is a standalone centralized peer variant")
-    if a.sync_peer_loss and a.sync_peer_transport not in ("direct","distributed_sparse"):
-        raise ValueError("peer loss is supported for direct transport only")
+    if a.sync_peer_loss and a.sync_peer_transport not in ("central","direct","relay"):
+        raise ValueError("report loss requires central M3 uplink")
     if a.sync_count_schedule and (a.sync_policy!="random" or a.sync_byte_cap or a.sync_campaign_byte_cap):
         raise ValueError("count schedule requires random policy without byte cap")
     if a.sync_policy=="adaptive" and (not a.sync_impact_model or a.sync_mode!="fixed" or a.sync_signal not in ("histogram","multichannel")):

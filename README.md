@@ -1,3 +1,5 @@
+> **M3 protocol migration:** New M3 runs use one client report to the server and one server-side coalition election; see [central M3 specification](docs/M3_CENTRAL_PROTOCOL.md). Historical peer-fanout artifacts retain their original source commit and byte totals. Do not combine them with new M3 runs as if they used the same protocol.
+
 ## Utility-selection follow-up (opt-in)
 
 The archived 123-trajectory compact core campaign remains unchanged. Use `SYNC_SUITE=utility bash run_all_sync.sh --estimate-only` for the independent fresh-start and utility-selection study; see [design and limitations](docs/UTILITY_CAMPAIGN.md). No training is triggered by building the ledger.

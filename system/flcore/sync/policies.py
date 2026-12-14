@@ -228,3 +228,44 @@ def baseline_select(policy, ids, due, last, k, seed, round_id):
     else:
         remaining.sort(key=lambda i:priority(i,last))
     return tuple(sorted(selected+remaining[:k-len(selected)]))
+
+def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",objective="distance",weighted=False):
+    """Server-only M3: cache each pair's distance once, then score coalitions.
+    Exact fixed-k preserves the previous objective and deterministic tie-break.
+    Exact threshold mode finds a minimum-cardinality directly covering subset.
+    Explicit greedy remains a computation-only scalability ablation.
+    """
+    ids=tuple(sorted(ids))
+    if solver=="greedy":
+        return peer_select(ids,last,due,reports,threshold,k,solver,objective,weighted)
+    distances={}
+    for i,j in combinations(ids,2):
+        distances[i,j]=distances[j,i]=distance(reports.get(i),reports.get(j))
+    def closest(i,s):
+        return min((distances[i,j] for j in s if i!=j and distances[i,j] is not None),default=None)
+    def subsets(mandatory,size):
+        remaining=tuple(i for i in ids if i not in mandatory)
+        for extra in combinations(remaining,size-len(mandatory)):
+            yield tuple(sorted(mandatory+extra))
+    def tie(s):
+        return tuple(sorted(priority(i,last) for i in s))
+    if k is None:
+        mandatory=tuple(i for i in ids if i in due or reports.get(i) is None or not reports[i].valid())
+        for size in range(len(mandatory),len(ids)+1):
+            feasible=(s for s in subsets(mandatory,size)
+                      if all(i in s or ((d:=closest(i,s)) is not None and not above_threshold(d,threshold)) for i in ids))
+            best=min(feasible,key=tie,default=None)
+            if best is not None:return best
+        return ids
+    k=min(k,len(ids));mandatory=tuple(due[:k])
+    def cost(s):
+        missing=0;total=0
+        for i in ids:
+            if i in s:continue
+            if reports.get(i) is None or not reports[i].valid():
+                missing+=1;continue
+            d=closest(i,s);weight=reports[i].importance if weighted else 1
+            total+=weight*(int(d is None or above_threshold(d,threshold)) if objective=="coverage"
+                           else 1 if d is None else d)
+        return missing,total,tie(s)
+    return min(subsets(mandatory,k),key=cost)

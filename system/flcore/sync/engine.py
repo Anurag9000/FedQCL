@@ -494,7 +494,7 @@ def run_research(args):
                                  "samples":c.current_samples,"replay_samples":c.replay_samples,"replay_by_task":c.replay_by_task.copy(),"training_class_counts":c.training_counts.copy(),
                                  "seconds":time.monotonic()-begin})
                 if a.sync_fallback and i==training_roster[-1] and len(accepted)<len(selected):
-                    # Reliable relay has delivered current reports to the server.
+                    # Central M3 has collected current reports at the server.
                     # Recruit an untrained client maximizing DIRECT coverage of
                     # the currently uncovered clients. All additional work is charged.
                     from .policies import coverage,priority
@@ -503,7 +503,7 @@ def run_research(args):
                     tau=threshold_value(a.sync_threshold)
                     candidates=[j for j in available if j not in training_roster]
                     if candidates:
-                        view=ctl.relay_view
+                        view=ctl.m3_view
                         last={j:ctl.local[j].last_sync for j in available}
                         def rank(j):
                             assignment=coverage(available,tuple(accepted)+(j,),view,tau)
@@ -578,7 +578,7 @@ def run_research(args):
                            "start_versions":starts,"aggregation_weights":dict(zip(accepted,weights)),"version":ctl.model_version,"outcomes":outcomes,
                            "no_aggregation":not accepted,"population_histograms":population,"probe_cost":probe_cost,"budget":budget_record,
                            "sampled_reports":{i:None if report is None else {"id":report.id,"values":report.counts,"space":report.space,"window":report.window,**(asdict(report) if a.sync_audit_references else {})} for i,report in reports.items()},
-                           "fresh_start":fresh,"delta_aggregation":getattr(a,"sync_delta_aggregation",False),"utility_reports":utility_reports,"representation":representation,
+                           "fresh_start":fresh,"delta_aggregation":getattr(a,"sync_delta_aggregation",False),"utility_reports":utility_reports,**({"m3_protocol":a.sync_m3_protocol} if hasattr(a,"sync_m3_protocol") else {}),"representation":representation,
                            "observation_window":r%rpt if a.sync_windowed else None,
                            "counterfactual_seconds":counterfactual_seconds,
                            "pre_memory_class_counts":pre_memory,

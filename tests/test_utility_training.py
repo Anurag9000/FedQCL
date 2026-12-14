@@ -77,8 +77,11 @@ class UtilityTraining(unittest.TestCase):
             self.assertTrue(verify_artifacts(out,events,rounds,clients,summary,mode))
             self.assertTrue(verify_decisions(config,rounds,decisions,events))
             self.assertTrue(all(r["selected"]==r["trained"]==r["accepted"]==r["downloaded"] for r in rounds))
-            self.assertEqual(len([e for e in events if e["kind"]=="UTILITY_PEER_REPORT"]),
-                             2*clients*(clients-1) if mode=="peer" else 0)
+            self.assertEqual(len([e for e in events if e["kind"]=="M3_UTILITY_REPORT"]),
+                             2*clients if mode=="peer" else 0)
+            if mode=="peer":
+                self.assertFalse(any(e["direction"]=="peer" or e["kind"] in ("ELECTION_RESULT","UTILITY_CONTEXT","UTILITY_PEER_REPORT") for e in events))
+                self.assertTrue(all(e["receiver"]=="server" for e in events if e["kind"]=="M3_UTILITY_REPORT"))
             cf=[json.loads(x) for x in (out/"counterfactuals.jsonl").read_text().splitlines()]
             self.assertTrue(cf)
             if all_subsets:self.assertEqual(len(cf),2**clients)

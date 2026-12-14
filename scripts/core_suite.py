@@ -33,7 +33,7 @@ def read_core_signal_entries():
              "model_update_similarity":("tier_a_cached_update",["--sync-native-space"]),
              "replay_aware_gradients":("tier_a_gradients",["--sync-native-space"])}
     methods={"M1":"own","M2":"server","M3":"peer"}
-    mechanism_flags={"M1":["--sync-local-reference","last_sync"],"M2":["--sync-bank-reference","aggregate"],"M3":["--sync-peer-transport","direct"]}
+    mechanism_flags={"M1":["--sync-local-reference","last_sync"],"M2":["--sync-bank-reference","aggregate"],"M3":["--sync-peer-transport","central"]}
     if len(rows)!=CORE_SIGNAL_COUNT or len({x["id"] for x in rows})!=CORE_SIGNAL_COUNT or {(x["signal"],x["method"]) for x in rows}!={(s,m) for s in signals for m in methods}:
         raise ValueError("core requires exactly eight high-priority signal families crossed with three mechanisms")
     for x in rows:

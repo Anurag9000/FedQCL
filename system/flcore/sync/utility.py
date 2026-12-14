@@ -193,46 +193,27 @@ def choose(a,ids,last,due,r,version,visits,view,used,schema):
 
 def decide(ctl,r,ids,last,due):
     a=ctl.args;mode=a.sync_utility;reports=ctl.utility_reports;tr=ctl.transport
-    views={i:{} for i in ids};view={}
+    from .protocol import M3_PROTOCOL
+    view={}
     if mode in ("local","loss"):
         for i in ids:view[i]=tr.send(r,"observe",i,"server","UTILITY_SCALAR",local_score(reports[i],a,ctl.model_version))
     elif mode=="server":
         for i in ids:view[i]=tr.send(r,"observe",i,"server","UTILITY_REPORT",reports[i])
     elif mode=="peer":
         for i in ids:
-            views[i][i]=reports[i]
-            for j in ids:
-                if j!=i:views[j][i]=tr.send(r,"observe",i,j,"UTILITY_PEER_REPORT",reports[i])
-        view=views[ids[0]]
-        if any(v!=view for v in views.values()):raise ValueError("inconsistent utility peer view")
+            view[i]=tr.send(r,"observe",i,"server","M3_UTILITY_REPORT",reports[i])
     used=sum(e["serialized_bytes"] for e in tr.events if e["round"]<r)
     visits={i:sum(i in x["complete"] for x in ctl.decisions) for i in ids}
-    if mode=="peer":
-        context={"used":used,"visits":{str(i):visits[i] for i in ids},"last":{str(i):last[i] for i in ids},"version":ctl.model_version,"tensor_bytes":ctl.utility_schema["tensor_bytes"],"cap":ceiling(a,ctl.utility_schema)}
-        for i in ids:
-            if tr.send(r,"observe","server",i,"UTILITY_CONTEXT",context)!=context:raise ValueError("peer context disagreement")
     observed=sum(e["serialized_bytes"] for e in tr.events if e["round"]==r)
     if observed>OVERHEAD:raise ValueError("utility telemetry overhead bound exceeded")
     selected,info=choose(a,ids,last,due,r,ctl.model_version,visits,view,used,ctl.utility_schema)
     from .representative import plan
     representation=plan(view,selected,a)
-    if mode=="peer":
-        for i in ids:
-            election,_=choose(a,ids,last,due,r,ctl.model_version,visits,views[i],used,ctl.utility_schema)
-            if election!=selected:raise ValueError("utility peer election disagreement")
-            payload={"selected":election}
-            if getattr(a,"sync_representative_beta",0.):
-                peer_plan=plan(views[i],election,a)
-                if peer_plan!=representation:raise ValueError("peer representative disagreement")
-                payload["representation"]=peer_plan
-            delivered=tr.send(r,"admission",i,"server","ELECTION_RESULT",payload)
-            if getattr(a,"sync_representative_beta",0.) and delivered["representation"]!=representation:
-                raise ValueError("peer representative delivery disagreement")
     for i in selected:tr.send(r,"admission","server",i,"ADMISSION_RESPONSE",{"admitted":True})
     ctl.decisions.append({"round":r,"available":ids,"due":due,"selected":selected,"multiplicity":None,"threshold":float(a.sync_threshold),
         "deadline_cap_violations":[i for i in due if i not in selected],"scores":{},"references":{},"bank_versions":{i:0 for i in ids},"coverage":{},"impact":None,
         "reasons":{i:"bootstrap" if r==0 else "mandatory" if i in due and i in selected else info["reason"] if i in selected else "deferred" for i in ids},
-        "utility":info,"representation":representation,"utility_used_before_admission":used+observed,"utility_cap":ceiling(a,ctl.utility_schema)})
+        "utility":info,"representation":representation,**({"m3_protocol":M3_PROTOCOL} if mode=="peer" else {}),"utility_used_before_admission":used+observed,"utility_cap":ceiling(a,ctl.utility_schema)})
     return selected
 
 def check_budget(ctl,r):
@@ -244,6 +225,8 @@ def check_budget(ctl,r):
 def verify_decisions(config,rounds,decisions,events):
     from .wire import unpack
     a=SimpleNamespace(**config)
+    from .protocol import M3_PROTOCOL
+    central=config.get("sync_m3_protocol")==M3_PROTOCOL and a.sync_utility=="peer"
     if config.get("sync_utility_model"):
         from pathlib import Path
         import hashlib
@@ -261,16 +244,16 @@ def verify_decisions(config,rounds,decisions,events):
         for e in re:
             if e["phase"]!="observe":continue
             before+=e["serialized_bytes"]
-            if e["kind"] in ("UTILITY_SCALAR","UTILITY_REPORT","UTILITY_PEER_REPORT"):
+            if e["kind"] in ("UTILITY_SCALAR","UTILITY_REPORT","UTILITY_PEER_REPORT","M3_UTILITY_REPORT"):
                 payload=unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"];i=e["sender"]
                 expected=local_score(reports[i],a,version) if e["kind"]=="UTILITY_SCALAR" else reports[i]
                 if payload!=expected:raise ValueError("utility report mismatch")
                 if i in view and view[i]!=payload:raise ValueError("peer view mismatch")
                 view[i]=payload
-        kind={"local":"UTILITY_SCALAR","loss":"UTILITY_SCALAR","server":"UTILITY_REPORT","peer":"UTILITY_PEER_REPORT"}.get(a.sync_utility)
-        expected=[(i,j) for i in ids for j in ids if i!=j] if a.sync_utility=="peer" else [(i,"server") for i in ids] if kind else []
+        kind={"local":"UTILITY_SCALAR","loss":"UTILITY_SCALAR","server":"UTILITY_REPORT","peer":"M3_UTILITY_REPORT" if central else "UTILITY_PEER_REPORT"}.get(a.sync_utility)
+        expected=[(i,j) for i in ids for j in ids if i!=j] if a.sync_utility=="peer" and not central else [(i,"server") for i in ids] if kind else []
         actual=[(e["sender"],e["receiver"]) for e in re if e["kind"]==kind]
-        if sorted(actual)!=sorted(expected) or any(e["kind"] in ("UTILITY_SCALAR","UTILITY_REPORT","UTILITY_PEER_REPORT") and (e["kind"]!=kind or e["phase"]!="observe") for e in re):raise ValueError("utility telemetry transaction roster")
+        if sorted(actual)!=sorted(expected) or any(e["kind"] in ("UTILITY_SCALAR","UTILITY_REPORT","UTILITY_PEER_REPORT","M3_UTILITY_REPORT") and (e["kind"]!=kind or e["phase"]!="observe") for e in re):raise ValueError("utility telemetry transaction roster")
         requests=[e for e in re if e["kind"]=="UTILITY_PRECISION"]
         if getattr(a,"sync_utility_adaptive_precision",False):
             precision,dim=precision_for(a,decisions[:r]);expected_request={"precision":precision,"dimension":dim}
@@ -279,7 +262,9 @@ def verify_decisions(config,rounds,decisions,events):
         elif requests:raise ValueError("unexpected precision control")
         if kind and set(view)!=set(ids):raise ValueError("utility telemetry roster")
         contexts=[e for e in re if e["kind"]=="UTILITY_CONTEXT"]
-        if a.sync_utility=="peer":
+        if central:
+            if row.get("m3_protocol")!=M3_PROTOCOL or dec.get("m3_protocol")!=M3_PROTOCOL or any(e["kind"] in ("UTILITY_CONTEXT","ELECTION_RESULT","UTILITY_PEER_REPORT") or e["direction"]=="peer" for e in re):raise ValueError("noncentral M3 utility traffic")
+        if a.sync_utility=="peer" and not central:
             context={"used":consumed,"visits":{str(i):visits[i] for i in ids},"last":{str(i):last[i] for i in ids},"version":version,"tensor_bytes":schema["tensor_bytes"],"cap":ceiling(a,schema)}
             if sorted(e["receiver"] for e in contexts)!=list(ids) or any(e["sender"]!="server" or e["phase"]!="observe" or unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"]!=context for e in contexts):raise ValueError("utility peer context mismatch")
             elections=[e for e in re if e["kind"]=="ELECTION_RESULT"]
@@ -292,7 +277,7 @@ def verify_decisions(config,rounds,decisions,events):
         if getattr(a,"sync_representative_beta",0.):
             if dec.get("representation")!=representation or row.get("representation")!=representation:
                 raise ValueError("representative plan mismatch")
-            if a.sync_utility=="peer" and any(unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"].get("representation")!=representation for e in elections):
+            if a.sync_utility=="peer" and not central and any(unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"].get("representation")!=representation for e in elections):
                 raise ValueError("peer represented mass mismatch")
             own={int(i):v for i,v in row["supplied_samples"].items()}
             if any(x is not None and x["mass"]!=own[i] for i,x in view.items()):

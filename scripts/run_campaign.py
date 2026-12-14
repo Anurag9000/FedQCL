@@ -81,7 +81,7 @@ def valid(job):
             from compact_campaign import compact_ids
             cfg=job["config"];result=json.loads(Path(job["artifacts"][1]).read_text());rows=result["results"]
             receipt=json.loads(Path(cfg["shortlist"]).read_text())
-            return (sha_file(CATALOG)==cfg["catalog_sha256"] and len(rows)==result["training_runs"]==123 and {x["experiment_id"] for x in rows}==compact_ids(receipt["finalists"],include_scale=True)==set(cfg["expected_ids"]) and result["matched_groups"]==7 and result["dataset_groups"]==25)
+            return (sha_file(CATALOG)==cfg["catalog_sha256"] and len(rows)==result["training_runs"]==cfg["expected_training"] and {x["experiment_id"] for x in rows}==compact_ids(receipt["finalists"],include_scale=True)==set(cfg["expected_ids"]) and result["matched_groups"]==7 and result["dataset_groups"]==25)
         if job["kind"]=="analysis" and job["config"].get("scope")=="controlled_comprehensive":
             from campaign_matrix import expected_ids,CATALOG
             result=json.loads(Path(job["artifacts"][1]).read_text());rows=result["results"]
@@ -115,7 +115,7 @@ def valid(job):
             from core_suite import read_core_signal_entries,CORE_RUNTIME_FLAGS
             selector=cfg.get("selector_id",cfg["experiment_id"])
             baseline=cfg["mechanism"]=="baseline"
-            entry=next((x for x in read_core_signal_entries() if x["id"]==selector),None)
+            entry=next((x for x in read_core_signal_entries(True) if x["id"]==selector),None)
             if baseline:
                 from campaign_matrix import BASELINES
                 matched=cfg.get("selection_mode") in ("matched_count","matched_bytes")
@@ -310,10 +310,10 @@ def main():
     jobs=select_jobs(jobs,a.stage,a.job_id,a.setting,a.seed,a.budget,a.selector,a.selection_mode,a.threshold)
     if a.estimate_only:
         result=estimate(jobs)
-        if compact_pending and unfiltered:result.update(planned_training_jobs=123,primary_training_jobs=101,scale_training_jobs=22,planned_jobs=179,calibration_prefixes=3,note="Staged ledger expands after verified LR calibration and screening. Estimates above describe materialized jobs.")
+        if compact_pending and unfiltered:result.update(planned_training_jobs=198,primary_training_jobs=176,scale_training_jobs=22,planned_jobs=254,calibration_prefixes=3,note="Staged ledger expands after verified LR calibration and screening. Estimates above describe materialized jobs.")
         print(json.dumps(result,indent=2));return 0
     if a.dry_run:
-        if compact_pending and unfiltered:print("# Staged ledger: remaining IDs require verified calibration and shortlist. Planned: 101 primary + 22 scale training runs, 179 jobs.")
+        if compact_pending and unfiltered:print("# Staged ledger: remaining IDs require verified calibration and shortlist. Planned: 176 primary + 22 scale training runs, 254 jobs.")
         for job in jobs:
             command=job["command"]+(["-dev",a.device,"-did",a.gpu_id] if job["kind"] in ("train","calibration") else [])
             print(job["id"],job["stage"],shlex.join(command))

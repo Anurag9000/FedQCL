@@ -55,6 +55,11 @@ def cases():
         add("learned",sid,seed,"server-learned","server")
     for mode in ("random","server","peer"):
         add("scale","S14N10",42,mode,mode,k=6)
+    # Full statistical OFF comparison for new families at each development/scale budget.
+    for sid,n in (("S04",5),("S14",5),("S14N10",10)):
+        for k,entry in product(range(1,n+1),read_core_signal_entries(True)):
+            if not entry["flags"][1].startswith("tier_a_ext_"):continue
+            add("expanded_statistics",sid,42,f"fixed-{entry['id']}-k{k}",policy=entry["policy"],k=k,options=entry["flags"])
     return rows
 
 def build(output):

@@ -9,9 +9,9 @@ from flcore.sync.protocol import Controller
 class SignalMatrix(unittest.TestCase):
     def test_exact_matrix(self):
         rows=read_core_signal_entries()
-        self.assertEqual(len(rows),24)
-        self.assertEqual(len({(x["signal"],x["method"]) for x in rows}),24)
-        self.assertEqual(len({x["flags"][1] for x in rows}),8)
+        self.assertEqual(len(rows),99)
+        self.assertEqual(len({(x["signal"],x["method"]) for x in rows}),99)
+        self.assertEqual(len({x["flags"][1] for x in rows}),33)
         for x in rows:
             self.assertIn({"M1":"last_sync","M2":"aggregate","M3":"central"}[x["method"]],x["flags"])
     def test_cka_gram_distance(self):

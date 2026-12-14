@@ -21,24 +21,24 @@ class CoreLedgers(unittest.TestCase):
         for jobs in ledgers:dependency_order(jobs)
         sync,extended,task,fulltask=ledgers
         train=lambda jobs:[j for j in jobs if j["kind"]=="train"]
-        self.assertIn(len(train(sync)),(0,27,123))
-        self.assertEqual(len(train(extended)),3219)
+        self.assertIn(len(train(sync)),(0,102,198))
+        self.assertEqual(len(train(extended)),4794)
         self.assertEqual(len(train(task)),22)
         self.assertEqual(len(train(fulltask)),48)
-        self.assertIn(len(sync),(54,82,179))
+        self.assertIn(len(sync),(54,157,254))
         self.assertTrue(all(j["config"]["controlled_stream"] and "--sync-windowed" in j["command"] and "--sync-counterfactual" in j["command"] for j in train(sync)))
         from compact_campaign import compact_ids
         self.assertTrue(all(j["config"]["training_seed"]==42 for j in train(sync)))
         self.assertEqual(len([j for j in sync if j["kind"]=="validate"]),25)
         self.assertTrue(all(("--sync-all-subsets" in j["command"])==(j["config"]["clients"]==5) for j in train(sync)))
         shortlist=next((j for j in sync if j["config"].get("scope")=="compact_shortlist"),None)
-        if shortlist:self.assertEqual(len(shortlist["dependencies"]),27)
-        if len(train(sync))==27:self.assertEqual({j["semantic_id"] for j in train(sync)},compact_ids(None))
+        if shortlist:self.assertEqual(len(shortlist["dependencies"]),102)
+        if len(train(sync))==102:self.assertEqual({j["semantic_id"] for j in train(sync)},compact_ids(None))
         finalists={"M1":"A06-M1","M2":"A08-M2","M3":"A01-M3"}
-        self.assertEqual(len(compact_ids(finalists)),101)
+        self.assertEqual(len(compact_ids(finalists)),176)
         # Full expansion is exercised in test_compact_campaign.py.
         from compact_campaign import compact_cases
-        self.assertEqual(len(compact_cases(finalists)),77)
+        self.assertEqual(len(compact_cases(finalists)),152)
         self.assertEqual(len({s for s,*_ in compact_cases(finalists)}),6)
         self.assertEqual({j["config"]["experiment_id"] for j in train(task)},set(CORE_TASK_IL_IDS))
         self.assertTrue(all(j["config"]["partition_seed"]==j["config"]["training_seed"] for j in train(sync)))

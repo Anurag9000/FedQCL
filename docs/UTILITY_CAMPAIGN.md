@@ -1,3 +1,5 @@
+> **Current M3 protocol:** For new runs, [central M3](M3_CENTRAL_PROTOCOL.md) replaces peer fanout and client-side election with one report per available client and one server-side selection. Historical descriptions of direct/relay/gossip traffic below apply only to older source-bound runs. Existing experiment results and counts are not retroactively changed.
+
 # Utility follow-up (opt-in)
 
 The archived core campaign (123 completed trajectories, 179 workflow jobs)
@@ -23,8 +25,9 @@ FedAvg sample weights, SGD, replay and local memory capture are unchanged.
 The isolated counterfactual/continuation engine uses the same fresh bases.
 
 M1 utility sends a scalar local urgency and risk estimate; M2 collects
-all available compact telemetry centrally, M3 sends it directly to all peers
-and reconciles deterministic elections. New reports carry per-task batch
+all available compact telemetry centrally. M3 now also collects one compact
+report per available client at the server and runs the same coalition optimizer
+once, without peer broadcasts or repeated elections. New reports carry per-task batch
 loss, signed fixed-memory deterioration, clipped CountSketch gradients,
 support and model version; M2/M3 additionally use supplied label mass.
 Model-dependent probes use cached local models, not free server access.
@@ -62,4 +65,4 @@ The new M2 calibration job fits a frozen six-feature ridge model on three S14 se
 
 The separate delta ablation applies sample-weighted floating-state displacements to the latest server state, with nonnegative running variances and max integer counters; dense upload size is unchanged. It is not vanilla FedAvg. The common classifier-head proxy is a zero-logit head on deterministic pooled image features, not a learned global reference; it is a causal diagnostic for common coordinates. Adaptive precision uses only the previous decision reason, requests INT8/256 dimensions after a confident utility decision and otherwise the default FP32/1024; request messages are charged. These are single-factor sensitivity studies, not proven improvements.
 
-The offline archive audit reads all 123 completed matrix entries and their archived validation counterfactuals. It reports observed same-count regret, uniform expected gains only when the same-count subset inventory is complete, exact Shapley contributions only for complete powersets, and uniformly averaged pairwise coalition interactions. No training or fitted feature reuse is performed by this audit. Peer utility context (prior bytes, visit counts, ages, version, model size and cap) is explicitly sent and charged. Pareto membership is reported separately per setting and seed using validation accuracy, forgetting and actual bytes; target-accuracy byte crossings are observed, not interpolated.
+The offline archive audit reads all 123 completed matrix entries and their archived validation counterfactuals. It reports observed same-count regret, uniform expected gains only when the same-count subset inventory is complete, exact Shapley contributions only for complete powersets, and uniformly averaged pairwise coalition interactions. No training or fitted feature reuse is performed by this audit. In historical peer runs, utility context was sent and charged. New M3 keeps that context at the server and does not transmit it to clients. Pareto membership is reported separately per setting and seed using validation accuracy, forgetting and actual bytes; target-accuracy byte crossings are observed, not interpolated.

@@ -136,6 +136,10 @@ class Controller:
         # No bank or roster is redistributed to clients in the central protocol.
         def send(r,phase,sender,receiver,kind,payload):
             if self.args.sync_policy in M3_POLICIES:
+                # Preserve the prior serialized-reference precision without sending it.
+                if self.transport.wire_format in ("binary","fp16","int8"):
+                    from .wire import pack,unpack
+                    return unpack(pack(payload,self.transport.wire_format))
                 return json.loads(encoded(payload))
             return self.transport.send(r,phase,sender,receiver,kind,payload)
         records = tuple(sorted(self.bank.values(),key=lambda x:(x.client,x.task,x.round)))

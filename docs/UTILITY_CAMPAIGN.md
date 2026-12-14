@@ -1,3 +1,5 @@
+> **Current M3 protocol:** For new runs, [central M3](M3_CENTRAL_PROTOCOL.md) replaces peer fanout and client-side election with one report per available client and one server-side selection. Historical descriptions of direct/relay/gossip traffic below apply only to older source-bound runs. Existing experiment results and counts are not retroactively changed.
+
 # Utility follow-up (opt-in)
 
 The archived core campaign (123 completed trajectories, 179 workflow jobs)
@@ -23,8 +25,9 @@ FedAvg sample weights, SGD, replay and local memory capture are unchanged.
 The isolated counterfactual/continuation engine uses the same fresh bases.
 
 M1 utility sends a scalar local urgency and risk estimate; M2 collects
-all available compact telemetry centrally, M3 sends it directly to all peers
-and reconciles deterministic elections. New reports carry per-task batch
+all available compact telemetry centrally. M3 now also collects one compact
+report per available client at the server and runs the same coalition optimizer
+once, without peer broadcasts or repeated elections. New reports carry per-task batch
 loss, signed fixed-memory deterioration, clipped CountSketch gradients,
 support and model version; M2/M3 additionally use supplied label mass.
 Model-dependent probes use cached local models, not free server access.
@@ -62,13 +65,13 @@ The new M2 calibration job fits a frozen six-feature ridge model on three S14 se
 
 The separate delta ablation applies sample-weighted floating-state displacements to the latest server state, with nonnegative running variances and max integer counters; dense upload size is unchanged. It is not vanilla FedAvg. The common classifier-head proxy is a zero-logit head on deterministic pooled image features, not a learned global reference; it is a causal diagnostic for common coordinates. Adaptive precision uses only the previous decision reason, requests INT8/256 dimensions after a confident utility decision and otherwise the default FP32/1024; request messages are charged. These are single-factor sensitivity studies, not proven improvements.
 
-The offline archive audit reads all 123 completed matrix entries and their archived validation counterfactuals. It reports observed same-count regret, uniform expected gains only when the same-count subset inventory is complete, exact Shapley contributions only for complete powersets, and uniformly averaged pairwise coalition interactions. No training or fitted feature reuse is performed by this audit. Peer utility context (prior bytes, visit counts, ages, version, model size and cap) is explicitly sent and charged. Pareto membership is reported separately per setting and seed using validation accuracy, forgetting and actual bytes; target-accuracy byte crossings are observed, not interpolated.
+The offline archive audit reads all 123 completed matrix entries and their archived validation counterfactuals. It reports observed same-count regret, uniform expected gains only when the same-count subset inventory is complete, exact Shapley contributions only for complete powersets, and uniformly averaged pairwise coalition interactions. No training or fitted feature reuse is performed by this audit. In historical peer runs, utility context was sent and charged. New M3 keeps that context at the server and does not transmit it to clients. Pareto membership is reported separately per setting and seed using validation accuracy, forgetting and actual bytes; target-accuracy byte crossings are observed, not interpolated.
 
 ## Expanded matched OFF and represented-mass study
 
 The expanded utility suite spans all five-client OFF counts in S04 and S14 and all ten-client OFF counts in S14N10, subject to the archive-informed pruning below. Fresh local/server/peer utility and represented-mass server/peer variants also span the full ranges. Full runs are explicit controls; all clients bootstrap at round zero. The original budget, stale/delta and learned jobs remain. In the paired CSV, fixed_matched means the same setting, seed, client count, OFF count, deadline and initialization/delta protocol (represented weighting is the experimental treatment). Actual samples, steps and replay equality are recorded, not presumed. Exact-count and common-ceiling adaptive comparisons are separate; full/cross-protocol contrasts are descriptive. Fixed k may force deadline violations when mathematically infeasible.
 
-The opt-in --sync-representative-beta (0 to 1) transfers a fraction of omitted current sample mass to a selected representative only when current label and every available current/historical gradient channel meet a discrepancy gate, with identical task/round and native-model version (fixed common proxy permits different versions). Unknown or incompatible evidence is unrepresented, never invented. Selected weights are normalized by FedAvg; this does not multiply the overall update magnitude. All transfer decisions and realized weights are logged and reconstructed from delivered telemetry. Peer elections carry their plan and are charged. Counterfactual branches use the same rule. The feature requires fresh server/peer telemetry and one-round counterfactuals. It is not a guarantee that two different datasets are interchangeable.
+The opt-in --sync-representative-beta (0 to 1) transfers a fraction of omitted current sample mass to a selected representative only when current label and every available current/historical gradient channel meet a discrepancy gate, with identical task/round and native-model version (fixed common proxy permits different versions). Unknown or incompatible evidence is unrepresented, never invented. Selected weights are normalized by FedAvg; this does not multiply the overall update magnitude. All transfer decisions and realized weights are logged and reconstructed from delivered telemetry. New M3 computes and verifies the representative plan centrally from delivered telemetry; no peer election messages are sent. Counterfactual branches use the same rule. The feature requires fresh server/peer telemetry and one-round counterfactuals. It is not a guarantee that two different datasets are interchangeable.
 
 An empty gradient sketch is insufficient evidence even when both clients report zero; that omitted client's mass remains unrepresented. Native utility coalition scores also fall back to the configured missing-evidence behavior when available reports span different global model versions. The common fixed-head proxy provides shared coordinates for cross-version comparisons.
 

@@ -19,7 +19,9 @@ STANDARDIZED_IDS=(1,10,11,12,16,35,81)
 FULL_COV_IDS=(10,12,16,35,81)
 SHIFT_COMPARATORS=("upper_tail_quantile","lower_tail_quantile","max_sliced_wasserstein","kuiper","density_power","pearson_chi2","derivative_functional")
 SHIFT_PAIRS={14:("upper_tail_quantile",),17:("max_sliced_wasserstein",),33:("derivative_functional",),103:("lower_tail_quantile",),173:("density_power",),174:("density_power",),175:("kuiper",),181:("pearson_chi2",)}
-ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS
+FOLLOWUP_OPERATORS=("directed_logdet","von_neumann","neyman_chi2","circular_w1","characteristic_l2","itakura_saito","persistence_landscape","betti_curve","graph_diffusion","graph_heat_trace")
+FOLLOWUP_PAIRS={10:("directed_logdet","von_neumann",),12:("directed_logdet","von_neumann",),16:("directed_logdet","von_neumann",),35:("directed_logdet","von_neumann",),81:("directed_logdet","von_neumann",),92:("graph_diffusion","graph_heat_trace",),136:("persistence_landscape","betti_curve",),137:("graph_heat_trace",),173:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","neyman_chi2",),174:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","neyman_chi2",),175:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","circular_w1",),181:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","ks","cvm","anderson_darling","neyman_chi2",),199:("characteristic_l2",),201:("itakura_saito",)}
+ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
 ASYMMETRIC=("kl","reverse_kl","renyi")
@@ -50,7 +52,7 @@ def exclusion_reason(i,op):
         return "equivalent to total variation on equal-mass probability vectors"
     if i==55 and op in DIRECT:
         return "scalar angular degeneracy or equivalent scalar default distance"
-    if i in DEFAULT_ONLY and op!="default":
+    if i in DEFAULT_ONLY and op!="default" and op not in FOLLOWUP_PAIRS.get(i,()):
         return "estimator reliability: default-only pilot"
     if op=="sinkhorn" and i not in SINKHORN_PILOTS:
         return "cost: retained on representative A01 and A14 probes"
@@ -59,8 +61,8 @@ def exclusion_reason(i,op):
 def native_operators(i):
     if i>=96:
         from .research_registry import research_operators
-        return tuple(x for x in OPERATORS if x in (*research_operators(i),*SHIFT_PAIRS.get(i,())))
-    out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))
+        return tuple(x for x in OPERATORS if x in (*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,())))
+    out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,()))
     if i==21:out.update(COMPOSITION)
     if i in STANDARDIZED_IDS:out.add("standardized_max")
     if i in FULL_COV_IDS:out.update(("standardized_rms","shrinkage_bures","shrinkage_mahalanobis"))
@@ -91,6 +93,14 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in FOLLOWUP_PAIRS.get(i,()):
+        if op in ("directed_logdet","von_neumann"):return metric=="covmom"
+        if op=="persistence_landscape":return metric=="comparison_persistence_landscape"
+        if op=="betti_curve":return metric=="comparison_betti"
+        if op=="graph_diffusion":return metric=="comparison_graph_diffusion"
+        if op=="graph_heat_trace":return metric=="comparison_heat_trace"
+        if op in ("characteristic_l2","itakura_saito"):return metric=="relative"
+        return metric=="tv"
     if op in SHIFT_COMPARATORS:
         return ((op in ("upper_tail_quantile","lower_tail_quantile") and metric=="comparison_quantile_grid")
                 or (op=="max_sliced_wasserstein" and metric=="comparison_quantiles")

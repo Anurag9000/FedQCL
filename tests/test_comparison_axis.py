@@ -17,15 +17,15 @@ from campaign_matrix import variants,expected_ids,build
 class ComparisonAxis(unittest.TestCase):
     def test_inventory(self):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
-        self.assertEqual(len(OPERATORS),49)
+        self.assertEqual(len(OPERATORS),59)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),2937)
+        self.assertEqual(len(alts),3093)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1184)
-        self.assertEqual(len(variants(False,True)),3553)
-        self.assertEqual(len(variants(True,True)),8289)
-        self.assertEqual(len(expected_ids(True,True)),3999)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),165765)
+        self.assertEqual(cat["pairs"],1236)
+        self.assertEqual(len(variants(False,True)),3709)
+        self.assertEqual(len(variants(True,True)),8653)
+        self.assertEqual(len(expected_ids(True,True)),4171)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),173045)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -39,7 +39,7 @@ class ComparisonAxis(unittest.TestCase):
         # Exclusions must hold for every mechanism and direct selector lookup.
         self.assertEqual(len(DEFAULT_ONLY),12)
         for i in DEFAULT_ONLY:
-            self.assertEqual(native_operators(i),())
+            self.assertEqual(set(native_operators(i)),set(FOLLOWUP_PAIRS.get(i,())))
         for i in range(1,96):
             self.assertFalse(set(native_operators(i)) & RETIRED_OPERATORS)
         for i in (2,6,21):self.assertNotIn("js",native_operators(i))
@@ -55,26 +55,26 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],3552)
-        self.assertEqual(cat["screening_runs"],3999)
-        self.assertEqual(cat["methodology_screening_runs"],445)
-        self.assertEqual(cat["hybrid_selectors"],8288)
-        self.assertEqual(cat["exhaustive_training_runs"],11935080)
+        self.assertEqual(cat["primary_selectors"],3708)
+        self.assertEqual(cat["screening_runs"],4171)
+        self.assertEqual(cat["methodology_screening_runs"],461)
+        self.assertEqual(cat["hybrid_selectors"],8652)
+        self.assertEqual(cat["exhaustive_training_runs"],12459240)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),3999)
-            self.assertEqual(len(jobs),4004)
+            self.assertEqual(len(train),4171)
+            self.assertEqual(len(jobs),4176)
             self.assertEqual(sum(j["config"].get("scope")=="shift_synthetic_benchmark" for j in jobs),1)
             validation=next(j for j in jobs if j["config"].get("scope")=="research_synthetic_validation")
             analysis=next(j for j in jobs if j["config"].get("scope")=="controlled_comprehensive")
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2937+48)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),3093+48)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),48)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
             self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))

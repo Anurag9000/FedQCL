@@ -66,6 +66,9 @@ def variants():
         if x["method"]=="M1" and family in ("A06","A103","A164","A165"):
             for j,mode in enumerate(("mewma","mcusum","kernel_scan"),20):
                 output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference","fixed","--sync-shift-multivariate",mode]))
+        if x["method"]=="M1" and family in ("A06","A103","A164","A165"):
+            for j,mode in enumerate(("hotelling","covariance_scan","multiscale_kernel_scan","innovation"),23):
+                output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference","fixed","--sync-shift-multivariate",mode]))
         if family in ("A164","A165","A166","A176","A178","A181","A183","A184","A186","A187"):
             for j,n in enumerate((16,64),23):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-observation-size",str(n)]))

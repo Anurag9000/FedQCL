@@ -13,7 +13,7 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),445)
+        self.assertEqual(len(v),461)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
     def test_every_selector_resolves(self):

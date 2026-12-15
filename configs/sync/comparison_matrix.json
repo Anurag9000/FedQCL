@@ -49,7 +49,17 @@
     "kuiper",
     "density_power",
     "pearson_chi2",
-    "derivative_functional"
+    "derivative_functional",
+    "directed_logdet",
+    "von_neumann",
+    "neyman_chi2",
+    "circular_w1",
+    "characteristic_l2",
+    "itakura_saito",
+    "persistence_landscape",
+    "betti_curve",
+    "graph_diffusion",
+    "graph_heat_trace"
   ],
   "signal_families": [
     {
@@ -195,7 +205,9 @@
         "standardized_max",
         "standardized_rms",
         "shrinkage_bures",
-        "shrinkage_mahalanobis"
+        "shrinkage_mahalanobis",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -232,7 +244,9 @@
         "standardized_max",
         "standardized_rms",
         "shrinkage_bures",
-        "shrinkage_mahalanobis"
+        "shrinkage_mahalanobis",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -308,7 +322,9 @@
         "standardized_max",
         "standardized_rms",
         "shrinkage_bures",
-        "shrinkage_mahalanobis"
+        "shrinkage_mahalanobis",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -609,7 +625,9 @@
         "standardized_max",
         "standardized_rms",
         "shrinkage_bures",
-        "shrinkage_mahalanobis"
+        "shrinkage_mahalanobis",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -1318,7 +1336,9 @@
         "standardized_max",
         "standardized_rms",
         "shrinkage_bures",
-        "shrinkage_mahalanobis"
+        "shrinkage_mahalanobis",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -1407,7 +1427,9 @@
       "id": "A92",
       "signal": "activation_graph",
       "comparisons": [
-        "default"
+        "default",
+        "graph_diffusion",
+        "graph_heat_trace"
       ]
     },
     {
@@ -1972,14 +1994,17 @@
       "id": "A136",
       "signal": "feature_rips_persistence",
       "comparisons": [
-        "default"
+        "default",
+        "persistence_landscape",
+        "betti_curve"
       ]
     },
     {
       "id": "A137",
       "signal": "feature_graph_signal_energy",
       "comparisons": [
-        "default"
+        "default",
+        "graph_heat_trace"
       ]
     },
     {
@@ -2236,7 +2261,15 @@
       "signal": "local_binary_texture",
       "comparisons": [
         "default",
-        "density_power"
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "density_power",
+        "neyman_chi2"
       ]
     },
     {
@@ -2244,7 +2277,15 @@
       "signal": "graylevel_cooccurrence",
       "comparisons": [
         "default",
-        "density_power"
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "density_power",
+        "neyman_chi2"
       ]
     },
     {
@@ -2252,7 +2293,15 @@
       "signal": "edge_orientation",
       "comparisons": [
         "default",
-        "kuiper"
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "kuiper",
+        "circular_w1"
       ]
     },
     {
@@ -2295,7 +2344,18 @@
       "signal": "reference_pit",
       "comparisons": [
         "default",
-        "pearson_chi2"
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "pearson_chi2",
+        "neyman_chi2"
       ]
     },
     {
@@ -2421,7 +2481,8 @@
       "id": "A199",
       "signal": "characteristic_function_features",
       "comparisons": [
-        "default"
+        "default",
+        "characteristic_l2"
       ]
     },
     {
@@ -2435,7 +2496,8 @@
       "id": "A201",
       "signal": "haar_multiscale_energy",
       "comparisons": [
-        "default"
+        "default",
+        "itakura_saito"
       ]
     },
     {
@@ -2472,10 +2534,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1184,
-  "primary_selectors": 3552,
-  "screening_runs": 3999,
-  "hybrid_selectors": 8288,
-  "exhaustive_training_runs": 11935080,
-  "methodology_screening_runs": 445
+  "pairs": 1236,
+  "primary_selectors": 3708,
+  "screening_runs": 4171,
+  "hybrid_selectors": 8652,
+  "exhaustive_training_runs": 12459240,
+  "methodology_screening_runs": 461
 }

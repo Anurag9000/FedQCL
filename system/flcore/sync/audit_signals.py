@@ -161,6 +161,10 @@ def extract(ex,c,data,t,r,version,kind):
     if native_hist:
         sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric="comparison_hist"
     if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet"):sizes[name]=16;metric="comparison_psd"
+    if name=="activation_graph":
+        op=getattr(args,"sync_comparison","default")
+        if op=="graph_diffusion":sizes[name]=d*d;metric="comparison_graph_diffusion"
+        elif op=="graph_heat_trace":sizes[name]=5;metric="comparison_heat_trace"
     if use_time(args):sizes[name]=3*WINDOW;metric="comparison_path"
     multi=name=="joint_mmd" and getattr(args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
     if multi:sizes[name]=12*d;metric="comparison_rff"
@@ -410,7 +414,11 @@ def extract(ex,c,data,t,r,version,kind):
             elif name=="activation_graph":
                 a=cov(z);s=a.diag().clamp_min(1e-8).sqrt();w=(a/(s[:,None]*s[None,:])).abs();w.fill_diagonal_(0)
                 degree=w.sum(1);lap=torch.diag(degree)-w;e=torch.linalg.eigvalsh(lap).clamp_min(0)
-                result[None]=(flat(e,degree.mean(),degree.var(unbiased=False),w.mean(),torch.trace(w@w@w)/6),n)
+                if metric=="comparison_graph_diffusion":result[None]=(torch.linalg.matrix_exp(-lap).flatten(),n)
+                elif metric=="comparison_heat_trace":
+                    from .research_advanced import heat_trace
+                    result[None]=(heat_trace(e),n)
+                else:result[None]=(flat(e,degree.mean(),degree.var(unbiased=False),w.mean(),torch.trace(w@w@w)/6),n)
             elif name in ("temporal_dependence","drift_path"):
                 # Checkpointable, observed-round-only history; no future inputs.
                 hist=c.signal_history.setdefault(f"audit:{name}:{k}",[])

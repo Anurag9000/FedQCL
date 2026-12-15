@@ -125,6 +125,83 @@ RESEARCH = [
     "view": "vector",
     "source": "33;64",
     "description": "Disjoint current-data virtual SGD step and current/historical loss changes"
+  },
+  {
+    "id": "A114",
+    "name": "weight_rank_profile",
+    "view": "vector",
+    "source": "02;12",
+    "description": "Stable and entropy ranks and normalized spectral magnitude of bounded filter-row matrices"
+  },
+  {
+    "id": "A115",
+    "name": "activation_statistic_heterogeneity",
+    "view": "hist",
+    "source": "109.01–109.02",
+    "description": "Distributions of per-channel activation means and variances across channels"
+  },
+  {
+    "id": "A116",
+    "name": "activation_correlation_profile",
+    "view": "hist",
+    "source": "109.04;65",
+    "description": "Signed off-diagonal correlation distribution of nonconstant selected feature channels"
+  },
+  {
+    "id": "A117",
+    "name": "representation_anisotropy",
+    "view": "hist",
+    "source": "07;71",
+    "description": "Pairwise cosine similarity distribution of nonzero image embeddings"
+  },
+  {
+    "id": "A118",
+    "name": "selective_risk_profile",
+    "view": "vector",
+    "source": "08;68",
+    "description": "Error rate at prespecified confidence-ranked coverage fractions"
+  },
+  {
+    "id": "A119",
+    "name": "anchor_probabilistic_loss",
+    "view": "vector",
+    "source": "59;68",
+    "description": "Aligned per-image true-label negative log likelihood on reserved public probes"
+  },
+  {
+    "id": "A120",
+    "name": "translation_response",
+    "view": "vector",
+    "source": "36;42",
+    "description": "Paired prediction and loss responses to one-, two- and four-pixel shifts"
+  },
+  {
+    "id": "A121",
+    "name": "frequency_response",
+    "view": "vector",
+    "source": "36;42;94",
+    "description": "Paired loss and prediction responses to low/high spatial frequency attenuation"
+  },
+  {
+    "id": "A122",
+    "name": "residual_branch_effect",
+    "view": "vector",
+    "source": "26;32;36",
+    "description": "Signed loss and prediction changes under individual residual-branch removal"
+  },
+  {
+    "id": "A123",
+    "name": "joint_residual_interaction",
+    "view": "vector",
+    "source": "26;32",
+    "description": "Factorial loss interaction of stage-2 and stage-3 final residual branches"
+  },
+  {
+    "id": "A124",
+    "name": "frozen_anchor_patch",
+    "view": "vector",
+    "source": "26;29",
+    "description": "Paired stage-2 activation replacement using the frozen bootstrap model on the same images"
   }
 ]
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)
@@ -138,10 +215,10 @@ def research_operators(i):
         return ()
     entry=RESEARCH[i-96]
     if entry["view"]=="hist":
-        return HIST_RESEARCH_OPS
+        return HIST_RESEARCH_OPS+("quantile_w1","quantile_w2")
     if entry["view"]=="hurdle":
         return ()  # dedicated zero-mass plus conditional-positive default
     # Scalar alignment/concentration: alternate normalized scalar distances duplicate default.
     if entry["name"] in ("directional_gradient_concentration","kernel_target_alignment"):
         return ()
-    return VECTOR_RESEARCH_OPS
+    return VECTOR_RESEARCH_OPS+("rank_spearman",) if entry["name"] in ("class_selectivity","anchor_probabilistic_loss") else VECTOR_RESEARCH_OPS

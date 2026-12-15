@@ -1,4 +1,4 @@
-# ResNet-18 / CIFAR-100 research expansion — tranche 1
+# ResNet-18 / CIFAR-100 research expansion — tranches 1–2
 
 This opt-in comparison campaign retains the existing vanilla SGD + ER, task heads,
 full-state FedAvg, controlled stream, validation/test isolation and M1/M2/M3
@@ -8,8 +8,8 @@ mechanisms. Historical compact and extended suites keep their original definitio
 
 Derived from *Quantitative Analysis of Neural Networks* (chapters 1–4, 7–9,
 12–14, 20–21, 24, 33, 36, 42, 52, 65, 70–71, 76, 88).
-Stable IDs A96–A113 are implemented in research_registry.py and research_signals.py.
-This is a first tranche, not an implementation of every proposed research method.
+Stable IDs A96–A124 are implemented in research_registry.py and research_signals.py.
+This implements two tranches, not every proposed research method.
 
 - A96 weight_distribution: Signed weights of a deterministic bounded per-tensor sample (chapters 01;12).
 - A97 weight_spectrum: Singular spectrum of a fixed sampled filter-row matrix, normalized by sqrt(input dimension) (chapters 02;12).
@@ -30,6 +30,18 @@ This is a first tranche, not an implementation of every proposed research method
 - A112 anchor_retention: Current accuracy, best prior accuracy, and observed forgetting gap on fixed public probes (chapters 09;33).
 - A113 virtual_plasticity_retention: Disjoint current-data virtual SGD step and current/historical loss changes (chapters 33;64).
 
+- A114 weight_rank_profile: Stable and entropy ranks and normalized spectral magnitude of bounded filter-row matrices (chapters 02;12).
+- A115 activation_statistic_heterogeneity: Distributions of per-channel activation means and variances across channels (chapters 109.01–109.02).
+- A116 activation_correlation_profile: Signed off-diagonal correlation distribution of nonconstant selected feature channels (chapters 109.04;65).
+- A117 representation_anisotropy: Pairwise cosine similarity distribution of nonzero image embeddings (chapters 07;71).
+- A118 selective_risk_profile: Error rate at prespecified confidence-ranked coverage fractions (chapters 08;68).
+- A119 anchor_probabilistic_loss: Aligned per-image true-label negative log likelihood on reserved public probes (chapters 59;68).
+- A120 translation_response: Paired prediction and loss responses to one-, two- and four-pixel shifts (chapters 36;42).
+- A121 frequency_response: Paired loss and prediction responses to low/high spatial frequency attenuation (chapters 36;42;94).
+- A122 residual_branch_effect: Signed loss and prediction changes under individual residual-branch removal (chapters 26;32;36).
+- A123 joint_residual_interaction: Factorial loss interaction of stage-2 and stage-3 final residual branches (chapters 26;32).
+- A124 frozen_anchor_patch: Paired stage-2 activation replacement using the frozen bootstrap model on the same images (chapters 26;29).
+
 ### Comparison and pooling
 
 One histogram block per scalar observation distribution; the default is TV.
@@ -49,8 +61,8 @@ in normalized input coordinates, not claimed physical luminance.
 
 ## Inventory
 
-113 families, 950 pairs, 2852 fixed-budget screening training jobs (including 2 controls).
-Net +411 versus the pruned baseline. Historical compact
+124 families, 1040 pairs, 3122 fixed-budget screening training jobs (including 2 controls).
+Net +681 versus the pruned baseline. Historical compact
 and extended inventories are unchanged; comparison_exhaustive uses the same typed
 matrix. Generate via python scripts/build_job_ledger.py --suite comparisons.
 Tests cover inventory, mathematical fixtures, actual extractor reports, comparison
@@ -63,3 +75,5 @@ Sequential decision policies, new coalition objectives, causal interventions,
 predictive model extensions, compression and statistical validation campaigns
 require separate implementation and calibration. No placeholder selectors or
 unimplemented IDs are admitted to this matrix.
+
+Tranche 2 adds fixed domain-specific histogram scaling, 21-point quantile grids with trapezoidal W1/W2 quadrature, and tied-rank Spearman on aligned vectors. Parameter histogram weights are fan-in scaled; spectra use singular values of sampled rows (no extra fan-in division). Quantile pooling is an aligned descriptor centroid. Residual interventions and frozen-anchor patching are pre-admission, on local observation samples only, never on held-out test data.

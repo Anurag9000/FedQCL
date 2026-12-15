@@ -14,7 +14,8 @@ TIME=("functional","dtw","frechet")
 # projection duplicates chordal; Hamming duplicates A63's default.
 RETIRED_OPERATORS=frozenset((*SUPPORT,"projection","hamming"))
 COMPOSITION=("aitchison",)
-ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION
+RESEARCH_COMPARATORS=("quantile_w1","quantile_w2","rank_spearman")
+ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
 ASYMMETRIC=("kl","reverse_kl","renyi")
@@ -86,7 +87,7 @@ def compatible_block(op,metric,kind):
     if op not in native_operators(i):return False
     if i>=96:
         from .research_registry import HIST_RESEARCH_OPS
-        return (metric=="comparison_hist" and op in HIST_RESEARCH_OPS) or (metric=="relative" and op in DIRECT)
+        return (metric=="comparison_hist" and op in HIST_RESEARCH_OPS) or (metric=="comparison_quantile_grid" and op in ("quantile_w1","quantile_w2")) or (metric=="relative" and op in (*DIRECT,"rank_spearman"))
     if op in COMPOSITION:return i==21 and metric=="js"
     if op in DIRECT:return True
     if metric=="comparison_hist" and i in HIST_IDS and op in HIST_OPS:return True

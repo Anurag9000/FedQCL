@@ -2023,6 +2023,139 @@
       "comparisons": [
         "default"
       ]
+    },
+    {
+      "id": "A145",
+      "signal": "replay_aware_virtual_utility",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A146",
+      "signal": "backbone_head_plasticity",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A147",
+      "signal": "batchnorm_state_substitution",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A148",
+      "signal": "conv_bn_folded_drift",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A149",
+      "signal": "restricted_model_stitching",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A150",
+      "signal": "persistent_example_difficulty",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A151",
+      "signal": "temporal_activation_turnover",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A152",
+      "signal": "feature_equivariance",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A153",
+      "signal": "activation_region_crossing",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A154",
+      "signal": "intervention_dose_response",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A155",
+      "signal": "attribution_faithfulness",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A156",
+      "signal": "functional_low_rank_sensitivity",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A157",
+      "signal": "batch_order_sensitivity",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A158",
+      "signal": "historical_update_influence",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A159",
+      "signal": "class_adjusted_covariance",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A160",
+      "signal": "robust_projection_outlyingness",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A161",
+      "signal": "spatial_occlusion_interaction",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A162",
+      "signal": "backbone_classifier_compatibility",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A163",
+      "signal": "last_download_interpolation",
+      "comparisons": [
+        "default"
+      ]
     }
   ],
   "methods": [
@@ -2030,10 +2163,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1115,
-  "primary_selectors": 3345,
-  "screening_runs": 3569,
-  "hybrid_selectors": 7805,
-  "exhaustive_training_runs": 11239560,
+  "pairs": 1134,
+  "primary_selectors": 3402,
+  "screening_runs": 3626,
+  "hybrid_selectors": 7938,
+  "exhaustive_training_runs": 11431080,
   "methodology_screening_runs": 222
 }

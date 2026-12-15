@@ -126,7 +126,10 @@ def extract(ex,c,data,t,r,version,kind):
     parameter_names=("weight_distribution","weight_spectrum","filter_coherence","reference_weight_displacement","weight_rank_profile")
     from .research_updates import CACHED_NAMES,usable_cache,stage_keys
     cache=None
-    if name in CACHED_NAMES:
+    from . import research_functional
+    if name in research_functional.NAMES:
+        research_functional.extract(name,ex,c,model,groups,t,r,cost,put,d)
+    elif name in CACHED_NAMES:
         cache=usable_cache(ex,c,t,r)
         cost["cached_update_source_round"]=cache["round"] if cache else None
         cost["cached_update_age"]=r-cache["round"] if cache else None

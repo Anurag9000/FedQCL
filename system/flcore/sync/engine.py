@@ -171,6 +171,8 @@ def aggregate(global_model,clients,weights,complete):
 def download(client,model,complete):
     if not complete:raise ValueError("research requires complete-state FedAvg")
     client.model.load_state_dict(model.state_dict())
+    from .research_functional import cache_download
+    cache_download(client)
 
 def evaluate(model,loaders,task,r,version,device,classes):
     model.eval()
@@ -472,7 +474,15 @@ def run_research(args):
                 if a.sync_signal in RESEARCH_CACHED_KINDS:
                     from .research_updates import capture
                     update_starts[i]=capture(extractor,c,t,a.sync_signal,probe_cost[i])
+                if a.sync_signal=="tier_a_ext_historical_update_influence":
+                    begin_cache=time.monotonic();update_starts[i]=extractor.snapshot(c)
+                    probe_cost[i]["influence_cache_seconds"]=time.monotonic()-begin_cache
                 c.train_round(r,t,datasets[i])
+                if a.sync_signal=="tier_a_ext_historical_update_influence":
+                    from .research_functional import cache_influence
+                    begin_cache=time.monotonic();cache_influence(extractor,c,update_starts.pop(i),t,r)
+                    probe_cost[i]["influence_cache_seconds"]+=time.monotonic()-begin_cache
+                    probe_cost[i]["seconds"]+=probe_cost[i]["influence_cache_seconds"]
                 if a.sync_signal in RESEARCH_CACHED_KINDS:
                     from .research_updates import complete as cache_research_update
                     cache_research_update(extractor,c,update_starts.pop(i),t,r,starts[i],a.sync_signal,probe_cost[i])

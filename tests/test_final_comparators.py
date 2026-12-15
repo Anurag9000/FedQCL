@@ -18,6 +18,15 @@ class FinalComparators(unittest.TestCase):
     def test_sobolev(self):
         a=np.arange(6.);b=a+1
         self.assertAlmostEqual(native_distance("sobolev_path","a","comparison_path",a,b,"tier_a_ext_temporal_trajectory"),.5)
+    def test_missing_not_maximal(self):
+        from flcore.sync.policies import Report,distance
+        from flcore.sync.tier_a_reports import make_layout
+        from dataclasses import replace
+        a=Report(0,0,0,tuple(range(4)),(4.,.2,0.,0.),kind="tier_a_ext_class_selectivity",metric="tier_a",space=make_layout([("observed","current",1,"relative"),("missing","current",1,"relative")],"test"),sample_count=4)
+        b=replace(a,client=1,counts=(4.,.2,4.,.8))
+        self.assertEqual(distance(a,b),0.)
+        c=replace(a,client=2,counts=(0.,0.,4.,.8))
+        self.assertIsNone(distance(a,c))
     def test_optional_channels(self):
         from flcore.sync.policies import Report,distance
         from flcore.sync.tier_a_reports import make_layout

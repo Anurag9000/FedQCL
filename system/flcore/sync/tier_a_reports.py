@@ -53,6 +53,13 @@ def relative(x,y):
     den=norm(x)+norm(y)
     return norm([a-b for a,b in zip(x,y)])/den if den else 0.
 
+def structural_absence(report):
+    # A06 contains exact source/replay class counts: zero support means
+    # known absence of that population. For sample-estimated neural
+    # descriptors, zero support means no comparable measurement, not
+    # maximal statistical discrepancy.
+    return report.kind=="tier_a_distributions"
+
 def report_distance(a,b):
     layout=json.loads(a.space.split(":",1)[1])
     if layout.get("comparison"):
@@ -64,7 +71,7 @@ def report_distance(a,b):
         sb,y=bb[-2:]
         if not sa and not sb:continue
         if not sa or not sb:
-            if metric=="optional_unit_l1":continue
+            if not structural_absence(a) or metric=="optional_unit_l1":continue
             d=1.
         elif metric=="covmom":
             p=(math.isqrt(1+4*n)-1)//2

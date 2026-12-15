@@ -37,11 +37,12 @@ def probability_center(values,w):
 def matrix_center(values,w,op):
     w=np.asarray(w,float);w=w/w.sum()
     raw=np.stack([psd(v) for v in values]);d=raw.shape[-1];I=np.eye(d)
+    if len(raw)==1:return raw[0]
     a=raw+RIDGE*I
     avg=lambda x:np.einsum("i,ijk->jk",w,np.asarray(x))
-    sqrt=lambda x:sym_fn(x,np.sqrt,RIDGE)
+    sqrt=lambda x:sym_fn(x,np.sqrt,0.)
     invsqrt=lambda x:sym_fn(x,lambda v:v**-.5,RIDGE)
-    log=lambda x:sym_fn(x,np.log,RIDGE)
+    log=lambda x:sym_fn(x,np.log,1e-15)
     exp=lambda x:sym_fn(x,np.exp,-np.inf)
     if op=="log_euclidean":s=exp(avg([log(x) for x in a]))
     elif op=="bures":

@@ -250,3 +250,7 @@ The separate `--suite shift_interventions` ledger contains 300 training configur
 ## Tranche 23: persistent scalar sequential scoring and support ablations
 
 Add 24 fixed/dual-reference scalar sequential variants (EWMA, CUSUM, BOCPD on A06/A103/A164/A165) and 60 observation-budget variants (16/64 vs default on ten shift probes). Fixed reference survives successful sync; dual-reference scalar scores intentionally preserve history across rolling-reference changes, but missing observations, gaps and task changes still reset it. Causal decision replay uses the same reference-reset rule. Main comparison matrix: 3933 trajectories, 433 methodology variants. Corrected the stale methodology inventory assertion found in CI.
+
+## Tranche 24: multivariate sequential ranking
+
+Twelve fixed-reference M1 variants on A06/A103/A164/A165: shrinkage-whitened MEWMA, directional multivariate CUSUM and adjacent-window Gaussian-kernel scan. Warm-up uses the first three valid comparable observations; no nominal multivariate significance or ARL guarantee is claimed. Missing support or gaps reset the score state, while successful synchronization alone does not change the task-fixed reference. Main comparison matrix: 3945 trajectories, 445 methodology variants.

@@ -8,7 +8,7 @@ mechanisms. Historical compact and extended suites keep their original definitio
 
 Derived from *Quantitative Analysis of Neural Networks* (chapters 1–4, 7–9,
 12–14, 20–21, 24, 33, 36, 42, 52, 65, 70–71, 76, 88).
-Stable IDs A96–A163 are implemented in research_registry.py and research_signals.py.
+Stable IDs A96–A187 are implemented in research_registry.py and research_signals.py.
 This implements thirteen tranches. The comparison campaign adds 1,197 training configurations, and the separate utility campaign adds 24 fitted-selector configurations relative to the pruned baseline. Qualification, calibration on real training trajectories, and broader advanced candidates remain subject to actual execution.
 
 - A96 weight_distribution: Fan-in scaled signed weights of a deterministic bounded per-tensor sample (chapters 01;12).
@@ -73,7 +73,7 @@ in normalized input coordinates, not claimed physical luminance.
 
 ## Inventory
 
-163 families, 1134 pairs, 3638 fixed-budget screening training jobs (including 2 controls).
+187 families, 1166 pairs, 3849 fixed-budget screening training jobs (including 2 controls).
 Net +1197 versus the pruned baseline. Historical compact
 and extended inventories are unchanged; comparison_exhaustive uses the same typed
 matrix. Generate via python scripts/build_job_ledger.py --suite comparisons.
@@ -194,7 +194,7 @@ The comparison screen records an eligibility receipt instead of claiming cross-r
 - A177: Frozen reference channel tail exceedance.
 - A178: Channel-wise quantile discrepancy concentration.
 - A179: Stage-wise reference standardized quantile drift.
-- A180: Reference kNN assignment hubness.
+- A180: Within-window kNN assignment hubness.
 - A181: Reference empirical midrank PIT histogram.
 - A182: Reference-fit Gaussian surprisal profile.
 - A183: Held-out density-ratio importance-weight ESS.
@@ -225,3 +225,16 @@ Nine additional fixed-budget runs on A06/A103/A164 (U08–U10). Central M3 uses 
 Six new domain settings DS01–DS06 use class-conditional equal-frequency source-image ranks on contrast, red-blue color, local binary pattern occupancy, Laplacian high-frequency energy, directional edge anisotropy and central-patch intensity. The source pixels and labels remain unchanged. Independent shard reconstruction ranks recovered integer pixels on the declared domain, retaining the original brightness axis name for historical settings. No claim of controlled pure marginal-preserving covariance or concept shift on natural CIFAR pixels is made. Those mechanisms are currently exercised in the synthetic benchmark.
 
 The separate `python scripts/build_job_ledger.py --suite shift_domains` ledger contains 384 real training configurations: six new settings plus S01/S09 stable/common-shift controls, 3 partition/training seeds, 14 selected mechanisms and two baselines per group. The six new settings alone account for 288 configurations; the 96 control configurations may overlap other existing campaigns. Dataset/source validation and analysis dependencies are explicit, with matched random/full baseline deltas and seed summaries. Total ledger jobs: 435 (384 train, 48 data, two synthetic validation, one analysis). No main-screen count change.
+
+## Tranche 20: multisignal acquisition and shift-aware utility
+
+A187 reports a reference-standardized bounded discrepancy fused across acquired channels (raw brightness/contrast; frozen-feature norm and predictive entropy; exact supervised linear-head gradient norm and paired translation response). A local held-out raw pilot selects acquisition depth; the evaluation sample excludes pilot rows. The reference is reserved public data, not a calibrated null. Cheap/medium/full/random controls and max/top-two fusion variants add 18 methodology runs in addition to the three A187 defaults. Record per-task depth, gate, channel scores, sample counts and forward-example costs. A187 is an acquisition-policy comparison, not a claim that differently acquired scalar summaries are equal estimators of the same fixed multichannel statistic.
+
+The independent utility ledger adds ten analytical fixed-count server selectors (S04/S14, seed43; novelty, joint, harm-weighted, retention and delay). Causal within-task label TV uses previously delivered telemetry; missing evidence has no positive novelty credit. Existing retention screening, uncertainty fallback and deadline enforcement remain in force. Historical novelty is replayed from wire payloads in the decision audit. The harm-weighted objective uses analytical utility, not measured future regret. No fitted calibration or statistical harm guarantee is implied.
+
+## Current inventory and qualification boundary
+
+- Main comparison screen: 187 families, 49 comparison operators, 1166 pairs, 3498 primary selectors, 349 methodology selectors, 2 baselines, 3849 training trajectories and 3854 total jobs.
+- Separate shift-domain panel: 384 training trajectories / 435 jobs; 288 on new DS01–DS06 domains and 96 in existing control settings (may overlap another ledger).
+- Ten additional analytical utility experiments. Relative to the 3638-run pre-document comparison baseline, this is 211 additional comparison trajectories, plus 384 domain-panel trajectories and ten utility configurations (605 scheduled entries, not 605 proven unique cross-ledger experiments).
+- Still deferred: real-image corruption, exact marginal-preserving image interventions, concept-label changes, multivariate sequential evidence, anytime-valid conformal and alpha-spending procedures, additional graph/persistence comparators and the remaining estimator upgrades. No such method is represented by a placeholder experiment ID. Synthetic law experiments and ranking-only algorithms do not establish live false-alarm control. Full real-data runs and independent statistical qualification remain necessary.

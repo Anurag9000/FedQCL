@@ -1,6 +1,6 @@
 # Typed statistical comparison axis
 
-The A01–A163 comparison-campaign inventory is crossed with **retained, compatible, scientifically distinct comparators** from the typed operator menu (42 active operators). The source of truth is `configs/sync/comparison_matrix.json`; the generator checks it against `comparison_registry.py`. 1,134 signal-comparator pairs include 163 defaults and 971 alternatives. All three primary mechanisms use identical comparator semantics. IDs retain their original meaning, e.g. `A26-M3~ks`. 3,638 fixed-budget S14 seed-42 training trajectories include 3,402 signal/comparator selectors, 234 separate methodology variants, one random and one full control. The screening ledger has 3,642 jobs including dataset generation, validation, synthetic research validation and analysis. The existing staged compact campaign is unchanged.
+The A01–A187 comparison-campaign inventory is crossed with **retained, compatible, scientifically distinct comparators** from the typed operator menu (49 active operators). The source of truth is `configs/sync/comparison_matrix.json`; the generator checks it against `comparison_registry.py`. 1,166 signal-comparator pairs include 187 defaults and 979 alternatives. All three primary mechanisms use identical comparator semantics. IDs retain their original meaning, e.g. `A26-M3~ks`. 3,849 fixed-budget S14 seed-42 training trajectories include 3,498 signal/comparator selectors, 349 separate methodology variants, one random and one full control. The screening ledger has 3,854 jobs including dataset generation, validation, two synthetic validation jobs and analysis. The existing staged compact campaign is unchanged.
 
 ## Run
 ```bash
@@ -8,7 +8,7 @@ python scripts/build_job_ledger.py --suite comparisons --output experiments/job_
 python scripts/run_campaign.py --ledger experiments/job_ledger_comparisons.jsonl --estimate-only
 python scripts/run_campaign.py --ledger experiments/job_ledger_comparisons.jsonl --resume
 ```
-For all settings, seeds, fixed and threshold budgets and seven mechanisms, the comparison_exhaustive profile contains 7,938 selectors and 11,431,080 planned training trajectories, including shared and schedule-matched controls. Do not materialize all jobs at once on a memory-limited machine. Use 72 independent setting/seed shards, e.g.
+For all settings, seeds, fixed and threshold budgets and seven mechanisms, the comparison_exhaustive profile contains 8,162 selectors and 11,753,640 planned training trajectories, including shared and schedule-matched controls. Do not materialize all jobs at once on a memory-limited machine. Use 72 independent setting/seed shards, e.g.
 ```bash
 python scripts/build_job_ledger.py --suite comparison_exhaustive --comparison-shard S14:42 --output experiments/comparison_S14_seed42.jsonl
 ```
@@ -36,4 +36,4 @@ The original 1,004 pairs were reduced by 191 (573 screening trajectories). All 9
 
 The experiment matrix lists registered choices, not every conceivable new measurement representation or parameter choice. Native histogram variants change the representation of the same observable; comparisons of these runs with original moment summaries are representation-and-comparator ablations. The report's formal tests, unbalanced/Gromov transport, graph edit and topology families are outside this requested comparator menu. Tests cover the generated screening inventory, analytic comparisons, directed M3 equivalence and actual special representation extraction; successful CI and production runs must be checked independently.
 
-See [RESEARCH_EXPANSION.md](RESEARCH_EXPANSION.md) for A96–A163 and D/U methodology variants. The compact and historical expanded suites retain their original inventories. Only the comparison screen includes the 234 prespecified fixed-count methodology variants.
+See [RESEARCH_EXPANSION.md](RESEARCH_EXPANSION.md) for A96–A187 and D/U methodology variants. The compact and historical expanded suites retain their original inventories. Only the comparison screen includes the 349 prespecified fixed-count methodology variants.

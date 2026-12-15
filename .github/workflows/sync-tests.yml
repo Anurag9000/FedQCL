@@ -56,6 +56,8 @@ jobs:
       - run: python scripts/build_job_ledger.py
       - run: python scripts/run_campaign.py --stage data --setting S14 --setting S14N10 --seed 42 --device cpu --resume
       - run: python scripts/preflight_sync.py --setting S14 --setting S14N10 --seed 42 --output preflight_summary.json
+      - run: python scripts/build_job_ledger.py --suite shift_domains
+      - run: python scripts/run_campaign.py --ledger experiments/job_ledger_shift_domains.jsonl --stage data --setting DS01 --seed 42 --device cpu --resume
       - uses: actions/upload-artifact@v4
         if: always()
         with:

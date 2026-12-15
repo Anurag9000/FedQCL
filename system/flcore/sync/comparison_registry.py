@@ -42,3 +42,32 @@ def comparison_entries(rows):
         for op in native_operators(i):
             yield {**row,"id":row["id"]+"~"+op,"comparison":op,"comparison_view":"native",
                    "flags":[*row["flags"],"--sync-comparison",op,"--sync-comparison-view","native"]}
+
+ORIGINAL_KINDS=("tier_a_features","tier_a_functional","tier_a_replay_loss","tier_a_interference",
+                "tier_a_prototypes","tier_a_distributions","tier_a_cached_update","tier_a_gradients")
+def signal_index(kind):
+    from .expanded_registry import KINDS
+    return ORIGINAL_KINDS.index(kind)+1 if kind in ORIGINAL_KINDS else KINDS.index(kind)+9
+
+def compatible_block(op,metric,kind):
+    try:i=signal_index(kind)
+    except ValueError:return False
+    if op not in native_operators(i):return False
+    if op in DIRECT:return True
+    if metric=="comparison_hist" and i in HIST_IDS and op in HIST_OPS:return True
+    if op in PROBABILITY and metric in ("js","tv","comparison_probability_rows") and i in PROB_IDS:return True
+    if op in MATRIX+("gaussian_ot","mahalanobis") and metric in ("covmom","moments") and i in COV_IDS+PSD_IDS:return True
+    if op in MATRIX and metric in ("comparison_psd","cka") and i in PSD_IDS:return True
+    if op in SUBSPACE and i in SUBSPACE_IDS and metric=="relative":return True
+    if op in BINARY and i in BINARY_IDS and metric=="unit_l1":return True
+    if op in ("multiscale_mmd","conditional_mmd") and metric=="comparison_rff" and i in RFF_IDS:return True
+    if op in TIME and metric=="comparison_path" and i in TIME_IDS:return True
+    return op in QUANTILE_OPS and metric=="comparison_quantiles" and i in QUANTILE_IDS
+
+def lookup_comparison_entry(selector,rows):
+    base,sep,op=selector.partition("~")
+    if not sep:return None
+    row=next((r for r in rows if r["id"]==base),None)
+    if row is None or op not in native_operators(int(base.split("-")[0][1:])):return None
+    return {**row,"id":selector,"comparison":op,"comparison_view":"native",
+            "flags":[*row["flags"],"--sync-comparison",op,"--sync-comparison-view","native"]}

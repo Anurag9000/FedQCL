@@ -13,7 +13,9 @@ EPS=1e-8
 RIDGE=1e-5
 
 def bounded(x):
-    x=max(0.,float(x));return x/(1+x) if math.isfinite(x) else 1.
+    x=float(x)
+    if math.isnan(x):raise ArithmeticError("nonfinite discrepancy")
+    x=max(0.,x);return x/(1+x) if math.isfinite(x) else 1.
 
 def probability(x):
     x=np.asarray(x,dtype=float)
@@ -78,12 +80,12 @@ def wasserstein(p,q,z,power):
 def squared_dist(x,y):
     return np.maximum(((x[:,None,:]-y[None,:,:])**2).sum(2),0.)
 
-def sinkhorn_cost(p,q,c,eps=.5):
+def sinkhorn_cost(p,q,c,eps=1.):
     # Log-domain Sinkhorn, KL regularization against product marginals.
     from scipy.special import logsumexp
     a=p>0;b=q>0;p=p[a];q=q[b];c=c[np.ix_(a,b)]
     lp=np.log(p);lq=np.log(q);u=np.zeros_like(p);v=np.zeros_like(q)
-    for _ in range(2000):
+    for _ in range(4000):
         u=-logsumexp(lq[None,:]+v[None,:]-c/eps,axis=1)
         v=-logsumexp(lp[:,None]+u[:,None]-c/eps,axis=0)
         plan=np.exp(lp[:,None]+lq[None,:]+u[:,None]+v[None,:]-c/eps)
@@ -195,6 +197,8 @@ def wrap(report,client,args):
     if report is None or getattr(args,"sync_comparison","default")=="default":return report
     if report.metric!="tier_a" or args.sync_comparison_view!="native":raise ValueError("native comparison requires a typed A-series report")
     layout=json.loads(report.space.split(":",1)[1])
+    from .tier_a_reports import blocks
+    if not any(support>0 and compatible_block(args.sync_comparison,metric,report.kind) for _,_,_,metric,support,_ in blocks(report)):return None
     layout.update(comparison=args.sync_comparison,comparison_view="native")
     return replace(report,space="tier_a:"+json.dumps(layout,sort_keys=True,separators=(",",":")))
 
@@ -225,6 +229,7 @@ def path_values(hist,r):
 
 def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
+    if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in SUBSPACE:return 0.
     if op in DIRECT:return vector(op,x,y)
     if metric=="comparison_hist" and op in HIST_OPS:
@@ -260,15 +265,7 @@ def compare_reports(a,b,layout):
     op=layout["comparison"];view=layout["comparison_view"];groups={}
     for left,right in zip(blocks(a),blocks(b)):
         name,group,_,metric,sa,x=left;sb,y=right[-2:]
-        if view=="native":
-            # Evaluate only declared compatible blocks, even when one side absent.
-            compatible=(op in DIRECT or (metric=="comparison_hist" and op in HIST_OPS) or
-                (op in PROBABILITY and metric in ("js","tv","comparison_probability_rows")) or
-                (op in MATRIX+("gaussian_ot","mahalanobis") and metric in ("covmom","moments","comparison_psd","cka")) or
-                (op in SUBSPACE and a.kind=="tier_a_ext_gradient_subspace") or
-                (op in BINARY and a.kind=="tier_a_ext_paired_error_disagreement") or
-                (op in ("multiscale_mmd","conditional_mmd") and metric=="comparison_rff") or (op in TIME and metric=="comparison_path") or (op in QUANTILE_OPS and metric=="comparison_quantiles"))
-            if not compatible:continue
+        if view!="native" or not compatible_block(op,metric,a.kind):continue
         if not sa and not sb:continue
         if not sa or not sb:v=1.
         else:v=native_distance(op,name,metric,x,y,a.kind)

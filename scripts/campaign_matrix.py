@@ -21,8 +21,12 @@ def read_catalog():
         if s["setting_id"]!=entry["id"] or s["setting"]!=entry["kind"]:raise ValueError("setting mismatch")
     return c
 
-def variants(include_hybrids=False):
-    selectors=[(x["id"],x["signal"],x["method"],x["policy"],x["flags"]) for x in read_core_signal_entries(include_hybrids)]
+def variants(include_hybrids=False,comparison_axis=False):
+    rows=read_core_signal_entries(include_hybrids)
+    if comparison_axis:
+        from flcore.sync.comparison_registry import comparison_entries
+        rows=[*rows,*comparison_entries(rows)]
+    selectors=[(x["id"],x["signal"],x["method"],x["policy"],x["flags"]) for x in rows]
     return [*selectors,("B-RANDOM","none","baseline","random",[])]
 
 def experiment_id(setting,seed,k,selector):
@@ -31,24 +35,28 @@ def experiment_id(setting,seed,k,selector):
 def threshold_id(setting,seed,tau,selector):
     return f"{setting}-seed{seed}-t{round(tau*100):02d}-{selector}"
 
-def primary_ids():
+def primary_ids(comparison_axis=False,comparison_screen=False):
     c=read_catalog()
-    return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(c["settings"],c["seeds"],c["budgets"],variants(True))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(c["settings"],c["seeds"])}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(c["settings"],c["seeds"],c["thresholds"],variants(True)[:-1])}
+    if comparison_screen:return {experiment_id("S14",42,3,x[0]) for x in variants(False,True)}|{experiment_id("S14",42,5,"B-FULL")}
+    return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(c["settings"],c["seeds"],c["budgets"],variants(True,comparison_axis))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(c["settings"],c["seeds"])}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(c["settings"],c["seeds"],c["thresholds"],variants(True,comparison_axis)[:-1])}
 
-def expected_ids():
-    base=primary_ids();selectors={x[0] for x in variants(True)[:-1]}
+def expected_ids(comparison_axis=False,comparison_screen=False):
+    base=primary_ids(comparison_axis,comparison_screen)
+    if comparison_screen:return base
+    selectors={x[0] for x in variants(True,comparison_axis)[:-1]}
     sources={x for x in base if '-'.join(x.split('-')[-2:]) in selectors}
     return base|{x+"-B-BYTES" for x in sources}|{x+"-B-COUNT" for x in sources if "-t" in x}
 
-def build(output,compact=False,require_shortlist=False):
+def build(output,compact=False,require_shortlist=False,comparison_axis=False,comparison_screen=False):
+    if comparison_screen and not comparison_axis:raise ValueError("comparison screen requires comparison axis")
     from flcore.sync.backbone import BACKBONE
     from flcore.sync.bandwidth import ARTIFACTS as COMM_ARTIFACTS
     c=read_catalog();commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     generator=hashlib.sha256(b"".join((ROOT/p).read_bytes() for p in ("scripts/generate_streams.py","scripts/stream_design.py","scripts/validate_streams.py","scripts/build_ground_truth.py"))).hexdigest()[:12]
     jobs=[]
-    suite="core" if compact else "exhaustive"
-    seeds=[c["compact"]["seed"]] if compact else c["seeds"]
-    result_root=ROOT/"research_results"/(("compact-" if compact else "comprehensive-")+commit[:12])
+    suite="comparisons" if comparison_screen else "comparison_exhaustive" if comparison_axis else "core" if compact else "exhaustive"
+    seeds=[42] if comparison_screen else [c["compact"]["seed"]] if compact else c["seeds"]
+    result_root=ROOT/"research_results"/((suite+"-" if comparison_axis else "compact-" if compact else "comprehensive-")+commit[:12])
     def add(stage,kind,ident,cfg,cmd,deps,artifacts):
         identity={k:v for k,v in cfg.items() if k not in ("data_root","source_output")}
         key=hashlib.sha256(json.dumps([kind,ident,commit,identity],sort_keys=True).encode()).hexdigest()[:16]
@@ -56,6 +64,7 @@ def build(output,compact=False,require_shortlist=False):
         return key
     data={}
     settings=c["settings"]+([{"id":"S14N10","name":"S14 paired split, ten clients","kind":"split_dynamic","path":"configs/sync/settings/S14N10.json"}] if compact else [])
+    if comparison_screen:settings=[s for s in settings if s["id"]=="S14"]
     for setting,seed in product(settings,seeds):
         sid=setting["id"];sp=ROOT/setting["path"];spec=json.loads(sp.read_text())
         spec_hash=hashlib.sha256(sp.read_bytes()).hexdigest()
@@ -80,6 +89,7 @@ def build(output,compact=False,require_shortlist=False):
                  "backbone":BACKBONE,"memory":memory,"replay_batch":13,"training_seed":seed,"learning_rate":learning_rate if calibration_lr is None else calibration_lr,"evaluation_split":"validation",
                  "tasks":5,"rounds":50,"flags":flags,"selection_timing":"pretrain","public_probe_per_class":PUBLIC_PROBE_PER_CLASS,
                  "counterfactual_rounds":spec["counterfactual_rounds"]}
+            if "~" in selector:cfg["comparison"]=selector.split("~",1)[1]
             if compact:cfg.update(compact=True,all_subsets="--sync-all-subsets" in flags,threshold_slot=slot)
             out=result_root/ident
             cmd=[sys.executable,"main.py","-data",str(folder),"-m","resnet18","-algo","FedAvg","-tasks","5","-nb","20","-nc",str(n),"-gr","49","-lbs","13","-lr",str(cfg["learning_rate"]),"-ls","5","-memory_size",str(memory),"-memory_batch_size","13","-seed",str(seed),"--sync-er","--sync-memory-profile","uniform","--sync-aggregation","complete","--sync-weighting","current","--sync-local-capture","--sync-policy",policy,"--sync-k",str(k),"--sync-mode",mode,"--sync-threshold",str(tau),"--sync-max-skip","4","--sync-output",str(out),"--sync-checkpoint","--sync-eval-split","validation",*flags]
@@ -117,18 +127,21 @@ def build(output,compact=False,require_shortlist=False):
                 add_case(sid,42,mode,k,actual,*x,stage="scale" if sid=="S14N10" else "adaptive" if mode=="threshold" else "participation" if sid=="S14" else "generalization",slot=tau if mode=="threshold" else None)
         elif require_shortlist:
             raise ValueError("complete and verify the screening jobs before expanding the compact ledger")
+    elif comparison_screen:
+        for x in variants(False,True):add_case("S14",42,"fixed",3,.1,*x)
+        add_case("S14",42,"fixed",5,.1,"B-FULL","none","baseline","full",[])
     elif not compact:
-        for setting,seed in product(c["settings"],seeds):
-            cases=[("fixed",k,.1,*x) for k,x in product(c["budgets"],variants(True))]+[("fixed",5,.1,"B-FULL","none","baseline","full",[])]+[("threshold",5,tau,*x) for tau,x in product(c["thresholds"],variants(True)[:-1])]
+        for setting,seed in product(settings,seeds):
+            cases=[("fixed",k,.1,*x) for k,x in product(c["budgets"],variants(True,comparison_axis))]+[("fixed",5,.1,"B-FULL","none","baseline","full",[])]+[("threshold",5,tau,*x) for tau,x in product(c["thresholds"],variants(True,comparison_axis)[:-1])]
             for case in cases:add_case(setting["id"],seed,*case)
     for key,source_id,source_cfg,source_out,source_cmd,source_artifacts,dep in sources:
-        if compact and source_cfg["selection_mode"]!="threshold":continue
+        if comparison_screen or (compact and source_cfg["selection_mode"]!="threshold"):continue
         modes=["matched_bytes"]+(["matched_count"] if source_cfg["selection_mode"]=="threshold" else [])
         for mode in modes:
             suffix="B-BYTES" if mode=="matched_bytes" else "B-COUNT"
             ident=source_id+"-"+suffix;out=source_out.with_name(ident)
             active_runtime=[x for x in runtime if x!="--sync-all-subsets" or source_cfg.get("all_subsets")]
-            cfg={**source_cfg,"experiment_id":ident,"selector_id":suffix+"-"+source_cfg["selector_id"],"signal":"none","mechanism":"baseline","policy":"random","selection_mode":mode,"source_selection_mode":source_cfg["selection_mode"],"source_experiment_id":source_id,"source_selector_id":source_cfg["selector_id"],"source_output":str(source_out),"flags":list(active_runtime)}
+            cfg={**source_cfg,"experiment_id":ident,"selector_id":suffix+"-"+source_cfg["selector_id"],"signal":"none","mechanism":"baseline","policy":"random","selection_mode":mode,"source_selection_mode":source_cfg["selection_mode"],"source_experiment_id":source_id,"source_selector_id":source_cfg["selector_id"],"source_output":str(source_out),"comparison":None,"flags":list(active_runtime)}
             cmd=source_cmd[:source_cmd.index("--sync-eval-split")+2]+list(active_runtime)
             for flag,value in (("--sync-policy","random"),("--sync-mode","fixed"),("--sync-output",str(out))):cmd[cmd.index(flag)+1]=value
             cmd += ["--sync-count-schedule",str(source_out/("participation_schedule.json" if mode=="matched_count" else "matched_byte_count_schedule.json"))]
@@ -144,15 +157,15 @@ def build(output,compact=False,require_shortlist=False):
             cfg={"scope":"controlled_compact","expected_training":COMPACT_TRAIN_COUNT,"expected_ids":sorted(expected),"expected_groups":7,"calibration":str(cal_receipt),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"shortlist":str(receipt)}
             outputs=(*OUTPUTS,*EXTRA_OUTPUTS)
         else:
-            expected=expected_ids();deps=training;outputs=OUTPUTS
-            cfg={"scope":"controlled_comprehensive","expected_training":EXHAUSTIVE_TRAIN_COUNT,"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest()}
+            expected=expected_ids(comparison_axis,comparison_screen);deps=training;outputs=OUTPUTS
+            cfg={"scope":"controlled_comprehensive","expected_training":len(expected),"comparison_axis":comparison_axis,"comparison_screen":comparison_screen,"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest()}
         add("postprocess","analysis","compact-analysis" if compact else "comprehensive-analysis",cfg,[sys.executable,"scripts/analyze_controlled_campaign.py","--ledger",str(output.resolve()),"--output",str(result)],deps,[result/name for name in outputs])
-        assert len(training)==len(expected)==(COMPACT_TRAIN_COUNT if compact else EXHAUSTIVE_TRAIN_COUNT) and {j["semantic_id"] for j in jobs if j["kind"]=="train"}==expected
-    assert len(jobs)==((COMPACT_JOB_COUNT if finalists is not None else (SCREEN_COUNT+55) if calibration_ready else 54) if compact else (EXHAUSTIVE_TRAIN_COUNT+145))
+        assert len(training)==len(expected)==(COMPACT_TRAIN_COUNT if compact else len(expected)) and {j["semantic_id"] for j in jobs if j["kind"]=="train"}==expected
+    assert len(jobs)==((COMPACT_JOB_COUNT if finalists is not None else (SCREEN_COUNT+55) if calibration_ready else 54) if compact else (len(expected)+2*len(data)+1))
     assert len({j["id"] for j in jobs})==len(jobs)
     from run_campaign import dependency_order
     dependency_order(jobs)
     output.parent.mkdir(parents=True,exist_ok=True);tmp=output.with_suffix(".tmp")
     tmp.write_text("".join(json.dumps(j,sort_keys=True)+"\n" for j in jobs));tmp.replace(output)
-    print(json.dumps({"suite":suite,"planned_training_jobs":COMPACT_TRAIN_COUNT if compact else EXHAUSTIVE_TRAIN_COUNT,"planned_jobs":COMPACT_JOB_COUNT if compact else (EXHAUSTIVE_TRAIN_COUNT+145),"calibration_prefixes":3 if compact else 0,"expanded":not compact or finalists is not None,"settings":len(settings),"seeds":seeds,"budgets":c["budgets"],"jobs":len(jobs),"training_jobs":len(training),"baseline_runs":sum(j["kind"]=="train" and j["config"]["mechanism"]=="baseline" for j in jobs)},indent=2))
+    print(json.dumps({"suite":suite,"planned_training_jobs":COMPACT_TRAIN_COUNT if compact else len(expected),"planned_jobs":COMPACT_JOB_COUNT if compact else (len(expected)+2*len(data)+1),"calibration_prefixes":3 if compact else 0,"expanded":not compact or finalists is not None,"settings":len(settings),"seeds":seeds,"budgets":c["budgets"],"jobs":len(jobs),"training_jobs":len(training),"baseline_runs":sum(j["kind"]=="train" and j["config"]["mechanism"]=="baseline" for j in jobs)},indent=2))
     return jobs

@@ -43,6 +43,12 @@ class SignalExtractor:
                 result.scatter_add_(0,index,v*sign)
         return result.tolist()
     def before(self,c,data,hist,t,r,version):
+        report,cost=self._before(c,data,hist,t,r,version)
+        if getattr(self.args,"sync_comparison","default")!="default":
+            from .comparators import wrap
+            start=time.monotonic();report=wrap(report,c,self.args);cost["seconds"]+=time.monotonic()-start
+        return report,cost
+    def _before(self,c,data,hist,t,r,version):
         kind=self.args.sync_signal
         start=time.monotonic()
         cost={"forward_examples":0,"backward_examples":0,"seconds":0.}

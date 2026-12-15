@@ -13,6 +13,8 @@ case "$suite" in
   extended) ledger=experiments/job_ledger_extended.jsonl ;;
   exhaustive) ledger=experiments/job_ledger_exhaustive.jsonl ;;
   utility) ledger=experiments/job_ledger_utility.jsonl ;;
+  comparisons) ledger=experiments/job_ledger_comparisons.jsonl ;;
+  comparison_exhaustive) ledger=experiments/job_ledger_comparison_exhaustive.jsonl ;;
   *) echo "Unknown SYNC_SUITE: $suite" >&2; exit 2 ;;
 esac
 args=(--suite "$suite" --output "$ledger")

@@ -1,6 +1,8 @@
 """Research flags; no effect on legacy execution."""
 from .expanded_registry import KINDS as EXPANDED_KINDS, NATIVE as EXPANDED_NATIVE
 
+from .comparison_registry import OPERATORS, native_operators
+
 def add_arguments(parser):
     p=parser
     p.add_argument("--sync-policy", choices=["legacy","full","random","oldest","own","server","peer","cached","update_match","combined12","combined13","combined23","combined123","adaptive","divfl_sketch","block_random"], default="legacy")
@@ -71,6 +73,8 @@ def add_arguments(parser):
     p.add_argument("--sync-bank-transfer",choices=["snapshot","delta"],default="snapshot")
     p.add_argument("--sync-failures",help="JSON mapping round to upload/reject/download client IDs")
     p.add_argument("--sync-signal",choices=["histogram","replay","feature","gradient","update","replay_histogram","prototypes","feature_covariance","spectral","parameter_norms","normalization","predictions","loss","uncertainty","entropy","jacobian","fisher","gradient_variance","multichannel","gradient_conflict","information","temporal","bayesian_head","representation_anchor","replay_diagnostics","fisher_full","parameter_jacobian","head_hessian","conditional_moments","replay_composition","mutual_information","cka","gradient_variance_only","tier_a_features","tier_a_gradients","tier_a_functional","tier_a_replay_loss","tier_a_interference","tier_a_prototypes","tier_a_distributions","tier_a_cached_update",*EXPANDED_KINDS],default="histogram")
+    p.add_argument("--sync-comparison",choices=("default",*OPERATORS),default="default")
+    p.add_argument("--sync-comparison-view",choices=("native",),default="native")
     p.add_argument("--sync-histogram-distance",choices=["tv","js","hellinger"],default="tv")
     p.add_argument("--sync-sketch-dim",type=int,default=128)
     p.add_argument("--sync-byte-cap",type=int,default=0,help="Hard logical bytes per round including bootstrap")
@@ -207,6 +211,17 @@ def validate(a):
         raise ValueError("multichannel quantization requires block-specific scales")
     if a.sync_coverage_weight=="aggregation" and a.sync_weighting=="processed":
         raise ValueError("processed aggregation weight is not available at pre-training admission")
+    if getattr(a,"sync_comparison","default")!="default":
+        if not a.sync_signal.startswith("tier_a_") or getattr(a,"sync_utility","off")!="off" or a.sync_posttrain:
+            raise ValueError("comparison axis requires pre-training A-series statistical selection")
+        if a.sync_peer_objective not in ("distance","coverage"):
+            raise ValueError("comparison axis is separate from coalition gradient objectives")
+        if a.sync_policy not in ("own","server","peer","combined12","combined13","combined23","combined123"):
+            raise ValueError("comparison requires statistical selection")
+        original=("tier_a_features","tier_a_functional","tier_a_replay_loss","tier_a_interference","tier_a_prototypes","tier_a_distributions","tier_a_cached_update","tier_a_gradients")
+        index=(original.index(a.sync_signal)+1) if a.sync_signal in original else (EXPANDED_KINDS.index(a.sync_signal)+9)
+        if a.sync_comparison_view!="native" or a.sync_comparison not in native_operators(index):
+            raise ValueError("incompatible native comparison")
     if a.sync_signal.startswith("tier_a_"):
         if a.sync_wire_format not in ("binary","json") or a.sync_posttrain:
             raise ValueError("Tier-A reports require full-precision pre-training selection")

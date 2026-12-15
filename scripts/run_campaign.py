@@ -76,8 +76,14 @@ def valid(job):
                 expected={(eid,10*t+w) for eid in ids() for t in range(5) for w in (3,6)}
                 if len(harm)!=len(expected) or {(v["experiment"],v["round"]) for v in harm}!=expected:return False
                 if any(v["post_onset"]!=(v["round"]%10>=5) for v in harm):return False
+                extra=json.loads(Path(job["artifacts"][5]).read_text())
+                if extra["schema"]!=1 or extra["training_runs"]!=len(ids()) or set(extra["ids"])!=ids():return False
+                if not extra["functional_pca"] or not extra["variance"] or not extra["forward_transfer"] or not extra["complementarity"] or not extra["intervention_support_audit"]:return False
             r=json.loads(Path(job["artifacts"][1]).read_text())
             return r["schema"]==1 and set(r["ids"])==ids()==set(job["config"]["expected_ids"]) and r["training_runs"]==len(r["results"])==len(ids())==job["config"]["expected_training"] and {v["experiment_id"] for v in r["results"]}==ids() and r["matched_groups"]==len(SETTINGS)*len(SEEDS)
+        if job["kind"]=="analysis" and job["config"].get("scope")=="final_research_validation":
+            from final_research_analysis import synthetic
+            return json.loads(Path(job["artifacts"][0]).read_text())==synthetic(job["config"]["seed"])
         if job["kind"]=="analysis" and job["config"].get("scope")=="reparameterization_control":
             from reparameterization_control import evaluate
             return json.loads(Path(job["artifacts"][0]).read_text())==evaluate(job["config"]["checkpoint"],job["config"]["data_root"])

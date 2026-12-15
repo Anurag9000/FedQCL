@@ -35,6 +35,9 @@ def analyze(ledger,out):
                 semantics="Matched clean-source CIFAR intervention panel; original validation/test labels stay clean and concept runs additionally report the changed rule on identical examples. Injected patch dependence guarantees are limited to assigned codes/window marginals; source rank ground truth is not transformed image distance.")
     from shift_harm_analysis import analyze as harm
     harm(ledger,out)
+    from final_research_analysis import analyze_interventions
+    advanced=analyze_interventions(ledger)
+    (Path(out)/"advanced_intervention_analysis.json").write_text(json.dumps(advanced,indent=2,allow_nan=False)+"\n")
     return result
 if __name__=="__main__":
     import argparse

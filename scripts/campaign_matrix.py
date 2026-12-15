@@ -213,6 +213,9 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
         validation_key=add("research-validation","analysis","research-synthetic-validation",{"scope":"research_synthetic_validation","seed":90210},[sys.executable,"scripts/research_validation.py","--seed","90210","--output",str(result/"research_synthetic_validation.json")],[],[result/"research_synthetic_validation.json"])
     if comparison_screen:
         shift_validation_key=add("shift-validation","analysis","shift-synthetic-benchmark",{"scope":"shift_synthetic_benchmark","seed":19031},[sys.executable,"scripts/shift_benchmark.py","--seed","19031","--output",str(result/"shift_synthetic_benchmark.json")],[],[result/"shift_synthetic_benchmark.json"])
+    final_validation_key=None
+    if comparison_screen and not shift_domain_screen:
+        final_validation_key=add("final-validation","analysis","final-research-validation",{"scope":"final_research_validation","seed":71423},[sys.executable,"scripts/final_research_analysis.py","--seed","71423","--output",str(result/"final_research_validation.json")],[],[result/"final_research_validation.json"])
     reparameterization_key=None
     if comparison_screen and not shift_domain_screen:
         control=next(j for j in jobs if j["kind"]=="train" and j["config"]["selector_id"]=="B-FULL")
@@ -233,19 +236,20 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
             cfg={"scope":"shift_alarm_analysis","expected_training":len(expected),"expected_ids":sorted(expected)}
         elif shift_domain_screen:
             expected=panel.ids();deps=[*training,validation_key,shift_validation_key]
-            outputs=("domain_matrix.csv","domain_matrix.json","domain_baseline_deltas.csv","domain_seed_summary.csv")+(("intervention_harm.jsonl",) if intervention_screen else ())
+            outputs=("domain_matrix.csv","domain_matrix.json","domain_baseline_deltas.csv","domain_seed_summary.csv")+(("intervention_harm.jsonl","advanced_intervention_analysis.json") if intervention_screen else ())
             cfg={"scope":"shift_budget_analysis" if budget_screen else "shift_intervention_analysis" if intervention_screen else "shift_domain_analysis","expected_training":len(expected),"expected_ids":sorted(expected)}
         else:
             expected=expected_ids(comparison_axis,comparison_screen,comparison_shard);deps=[*training,validation_key,shift_validation_key] if comparison_screen else training;outputs=(*OUTPUTS,"research_decision_diagnostics.jsonl","research_rate_distortion.jsonl","research_outcomes.jsonl","research_coalition_attribution.jsonl","research_panel_eligibility.json") if comparison_screen else OUTPUTS
             cfg={"scope":"controlled_comprehensive","expected_training":len(expected),"comparison_axis":comparison_axis,"comparison_screen":comparison_screen,"comparison_shard":comparison_shard,"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest()}
         if reparameterization_key is not None:deps.append(reparameterization_key)
+        if final_validation_key is not None:deps.append(final_validation_key)
         add("postprocess","analysis","compact-analysis" if compact else "comprehensive-analysis",cfg,[sys.executable,"scripts/shift_alarm_campaign.py" if alarm_screen else "scripts/shift_budget_campaign.py" if budget_screen else "scripts/intervention_campaign.py" if intervention_screen else "scripts/shift_domain_campaign.py" if shift_domain_screen else "scripts/analyze_controlled_campaign.py","--ledger",str(output.resolve()),"--output",str(result)],deps,[result/name for name in outputs])
         assert len(training)==len(expected)==(COMPACT_TRAIN_COUNT if compact else len(expected)) and {j["semantic_id"] for j in jobs if j["kind"]=="train"}==expected
-    assert len(jobs)==((COMPACT_JOB_COUNT if finalists is not None else (SCREEN_COUNT+55) if calibration_ready else 54) if compact else (len(expected)+2*len(data)+1+2*int(comparison_screen)+int(reparameterization_key is not None)))
+    assert len(jobs)==((COMPACT_JOB_COUNT if finalists is not None else (SCREEN_COUNT+55) if calibration_ready else 54) if compact else (len(expected)+2*len(data)+1+2*int(comparison_screen)+int(reparameterization_key is not None)+int(final_validation_key is not None)))
     assert len({j["id"] for j in jobs})==len(jobs)
     from run_campaign import dependency_order
     dependency_order(jobs)
     output.parent.mkdir(parents=True,exist_ok=True);tmp=output.with_suffix(".tmp")
     tmp.write_text("".join(json.dumps(j,sort_keys=True)+"\n" for j in jobs));tmp.replace(output)
-    print(json.dumps({"suite":suite,"planned_training_jobs":COMPACT_TRAIN_COUNT if compact else len(expected),"planned_jobs":COMPACT_JOB_COUNT if compact else (len(expected)+2*len(data)+1+2*int(comparison_screen)+int(reparameterization_key is not None)),"calibration_prefixes":3 if compact else 0,"expanded":not compact or finalists is not None,"settings":len(settings),"seeds":seeds,"budgets":c["budgets"],"jobs":len(jobs),"training_jobs":len(training),"baseline_runs":sum(j["kind"]=="train" and j["config"]["mechanism"]=="baseline" for j in jobs)},indent=2))
+    print(json.dumps({"suite":suite,"planned_training_jobs":COMPACT_TRAIN_COUNT if compact else len(expected),"planned_jobs":COMPACT_JOB_COUNT if compact else (len(expected)+2*len(data)+1+2*int(comparison_screen)+int(reparameterization_key is not None)+int(final_validation_key is not None)),"calibration_prefixes":3 if compact else 0,"expanded":not compact or finalists is not None,"settings":len(settings),"seeds":seeds,"budgets":c["budgets"],"jobs":len(jobs),"training_jobs":len(training),"baseline_runs":sum(j["kind"]=="train" and j["config"]["mechanism"]=="baseline" for j in jobs)},indent=2))
     return jobs

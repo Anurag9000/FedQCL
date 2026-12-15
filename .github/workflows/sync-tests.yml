@@ -25,6 +25,7 @@ jobs:
       - run: python scripts/build_job_ledger.py --suite comparisons --output /tmp/fedqcl-ci/job_ledger_comparisons.jsonl
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage research-validation --device cpu
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage shift-validation --device cpu
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage final-validation --device cpu
       - run: python scripts/build_job_ledger.py --suite shift_alarms --output /tmp/fedqcl-ci/job_ledger_shift_alarms.jsonl
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_shift_alarms.jsonl --estimate-only
       - run: python scripts/build_job_ledger.py --suite shift_budgets --output /tmp/fedqcl-ci/job_ledger_shift_budgets.jsonl

@@ -36,6 +36,18 @@ class Utility(unittest.TestCase):
         train=[dict(group="train",round=1,subset=[i],features=[1.,float(i),0.,1.,.2,.1],target=float(i)) for i in range(5)]
         cal=[dict(x,group="held") for x in train]
         self.assertTrue(fit(train,cal)["qualified"])
+        from flcore.sync.utility_calibration import predict,load_model
+        import json,tempfile
+        from pathlib import Path
+        for kind in ("huber","quadratic_ridge"):
+            model=fit(train,cal,kind)
+            self.assertEqual(model["kind"],kind)
+            self.assertEqual(model["schema"],2)
+            with tempfile.TemporaryDirectory() as tmp:
+                path=Path(tmp)/"model.json";path.write_text(json.dumps(model,allow_nan=False))
+                loaded=load_model(path)
+                self.assertEqual(loaded,model)
+                self.assertAlmostEqual(predict(loaded,cal[0]["features"]),predict(model,cal[0]["features"]))
         with self.assertRaises(ValueError):fit(train,train)
 
     def test_adaptive_precision_causal(self):

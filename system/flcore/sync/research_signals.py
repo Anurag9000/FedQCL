@@ -295,7 +295,7 @@ def extract(ex,c,data,t,r,version,kind):
             elif name=="anchor_procrustes_geometry":
                 if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) and (getattr(ex.args,"dataset_manifest",None) or {}).get("public_probe_per_class"):
                     from .extra_signals import features
-                    xx=public_inputs(ex,c,k)[:32]
+                    xx=public_inputs(ex,c,k);xx=xx[fixed_indices(len(xx),32,xx.device)]
                     q=advanced.procrustes(features(model,xx,c.batch_size),features(ex.anchor,xx,c.batch_size))
                     n=len(xx);cost["forward_examples"]+=2*n
             elif name=="spatial_variogram_profile":

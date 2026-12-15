@@ -80,7 +80,15 @@
     "hurdle_quantile_w2",
     "characteristic_weighted_l2",
     "persistence_image_l1",
-    "persistence_image_l2"
+    "persistence_image_l2",
+    "sliced_wasserstein2",
+    "max_sliced_wasserstein2",
+    "circular_w2",
+    "copula_w2",
+    "copula_sinkhorn",
+    "glcm_w1",
+    "glcm_w2",
+    "lbp_hamming_w1"
   ],
   "signal_families": [
     {
@@ -401,7 +409,9 @@
         "angular",
         "canberra",
         "bray_curtis",
-        "max_sliced_wasserstein"
+        "max_sliced_wasserstein",
+        "sliced_wasserstein2",
+        "max_sliced_wasserstein2"
       ]
     },
     {
@@ -1512,7 +1522,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "copula_w2",
+        "copula_sinkhorn"
       ]
     },
     {
@@ -1773,7 +1785,13 @@
       "id": "A91",
       "signal": "precision_structure",
       "comparisons": [
-        "default"
+        "default",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -2657,6 +2675,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -2769,7 +2788,8 @@
         "neyman_chi2",
         "chernoff",
         "jensen_renyi",
-        "bhattacharyya"
+        "bhattacharyya",
+        "lbp_hamming_w1"
       ]
     },
     {
@@ -2789,7 +2809,9 @@
         "neyman_chi2",
         "chernoff",
         "jensen_renyi",
-        "bhattacharyya"
+        "bhattacharyya",
+        "glcm_w1",
+        "glcm_w2"
       ]
     },
     {
@@ -2811,7 +2833,8 @@
         "circular_w1",
         "chernoff",
         "jensen_renyi",
-        "bhattacharyya"
+        "bhattacharyya",
+        "circular_w2"
       ]
     },
     {
@@ -3013,6 +3036,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -3240,7 +3264,13 @@
       "id": "A232",
       "signal": "adaptive_covariance_shrinkage",
       "comparisons": [
-        "default"
+        "default",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -3441,10 +3471,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1810,
-  "primary_selectors": 5430,
-  "screening_runs": 22985,
-  "hybrid_selectors": 12670,
-  "exhaustive_training_runs": 18245160,
-  "methodology_screening_runs": 17553
+  "pairs": 1832,
+  "primary_selectors": 5496,
+  "screening_runs": 23233,
+  "hybrid_selectors": 12824,
+  "exhaustive_training_runs": 18466920,
+  "methodology_screening_runs": 17735
 }

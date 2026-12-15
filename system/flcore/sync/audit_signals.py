@@ -208,6 +208,7 @@ def extract(ex,c,data,t,r,version,kind):
     if name in ("hessian_spectrum","jacobian_spectrum") and op!="default":
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):sizes[name]=21;metric="comparison_quantile_grid"
         else:sizes[name]=8;metric="comparison_hist"
+    if name=="precision_structure" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):metric="comparison_psd"
     if name=="gauss_newton" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):
         sizes[name]=C*C;metric="comparison_psd"
     if name=="activation_graph":
@@ -461,8 +462,11 @@ def extract(ex,c,data,t,r,version,kind):
                 result[None]=(flat(within,between,between/(within+1e-8),align),n)
             elif name=="precision_structure":
                 a=cov(z);a=a+.1*torch.eye(d,device=z.device)
-                inv=torch.linalg.inv(a);pc=-inv/(inv.diag()[:,None]*inv.diag()[None,:]).sqrt()
-                pc.fill_diagonal_(1);result[None]=(pc,n)
+                inv=torch.linalg.inv(a)
+                if metric=="comparison_psd":result[None]=(inv,n)
+                else:
+                    pc=-inv/(inv.diag()[:,None]*inv.diag()[None,:]).sqrt()
+                    pc.fill_diagonal_(1);result[None]=(pc,n)
             elif name=="activation_graph":
                 a=cov(z);s=a.diag().clamp_min(1e-8).sqrt();w=(a/(s[:,None]*s[None,:])).abs();w.fill_diagonal_(0)
                 degree=w.sum(1);lap=torch.diag(degree)-w;e=torch.linalg.eigvalsh(lap).clamp_min(0)

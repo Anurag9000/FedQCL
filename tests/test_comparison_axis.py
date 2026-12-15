@@ -17,15 +17,15 @@ from campaign_matrix import variants,expected_ids,build
 class ComparisonAxis(unittest.TestCase):
     def test_inventory(self):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
-        self.assertEqual(len(OPERATORS),80)
+        self.assertEqual(len(OPERATORS),88)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),4659)
+        self.assertEqual(len(alts),4725)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1810)
-        self.assertEqual(len(variants(False,True)),5431)
-        self.assertEqual(len(variants(True,True)),12671)
-        self.assertEqual(len(expected_ids(True,True)),22985)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),253405)
+        self.assertEqual(cat["pairs"],1832)
+        self.assertEqual(len(variants(False,True)),5497)
+        self.assertEqual(len(variants(True,True)),12825)
+        self.assertEqual(len(expected_ids(True,True)),23233)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),256485)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -55,19 +55,19 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],5430)
-        self.assertEqual(cat["screening_runs"],22985)
-        self.assertEqual(cat["methodology_screening_runs"],17553)
-        self.assertEqual(cat["hybrid_selectors"],12670)
-        self.assertEqual(cat["exhaustive_training_runs"],18245160)
+        self.assertEqual(cat["primary_selectors"],5496)
+        self.assertEqual(cat["screening_runs"],23233)
+        self.assertEqual(cat["methodology_screening_runs"],17735)
+        self.assertEqual(cat["hybrid_selectors"],12824)
+        self.assertEqual(cat["exhaustive_training_runs"],18466920)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),22985)
-            self.assertEqual(len(jobs),22992)
+            self.assertEqual(len(train),23233)
+            self.assertEqual(len(jobs),23240)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -79,7 +79,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),19766)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),20014)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),144)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),18)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
@@ -96,6 +96,19 @@ class ComparisonAxis(unittest.TestCase):
             self.assertAlmostEqual(prob_distance(op,a,a),0.)
         self.assertAlmostEqual(prob_distance("pearson_chi2",a,b),(.25**2/(.25+1e-8)+.25**2/(.75+1e-8))/(1+.25**2/(.25+1e-8)+.25**2/(.75+1e-8)))
         self.assertNotAlmostEqual(prob_distance("pearson_chi2",a,b),prob_distance("pearson_chi2",b,a))
+
+    def test_geometry_specific_transport(self):
+        # Adjacent periodic bins wrap around; intensity and bit labels use
+        # their genuine ground geometry.
+        a=np.eye(8)[0];b=np.eye(8)[7]
+        self.assertAlmostEqual(native_distance("circular_w2","x","tv",a,b,"tier_a_ext_edge_orientation"),1/9)
+        a=np.eye(256)[0];b=np.eye(256)[128]
+        self.assertAlmostEqual(native_distance("lbp_hamming_w1","x","tv",a,b,"tier_a_ext_local_binary_texture"),1/9)
+        a=np.eye(64)[0];b=np.eye(64)[16]
+        self.assertAlmostEqual(native_distance("copula_w2","x","tv",a,b,"tier_a_ext_copula"),.2)
+        q=np.zeros(10);v=np.tile([1.,3.],5)
+        self.assertAlmostEqual(native_distance("max_sliced_wasserstein2","x","comparison_quantiles",q,v,"tier_a_ext_sliced_wasserstein"),.75)
+        self.assertAlmostEqual(native_distance("sliced_wasserstein2","x","comparison_quantiles",q,v,"tier_a_ext_sliced_wasserstein"),np.sqrt(5)/(1+np.sqrt(5)))
 
     def test_probability_and_distribution(self):
         p=np.array([.7,.2,.1]);q=np.array([.2,.3,.5])

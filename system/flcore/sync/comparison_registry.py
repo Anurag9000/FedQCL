@@ -44,6 +44,12 @@ CHI_OPERATORS=("pearson_chi2","neyman_chi2","density_power")
 SECOND_AUDIT_PAIRS={1:("pearson_chi2","neyman_chi2","density_power","directed_logdet","von_neumann",),2:("pearson_chi2","neyman_chi2","density_power",),6:("pearson_chi2","neyman_chi2","density_power",),11:("directed_logdet","von_neumann",),14:("pearson_chi2","neyman_chi2","density_power",),18:("pearson_chi2","neyman_chi2","density_power",),21:("pearson_chi2","neyman_chi2","density_power",),22:("pearson_chi2","neyman_chi2","density_power",),26:("pearson_chi2","neyman_chi2","density_power",),29:("pearson_chi2","neyman_chi2","density_power",),34:("pearson_chi2","neyman_chi2","density_power",),36:("pearson_chi2","neyman_chi2","density_power",),39:("pearson_chi2","neyman_chi2","density_power",),40:("pearson_chi2","neyman_chi2","density_power",),42:("pearson_chi2","neyman_chi2","density_power",),45:("pearson_chi2","neyman_chi2","density_power",),47:("pearson_chi2","neyman_chi2","density_power",),50:("pearson_chi2","neyman_chi2","density_power",),51:("pearson_chi2","neyman_chi2","density_power",),57:("pearson_chi2","neyman_chi2","density_power",),58:("pearson_chi2","neyman_chi2","density_power",),59:("pearson_chi2","neyman_chi2","density_power",),60:("pearson_chi2","neyman_chi2","density_power",),69:("pearson_chi2","neyman_chi2","density_power",),74:("pearson_chi2","neyman_chi2","density_power",),77:("pearson_chi2","neyman_chi2","density_power",),79:("pearson_chi2","neyman_chi2","density_power",),84:("pearson_chi2","neyman_chi2","density_power","sinkhorn","upper_tail_quantile","lower_tail_quantile",),85:("pearson_chi2","neyman_chi2","density_power","sinkhorn","upper_tail_quantile","lower_tail_quantile",),95:("pearson_chi2","neyman_chi2","density_power",),96:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd",),97:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile","lower_tail_quantile",),98:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile","lower_tail_quantile",),100:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile","lower_tail_quantile",),103:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),107:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","lower_tail_quantile",),108:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),109:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd",),115:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),116:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd",),117:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),134:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),181:("density_power",),251:("pearson_chi2","neyman_chi2","density_power",)}
 for _i,_ops in SECOND_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+# Geometry-aware ground costs; covariance operators act on actual matrices.
+THIRD_AUDIT_OPERATORS=("sliced_wasserstein2","max_sliced_wasserstein2","circular_w2","copula_w2","copula_sinkhorn","glcm_w1","glcm_w2","lbp_hamming_w1",)
+THIRD_AUDIT_PAIRS={17:("sliced_wasserstein2","max_sliced_wasserstein2",),74:("copula_w2","copula_sinkhorn",),91:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),159:("shrinkage_bures",),173:("lbp_hamming_w1",),174:("glcm_w1","glcm_w2",),175:("circular_w2",),200:("shrinkage_bures",),232:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",)}
+FOLLOWUP_OPERATORS+=THIRD_AUDIT_OPERATORS
+for _i,_ops in THIRD_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -116,6 +122,10 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in THIRD_AUDIT_PAIRS.get(i,()):
+        if i==17:return metric=="comparison_quantiles"
+        if i in (74,173,174,175):return metric=="tv"
+        return metric=="comparison_psd"
     if op in SECOND_AUDIT_PAIRS.get(i,()):
         if op in CHI_OPERATORS:
             return metric in ("tv","js","comparison_probability_rows") if i in (2,6,18,21,50,74,79,173,174,175,181,251,) else metric=="comparison_hist"

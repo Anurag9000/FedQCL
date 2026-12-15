@@ -258,6 +258,18 @@ def path_values(hist,r):
     z=np.array([v for _,v in hist[-WINDOW:]],dtype=float)
     return (np.sign(z)*np.log1p(np.abs(z))).flatten()
 
+def discrete_transport(p,q,cost,power=1):
+    """Exact finite transport LP with sparse marginal constraints."""
+    from scipy.optimize import linprog
+    from scipy.sparse import kron,eye,csr_matrix,vstack
+    p,q=probability(p),probability(q);a,b=p>0,q>0
+    p,q=p[a],q[b];C=np.asarray(cost,float)[np.ix_(a,b)]**power
+    m,n=C.shape
+    A=vstack((kron(eye(m,format="csr"),csr_matrix(np.ones((1,n)))),kron(csr_matrix(np.ones((1,m))),eye(n,format="csr"))),format="csr")
+    fit=linprog(C.ravel(),A_eq=A,b_eq=np.r_[p,q],bounds=(0,None),method="highs")
+    if not fit.success or np.max(np.abs(A@fit.x-np.r_[p,q]))>1e-7:raise ArithmeticError("transport marginal constraints failed")
+    return max(0.,float(fit.fun))**(1/power)
+
 def finite_mass_transport(p,q,mode):
     """Subprobability masses on fixed signed-log bin support.
 
@@ -299,6 +311,29 @@ def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in (*SUBSPACE,"rank_spearman"):return 0.
+    if op in ("sliced_wasserstein2","max_sliced_wasserstein2"):
+        d=(x.reshape(5,-1)-y.reshape(5,-1))**2
+        w=np.array([.175,.2,.25,.2,.175])[:,None];cost=(w*d).sum(0)
+        return bounded(np.sqrt(cost.mean() if op=="sliced_wasserstein2" else cost.max()))
+    if op=="circular_w2":
+        z=np.arange(len(x),dtype=float)/len(x);d=np.abs(z[:,None]-z[None,:])
+        return bounded(discrete_transport(x,y,np.minimum(d,1-d),2))
+    if op in ("copula_w2","copula_sinkhorn"):
+        z=np.array([(i%4,(i//4)%4,i//16) for i in range(64)],float)/4+.125
+        C=squared_dist(z,z)
+        if op=="copula_w2":return bounded(discrete_transport(x,y,np.sqrt(C),2))
+        p,q=probability(x),probability(y)
+        return bounded(sinkhorn_cost(p,q,C,.1)-.5*(sinkhorn_cost(p,p,C,.1)+sinkhorn_cost(q,q,C,.1)))
+    if op in ("glcm_w1","glcm_w2"):
+        # Horizontal and vertical intensity-pair distributions stay distinct.
+        z=np.array([(i//8,i%8) for i in range(64)],float)/7
+        C=np.sqrt(squared_dist(z,z));power=1 if op.endswith("w1") else 2
+        return bounded(np.mean([discrete_transport(a,b,C,power) for a,b in zip(x.reshape(2,64),y.reshape(2,64))]))
+    if op=="lbp_hamming_w1":
+        # Neighbor-pattern labels are bit strings, not ordinal integers.
+        z=((np.arange(256)[:,None]>>np.arange(8))&1).astype(float)
+        C=np.abs(z[:,None,:]-z[None,:,:]).mean(2)
+        return bounded(discrete_transport(x,y,C))
     if op in ("hellinger_kantorovich","unbalanced_w1"):
         return bounded(finite_mass_transport(x,y,op))
     if op=="sobolev_path":
@@ -423,7 +458,7 @@ def native_distance(op,name,metric,x,y,kind):
             mu,nu=x[:p],y[:p];a=x[p:].reshape(p,p)-np.outer(mu,mu);b=y[p:].reshape(p,p)-np.outer(nu,nu)
         elif metric=="moments":
             p=len(x)//2;mu,nu=x[:p],y[:p];a=np.diag(np.maximum(0,x[p:]-mu**2));b=np.diag(np.maximum(0,y[p:]-nu**2))
-        elif metric in ("comparison_psd","cka") and op in MATRIX:
+        elif metric in ("comparison_psd","cka") and op in (*MATRIX,"shrinkage_bures"):
             p=math.isqrt(len(x));mu=nu=np.zeros(p);a=x.reshape(p,p);b=y.reshape(p,p)
         else:return None
         if op in ("standardized_max","standardized_rms"):

@@ -16,7 +16,7 @@ def fixtures(i,op):
     A=np.diag([1.,2.,4.,8.]);B=np.diag([8.,4.,2.,1.])
     mu=np.array([.2,.3,.4,.5]);nu=np.array([.8,.5,.2,.1])
     v=np.arange(1.,9.);w=np.r_[v[2:],v[:2]]
-    tvn=64 if i==74 else 10 if i==181 else 20 if i==251 else 8
+    tvn=256 if i==173 else 128 if i==174 else 64 if i==74 else 10 if i==181 else 20 if i==251 else 8
     p2=np.arange(1.,tvn+1);p2/=p2.sum();q2=p2[::-1].copy()
     yield "relative",*( (A.ravel(),B.ravel()) if op in ("principal_angles","chordal") else
          (np.arange(1.,37.),np.arange(36.,0.,-1.)) if op=="itakura_saito" else

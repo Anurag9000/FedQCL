@@ -149,23 +149,25 @@ def select(ids,last,due,reports,k,objective):
         unknown=sum(i not in s and i not in valid for i in ids)
         selected=[valid[i] for i in s if i in valid]
         tie=tuple(sorted(priority(i,last) for i in s))
-        if not selected:return unknown,math.inf,math.inf,tie
+        if not selected:return (unknown,math.inf,math.inf,math.inf,tie) if objective=="worst_task" else (unknown,math.inf,math.inf,tie)
         if objective in MULTIWAY_OBJECTIVES:
             missing,value=multiway_match(list(valid.values()),selected,objective)
             return unknown,missing,value,tie
         if objective=="centroid_match":
-            q=distance(target,weighted_centroid(selected,template));v=1. if q is None else q
-            return unknown,v,v,tie
+            q=distance(target,weighted_centroid(selected,template))
+            return unknown,int(q is None),0. if q is None else q,tie
         if objective=="worst_task":
-            errors=[]
+            errors=[];incomparable=0
             for t in task_ids:
                 ds=[]
                 for i in ids:
                     if i in s or t not in tasks.get(i,{}):continue
                     opts=[distance(tasks[i][t],tasks[j][t]) for j in s if t in tasks.get(j,{})]
-                    ds.append(min((v for v in opts if v is not None),default=1.))
+                    comparable=[v for v in opts if v is not None]
+                    if comparable:ds.append(min(comparable))
+                    else:incomparable+=1
                 errors.append(sum(ds)/len(ds) if ds else 0.)
-            return unknown,max(errors,default=0.),sum(errors),tie
+            return unknown,incomparable,max(errors,default=0.),sum(errors),tie
         q=ensemble_score(selected,objective=="ensemble_retention")
         return unknown,math.inf if q is None else q,0.,tie
     rest=[i for i in ids if i not in mandatory]

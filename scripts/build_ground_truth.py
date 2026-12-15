@@ -33,10 +33,20 @@ def reconstruct(root,manifest):
     schedule=[];allocation=[];tol=spec["tolerances"]
     from stream_design import domain_scores
     rank_axis=spec["domain"]+"_rank_bin"
+    intervention=spec.get("intervention");intervention_records=[]
+    if intervention:
+        import sys
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
+        from flcore.sync.interventions import apply
     for task in range(t):
         chunks=[]
         for i in range(n):
             with np.load(root/f"task_{task}/train/{i}.npz",allow_pickle=True) as z:data=z["data"].item()
+            if intervention:
+                for window in range(w):
+                    mask=data["window"]==window
+                    _,record=apply(data["x"][mask],data["y"][mask],data["ids"][mask],manifest["normalization"],intervention,manifest["seed"],task,i,window)
+                    intervention_records.append(record)
             # Recover exact uint8 pixels from normalized values; rank independently.
             x=np.rint((data["x"]*np.asarray(manifest["normalization"]["std"])[None,:,None,None]+np.asarray(manifest["normalization"]["mean"])[None,:,None,None])*255)
             require(np.all((x>=0)&(x<=255)),"pixel range")
@@ -103,6 +113,9 @@ def reconstruct(root,manifest):
           "metrics":{"similarity":"1-total variation","spatial_js":"base-2 JS divergence (distance)","conditional":"overlap-weighted within-class TV; NaN if no shared classes"},
           "setting_id":spec.get("setting_id","S14"),"max_pairwise_label_error":float(np.max(np.abs(target_dist-realized_dist))),
           "max_label_tv":float(label_error.max()),"max_joint_tv":float(joint_error.max())}
+    if intervention:
+        meta["intervention_records"]=intervention_records
+        meta["allocation_semantics"]="source-image rank and original labels, not transformed image distance"
     return arrays,meta,np.asarray(sorted(allocation),dtype=np.int64)
 
 def build(root,manifest):

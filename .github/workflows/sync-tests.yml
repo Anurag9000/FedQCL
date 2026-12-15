@@ -25,6 +25,8 @@ jobs:
       - run: python scripts/build_job_ledger.py --suite comparisons --output /tmp/fedqcl-ci/job_ledger_comparisons.jsonl
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage research-validation --device cpu
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage shift-validation --device cpu
+      - run: python scripts/build_job_ledger.py --suite shift_interventions --output /tmp/fedqcl-ci/job_ledger_shift_interventions.jsonl
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_shift_interventions.jsonl --estimate-only
       - run: python scripts/build_job_ledger.py --suite shift_domains --output /tmp/fedqcl-ci/job_ledger_shift_domains.jsonl
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_shift_domains.jsonl --estimate-only
       - run: python scripts/build_job_ledger.py --output /tmp/fedqcl-ci/job_ledger.jsonl
@@ -58,6 +60,8 @@ jobs:
       - run: python scripts/preflight_sync.py --setting S14 --setting S14N10 --seed 42 --output preflight_summary.json
       - run: python scripts/build_job_ledger.py --suite shift_domains
       - run: python scripts/run_campaign.py --ledger experiments/job_ledger_shift_domains.jsonl --stage data --setting DS01 --seed 42 --device cpu --resume
+      - run: python scripts/build_job_ledger.py --suite shift_interventions
+      - run: python scripts/run_campaign.py --ledger experiments/job_ledger_shift_interventions.jsonl --stage data --setting IS09 --seed 42 --device cpu --resume
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -30,12 +30,13 @@ def cases():
         if a is None:raise ValueError("missing domain selector "+x)
         yield a["id"],a["signal"],a["method"],a["policy"],a["flags"]
     yield "B-RANDOM","none","baseline","random",[]
-def analyze(ledger,out):
+def analyze(ledger,out,expected=None,settings=SETTINGS,seeds=SEEDS,semantics=None):
+    expected=ids() if expected is None else expected
     from run_campaign import valid
     from analyze_controlled_campaign import flatten,truth_stats,baseline_deltas,seed_summary,csv_rows
     jobs=[json.loads(l) for l in Path(ledger).read_text().splitlines()]
     train=[j for j in jobs if j["kind"]=="train"]
-    if {j["semantic_id"] for j in train}!=ids() or len(train)!=len(ids()):raise ValueError("incomplete domain ledger")
+    if {j["semantic_id"] for j in train}!=expected or len(train)!=len(expected):raise ValueError("incomplete domain ledger")
     rows=[];truth_cache={}
     for job in train:
         if not valid(job):raise ValueError("unverified domain experiment "+job["semantic_id"])
@@ -45,12 +46,12 @@ def analyze(ledger,out):
         key=(job["config"]["setting_id"],job["config"]["partition_seed"])
         if key not in truth_cache:truth_cache[key]=truth_stats(root/"ground_truth")
         rows.append(flatten(job,summary,audit,truth_cache[key]))
-    deltas=baseline_deltas(rows);seed=seed_summary(rows,deltas,SEEDS)
+    deltas=baseline_deltas(rows);seed=seed_summary(rows,deltas,seeds)
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     csv_rows(out/"domain_matrix.csv",rows);csv_rows(out/"domain_baseline_deltas.csv",deltas);csv_rows(out/"domain_seed_summary.csv",seed)
-    result={"schema":1,"training_runs":len(rows),"ids":sorted(ids()),"settings":list(SETTINGS),
-            "seeds":list(SEEDS),"results":rows,"matched_groups":len(truth_cache),
-            "semantics":"Prespecified three-seed descriptive paired generalization panel; no claim of confirmatory statistical power. No model selection on held-out test metrics."}
+    result={"schema":1,"training_runs":len(rows),"ids":sorted(expected),"settings":list(settings),
+            "seeds":list(seeds),"results":rows,"matched_groups":len(truth_cache),
+            "semantics":semantics or "Prespecified three-seed descriptive paired generalization panel; no claim of confirmatory statistical power. No model selection on held-out test metrics."}
     (out/"domain_matrix.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
     return result
 if __name__=="__main__":

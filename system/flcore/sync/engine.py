@@ -69,8 +69,19 @@ class ResearchClient:
             data=z["data"].item()
         if "window" not in data:raise ValueError("missing window IDs")
         mask=np.isin(data["window"],sorted(windows))
-        x=torch.from_numpy(data["x"][mask]).float()
-        y=torch.from_numpy(data["y"][mask]).long()
+        xdata=data["x"][mask];labels=data["y"][mask]
+        manifest=getattr(self.research_args,"dataset_manifest",None) or {}
+        intervention=manifest.get("intervention")
+        if intervention:
+            from .interventions import apply
+            xdata=xdata.copy();records={}
+            for w in sorted(windows):
+                idx=data["window"][mask]==w
+                xdata[idx],record=apply(xdata[idx],labels[idx],data["ids"][mask][idx],manifest["normalization"],intervention,self.research_seed,task,self.id,w)
+                records[w]=record
+            self.window_intervention_records=records
+        x=torch.from_numpy(xdata).float()
+        y=torch.from_numpy(labels).long()
         return list(zip(x,y))
 
     def reveal(self,task,r):
@@ -269,7 +280,11 @@ def run_research(args):
         receipt=install_bundle(dataset_root,out,manifest)
         config["ground_truth_hash"]=receipt["ground_truth_hash"]
         counterfactual_schedule=set(manifest["controlled_stream"]["counterfactual_rounds"])
-    integrity_manifest={k:manifest[k] for k in ("schema","manifest_id","public_probe_per_class","shards") if k in manifest} if manifest else None
+    integrity_manifest={k:manifest[k] for k in ("schema","manifest_id","public_probe_per_class","shards","normalization") if k in manifest} if manifest else None
+    intervention=(manifest.get("controlled_stream",{}).get("intervention") if manifest else None)
+    if intervention:
+        if not a.sync_windowed or not a.sync_controlled_stream:raise ValueError("intervention requires windowed controlled stream")
+        integrity_manifest["intervention"]=intervention
     for field in ('sync_impact_model','sync_count_schedule','sync_failures','sync_byte_schedule','sync_utility_model'):
         path=getattr(a,field,None)
         if path:config[field+'_sha256']=hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -379,6 +394,7 @@ def run_research(args):
             available=tuple(c.id for c in clients if not fails(r,"unavailable",c.id))
             if r==0 and len(available)!=a.num_clients:raise RuntimeError("bootstrap availability incomplete")
             datasets={i:clients[i].reveal(t,r) for i in available}
+            intervention_records={i:clients[i].window_intervention_records[r%rpt] for i in available} if intervention else None
             pre_memory={c.id:{k:np.bincount(np.asarray([int(y)%a.num_classes for _,y in v],dtype=int),minlength=a.num_classes).tolist() for k,v in c.task_memories.items()} for c in clients} if a.sync_controlled_stream else {}
             from .research_updates import CACHED_KINDS as RESEARCH_CACHED_KINDS
             reports={}; population={}; probe_cost={}; update_starts={}; utility_reports={}
@@ -595,6 +611,7 @@ def run_research(args):
                            "sampled_reports":{i:None if report is None else {"id":report.id,"values":report.counts,"space":report.space,"window":report.window,**(asdict(report) if a.sync_audit_references else {})} for i,report in reports.items()},
                            "fresh_start":fresh,"delta_aggregation":getattr(a,"sync_delta_aggregation",False),"utility_reports":utility_reports,**({"m3_protocol":a.sync_m3_protocol} if hasattr(a,"sync_m3_protocol") else {}),
                            "observation_window":r%rpt if a.sync_windowed else None,
+                           **({"window_interventions":intervention_records} if intervention_records is not None else {}),
                            "counterfactual_seconds":counterfactual_seconds,
                            "pre_memory_class_counts":pre_memory,
                            "supplied_samples":{i:len(datasets[i]) for i in available},

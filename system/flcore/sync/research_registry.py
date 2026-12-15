@@ -279,6 +279,69 @@ RESEARCH = [
     "view": "vector",
     "source": "09;14;33",
     "description": "Observed first-correct and sustained-correct acquisition latency with explicit unlearned fraction"
+  },
+  {
+    "id": "A136",
+    "name": "feature_rips_persistence",
+    "view": "pilot",
+    "source": "88;103",
+    "description": "Bounded exact H0/H1 Vietoris–Rips finite persistence summaries on normalized local embeddings"
+  },
+  {
+    "id": "A137",
+    "name": "feature_graph_signal_energy",
+    "view": "pilot",
+    "source": "104;105",
+    "description": "Class-label smoothness and Laplacian spectral energy on local feature kNN graph"
+  },
+  {
+    "id": "A138",
+    "name": "threeway_kernel_dependence",
+    "view": "pilot",
+    "source": "92;93",
+    "description": "Three-way dHSIC on fixed projected activation coordinates with permuted reference"
+  },
+  {
+    "id": "A139",
+    "name": "conditional_coding_gain",
+    "view": "pilot",
+    "source": "66;85",
+    "description": "Disjoint held-out regularized feature decoder versus smoothed class prior"
+  },
+  {
+    "id": "A140",
+    "name": "uncertainty_adjusted_margin",
+    "view": "uncertain",
+    "source": "59;60;70",
+    "description": "Mean and second moment of bounded true-class margin with support-aware standardized distance"
+  },
+  {
+    "id": "A141",
+    "name": "adaptive_brightness_acquisition",
+    "view": "vector",
+    "source": "79;84;101",
+    "description": "Cheap disjoint pilot determines expensive paired perturbation probe size"
+  },
+  {
+    "id": "A142",
+    "name": "anchor_procrustes_geometry",
+    "view": "pilot",
+    "source": "07;34;74",
+    "description": "Matched public anchor feature Procrustes residual relative to frozen reference"
+  },
+  {
+    "id": "A143",
+    "name": "spatial_variogram_profile",
+    "view": "vector",
+    "source": "65;94",
+    "description": "Directional stage-one spatial semivariograms at fixed lags"
+  },
+  {
+    "id": "A144",
+    "name": "feature_split_half_reliability",
+    "view": "pilot",
+    "source": "68;109",
+    "description": "Within-observation split-half stability of activation moments and class-kernel alignment"
   }
 ]
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)
@@ -293,7 +356,7 @@ def research_operators(i):
     entry=RESEARCH[i-96]
     if entry["view"]=="hist":
         return HIST_RESEARCH_OPS+("quantile_w1","quantile_w2")
-    if entry["view"] in ("hurdle","pilot"):
+    if entry["view"] in ("hurdle","pilot","uncertain"):
         return ()  # dedicated zero-mass plus conditional-positive default
     # Scalar alignment/concentration: alternate normalized scalar distances duplicate default.
     if entry["name"] in ("directional_gradient_concentration","kernel_target_alignment"):

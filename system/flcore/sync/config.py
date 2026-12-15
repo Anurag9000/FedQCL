@@ -80,6 +80,7 @@ def add_arguments(parser):
     p.add_argument("--sync-histogram-distance",choices=["tv","js","hellinger"],default="tv")
     p.add_argument("--sync-sketch-dim",type=int,default=128)
     p.add_argument("--sync-research-quantiles",type=int,choices=(11,21,41),default=21)
+    p.add_argument("--sync-research-acquisition",choices=("adaptive","low","high"),default="adaptive")
     p.add_argument("--sync-byte-cap",type=int,default=0,help="Hard logical bytes per round including bootstrap")
     p.add_argument("--sync-bootstrap-byte-cap",type=int,default=0)
     p.add_argument("--sync-budget-reserve",action="store_true",help="Reserve a lower bound on future deadline-required model transfers")
@@ -185,6 +186,8 @@ def validate(a):
         raise ValueError("research permits only vanilla SGD + ER, without FEDQCL queues, reference models or weighted sampling")
     if a.sync_weighting!="current" or a.sync_aggregation!="complete" or a.sync_memory_profile!="uniform" or not a.sync_local_capture or a.sync_policy=="mass_stratified" or a.sync_signal=="replay_queue":
         raise ValueError("research requires current-shard-weighted full-state FedAvg and uniform task-balanced replay")
+    if getattr(a,"sync_research_acquisition","adaptive")!="adaptive" and a.sync_signal!="tier_a_ext_adaptive_brightness_acquisition":
+        raise ValueError("acquisition control requires the adaptive brightness report")
     if getattr(a,"sync_research_quantiles",21)!=21 and (getattr(a,"sync_comparison","default") not in ("quantile_w1","quantile_w2") or not a.sync_signal.startswith("tier_a_ext_")):
         raise ValueError("quantile resolution requires a research quantile comparison")
     if a.sync_sketch_dim<1:

@@ -31,9 +31,9 @@ class ResearchInventory(unittest.TestCase):
         self.assertGreater(v,0)
         self.assertAlmostEqual(v,native_distance("aitchison","a","js",q,p,"tier_a_ext_confusion"))
     def test_stable_ids(self):
-        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,136)])
-        self.assertEqual(len(set(RESEARCH_KINDS)),40)
-        for i in range(96,136):
+        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,145)])
+        self.assertEqual(len(set(RESEARCH_KINDS)),49)
+        for i in range(96,145):
             self.assertEqual(set(native_operators(i)),set(research_operators(i)))
 
 @unittest.skipIf(torch is None,"torch unavailable")
@@ -57,6 +57,23 @@ class ResearchSignals(unittest.TestCase):
         state=observed_history(c,"a",3,torch.tensor([0,0]))
         self.assertEqual(state["counts"].tolist(),[1,0])
         self.assertEqual(state["observed_pairs"],1)
+
+    def test_advanced_math(self):
+        import numpy as np
+        from flcore.sync.research_advanced import rips_bars,procrustes,dhsic,graph_energy,variogram
+        points=np.array([[0.,0.],[1.,0.],[1.,1.],[0.,1.]])
+        d=np.linalg.norm(points[:,None]-points[None,:],axis=2)
+        bars=rips_bars(d)
+        self.assertEqual(len(bars[0]),3)
+        self.assertEqual(len(bars[1]),1)
+        np.testing.assert_allclose(bars[1][0],(1.,math.sqrt(2)))
+        x=torch.randn(12,5,dtype=torch.float64)
+        q,_=torch.linalg.qr(torch.randn(5,5,dtype=torch.float64))
+        self.assertLess(float(procrustes(x,x@q)[0]),1e-6)
+        k=torch.ones(12,12,dtype=torch.float64)
+        self.assertAlmostEqual(float(dhsic([k,k,k])),0.)
+        self.assertIsNone(variogram(torch.ones(2,3,8,8)))
+        self.assertIsNone(graph_energy(x,torch.zeros(12,dtype=torch.long)))
 
     def test_extract_compare_pool(self):
         from flcore.trainmodel.resnet import ResNet18_dpp

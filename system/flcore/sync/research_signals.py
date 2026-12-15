@@ -275,16 +275,35 @@ def extract(ex,c,data,t,r,version,kind):
                   "joint_residual_interaction":3,"frozen_anchor_patch":3,
                   "reference_interpolation_barrier":4,"effective_receptive_field":3,
                   "occlusion_response":6,"contrast_response":6,"blur_response":6,
-                  "nonlinear_response_remainder":3}.get(name)
+                  "nonlinear_response_remainder":3,"feature_rips_persistence":6,
+                  "feature_graph_signal_energy":3,"threeway_kernel_dependence":3,
+                  "conditional_coding_gain":4,"uncertainty_adjusted_margin":2,
+                  "adaptive_brightness_acquisition":2,"anchor_procrustes_geometry":2,
+                  "spatial_variogram_profile":6,"feature_split_half_reliability":3}.get(name)
             if pair is None:
                 if name in hist_names:hist(key,group,None)
                 elif name=="activation_statistic_heterogeneity":hist(key+"_means",group,None);hist(key+"_variances",group,None)
                 elif name=="relu_hurdle":
                     put(key+"_zero",group,1,"unit_l1");put(key+"_positive",group,8,"tv")
+                elif name=="uncertainty_adjusted_margin":put(key,group,2,"uncertain_mean")
                 else:vec(key,group,size,None,0)
                 continue
             x,y=pair;n=len(x);q=None
-            if name=="spatial_autocorrelation":
+            from . import research_advanced as advanced
+            if name=="adaptive_brightness_acquisition":
+                q,n=advanced.acquisition(model,x,y,k,c.batch_size,getattr(ex.args,"sync_research_acquisition","adaptive"),cost)
+            elif name=="anchor_procrustes_geometry":
+                if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) and (getattr(ex.args,"dataset_manifest",None) or {}).get("public_probe_per_class"):
+                    from .extra_signals import features
+                    xx=public_inputs(ex,c,k)[:32]
+                    q=advanced.procrustes(features(model,xx,c.batch_size),features(ex.anchor,xx,c.batch_size))
+                    n=len(xx);cost["forward_examples"]+=2*n
+            elif name=="spatial_variogram_profile":
+                with torch.no_grad():
+                    z=torch.cat([model.layer1(F.relu(model.bn1(model.conv1(xx)))) for xx in x.split(c.batch_size)])
+                q=advanced.variogram(z[:,fixed_indices(z.shape[1],d,z.device)])
+                cost["forward_examples"]+=n
+            elif name=="spatial_autocorrelation":
                 with torch.no_grad():
                     z=torch.cat([model.layer1(F.relu(model.bn1(model.conv1(xx)))) for xx in x.split(c.batch_size)])
                 q=moran(z[:,fixed_indices(z.shape[1],d,z.device)])
@@ -422,6 +441,23 @@ def extract(ex,c,data,t,r,version,kind):
                     positive=a[a>0]
                     put(key+"_positive",group,8,"tv",histogram_rows(positive[:,None]) if len(positive) else None,len(positive))
                     continue
+                elif name=="feature_rips_persistence":q=advanced.persistence_profile(h)
+                elif name=="feature_graph_signal_energy":q=advanced.graph_energy(h,y)
+                elif name=="threeway_kernel_dependence":q=advanced.joint_dependence(h,seed(ex.args.seed,"threeway_kernel"))
+                elif name=="conditional_coding_gain":q=advanced.coding_gain(h,y,c.classes_per_task)
+                elif name=="uncertainty_adjusted_margin":
+                    alt=logits.clone();alt.scatter_(1,y[:,None],-torch.inf)
+                    margin=torch.tanh(logits.gather(1,y[:,None])[:,0]-alt.max(1).values)
+                    put(key,group,2,"uncertain_mean",torch.stack((margin.mean(),margin.square().mean())) if n>=2 else None,n if n>=2 else 0)
+                    continue
+                elif name=="feature_split_half_reliability":
+                    if n>=8:
+                        mid=n//2;a,b=h[:mid],h[mid:]
+                        u,v=a.mean(0),b.mean(0)
+                        va,vb=a.var(0,unbiased=False),b.var(0,unbiased=False)
+                        rel=lambda m,z:(m-z).norm()/(m.norm()+z.norm()+1e-12)
+                        ka,kb=target_alignment(a,y[:mid]),target_alignment(b,y[mid:])
+                        if ka is not None and kb is not None:q=torch.stack((rel(u,v),rel(va,vb),(ka-kb).abs()))
                 elif name=="directional_gradient_concentration":q=directional_concentration(g)
                 elif name=="gradient_noise_ratio":q=noise_components(g)
                 elif name=="kernel_target_alignment":q=target_alignment(h,y)

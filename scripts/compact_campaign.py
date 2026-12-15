@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prespecified 101-run single-seed campaign. Selection uses validation only."""
+"""Prespecified staged single-seed campaign. Selection uses validation only."""
 import argparse,hashlib,json,math
 from pathlib import Path
 from itertools import product,combinations
@@ -19,11 +19,11 @@ def compact_cases(finalists):
         raise ValueError("one valid finalist per mechanism required")
     chosen=[vs[finalists[m]] for m in ("M1","M2","M3")]
     for sid in ANCHORS:
-        screen.extend((sid,"fixed",3,.1,x) for x in [*chosen,vs["B-RANDOM"],*([vs["B-OLDEST"]] if sid=="S04" else [])])
+        screen.extend((sid,"fixed",3,.1,x) for x in [*chosen,vs["B-RANDOM"]])
         screen.append((sid,"fixed",5,.1,vs["B-FULL"]))
     screen.extend((SCREEN,"fixed",k,.1,x) for k,x in product((1,2,4),[*chosen,vs["B-RANDOM"]]))
     screen.extend((SCREEN,"threshold",5,tau,x) for tau,x in product(THRESHOLDS,chosen))
-    assert len(screen)==SCREEN_COUNT+50
+    assert len(screen)==SCREEN_COUNT+49
     return screen
 
 def scale_cases(finalists):

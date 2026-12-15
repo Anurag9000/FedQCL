@@ -158,11 +158,10 @@
     4
   ],
   "baselines": [
-    "random",
-    "oldest"
+    "random"
   ],
   "full_baseline": true,
-  "notes": "All 33 signal families; compact screens M1–M3; exhaustive crosses M1, M2, M3, M12, M13, M23, M123 with fixed and threshold budgets and matched controls.",
+  "notes": "55 families; compact screens 165 M1–M3 selectors with one random and one full-participation control; exhaustive crosses seven mechanisms and retains matched count/byte controls where schedules differ.",
   "thresholds": [
     0.05,
     0.1,
@@ -183,8 +182,8 @@
       "S10",
       "S13"
     ],
-    "oldest_anchor": "S04",
-    "training_runs": 176,
+    "oldest_anchor": null,
+    "training_runs": 240,
     "rank_rule": "equal rank sum: validation final accuracy descending, forgetting ascending, total bytes ascending, mean joint coverage regret ascending; selector ID tie break",
     "counterfactual_all_subsets": true,
     "calibration": {

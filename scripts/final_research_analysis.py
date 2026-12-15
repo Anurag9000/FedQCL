@@ -65,7 +65,7 @@ def fpca(x,components=3):
 
 def errors(est,truth):
     a=np.asarray(est,float);d=a-np.asarray(truth,float)
-    return {"bias":float(d.mean()),"sd":float(a.std(axis=0,ddof=1).mean()),"rmse":float(np.sqrt((d*d).mean()))}
+    return {"bias":float(d.mean()),"sd":float(d.std(axis=0,ddof=1).mean()),"rmse":float(np.sqrt((d*d).mean()))}
 
 def convergence(seed):
     from scipy.stats import norm

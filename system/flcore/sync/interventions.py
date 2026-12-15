@@ -8,10 +8,13 @@ import hashlib
 from itertools import product
 import numpy as np
 
-KINDS=("clean","blur","noise","rotation","occlusion","frequency","contrast","color","covariance","parity","concept_cycle","blur_incremental","blur_gradual","blur_transient","blur_recurring","blur_periodic","temporal_patch_alternating","temporal_patch_clustered")
+KINDS=("clean","blur","noise","rotation","occlusion","frequency","contrast","color","covariance","parity","concept_cycle","blur_incremental","blur_gradual","blur_transient","blur_recurring","blur_periodic","temporal_patch_alternating","temporal_patch_clustered","local_client_blur","local_class_blur","shortcut_reverse","shortcut_remove","nuisance_border","nuisance_center")
 DEPENDENCE=("covariance","parity")
 MORPHOLOGIES=("blur_incremental","blur_gradual","blur_transient","blur_recurring","blur_periodic")
 TEMPORAL=("temporal_patch_alternating","temporal_patch_clustered")
+LOCAL=("local_client_blur","local_class_blur")
+SHORTCUT=("shortcut_reverse","shortcut_remove")
+PROXY=("nuisance_border","nuisance_center")
 
 def observed_labels(y,spec,task,window,classes=20):
     """Original source labels remain in shards. Concept rule is an in-task
@@ -107,6 +110,24 @@ def apply(x,y,ids,normalization,spec,seed,task,client,window,classes=20):
                 order=sorted(range(len(ids)),key=lambda j:seed_for(seed,task,client,window,int(ids[j]),"gradual-mixture"))
                 assigned=int(round(dose*len(ids)));z[order[:assigned]]=blurred[order[:assigned]]
             else:z=np.rint((1-dose)*z.astype(float)+dose*blurred.astype(float)).clip(0,255).astype(np.uint8)
+    elif kind in LOCAL:
+        # Predeclared single client or first quarter of within-task classes.
+        mask=(np.full(len(y),client==0) if kind==LOCAL[0] else y%classes<max(1,classes//4)) & active
+        if mask.any():z[mask]=boxblur(z[mask]).astype(np.uint8)
+        assigned=int(mask.sum());active=bool(assigned)
+    elif kind in SHORTCUT:
+        # Training-only 4x4 grayscale cue strongly predicts within-task class.
+        # Before onset the cue is aligned, after onset reversed or neutral.
+        cue=np.rint(32+192*(y%classes)/max(1,classes-1)).astype(np.uint8)
+        if active:cue=255-cue if kind=="shortcut_reverse" else np.full_like(cue,128)
+        z[:,:,2:6,2:6]=cue[:,None,None,None];assigned=len(y)
+    elif kind in PROXY:
+        if active:
+            # Identical constant-size perturbation at border vs center.
+            # Whether the network ignores the cue is an empirical question.
+            i=0 if kind==PROXY[0] else 14
+            z[:,:,i:i+4,i:i+4]=224
+            assigned=len(y)
     elif kind=="concept_cycle":pass  # pixels unchanged, observed label separately derived
     elif active:
         if kind=="blur":z=boxblur(z).astype(np.uint8)
@@ -133,6 +154,8 @@ def apply(x,y,ids,normalization,spec,seed,task,client,window,classes=20):
     if kind in (*MORPHOLOGIES,*TEMPORAL,"concept_cycle"):
         receipt["strength"]=float(dose)
         receipt["mixture_samples"]=int(assigned) if kind=="blur_gradual" else None
+    if kind in (*LOCAL,*SHORTCUT,*PROXY):
+        receipt["affected_samples"]=int(assigned);receipt["affected_classes"]=sorted(set(int(v) for v in y[mask])) if kind in LOCAL else sorted(set(map(int,y))) if assigned else []
     if kind=="concept_cycle":
         labels=observed_labels(y,spec,task,window,classes)
         receipt["observed_label_sha256"]=hashlib.sha256(labels[order].astype("<i8").tobytes()).hexdigest()

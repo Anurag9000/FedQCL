@@ -177,7 +177,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
                 for tau,x in product(panel.THRESHOLDS,panel.cases()):add_case(setting["id"],seed,"threshold",5,tau,*x)
                 add_case(setting["id"],seed,"fixed",3,.1,"B-RANDOM","none","baseline","random",[])
             else:
-                for x in panel.cases():add_case(setting["id"],seed,"fixed",3,.1,*x)
+                for x in (panel.cases(setting["id"]) if intervention_screen else panel.cases()):add_case(setting["id"],seed,"fixed",3,.1,*x)
             add_case(setting["id"],seed,"fixed",5,.1,"B-FULL","none","baseline","full",[])
     elif comparison_screen:
         from research_methodologies import variants as methodology_variants

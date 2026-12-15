@@ -485,7 +485,7 @@ def extract(ex,c,data,t,r,version,kind):
                     continue
                 elif name=="feature_rips_persistence":q=advanced.persistence_curves(h,op) if special else advanced.persistence_profile(h)
                 elif name=="feature_graph_signal_energy":q=advanced.sample_graph_heat(h) if special else advanced.graph_energy(h,y)
-                elif name=="threeway_kernel_dependence":q=advanced.joint_dependence(h,seed(ex.args.seed,"threeway_kernel"))
+                elif name=="threeway_kernel_dependence":q=advanced.joint_dependence(h,seed(ex.args.seed,"threeway_kernel"),"lancaster" if op=="lancaster_profile_l2" else "dhsic")
                 elif name=="conditional_coding_gain":q=advanced.coding_gain(h,y,c.classes_per_task)
                 elif name=="uncertainty_adjusted_margin":
                     alt=logits.clone();alt.scatter_(1,y[:,None],-torch.inf)

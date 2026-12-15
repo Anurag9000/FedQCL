@@ -307,7 +307,7 @@ def conditional_permutation(a,b,y,gen):
         rows.append(torch.stack((obs,null.mean(),obs-null.mean())))
     return torch.stack(rows).mean(0) if rows else None
 
-def cca(a,b,ra,rb):
+def cca(a,b,ra,rb,profile=False):
     # Fit canonical directions on paired reserved reference views; evaluate
     # on different local paired views, with fixed ridge and no local tuning.
     if min(len(a),len(ra))<4:return None
@@ -316,7 +316,11 @@ def cca(a,b,ra,rb):
         e,Q=torch.linalg.eigh(z.T@z/m+.1*torch.eye(z.shape[1],device=z.device))
         return (Q/e.sqrt())@Q.T
     A,B=white(x),white(y);U,s,V=torch.linalg.svd(A@(x.T@y/m)@B)
-    x=(a.double()-u)@A@U[:,:2];y=(b.double()-v)@B@V[:2].T
+    k=min(4,len(s)) if profile else 2
+    x=(a.double()-u)@A@U[:,:k];y=(b.double()-v)@B@V[:k].T
+    if profile:
+        if ((x-x.mean(0)).norm(dim=0)<=1e-12).any() or ((y-y.mean(0)).norm(dim=0)<=1e-12).any():return None
+        return torch.cat((s[:k],torch.stack([corr(x[:,j],y[:,j]) for j in range(k)])))
     return torch.stack((s[:2].mean(),corr(x[:,0],y[:,0]),corr(x[:,1],y[:,1])))
 
 def persistence_image(h):
@@ -448,7 +452,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     elif i==26:
                         b=project(features(encoder,x.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
-                        cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb)
+                        cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb,getattr(ex.args,"sync_comparison","default")=="cca_profile_l2")
         matrix=i==13 and getattr(ex.args,"sync_comparison","default")=="resistance_matrix"
         covview=i==21 and getattr(ex.args,"sync_comparison","default")!="default"
-        put(f"task_{k}:remaining",group,d*d if matrix or covview else d if i in (19,20) else SIZES[i],"comparison_resistance" if matrix else "comparison_psd" if covview else "relative",q,n if q is not None else 0)
+        put(f"task_{k}:remaining",group,d*d if matrix or covview else 2*min(4,d) if i==26 and getattr(ex.args,"sync_comparison","default")=="cca_profile_l2" else d if i in (19,20) else SIZES[i],"comparison_resistance" if matrix else "comparison_psd" if covview else "relative",q,n if q is not None else 0)

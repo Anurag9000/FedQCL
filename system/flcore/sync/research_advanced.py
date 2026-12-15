@@ -81,7 +81,13 @@ def dhsic(kernels):
     stack=torch.stack(kernels)
     return (stack.prod(0).mean()-2*stack.mean(2).prod(0).mean()+stack.mean((1,2)).prod()).clamp_min(0)
 
-def joint_dependence(h,seed_value):
+def lancaster(kernels):
+    """Squared RKHS norm of the empirical Lancaster three-way interaction."""
+    if len(kernels)!=3:raise ValueError("Lancaster needs three kernels")
+    c=[k-k.mean(0,keepdim=True)-k.mean(1,keepdim=True)+k.mean() for k in kernels]
+    return (c[0]*c[1]*c[2]).mean().clamp_min(0)
+
+def joint_dependence(h,seed_value,mode="dhsic"):
     if len(h)<12:return None
     x=h[:48].detach().double()
     rng=torch.Generator().manual_seed(seed_value)
@@ -92,13 +98,14 @@ def joint_dependence(h,seed_value):
         nz=d[d>1e-12]
         if not len(nz):return None
         kernels.append(torch.exp(-.5*(d/nz.median())**2))
-    observed=dhsic(kernels)
+    statistic=lancaster if mode=="lancaster" else dhsic
+    observed=statistic(kernels)
     null=[]
     for _ in range(8):
         perm=[kernels[0]]
         for k in kernels[1:]:
             idx=torch.randperm(len(z),generator=rng).to(z.device);perm.append(k[idx][:,idx])
-        null.append(dhsic(perm))
+        null.append(statistic(perm))
     ref=torch.stack(null)
     return torch.stack((observed,ref.mean(),observed-ref.mean()))
 

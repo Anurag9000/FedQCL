@@ -88,7 +88,12 @@
     "copula_sinkhorn",
     "glcm_w1",
     "glcm_w2",
-    "lbp_hamming_w1"
+    "lbp_hamming_w1",
+    "lancaster_profile_l2",
+    "exact_crossmatch",
+    "generalized_graph_edge_count",
+    "compensation_profile",
+    "cca_profile_l2"
   ],
   "signal_families": [
     {
@@ -2518,7 +2523,8 @@
       "id": "A138",
       "signal": "threeway_kernel_dependence",
       "comparisons": [
-        "default"
+        "default",
+        "lancaster_profile_l2"
       ]
     },
     {
@@ -3102,14 +3108,17 @@
       "id": "A209",
       "signal": "reference_mst_crossmatch",
       "comparisons": [
-        "default"
+        "default",
+        "exact_crossmatch",
+        "generalized_graph_edge_count"
       ]
     },
     {
       "id": "A210",
       "signal": "reference_knn_crossmatch",
       "comparisons": [
-        "default"
+        "default",
+        "generalized_graph_edge_count"
       ]
     },
     {
@@ -3165,7 +3174,8 @@
       "id": "A218",
       "signal": "downstream_compensation",
       "comparisons": [
-        "default"
+        "default",
+        "compensation_profile"
       ]
     },
     {
@@ -3306,7 +3316,8 @@
       "id": "A237",
       "signal": "heldout_regularized_cca",
       "comparisons": [
-        "default"
+        "default",
+        "cca_profile_l2"
       ]
     },
     {
@@ -3471,10 +3482,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1832,
-  "primary_selectors": 5496,
-  "screening_runs": 23233,
-  "hybrid_selectors": 12824,
-  "exhaustive_training_runs": 18466920,
-  "methodology_screening_runs": 17735
+  "pairs": 1838,
+  "primary_selectors": 5514,
+  "screening_runs": 23299,
+  "hybrid_selectors": 12866,
+  "exhaustive_training_runs": 18527400,
+  "methodology_screening_runs": 17783
 }

@@ -72,3 +72,43 @@ def mixing(edges,labels):
             x,z,q=edges[j]
             var+=2*w*q*((shared if len({u,v,x,z})<4 else disjoint)-p*p)
     return np.array([obs/total,(obs-total*p)/math.sqrt(max(var,1e-12))])
+
+
+def minimum_matching_edges(distance):
+    """Exact minimum-cost perfect non-bipartite matching; checked vertex constraints."""
+    from scipy.optimize import milp,Bounds,LinearConstraint
+    from scipy.sparse import coo_matrix
+    d=np.asarray(distance,float);n=len(d)
+    if n<2 or n%2 or d.shape!=(n,n) or not np.isfinite(d).all() or np.any(d<0):raise ValueError("matching distance")
+    a,b=np.triu_indices(n,1);m=len(a)
+    A=coo_matrix((np.ones(2*m),(np.r_[a,b],np.tile(np.arange(m),2))),shape=(n,m)).tocsc()
+    result=milp(d[a,b],integrality=np.ones(m),bounds=Bounds(np.zeros(m),np.ones(m)),
+                constraints=LinearConstraint(A,np.ones(n),np.ones(n)),options={"mip_rel_gap":0.})
+    if not result.success:raise ArithmeticError("minimum matching failed")
+    chosen=np.rint(result.x).astype(int)
+    if np.max(np.abs(result.x-chosen))>1e-6 or np.any(A@chosen!=1):raise ArithmeticError("matching vertex constraints failed")
+    return [(int(u),int(v),1.) for u,v,k in zip(a,b,chosen) if k]
+
+def generalized_edge_count(edges,labels):
+    """Weighted within-domain edge counts and exact permutation covariance.
+    Quadratic effect is descriptive; no asymptotic or exchangeable p-value.
+    """
+    y=np.asarray(labels,bool);n=len(y);a=int(y.sum());b=n-a
+    if n<4 or min(a,b)<2 or not edges:return None
+    def fall(x,k):
+        return math.prod(x-i for i in range(k)) if x>=k else 0
+    pa,pb=fall(a,2)/fall(n,2),fall(b,2)/fall(n,2)
+    total=sum(w for _,_,w in edges)
+    if total<=0:return None
+    obs=np.array([sum(w for u,v,w in edges if y[u] and y[v]),sum(w for u,v,w in edges if not y[u] and not y[v])])
+    mu=total*np.array([pa,pb]);C=np.zeros((2,2))
+    for u,v,w in edges:
+        for i,j,z in edges:
+            k=len({u,v,i,j});weight=w*z
+            C[0,0]+=weight*(fall(a,k)/fall(n,k)-pa*pa)
+            C[1,1]+=weight*(fall(b,k)/fall(n,k)-pb*pb)
+            C[0,1]+=weight*((fall(a,2)*fall(b,2)/fall(n,4) if k==4 else 0)-pa*pb)
+    C[1,0]=C[0,1]
+    if np.linalg.eigvalsh(C).max()<=1e-12:return None
+    d=obs-mu;score=max(0.,float(d@np.linalg.pinv(C,hermitian=True,rcond=1e-10)@d))
+    return np.r_[obs/total,score]

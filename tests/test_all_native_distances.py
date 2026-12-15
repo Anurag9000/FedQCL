@@ -20,6 +20,10 @@ def fixtures(i,op):
     p2=np.arange(1.,tvn+1);p2/=p2.sum();q2=p2[::-1].copy()
     yield "relative",*( (A.ravel(),B.ravel()) if op in ("principal_angles","chordal") else
          (np.arange(1.,37.),np.arange(36.,0.,-1.)) if op=="itakura_saito" else
+         (np.array([.2,-1.]),np.array([.6,1.])) if op=="exact_crossmatch" else
+         (np.array([.2,.3,1.]),np.array([.4,.5,2.])) if op=="generalized_graph_edge_count" else
+         (np.array([.2,.3,.4,.5]),np.array([.4,.3,.2,.1])) if op=="compensation_profile" else
+         (np.array([.8,.4,.5,-.2]),np.array([.7,.2,-.5,.3])) if op=="cca_profile_l2" else
          (np.array([.2,.01,.03,1.]),np.array([.8,.02,.05,2.])) if op=="uncertainty_lcb" else
          (np.linspace(-.9,.9,16),np.linspace(.8,-.8,16)) if op=="characteristic_l2" else (v,w))
     yield "unit_l1",p,q

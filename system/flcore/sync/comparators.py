@@ -220,7 +220,7 @@ def multiscale_embedding(z,seed_value,tag,dim):
     return torch.cat([(math.sqrt(2/(3*dim))*torch.cos(z@w/s+b)).mean(0) for s in (.2,.5,1.)])
 
 def use_time(args):
-    return getattr(args,"sync_comparison","default") in TIME
+    return getattr(args,"sync_comparison","default") in (*TIME,"derivative_functional")
 
 def path_values(hist,r):
     if len(hist)<WINDOW or [a for a,_ in hist[-WINDOW:]]!=list(range(r-WINDOW+1,r+1)):return None
@@ -231,6 +231,27 @@ def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in SUBSPACE:return 0.
+    if op in ("upper_tail_quantile","lower_tail_quantile"):
+        d=np.abs(x-y);grid=np.linspace(0,1,len(d));weights=(grid if op=="upper_tail_quantile" else 1-grid)**3
+        # Trapezoid quadrature with normalized fixed tail weighting.
+        weights[[0,-1]]*=.5
+        return bounded(np.dot(weights,d)/weights.sum())
+    if op=="max_sliced_wasserstein":
+        d=np.abs(x.reshape(5,-1)-y.reshape(5,-1))
+        return bounded((np.array([.175,.2,.25,.2,.175])[:,None]*d).sum(0).max())
+    if op=="derivative_functional":
+        a=x.reshape(WINDOW,-1);b=y.reshape(WINDOW,-1)
+        return bounded(np.sqrt(np.mean((np.diff(a,axis=0)-np.diff(b,axis=0))**2)))
+    if op in ("kuiper","density_power","pearson_chi2"):
+        p,q=probability(x),probability(y)
+        if op=="kuiper":
+            d=np.r_[0.,np.cumsum(p-q)]
+            return float(d.max()-d.min())
+        if op=="density_power":
+            # beta=.5 discrete density-power divergence, directed P||Q.
+            beta=.5
+            return bounded(np.sum(q**(1+beta)-(1+1/beta)*p*q**beta+p**(1+beta)/beta))
+        return bounded(np.sum((p-q)**2/(q+EPS)))
     if op in ("quantile_w1","quantile_w2"):
         diff=np.abs(x-y)
         # Trapezoidal quadrature over a shared 21-point probability grid.
@@ -303,4 +324,4 @@ def compare_reports(a,b,layout):
     return float(np.mean([np.mean(v) for v in groups.values()]))
 
 def asymmetric(report):
-    return report is not None and report.metric=="tier_a" and json.loads(report.space.split(":",1)[1]).get("comparison") in ASYMMETRIC
+    return report is not None and report.metric=="tier_a" and json.loads(report.space.split(":",1)[1]).get("comparison") in (*ASYMMETRIC,"density_power","pearson_chi2")

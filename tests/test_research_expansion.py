@@ -17,7 +17,7 @@ class ResearchInventory(unittest.TestCase):
         import numpy as np
         from flcore.sync.comparators import native_distance
         a=np.linspace(0,1,21);b=a+2
-        for op in ("quantile_w1","quantile_w2"):
+        for op in ("quantile_w1","quantile_w2","lower_tail_quantile"):
             self.assertAlmostEqual(native_distance(op,"a","comparison_quantile_grid",a,b,"tier_a_ext_weight_distribution"),2/3)
         self.assertAlmostEqual(native_distance("rank_spearman","a","relative",[1,2,3],[3,2,1],"tier_a_ext_class_selectivity"),1.)
         self.assertAlmostEqual(native_distance("rank_spearman","a","relative",[1,2,3],[10,20,30],"tier_a_ext_class_selectivity"),0.)
@@ -107,8 +107,8 @@ class ResearchSignals(unittest.TestCase):
         from flcore.sync.research_updates import CACHED_KINDS,capture,complete
         for entry,kind in zip(RESEARCH,RESEARCH_KINDS):
             i=int(entry["id"][1:]);ops=native_operators(i)
-            ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2"))
-            grid=tuple(o for o in ops if o in ("quantile_w1","quantile_w2"))
+            ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2","lower_tail_quantile"))
+            grid=tuple(o for o in ops if o in ("quantile_w1","quantile_w2","lower_tail_quantile"))
             groups=[("default",)]
             if ordinary:groups.append(ordinary)
             if grid:groups.append(grid)

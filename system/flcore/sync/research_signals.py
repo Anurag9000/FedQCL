@@ -105,7 +105,7 @@ def extract(ex,c,data,t,r,version,kind):
         else:values.extend([0.]*(size+1))
     def hist(key,group,v):
         if v is not None:v=v.flatten()
-        if op in ("quantile_w1","quantile_w2"):
+        if op in ("quantile_w1","quantile_w2","lower_tail_quantile"):
             resolution=getattr(ex.args,"sync_research_quantiles",21)
             q=torch.quantile(v,torch.linspace(0,1,resolution,device=v.device)) if v is not None and len(v) else None
             put(key,group,resolution,"comparison_quantile_grid",q,len(v) if v is not None else 0)

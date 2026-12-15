@@ -181,6 +181,8 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False):
         for entry,regime,seed in itertools.product(
                 [e for e in read_core_signal_entries(True) if e["flags"][1] in KINDS],regimes,(42,43,44)):
             run("expanded_statistics",entry["policy"],regime,seed,flags=entry["flags"])
+        for objective,regime,seed in itertools.product(("gradient_match","gradient_cancellation_match"),regimes,(42,43,44)):
+            run("coalition_gradient_ablation","peer",regime,seed,flags=("--sync-signal","tier_a_gradients","--sync-native-space","--sync-peer-objective",objective))
         # Focused implementation-extension matrices; no automatic training invocation.
         new_signals=("multichannel","gradient_conflict","information","temporal","bayesian_head",
                      "representation_anchor","replay_diagnostics","fisher_full","parameter_jacobian","head_hessian","conditional_moments")

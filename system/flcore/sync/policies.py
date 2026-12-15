@@ -229,12 +229,56 @@ def baseline_select(policy, ids, due, last, k, seed, round_id):
         remaining.sort(key=lambda i:priority(i,last))
     return tuple(sorted(selected+remaining[:k-len(selected)]))
 
+def gradient_coalition_select(ids,last,due,reports,k,objective="gradient_match",weighted=False):
+    """Exact fixed-count optional A08 objective, separate from M3 facility coverage.
+    Unknown evidence gets priority, as for the original facility objective.
+    Current and replay gradient blocks are matched independently; no zero
+    imputation for missing replay. Cancellation is normalized by individual
+    weighted norms and is never interpreted as harmfulness by itself.
+    """
+    from .tier_a_reports import blocks
+    ids=tuple(sorted(ids));k=min(k,len(ids));mandatory=tuple(due[:k])
+    valid={i:r for i in ids if (r:=reports.get(i)) is not None and r.valid() and r.kind=="tier_a_gradients"}
+    if valid:
+        template=valid[min(valid)];valid={i:r for i,r in valid.items() if distance(template,r) is not None}
+    vectors={i:{name:(support,v) for name,_,_,_,support,v in blocks(r) if support} for i,r in valid.items()}
+    keys=sorted({key for v in vectors.values() for key in v})
+    norm=lambda x:math.sqrt(sum(v*v for v in x))
+    def mean(members,key):
+        obs=[(i,*vectors[i][key]) for i in members if i in vectors and key in vectors[i]]
+        if not obs:return None,0.
+        ws=[valid[i].aggregation_weight if weighted else 1. for i,_,_ in obs]
+        mass=sum(ws);z=[sum(w*v[j] for w,(_,_,v) in zip(ws,obs))/mass for j in range(len(obs[0][2]))]
+        scale=sum(w*norm(v) for w,(_,_,v) in zip(ws,obs))/mass
+        return z,scale
+    targets={key:mean(ids,key) for key in keys}
+    def cost(selected):
+        unknown=sum(i not in selected and i not in valid for i in ids)
+        terms=[]
+        for key,(target,scale) in targets.items():
+            estimate,chosen_scale=mean(selected,key)
+            if estimate is None:terms.append(1.);continue
+            err=norm([a-b for a,b in zip(target,estimate)])/(scale+chosen_scale) if scale+chosen_scale else 0.
+            if objective=="gradient_match":terms.append(err)
+            else:
+                # Match cancellation of the whole available population, not
+                # blindly minimize conflict (which can bias its gradient).
+                ct=1-norm(target)/scale if scale else 0.
+                cs=1-norm(estimate)/chosen_scale if chosen_scale else 0.
+                terms.append((err+abs(ct-cs))/2)
+        return unknown,sum(terms)/max(1,len(terms)),tuple(sorted(priority(i,last) for i in selected))
+    others=[i for i in ids if i not in mandatory]
+    return tuple(sorted(min((mandatory+s for s in combinations(others,k-len(mandatory))),key=cost)))
+
 def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",objective="distance",weighted=False):
     """Server-only M3: cache each pair's distance once, then score coalitions.
     Exact fixed-k preserves the previous objective and deterministic tie-break.
     Threshold mode preserves the historical age-ordered direct-cover procedure.
     Explicit greedy remains a computation-only scalability ablation.
     """
+    if objective in ("gradient_match","gradient_cancellation_match"):
+        if k is None or solver!="exact":raise ValueError("coalition gradient objective requires exact fixed count")
+        return gradient_coalition_select(ids,last,due,reports,k,objective,weighted)
     ids=tuple(sorted(ids))
     if solver=="greedy":
         return peer_select(ids,last,due,reports,threshold,k,solver,objective,weighted)

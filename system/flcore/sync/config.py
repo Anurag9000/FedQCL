@@ -28,7 +28,7 @@ def add_arguments(parser):
     p.add_argument("--sync-peer-solver",choices=["exact","greedy"],default="exact")
     p.add_argument("--sync-coverage-weight",choices=["equal","samples","replay","aggregation"],default="equal")
     p.add_argument("--sync-update-weighted",action="store_true")
-    p.add_argument("--sync-peer-objective",choices=["distance","coverage"],default="distance")
+    p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match"],default="distance")
     p.add_argument("--sync-eval-split",choices=["validation","test"],default="test")
     p.add_argument("--sync-output",default="research_results")
     p.add_argument("--sync-refresh",action="store_true")
@@ -143,6 +143,8 @@ def validate(a):
     if a.sync_block_length<1 or a.sync_novelty_weight<0:raise ValueError("invalid scheduling setting")
     if a.sync_dynamic_threshold and (a.sync_policy not in ("own","server","combined12") or a.sync_mode!="threshold"):
         raise ValueError("dynamic threshold requires threshold novelty policy")
+    if a.sync_peer_objective in ("gradient_match","gradient_cancellation_match") and (a.sync_policy!="peer" or a.sync_signal!="tier_a_gradients" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact"):
+        raise ValueError("coalition gradient objectives require exact fixed-count M3 A08")
     if a.sync_joint_hybrid and (a.sync_policy not in ("combined13","combined23","combined123") or a.sync_mode!="fixed"):
         raise ValueError("joint hybrid requires fixed count peer hybrid")
     if a.sync_staleness_predict and a.sync_policy!="cached":raise ValueError("trend prediction requires cached coverage")

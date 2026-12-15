@@ -69,7 +69,7 @@ def report_distance(a,b):
     return sum(sum(v)/len(v) for v in groups.values())/len(groups) if groups else None
 
 def pooled_report(records,template,weighted):
-    if any((r.space,r.kind,r.task)!=(template.space,template.kind,template.task) for r in records):
+    if any(not r.valid() or (r.space,r.kind,r.task,r.labels,r.metric)!=(template.space,template.kind,template.task,template.labels,template.metric) for r in records):
         raise ValueError("incompatible Tier-A reports")
     result=[]
     for group in zip(*(blocks(r) for r in records)):

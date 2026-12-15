@@ -17,15 +17,15 @@ from campaign_matrix import variants,expected_ids,build
 class ComparisonAxis(unittest.TestCase):
     def test_inventory(self):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
-        self.assertEqual(len(OPERATORS),39)
+        self.assertEqual(len(OPERATORS),34)
         rows=read_core_signal_entries();alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),2727)
+        self.assertEqual(len(alts),2154)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1004)
-        self.assertEqual(len(variants(False,True)),3013)
-        self.assertEqual(len(variants(True,True)),7029)
-        self.assertEqual(len(expected_ids(True,True)),3014)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),140565)
+        self.assertEqual(cat["pairs"],813)
+        self.assertEqual(len(variants(False,True)),2440)
+        self.assertEqual(len(variants(True,True)),5692)
+        self.assertEqual(len(expected_ids(True,True)),2441)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),113825)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -36,17 +36,40 @@ class ComparisonAxis(unittest.TestCase):
         self.assertNotIn("sliced_wasserstein",native_operators(26))
         self.assertIn("ks",native_operators(26))
         self.assertIn("dtw",native_operators(33))
+        # Exclusions must hold for every mechanism and direct selector lookup.
+        self.assertEqual(len(DEFAULT_ONLY),12)
+        for i in DEFAULT_ONLY:
+            self.assertEqual(native_operators(i),())
+        for i in range(1,96):
+            self.assertFalse(set(native_operators(i)) & RETIRED_OPERATORS)
+        for i in (2,6,21):self.assertNotIn("js",native_operators(i))
+        for i in (18,50,74,79):self.assertNotIn("tv",native_operators(i))
+        for i in (2,6,18,21,43,50,74,79):
+            self.assertNotIn("bray_curtis",native_operators(i))
+        self.assertFalse(set(native_operators(43)) & set(HIST_OPS))
+        self.assertFalse(set(native_operators(94)) & set(TIME))
+        self.assertFalse(set(native_operators(55)) & set(DIRECT))
+        self.assertEqual({i for i in range(1,96) if "sinkhorn" in native_operators(i)}, {1,14})
+        for row in read_core_signal_entries(True):
+            i=int(row["id"].split("-")[0][1:])
+            for op in ALL_OPERATORS:
+                if op not in native_operators(i):
+                    self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
+        self.assertEqual(cat["primary_selectors"],2439)
+        self.assertEqual(cat["screening_runs"],2441)
+        self.assertEqual(cat["hybrid_selectors"],5691)
+        self.assertEqual(cat["exhaustive_training_runs"],8195400)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),3014)
-            self.assertEqual(len(jobs),3017)
+            self.assertEqual(len(train),2441)
+            self.assertEqual(len(jobs),2444)
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2727)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2154)
             self.assertTrue(all(j["config"]["selection_mode"]=="fixed" for j in train))
 
     def test_probability_and_distribution(self):
@@ -133,6 +156,9 @@ class ComparisonAxis(unittest.TestCase):
             if i in QUANTILE_IDS:groups.append(("sliced_wasserstein",QUANTILE_OPS))
             if i in RFF_IDS:groups.append(("multiscale_mmd",("multiscale_mmd","conditional_mmd")))
             for representative,ops in groups:
+                ops=[op for op in ops if op in native_operators(i)]
+                if not ops:continue
+                if representative not in ops:representative=ops[0]
                 with self.subTest(signal=row["id"],view=representative):
                     c.signal_history={}
                     args=SimpleNamespace(sync_signal=row["flags"][1],sync_sketch_dim=4,seed=7,device="cpu",

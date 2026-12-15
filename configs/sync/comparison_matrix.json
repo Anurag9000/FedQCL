@@ -30,13 +30,8 @@
     "logdet",
     "principal_angles",
     "chordal",
-    "projection",
-    "hamming",
     "jaccard",
     "dice",
-    "nearest_coverage",
-    "chamfer",
-    "hausdorff",
     "functional",
     "dtw",
     "frechet"
@@ -72,10 +67,7 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "logdet"
       ]
     },
     {
@@ -86,14 +78,12 @@
         "kl",
         "reverse_kl",
         "jeffreys",
-        "js",
         "tv",
         "hellinger",
         "triangular",
         "renyi",
         "angular",
-        "canberra",
-        "bray_curtis"
+        "canberra"
       ]
     },
     {
@@ -134,14 +124,12 @@
         "kl",
         "reverse_kl",
         "jeffreys",
-        "js",
         "tv",
         "hellinger",
         "triangular",
         "renyi",
         "angular",
-        "canberra",
-        "bray_curtis"
+        "canberra"
       ]
     },
     {
@@ -260,10 +248,7 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -316,13 +301,11 @@
         "reverse_kl",
         "jeffreys",
         "js",
-        "tv",
         "hellinger",
         "triangular",
         "renyi",
         "angular",
-        "canberra",
-        "bray_curtis"
+        "canberra"
       ]
     },
     {
@@ -334,8 +317,7 @@
         "canberra",
         "bray_curtis",
         "principal_angles",
-        "chordal",
-        "projection"
+        "chordal"
       ]
     },
     {
@@ -356,14 +338,12 @@
         "kl",
         "reverse_kl",
         "jeffreys",
-        "js",
         "tv",
         "hellinger",
         "triangular",
         "renyi",
         "angular",
-        "canberra",
-        "bray_curtis"
+        "canberra"
       ]
     },
     {
@@ -385,17 +365,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -447,17 +423,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -503,17 +475,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -582,17 +550,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -630,17 +594,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -682,17 +642,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -714,17 +670,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -756,17 +708,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -774,31 +722,8 @@
       "signal": "neuron_divergence",
       "comparisons": [
         "default",
-        "kl",
-        "reverse_kl",
-        "jeffreys",
-        "js",
-        "tv",
-        "hellinger",
-        "triangular",
-        "renyi",
-        "ks",
-        "cvm",
-        "anderson_darling",
-        "w1",
-        "w2",
-        "gaussian_ot",
-        "sinkhorn",
-        "multiscale_mmd",
-        "conditional_mmd",
-        "energy",
-        "mahalanobis",
         "angular",
-        "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "canberra"
       ]
     },
     {
@@ -830,17 +755,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -872,17 +793,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -914,13 +831,11 @@
         "reverse_kl",
         "jeffreys",
         "js",
-        "tv",
         "hellinger",
         "triangular",
         "renyi",
         "angular",
-        "canberra",
-        "bray_curtis"
+        "canberra"
       ]
     },
     {
@@ -942,17 +857,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -993,10 +904,7 @@
       "id": "A55",
       "signal": "cross_layer_similarity",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
@@ -1028,17 +936,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -1060,17 +964,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -1092,17 +992,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -1124,17 +1020,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -1167,7 +1059,6 @@
         "angular",
         "canberra",
         "bray_curtis",
-        "hamming",
         "jaccard",
         "dice"
       ]
@@ -1245,17 +1136,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
@@ -1272,10 +1159,7 @@
       "id": "A71",
       "signal": "neural_information",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
@@ -1302,38 +1186,21 @@
       "id": "A74",
       "signal": "copula",
       "comparisons": [
-        "default",
-        "kl",
-        "reverse_kl",
-        "jeffreys",
-        "js",
-        "tv",
-        "hellinger",
-        "triangular",
-        "renyi",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
       "id": "A75",
       "signal": "cross_cumulants",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
       "id": "A76",
       "signal": "higher_information",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
@@ -1355,27 +1222,20 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     },
     {
       "id": "A78",
       "signal": "density_ratio",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
@@ -1387,13 +1247,11 @@
         "reverse_kl",
         "jeffreys",
         "js",
-        "tv",
         "hellinger",
         "triangular",
         "renyi",
         "angular",
-        "canberra",
-        "bray_curtis"
+        "canberra"
       ]
     },
     {
@@ -1426,32 +1284,7 @@
       "id": "A82",
       "signal": "boundary_sensitivity",
       "comparisons": [
-        "default",
-        "kl",
-        "reverse_kl",
-        "jeffreys",
-        "js",
-        "tv",
-        "hellinger",
-        "triangular",
-        "renyi",
-        "ks",
-        "cvm",
-        "anderson_darling",
-        "w1",
-        "w2",
-        "gaussian_ot",
-        "sinkhorn",
-        "multiscale_mmd",
-        "conditional_mmd",
-        "energy",
-        "mahalanobis",
-        "angular",
-        "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "default"
       ]
     },
     {
@@ -1468,44 +1301,28 @@
       "id": "A84",
       "signal": "hessian_spectrum",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
       "id": "A85",
       "signal": "jacobian_spectrum",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
       "id": "A86",
       "signal": "gauss_newton",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
       "id": "A87",
       "signal": "neural_tangent",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis",
-        "bures",
-        "log_euclidean",
-        "affine_invariant",
-        "logdet"
+        "default"
       ]
     },
     {
@@ -1542,20 +1359,14 @@
       "id": "A91",
       "signal": "precision_structure",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
       "id": "A92",
       "signal": "activation_graph",
       "comparisons": [
-        "default",
-        "angular",
-        "canberra",
-        "bray_curtis"
+        "default"
       ]
     },
     {
@@ -1578,10 +1389,7 @@
         "default",
         "angular",
         "canberra",
-        "bray_curtis",
-        "functional",
-        "dtw",
-        "frechet"
+        "bray_curtis"
       ]
     },
     {
@@ -1603,17 +1411,13 @@
         "w1",
         "w2",
         "gaussian_ot",
-        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis",
-        "nearest_coverage",
-        "chamfer",
-        "hausdorff"
+        "bray_curtis"
       ]
     }
   ],
@@ -1622,9 +1426,9 @@
     "M2",
     "M3"
   ],
-  "pairs": 1004,
-  "primary_selectors": 3012,
-  "screening_runs": 3014,
-  "hybrid_selectors": 7028,
-  "exhaustive_training_runs": 10120680
+  "pairs": 813,
+  "primary_selectors": 2439,
+  "screening_runs": 2441,
+  "hybrid_selectors": 5691,
+  "exhaustive_training_runs": 8195400
 }

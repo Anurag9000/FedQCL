@@ -28,6 +28,11 @@ def variants(include_hybrids=False,comparison_axis=False):
         spec=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
         base=[{"id":r["id"].split("-")[0],"signal":r["signal"],"comparisons":["default",*native_operators(int(r["id"].split("-")[0][1:]))]} for r in rows if r["method"]=="M1"]
         if spec["signal_families"]!=base or spec["operators"]!=list(OPERATORS):raise ValueError("comparison matrix differs from typed registry")
+        pairs=sum(len(x["comparisons"]) for x in base)
+        expected={"pairs":pairs,"primary_selectors":3*pairs,"screening_runs":3*pairs+2,
+                  "hybrid_selectors":7*pairs,"exhaustive_training_runs":72*(140*pairs+5)}
+        if any(spec.get(k)!=v for k,v in expected.items()):
+            raise ValueError("comparison matrix count metadata differs from retained registry")
         rows=[*rows,*comparison_entries(rows)]
     selectors=[(x["id"],x["signal"],x["method"],x["policy"],x["flags"]) for x in rows]
     return [*selectors,("B-RANDOM","none","baseline","random",[])]

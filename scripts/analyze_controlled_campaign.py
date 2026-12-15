@@ -150,7 +150,7 @@ def analyze(ledger,out):
         if expected!=set(compact["config"]["expected_ids"]):raise ValueError("compact ledger differs from shortlist")
     else:
         cfg=next((j["config"] for j in jobs if j["config"].get("scope")=="controlled_comprehensive"),{})
-        expected=expected_ids(cfg.get("comparison_axis",False),cfg.get("comparison_screen",False))
+        expected=expected_ids(cfg.get("comparison_axis",False),cfg.get("comparison_screen",False),cfg.get("comparison_shard"))
     if len(train)!=len(expected) or {j["config"]["experiment_id"] for j in train}!=expected:raise ValueError("incomplete campaign ledger")
     out.mkdir(parents=True,exist_ok=True)
     fields=("regimes","rounds","comparisons","counterfactuals","transitions","geometry_comparisons","omission_comparisons")

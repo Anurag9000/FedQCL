@@ -2,6 +2,7 @@
 import numpy as np
 from .tier_a_reports import blocks
 from .policies import distance
+SUPPORTED_KINDS=("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss","tier_a_ext_gradient_drift_factorization",*("tier_a_ext_reference_conditioned_residual","tier_a_ext_standardized_predictive_residual","tier_a_ext_class_prior_adjusted_prediction","tier_a_ext_uniform_target_gradient","tier_a_ext_entropy_gradient","tier_a_ext_teacher_disagreement_gradient","tier_a_ext_augmentation_consistency_gradient","tier_a_ext_reference_channel_exceedance","tier_a_ext_sparse_neuron_drift","tier_a_ext_cross_layer_drift_amplification","tier_a_ext_neighborhood_hubness","tier_a_ext_reference_surprisal","tier_a_ext_density_ratio_ess","tier_a_ext_reference_stein_features","tier_a_ext_conditional_quantile_residual","tier_a_ext_directional_reference_coverage","tier_a_ext_median_of_means_location","tier_a_ext_huber_reference_location","tier_a_ext_multiscale_observation_monitor",))
 MODES=("off","mewma","mcusum","kernel_scan","hotelling","covariance_scan","multiscale_kernel_scan","innovation","graph_scan")
 
 def vector(cur,ref):

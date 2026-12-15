@@ -39,6 +39,7 @@ def add_arguments(parser):
     p.add_argument("--sync-update-weighted",action="store_true")
     p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match","minimax","rms","centroid_match","worst_task","ensemble_balanced","ensemble_retention","multiway_js_match","multiway_hellinger_match"],default="distance")
     p.add_argument("--sync-score-filter",choices=["instant","ewma","cusum","velocity","bocpd","eprocess","page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector","conformal_power"],default="instant")
+    p.add_argument("--sync-score-calibration",choices=("fixed","warmup"),default="fixed")
     p.add_argument("--sync-score-alpha",type=float,default=.35)
     p.add_argument("--sync-score-baseline",type=float,default=.1)
     p.add_argument("--sync-score-allowance",type=float,default=.05)
@@ -169,8 +170,11 @@ def validate(a):
     shift_reference=getattr(a,"sync_shift_reference","last_sync")
     if shift_reference!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or (getattr(a,"sync_score_filter","instant")!="instant" and shift_reference not in ("fixed","dual"))):
         raise ValueError("shift reference variant requires standalone typed M1; sequential filters require fixed or dual reference")
-    if getattr(a,"sync_shift_multivariate","off")!="off" and (shift_reference!="fixed" or getattr(a,"sync_score_filter","instant")!="instant" or getattr(a,"sync_comparison","default")!="default" or a.sync_signal not in ("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss","tier_a_ext_gradient_drift_factorization")):
+    from .shift_multivariate import SUPPORTED_KINDS
+    if getattr(a,"sync_shift_multivariate","off")!="off" and (shift_reference!="fixed" or getattr(a,"sync_score_filter","instant")!="instant" or getattr(a,"sync_comparison","default")!="default" or a.sync_signal not in SUPPORTED_KINDS):
         raise ValueError("multivariate ranking requires compatible fixed reference and native report")
+    if getattr(a,"sync_score_calibration","fixed")=="warmup" and (getattr(a,"sync_score_filter","instant")=="instant" or (a.sync_policy=="own" and shift_reference not in ("fixed","dual"))):
+        raise ValueError("warm-up calibration requires a persistent causal score reference")
     if getattr(a,"sync_score_filter","instant")!="instant":
         if a.sync_policy not in ("own","server") or a.sync_dynamic_threshold or utility!="off" or a.sync_posttrain:
             raise ValueError("sequential novelty requires standalone causal M1/M2")
@@ -229,9 +233,9 @@ def validate(a):
         raise ValueError("research requires current-shard-weighted full-state FedAvg and uniform task-balanced replay")
     if getattr(a,"sync_research_acquisition","adaptive")!="adaptive" and a.sync_signal!="tier_a_ext_adaptive_brightness_acquisition":
         raise ValueError("acquisition control requires the adaptive brightness report")
-    if getattr(a,"sync_research_quantiles",21)!=21 and (getattr(a,"sync_comparison","default") not in ("quantile_w1","quantile_w2") or not a.sync_signal.startswith("tier_a_ext_")):
+    if getattr(a,"sync_research_quantiles",21)!=21 and (getattr(a,"sync_comparison","default") not in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile") or not a.sync_signal.startswith("tier_a_ext_")):
         raise ValueError("quantile resolution requires a research quantile comparison")
-    if getattr(a,"sync_research_quantile_estimator","exact")!="exact" and (a.sync_signal not in ("tier_a_ext_true_class_margin","tier_a_ext_weight_distribution","tier_a_ext_population_activity") or a.sync_comparison!="quantile_w1"):raise ValueError("quantile compactor requires supported quantile view")
+    if getattr(a,"sync_research_quantile_estimator","exact")!="exact" and (a.sync_signal not in ("tier_a_ext_weight_distribution","tier_a_ext_weight_spectrum","tier_a_ext_filter_coherence","tier_a_ext_population_activity","tier_a_ext_true_class_margin","tier_a_ext_neighborhood_purity","tier_a_ext_twonn_geometry","tier_a_ext_spatial_autocorrelation","tier_a_ext_activation_statistic_heterogeneity","tier_a_ext_activation_correlation_profile","tier_a_ext_representation_anisotropy","tier_a_ext_anchor_margin_erosion",) or a.sync_comparison not in ("quantile_w1","quantile_w2")):raise ValueError("quantile compactor requires supported quantile view")
     if (getattr(a,"sync_monitor_mode","hybrid")!="hybrid" or getattr(a,"sync_label_delay",2)!=2) and a.sync_signal!="tier_a_ext_label_availability_monitor":raise ValueError("label delay requires A255")
     if getattr(a,"sync_monitor_window","adaptive")!="adaptive" and a.sync_signal!="tier_a_ext_multiscale_observation_monitor":raise ValueError("window mode requires A256")
     if getattr(a,"sync_diagnostic_escalation","gated")!="gated" and a.sync_signal!="tier_a_ext_diagnostic_escalation":raise ValueError("escalation mode requires A257")

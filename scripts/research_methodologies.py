@@ -135,7 +135,27 @@ def variants():
         if method=="M3" and ((family in ("A02","A06","A21") and op=="default") or op=="js"):
             from flcore.sync.research_coalition import MULTIWAY_OBJECTIVES
             for j,objective in enumerate(MULTIWAY_OBJECTIVES,12):add(f"U{j:02d}",x,["--sync-peer-objective",objective])
-        if family not in ("A84","A85") and op in ("quantile_w1","quantile_w2"):
+        # Qualified descriptive warm-up panel; stable references prevent
+        # selection-induced M1 resets from erasing the three-point fit.
+        if method in ("M1","M2") and family in ("A01","A02","A06","A10","A14","A17","A21","A26","A33","A50","A58","A74","A85","A96","A102","A103","A159","A175","A181","A200","A232","A251",):
+            modes=(*FILTERS,"page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector")
+            extra=["--sync-shift-reference","fixed"] if method=="M1" else []
+            for j,mode in enumerate(modes,29):
+                add(f"D{j:02d}",x,[*extra,"--sync-score-filter",mode,"--sync-score-calibration","warmup"])
+            if method=="M1":add("D42",x,[*extra,"--sync-score-filter","conformal_power","--sync-score-calibration","warmup"])
+        if method=="M1" and op=="default" and family in ("A166","A167","A168","A169","A170","A171","A172","A177","A178","A179","A180","A182","A183","A184","A185","A186","A230","A231","A256",):
+            from flcore.sync.shift_multivariate import MODES as MV
+            for j,mode in enumerate(MV[1:],20):add(f"D{j:02d}",x,["--sync-shift-reference","fixed","--sync-shift-multivariate",mode])
+        if method=="M1" and family in ("A01","A14","A21","A74","A96","A159","A200","A232",):
+            from flcore.sync.shift_references import MODES
+            for j,mode in enumerate(MODES[1:],9):add(f"R{j:02d}",x,["--sync-shift-reference",mode])
+        if op=="default" and family in ("A10","A11","A12","A14","A19","A21","A57","A58","A74","A85","A159","A173","A174","A175","A200","A209","A210","A232","A235","A237","A251",):
+            for j,n in enumerate((32,64),3):add(f"R{j:02d}",x,["--sync-observation-size",str(n),"--sync-min-observation",str(min(32,n))])
+        if op=="default" and family in ("A01","A08","A10","A12","A15","A16","A19","A35","A67","A81","A159","A200","A232","A237",):
+            for j,n in enumerate((4,8),5):add(f"R{j:02d}",x,["--sync-sketch-dim",str(n)])
+        if op in ("quantile_w1","quantile_w2") and family in ("A96","A97","A98","A100","A103","A107","A108","A109","A115","A116","A117","A134",):
+            for j,mode in ((36,"compact16"),(37,"compact32")):add(f"R{j:02d}",x,["--sync-research-quantile-estimator",mode])
+        if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
             for j,n in enumerate((11,41),1):
                 add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])
     return output

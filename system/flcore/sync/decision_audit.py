@@ -121,10 +121,10 @@ def verify_decisions(config,rounds,decisions,events):
         if filter_mode!="instant":
             from .sequential import update_scores
             raw={str(i):None if v is None else float(v) for i,v in scores.items()}
-            if raw!=normal(d["raw_scores"]) or d["score_filter"]!=filter_mode:
+            if raw!=normal(d["raw_scores"]) or d["score_filter"]!=filter_mode or d.get("score_calibration","fixed")!=config.get("sync_score_calibration","fixed"):
                 raise ValueError("recorded raw novelty differs from causal recomputation")
             scores=update_scores(sequential_state,scores,refs,r,row["task"],("server" if config.get("sync_shift_reference","last_sync")=="dual" else policy),filter_mode,
-                config["sync_score_alpha"],config["sync_score_baseline"],config["sync_score_allowance"],config.get("seed",0))
+                config["sync_score_alpha"],config["sync_score_baseline"],config["sync_score_allowance"],config.get("seed",0),config.get("sync_score_calibration","fixed"))
         scorelog={str(i):None if v is None else float(v) for i,v in scores.items()}
         if scorelog!=normal(d["scores"]):raise ValueError("recorded novelty differs from causal recomputation")
         if list(due)!=list(d["due"]) or float(tau)!=d["threshold"]:raise ValueError("due/threshold mismatch")

@@ -171,7 +171,7 @@ def extract(ex,c,data,t,r,version,kind):
     metric={"joint_observables":"covmom","confusion":"js","kernel_mmd":"bounded_l2","sliced_wasserstein":"bounded_l1","support_coverage":"tv"}.get(name,"relative")
     if native_hist:metric="comparison_hist"
     tail_grid=name=="loss_tails" and getattr(ex.args,"sync_comparison","default")=="upper_tail_quantile"
-    if tail_grid:sizes[name]=21;metric="comparison_quantile_grid"
+    if tail_grid:sizes[name]=getattr(ex.args,"sync_research_quantiles",21);metric="comparison_quantile_grid"
     multi=name=="kernel_mmd" and getattr(ex.args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
     if multi:sizes[name]=12*d;metric="comparison_rff"
     if name=="conditional_gradients" and getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","gaussian_ot","mahalanobis","standardized_max","gaussian_kl","gaussian_jeffreys","directed_logdet","von_neumann"):metric="moments"
@@ -215,7 +215,7 @@ def extract(ex,c,data,t,r,version,kind):
                 # Five quantiles, mean, empirical top-decile average.
                 tail=n*.1;whole=int(tail);ordered=l.sort(descending=True).values
                 cvar=(ordered[:whole].sum()+(tail-whole)*ordered[min(whole,n-1)])/tail
-                q=torch.quantile(l,torch.linspace(0,1,21,device=l.device)) if tail_grid else histogram_rows(l[:,None]) if native_hist else flat(quant(l),l.mean(),cvar)
+                q=torch.quantile(l,torch.linspace(0,1,getattr(ex.args,"sync_research_quantiles",21),device=l.device)) if tail_grid else histogram_rows(l[:,None]) if native_hist else flat(quant(l),l.mean(),cvar)
             elif name=="fisher_structure":q=(b.T@b/n).flatten()
             elif name=="activation_gram":q=(a.T@a/n).flatten()
             elif name=="sliced_wasserstein":

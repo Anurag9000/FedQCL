@@ -114,7 +114,7 @@ def conformal_step(previous,score,tie,jitter):
     peak=max(logs);z=peak+math.log(sum(math.exp(v-peak) for v in logs)/len(logs))
     return {"history":[*history,list(prior)],"logs":logs},1/(1+math.exp(-max(-700.,min(700.,z))))
 
-def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,allowance=.05,random_seed=0):
+def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,allowance=.05,random_seed=0,calibration="fixed"):
     """Update using only observed pre-decision scores.
 
     A new task, gap, missing observation or (M1) new reference resets history.
@@ -123,6 +123,7 @@ def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,all
     checkpointable and offline audit uses the exact same transition.
     """
     if mode not in MODES:raise ValueError(mode)
+    if calibration not in ("fixed","warmup"):raise ValueError(calibration)
     if mode=="instant":return dict(scores)
     out={}
     for i,s in sorted(scores.items()):
@@ -133,6 +134,17 @@ def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,all
         ref=refs.get(i) if policy=="own" else None
         prev=state.get(i)
         valid=prev is not None and (prev["round"],prev["task"],prev["ref"])==(r-1,task,ref)
+        warmup=None
+        if calibration=="warmup":
+            from statistics import median
+            warmup=list(prev.get("warmup",[])) if valid else []
+            if len(warmup)<3:
+                state[i]={"round":r,"task":task,"ref":ref,"value":None,"warmup":[*warmup,s]}
+                out[i]=None;continue
+            center=median(warmup);scale=max(.05,1.4826*median([abs(v-center) for v in warmup]))
+            s=1/(1+math.exp(-max(-50.,min(50.,(s-center)/scale))))
+            baseline,allowance=.5,.1
+            valid=valid and prev["value"] is not None
         if mode in EXTRA_MODES:
             z,val=extra_step(mode,prev["value"] if valid else None,s,baseline,allowance)
         elif mode=="conformal_power":
@@ -159,5 +171,6 @@ def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,all
             # First observation cannot establish a rate of change.
             val=max(0.,s-prev["value"]) if valid else None
         state[i]={"round":r,"task":task,"ref":ref,"value":z}
+        if warmup is not None:state[i]["warmup"]=warmup
         out[i]=val
     return out

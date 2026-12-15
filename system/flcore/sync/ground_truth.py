@@ -28,7 +28,7 @@ def install_bundle(dataset,out,manifest):
     return receipt
 def tv(x,y):return float(.5*np.abs(x-y).sum())
 def source_round(report):
-    if report["kind"]=="tier_a_cached_update":return int(report["window"].split(":")[1])
+    if report["kind"]=="tier_a_cached_update" or (report["kind"] in ("tier_a_ext_completed_update_allocation","tier_a_ext_completed_update_turning","tier_a_ext_completed_update_function") and report["window"].startswith("research_update:")):return int(report["window"].split(":")[1])
     return report["round"]
 def coverage_error(dist,subset):
     return float(np.min(dist[:,subset],axis=1).mean())

@@ -57,7 +57,7 @@ def task_reports(r):
     if r is None or not r.valid():return {}
     groups={}
     for b in blocks(r):
-        match=re.match(r"(?:task_|past_loss_)(\d+)(?:_|$)",b[0])
+        match=re.match(r"(?:task_|past_loss_)(\d+)(?:_|:|$)",b[0])
         if match is None:raise ValueError("block without explicit task")
         groups.setdefault(int(match.group(1)),[]).append(b)
     out={}

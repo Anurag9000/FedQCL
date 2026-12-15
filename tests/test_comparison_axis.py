@@ -75,6 +75,8 @@ class ComparisonAxis(unittest.TestCase):
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
             self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2913+48)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),48)
+            from research_outcome_analysis import ALL_SUBSET_SELECTORS
+            self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))
             self.assertTrue(all(j["config"]["selection_mode"]=="fixed" for j in train))
 
     def test_probability_and_distribution(self):

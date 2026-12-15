@@ -108,6 +108,8 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
             n=spec["clients"];memory=2500//n
             if calibration_lr is not None:ident+=f"-LR{calibration_lr:g}"
             active_runtime=[x for x in runtime if x!="--sync-all-subsets" or (n==5 and calibration_lr is None)]
+            from research_outcome_analysis import ALL_SUBSET_SELECTORS
+            if comparison_screen and n==5 and selector in ALL_SUBSET_SELECTORS:active_runtime=[*active_runtime,"--sync-all-subsets"]
             flags=[*options,*active_runtime]
             cfg={**dcfg,"experiment_id":ident,"selector_id":selector,"signal":signal,"mechanism":mechanism,"policy":policy,"k":k,"selection_mode":mode,"threshold":tau,"max_skip":4,
                  "backbone":BACKBONE,"memory":memory,"replay_batch":13,"training_seed":seed,"learning_rate":learning_rate if calibration_lr is None else calibration_lr,"evaluation_split":"validation",
@@ -117,6 +119,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
             for option,key in (("--sync-score-filter","score_filter"),("--sync-peer-objective","peer_objective"),("--sync-research-quantiles","research_quantiles"),("--sync-observation-size","observation_size"),("--sync-sketch-dim","sketch_dim"),("--sync-research-center","research_center")):
                 if option in options:cfg[key]=options[options.index(option)+1]
             if compact:cfg.update(compact=True,all_subsets="--sync-all-subsets" in flags,threshold_slot=slot)
+            elif comparison_screen and "--sync-all-subsets" in flags:cfg["all_subsets"]=True
             out=result_root/ident
             cmd=[sys.executable,"main.py","-data",str(folder),"-m","resnet18","-algo","FedAvg","-tasks","5","-nb","20","-nc",str(n),"-gr","49","-lbs","13","-lr",str(cfg["learning_rate"]),"-ls","5","-memory_size",str(memory),"-memory_batch_size","13","-seed",str(seed),"--sync-er","--sync-memory-profile","uniform","--sync-aggregation","complete","--sync-weighting","current","--sync-local-capture","--sync-policy",policy,"--sync-k",str(k),"--sync-mode",mode,"--sync-threshold",str(tau),"--sync-max-skip","4","--sync-output",str(out),"--sync-checkpoint","--sync-eval-split","validation",*flags]
             if calibration_lr is not None:
@@ -187,7 +190,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
             cfg={"scope":"controlled_compact","expected_training":COMPACT_TRAIN_COUNT,"expected_ids":sorted(expected),"expected_groups":7,"calibration":str(cal_receipt),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"shortlist":str(receipt)}
             outputs=(*OUTPUTS,*EXTRA_OUTPUTS)
         else:
-            expected=expected_ids(comparison_axis,comparison_screen,comparison_shard);deps=[*training,validation_key] if comparison_screen else training;outputs=(*OUTPUTS,"research_decision_diagnostics.jsonl","research_rate_distortion.jsonl") if comparison_screen else OUTPUTS
+            expected=expected_ids(comparison_axis,comparison_screen,comparison_shard);deps=[*training,validation_key] if comparison_screen else training;outputs=(*OUTPUTS,"research_decision_diagnostics.jsonl","research_rate_distortion.jsonl","research_outcomes.jsonl","research_coalition_attribution.jsonl") if comparison_screen else OUTPUTS
             cfg={"scope":"controlled_comprehensive","expected_training":len(expected),"comparison_axis":comparison_axis,"comparison_screen":comparison_screen,"comparison_shard":comparison_shard,"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest()}
         add("postprocess","analysis","compact-analysis" if compact else "comprehensive-analysis",cfg,[sys.executable,"scripts/analyze_controlled_campaign.py","--ledger",str(output.resolve()),"--output",str(result)],deps,[result/name for name in outputs])
         assert len(training)==len(expected)==(COMPACT_TRAIN_COUNT if compact else len(expected)) and {j["semantic_id"] for j in jobs if j["kind"]=="train"}==expected

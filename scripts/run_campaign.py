@@ -195,6 +195,21 @@ def valid(job):
                         src=row["probe_cost"][i]["cached_update_source_round"]
                         if not 0<=src<row["round"] or rep["window"]!=f"research_update:{src}":return False
                         if i not in [str(c) for c in rounds[src]["trained"]] or rounds[src]["task"]!=row["task"]:return False
+            if entry["signal"] in ("historical_update_influence","last_download_interpolation"):
+                for row in rounds:
+                    for i,report in row["sampled_reports"].items():
+                        if report is None:continue
+                        cost=row["probe_cost"][i]
+                        if entry["signal"]=="historical_update_influence":
+                            sources=cost["influence_source_rounds"]
+                            if not sources or sources!=sorted(set(sources)) or any(not 0<=r<row["round"] or int(i) not in rounds[r]["trained"] for r in sources):return False
+                        else:
+                            src=cost["last_download_round"]
+                            if not 0<=src<row["round"] or int(i) not in rounds[src]["downloaded"] or cost["last_download_version"]!=rounds[src]["version"] or cost["cached_reference_bytes"]<=0:return False
+            if resolved_config.get("sync_peer_objective") in ("centroid_match","ensemble_balanced","ensemble_retention"):
+                for row in rounds:
+                    for i,report in row["sampled_reports"].items():
+                        if report is not None and report["aggregation_weight"]!=row["supplied_samples"][i]:return False
             if not baseline and any("replay_loss_by_task" not in cost for row in rounds for cost in row["probe_cost"].values()):return False
         n=job["config"].get("rounds",50);tasks=job["config"].get("tasks",5)
         if job["config"].get("campaign") in ("task_il_48","task_il_joint"):

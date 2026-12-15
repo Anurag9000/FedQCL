@@ -254,3 +254,7 @@ Add 24 fixed/dual-reference scalar sequential variants (EWMA, CUSUM, BOCPD on A0
 ## Tranche 24: multivariate sequential ranking
 
 Twelve fixed-reference M1 variants on A06/A103/A164/A165: shrinkage-whitened MEWMA, directional multivariate CUSUM and adjacent-window Gaussian-kernel scan. Warm-up uses the first three valid comparable observations; no nominal multivariate significance or ARL guarantee is claimed. Missing support or gaps reset the score state, while successful synchronization alone does not change the task-fixed reference. Main comparison matrix: 3945 trajectories, 445 methodology variants.
+
+## Tranche 25: adaptive participation under matched budgets
+
+`--suite shift_budgets` schedules 156 trajectories (171 jobs): S09 common drift and IS09 patch parity, 3 seeds, four prespecified adaptive selectors and two practical thresholds (.1/.25), yielding 48 variable-participation trajectories. Each receives two dependent random controls, one matched to its realized count schedule, one to its communication budget; fixed random and full baselines add 12. Actual participation is determined by existing causal threshold admission and deadlines, not an oracle or significance claim. All matched controls use the source's verified schedule, unchanged dataset, and matched seed. The independent panel analysis reuses actual paired outcome/byte deltas and seed summaries.

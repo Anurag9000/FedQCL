@@ -310,10 +310,10 @@ def main():
     jobs=select_jobs(jobs,a.stage,a.job_id,a.setting,a.seed,a.budget,a.selector,a.selection_mode,a.threshold)
     if a.estimate_only:
         result=estimate(jobs)
-        if compact_pending and unfiltered:result.update(planned_training_jobs=198,primary_training_jobs=176,scale_training_jobs=22,planned_jobs=254,calibration_prefixes=3,note="Staged ledger expands after verified LR calibration and screening. Estimates above describe materialized jobs.")
+        if compact_pending and unfiltered:result.update(planned_training_jobs=262,primary_training_jobs=240,scale_training_jobs=22,planned_jobs=318,calibration_prefixes=3,note="Staged ledger expands after verified LR calibration and screening. Estimates above describe materialized jobs.")
         print(json.dumps(result,indent=2));return 0
     if a.dry_run:
-        if compact_pending and unfiltered:print("# Staged ledger: remaining IDs require verified calibration and shortlist. Planned: 176 primary + 22 scale training runs, 254 jobs.")
+        if compact_pending and unfiltered:print("# Staged ledger: remaining IDs require verified calibration and shortlist. Planned: 240 primary + 22 scale training runs, 318 jobs.")
         for job in jobs:
             command=job["command"]+(["-dev",a.device,"-did",a.gpu_id] if job["kind"] in ("train","calibration") else [])
             print(job["id"],job["stage"],shlex.join(command))

@@ -108,6 +108,8 @@ def add_arguments(parser):
     p.add_argument("--sync-oracle-past-weight",type=float,default=0.)
     p.add_argument("--sync-verify-branches",action="store_true")
     p.add_argument("--sync-all-subsets",action="store_true")
+    p.add_argument("--sync-forward-transfer-audit",action="store_true")
+    p.add_argument("--sync-complementarity-audit",action="store_true")
     p.add_argument("--sync-impact-model")
     p.add_argument("--sync-current-tolerance",type=float,default=.02)
     p.add_argument("--sync-past-tolerance",type=float,default=.02)
@@ -227,6 +229,8 @@ def validate(a):
     if (getattr(a,"sync_monitor_mode","hybrid")!="hybrid" or getattr(a,"sync_label_delay",2)!=2) and a.sync_signal!="tier_a_ext_label_availability_monitor":raise ValueError("label delay requires A255")
     if getattr(a,"sync_monitor_window","adaptive")!="adaptive" and a.sync_signal!="tier_a_ext_multiscale_observation_monitor":raise ValueError("window mode requires A256")
     if getattr(a,"sync_diagnostic_escalation","gated")!="gated" and a.sync_signal!="tier_a_ext_diagnostic_escalation":raise ValueError("escalation mode requires A257")
+    if getattr(a,"sync_forward_transfer_audit",False) and (not a.sync_controlled_stream or not a.sync_windowed):raise ValueError("forward transfer requires controlled stream")
+    if getattr(a,"sync_complementarity_audit",False) and (not a.sync_controlled_stream or not a.sync_all_subsets):raise ValueError("complementarity audit requires complete controlled counterfactual lattice")
     if a.sync_sketch_dim<1:
         raise ValueError("invalid sketch dimension")
     if a.sync_fallback and (a.sync_policy!="peer" or a.sync_peer_transport not in ("central","direct","relay") or a.sync_posttrain or a.sync_counterfactual or a.sync_byte_cap or a.sync_campaign_byte_cap):

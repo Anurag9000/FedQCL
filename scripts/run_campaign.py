@@ -158,13 +158,21 @@ def valid(job):
                 "memory_size":cfg["memory"],"memory_batch_size":13,"local_learning_rate":cfg.get("learning_rate",.005),"sync_eval_split":"validation"}
             for pos,flag in enumerate(flags):
                 if flag=="--sync-native-space":expected["sync_native_space"]=True
-                elif flag in ("--sync-observation-size","--sync-sketch-dim","--sync-research-quantiles"):expected[flag[2:].replace("-","_")]=int(flags[pos+1])
+                elif flag in ("--sync-observation-size","--sync-sketch-dim","--sync-research-quantiles","--sync-label-delay"):expected[flag[2:].replace("-","_")]=int(flags[pos+1])
                 elif flag.startswith("--"):expected[flag[2:].replace("-","_")]=flags[pos+1]
             expected.update({flag[2:].replace("-","_"):True for flag in CORE_RUNTIME_FLAGS})
             if cfg.get("all_subsets"):expected["sync_all_subsets"]=True
+            if cfg.get("forward_transfer_audit"):expected["sync_forward_transfer_audit"]=True
+            if cfg.get("complementarity_audit"):expected["sync_complementarity_audit"]=True
             if entry["method"]=="M3" and not resolved_config.get("sync_m3_protocol"):
                 expected["sync_peer_transport"]="direct"  # historical source-bound runs
             if any(resolved_config.get(k)!=v for k,v in expected.items()):return False
+            if cfg.get("forward_transfer_audit"):
+                from flcore.sync.research_control_receipts import verify_forward
+                verify_forward(rounds,cfg["tasks"],cfg["rounds"]//cfg["tasks"])
+            if cfg.get("complementarity_audit"):
+                from flcore.sync.research_control_receipts import verify_complementarity
+                verify_complementarity(rounds,cfg["counterfactual_rounds"],cfg["clients"])
             from flcore.sync.bandwidth import verify_artifacts
             verify_artifacts(out,events,rounds,cfg["clients"],summary,cfg["policy"])
             from flcore.sync.matched_budget import verify_match,verify_source_plan

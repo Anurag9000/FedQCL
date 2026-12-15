@@ -132,6 +132,9 @@ def variants():
         if method=="M2":
             from flcore.sync.geometry_reference import GEOMETRY_OPERATORS
             if op in GEOMETRY_OPERATORS:add("U11",x,["--sync-research-center","geometry"])
+        if method=="M3" and ((family in ("A02","A06","A21") and op=="default") or op=="js"):
+            from flcore.sync.research_coalition import MULTIWAY_OBJECTIVES
+            for j,objective in enumerate(MULTIWAY_OBJECTIVES,12):add(f"U{j:02d}",x,["--sync-peer-objective",objective])
         if family not in ("A84","A85") and op in ("quantile_w1","quantile_w2"):
             for j,n in enumerate((11,41),1):
                 add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])

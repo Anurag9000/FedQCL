@@ -20,7 +20,7 @@ def add_arguments(parser):
     p.add_argument("--sync-shift-multivariate",choices=MULTIVARIATE_MODES,default="off")
     p.add_argument("--sync-shift-reference",choices=SHIFT_REFERENCE_MODES,default="last_sync")
     p.add_argument("--sync-local-reference",choices=["last_sync","previous","window"],default="last_sync")
-    p.add_argument("--sync-research-center",choices=("arithmetic","aitchison"),default="arithmetic")
+    p.add_argument("--sync-research-center",choices=("arithmetic","aitchison","geometry"),default="arithmetic")
     p.add_argument("--sync-bank-reference",choices=["latest","prior","mean","weighted_mean","envelope","history","aggregate"],default="latest")
     p.add_argument("--sync-bank-age",type=int,default=5)
     p.add_argument("--sync-include-self",action="store_true")
@@ -185,6 +185,10 @@ def validate(a):
             raise ValueError("research objective requires compatible default report and standalone exact central M3")
     if getattr(a,"sync_research_center","arithmetic")=="aitchison" and (a.sync_signal not in BARYCENTER_KINDS or a.sync_policy!="server" or a.sync_bank_reference!="aggregate" or a.sync_wire_format!="binary" or utility!="off" or getattr(a,"sync_comparison","default")!="default"):
         raise ValueError("Aitchison reference requires native categorical aggregate M2")
+    if getattr(a,"sync_research_center","arithmetic")=="geometry":
+        from .geometry_reference import GEOMETRY_OPERATORS
+        if a.sync_policy!="server" or a.sync_bank_reference!="aggregate" or a.sync_wire_format!="binary" or utility!="off" or a.sync_comparison not in GEOMETRY_OPERATORS:
+            raise ValueError("geometry reference requires supported native aggregate M2")
     if a.sync_peer_objective in ("minimax","rms") and (a.sync_policy!="peer" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact" or a.sync_coverage_weight!="equal" or utility!="off"):
         raise ValueError("tail-risk objectives require exact equal-weight fixed-count central M3")
     if a.sync_dynamic_threshold and (a.sync_policy not in ("own","server","combined12") or a.sync_mode!="threshold"):

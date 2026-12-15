@@ -162,6 +162,9 @@ class Controller:
                     if getattr(self.args,"sync_research_center","arithmetic")=="aitchison":
                         from .research_coalition import aitchison_center
                         aggregate=aitchison_center(members,members[0])
+                    elif getattr(self.args,"sync_research_center","arithmetic")=="geometry":
+                        from .geometry_reference import geometric_center
+                        aggregate=geometric_center(members,members[0])
                     else:aggregate=pooled(members,members[0],weighted=True)
                     aggregate=replace(aggregate,round=min(evidence_round(x) for x in members))
                     aggregates.append(aggregate)

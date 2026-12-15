@@ -199,7 +199,7 @@ def analyze_run(out,rounds,decisions,metrics,counterfactuals,events=()):
                 w=np.asarray(w,float);w/=w.sum()
                 mp=sum(a*p[m["source_round"],m["client"]] for a,m in zip(w,members))
                 mq=sum(a*q[m["source_round"],m["client"]] for a,m in zip(w,members))
-                reference_kind=("server_arithmetic_truth_analogue_for_geometric_reference" if config.get("sync_research_center","arithmetic")=="aitchison"
+                reference_kind=("server_arithmetic_truth_analogue_for_geometric_reference" if config.get("sync_research_center","arithmetic")!="arithmetic"
                                 else "server_current_support" if report["kind"]=="tier_a_distributions" else "server_sample_weight_analogue")
                 add(i,-1,score,p[sr,i],q[sr,i],mp,mq,reference_kind,members,vector(replay[sr,i]),past_mix)
         for pair in decision.get("peer_distances",[]):

@@ -13,7 +13,7 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),13510)
+        self.assertEqual(len(v),13619)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
     def test_observation_minimum(self):
@@ -35,7 +35,7 @@ class Methodologies(unittest.TestCase):
         configs.extend((i,p,f) for i,_,_,p,f in variants())
         for ident,policy,flags in configs:
             try:
-                a=p.parse_args(["--sync-policy",policy,"--sync-er","--sync-local-capture",*CORE_RUNTIME_FLAGS,*flags])
+                a=p.parse_args(["--sync-policy",policy,"--sync-er","--sync-local-capture","--sync-eval-split","validation",*CORE_RUNTIME_FLAGS,*flags])
                 validate(a)
             except (ValueError,SystemExit) as e:self.fail(f"{ident}: {e}")
     def test_every_selector_resolves(self):

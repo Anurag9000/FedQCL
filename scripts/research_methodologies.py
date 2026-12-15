@@ -129,6 +129,9 @@ def variants():
             from flcore.sync.shift_references import MODES
             for j,mode in enumerate(MODES[1:],9):
                 add(f"R{j:02d}",x,["--sync-shift-reference",mode])
+        if method=="M2":
+            from flcore.sync.geometry_reference import GEOMETRY_OPERATORS
+            if op in GEOMETRY_OPERATORS:add("U11",x,["--sync-research-center","geometry"])
         if family!="A85" and op in ("quantile_w1","quantile_w2"):
             for j,n in enumerate((11,41),1):
                 add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])

@@ -34,6 +34,17 @@ def variants():
             for j,n in enumerate((4,8),5):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
                     [*x["flags"],"--sync-sketch-dim",str(n)]))
+        if x["method"]=="M3":
+            objectives=[]
+            if family in ("A02","A06","A10","A21"):objectives.append(("U03","centroid_match"))
+            if family in ("A03","A05","A64","A112"):objectives.append(("U04","worst_task"))
+            if family=="A02":objectives.extend((("U05","ensemble_balanced"),("U06","ensemble_retention")))
+            for ident,method in objectives:
+                output.append((ident+"-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-peer-objective",method]))
+        if x["method"]=="M2" and family in ("A06","A21"):
+            output.append(("U07-"+x["id"],x["signal"],x["method"],x["policy"],
+                [*x["flags"],"--sync-research-center","aitchison"]))
         if family=="A141":
             for j,mode in enumerate(("low","high"),7):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],

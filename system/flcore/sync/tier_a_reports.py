@@ -64,7 +64,7 @@ def valid_layout(report):
             if metric=="comparison_silhouette" and (n!=66 or (support and min(v)<0)):return False
             if metric=="comparison_resistance" and (math.isqrt(n)**2!=n or (support and min(v)<-1e-8)):return False
             if metric=="comparison_heat_trace" and (n!=5 or (support and any(x<0 or x>1+1e-7 for x in v))):return False
-            if support and (metric in ("comparison_psd","covmom","comparison_graph_diffusion","comparison_resistance") or (metric=="relative" and report.kind=="tier_a_ext_class_adjusted_covariance")):
+            if support and (metric in ("comparison_psd","covmom","comparison_graph_diffusion","comparison_resistance") or (metric=="relative" and (report.kind=="tier_a_ext_class_adjusted_covariance" or op in ("principal_angles","chordal"))) or (metric=="cka" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"))):
                 if not valid_matrix(tuple(v),metric):return False
             if support==0 and any(v):return False
             if support and metric in ("unit_l1","optional_unit_l1") and any(x<0 or x>1 for x in v):return False
@@ -147,13 +147,20 @@ def pooled_report(records,template,weighted):
         count=sum(w for w,_ in active)
         if count and op=="orthogonal_procrustes" and group[0][3]=="comparison_anchor_matrix":
             import numpy as np
-            target=np.asarray(active[0][1]).reshape(4,-1)
-            aligned=[]
-            for w,v in active:
-                a=np.asarray(v).reshape(4,-1)
-                u,_,vt=np.linalg.svd(a.T@target,full_matrices=False)
-                aligned.append(w*(a@u@vt))
-            pooled=(sum(aligned)/count).ravel().tolist()
+            # Alternating generalized Procrustes approximation. Start
+            # with a nonzero largest-norm representative where possible.
+            matrices=[(w,np.asarray(v).reshape(4,-1)) for w,v in active]
+            target=max(matrices,key=lambda p:p[0]*np.linalg.norm(p[1]))[1].copy()
+            for _ in range(64):
+                aligned=[]
+                for w,a in matrices:
+                    u,_,vt=np.linalg.svd(a.T@target,full_matrices=False)
+                    aligned.append(w*(a@u@vt))
+                nxt=sum(aligned)/count
+                err=np.linalg.norm(nxt-target)/max(1e-12,np.linalg.norm(target))
+                target=nxt
+                if err<1e-8:break
+            pooled=target.ravel().tolist()
         else:
             pooled=[sum(w*v[j] for w,v in active)/count for j in range(n)] if count else [0.]*n
         # A235: mean of bootstrap SDs bounds the SD of a weighted mean

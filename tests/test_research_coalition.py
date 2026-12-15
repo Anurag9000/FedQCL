@@ -28,6 +28,12 @@ class Coalition(unittest.TestCase):
         rs={i:report(i,"tier_a_replay_loss",[("past_loss_0","past","unit_l1",4,[v]),("past_loss_1","past","unit_l1",4,[1-v])]) for i,v in enumerate((0.,.5,1.))}
         self.assertEqual(set(task_reports(rs[0])),{0,1})
         self.assertEqual(central_peer_select(tuple(rs),{},(),rs,.1,1,objective="worst_task"),(1,))
+    def test_multiway_mixture_and_dispersion(self):
+        from flcore.sync.research_coalition import multiway_match
+        rs={i:report(i,"tier_a_distributions",[("current_labels","current","js",4,[v,1-v])]) for i,v in enumerate((0.,.5,1.))}
+        for op in ("multiway_js_match","multiway_hellinger_match"):
+            self.assertEqual(multiway_match(list(rs.values()),list(rs.values()),op),(0,0.))
+            self.assertEqual(central_peer_select(tuple(rs),{},(),rs,.1,1,objective=op),(1,))
     def test_ensemble(self):
         a=report(0,"tier_a_functional",[("task_1","current","js",2,[.9,.1,.1,.9])])
         b=report(1,"tier_a_functional",[("task_1","current","js",2,[.1,.9,.9,.1])])

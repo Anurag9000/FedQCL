@@ -441,7 +441,7 @@ def run_research(args):
                         1+sum(len(v) for v in c.task_memories.values()) if mode=="replay" else
                         aggregation_weights(a,clients,datasets,[c.id],complete_state)[0] if mode=="aggregation" and a.sync_weighting!="processed" else 1.)
                     reports[c.id]=replace(reports[c.id],importance=max(1.,float(importance)))
-                    if a.sync_peer_objective in ("centroid_match","ensemble_balanced","ensemble_retention"):
+                    if a.sync_peer_objective in ("centroid_match","ensemble_balanced","ensemble_retention","multiway_js_match","multiway_hellinger_match"):
                         reports[c.id]=replace(reports[c.id],aggregation_weight=float(aggregation_weights(a,clients,datasets,[c.id],complete_state)[0]))
                 from .wire import quantize_report
                 reports[c.id],probe_cost[c.id]["quantization_l2"]=quantize_report(reports[c.id],a.sync_wire_format)

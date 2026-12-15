@@ -37,7 +37,7 @@ def add_arguments(parser):
     p.add_argument("--sync-peer-solver",choices=["exact","greedy"],default="exact")
     p.add_argument("--sync-coverage-weight",choices=["equal","samples","replay","aggregation"],default="equal")
     p.add_argument("--sync-update-weighted",action="store_true")
-    p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match","minimax","rms","centroid_match","worst_task","ensemble_balanced","ensemble_retention"],default="distance")
+    p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match","minimax","rms","centroid_match","worst_task","ensemble_balanced","ensemble_retention","multiway_js_match","multiway_hellinger_match"],default="distance")
     p.add_argument("--sync-score-filter",choices=["instant","ewma","cusum","velocity","bocpd","eprocess","page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector","conformal_power"],default="instant")
     p.add_argument("--sync-score-alpha",type=float,default=.35)
     p.add_argument("--sync-score-baseline",type=float,default=.1)
@@ -178,10 +178,12 @@ def validate(a):
             raise ValueError("invalid sequential filter coefficients")
         if a.sync_score_filter=="eprocess" and not 0<a.sync_score_baseline+a.sync_score_allowance<1:
             raise ValueError("e-process null mean bound must lie strictly between zero and one")
-    from .research_coalition import OBJECTIVES,CENTROID_KINDS,WORST_TASK_KINDS,ENSEMBLE_KINDS,BARYCENTER_KINDS
+    from .research_coalition import OBJECTIVES,CENTROID_KINDS,WORST_TASK_KINDS,ENSEMBLE_KINDS,BARYCENTER_KINDS,MULTIWAY_OBJECTIVES,supports_multiway
     if a.sync_peer_objective in OBJECTIVES:
         allowed=CENTROID_KINDS if a.sync_peer_objective=="centroid_match" else WORST_TASK_KINDS if a.sync_peer_objective=="worst_task" else ENSEMBLE_KINDS
-        if a.sync_signal not in allowed or a.sync_policy!="peer" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact" or a.sync_peer_transport!="central" or utility!="off" or getattr(a,"sync_comparison","default")!="default":
+        op=getattr(a,"sync_comparison","default")
+        valid_kind=supports_multiway(a.sync_signal,op) if a.sync_peer_objective in MULTIWAY_OBJECTIVES else a.sync_signal in allowed and op=="default"
+        if not valid_kind or a.sync_policy!="peer" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact" or a.sync_peer_transport!="central" or utility!="off":
             raise ValueError("research objective requires compatible default report and standalone exact central M3")
     if getattr(a,"sync_research_center","arithmetic")=="aitchison" and (a.sync_signal not in BARYCENTER_KINDS or a.sync_policy!="server" or a.sync_bank_reference!="aggregate" or a.sync_wire_format!="binary" or utility!="off" or getattr(a,"sync_comparison","default")!="default"):
         raise ValueError("Aitchison reference requires native categorical aggregate M2")

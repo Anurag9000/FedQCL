@@ -10,7 +10,7 @@ import numpy as np
 from .comparators import EPS,RIDGE,psd,sym_fn
 from .tier_a_reports import blocks,pooled_report
 from .comparison_registry import compatible_block
-GEOMETRY_OPERATORS=("bures","log_euclidean","affine_invariant","quantile_w1","sliced_wasserstein","aitchison","reverse_kl")
+GEOMETRY_OPERATORS=("bures","log_euclidean","affine_invariant","quantile_w1","sliced_wasserstein","aitchison","reverse_kl","hellinger","js","tv")
 
 def weighted_median(values,w):
     values=np.asarray(values,float);w=np.asarray(w,float);w=w/w.sum()
@@ -33,6 +33,35 @@ def probability_center(values,w):
     q=np.maximum(floor,lo*z)
     p=np.maximum(0.,q*(1+EPS*p.shape[1])-EPS)
     return p/p.sum()
+
+def simplex_center(values,w,op):
+    """Squared-Hellinger, JS or TV centers on the active simplex."""
+    p=np.asarray(values,float);p=p/p.sum(1,keepdims=True)
+    w=np.asarray(w,float);w=w/w.sum()
+    active=(p>0).any(0);p=p[:,active];n=p.shape[1];m=len(p)
+    if op=="hellinger":
+        q=(w@np.sqrt(p))**2;q/=q.sum()
+    elif op=="js":
+        # Convex JS objective; fixed-point stationarity on union support.
+        from scipy.special import logsumexp
+        q=w@p
+        for _ in range(2000):
+            v=w@np.log(p+q);v=np.exp(v-logsumexp(v))
+            err=np.max(np.abs(v-q));q=v
+            if err<1e-10:break
+        if err>1e-8:raise ArithmeticError("JS center stationarity tolerance")
+    elif op=="tv":
+        from scipy.optimize import linprog
+        from scipy.sparse import eye,kron,hstack,vstack,csr_matrix
+        R=kron(csr_matrix(np.ones((m,1))),eye(n,format="csr"));I=eye(m*n,format="csr")
+        A=vstack((hstack((R,-I)),hstack((-R,-I))),format="csr")
+        eq=csr_matrix(np.r_[np.ones(n),np.zeros(m*n)][None,:])
+        fit=linprog(np.r_[np.zeros(n),np.repeat(w,n)],A_ub=A,b_ub=np.r_[p.ravel(),-p.ravel()],A_eq=eq,b_eq=[1.],bounds=(0,None),method="highs")
+        if not fit.success or np.max(A@fit.x-np.r_[p.ravel(),-p.ravel()])>1e-7:raise ArithmeticError("TV center constraints")
+        q=np.maximum(fit.x[:n],0.);q/=q.sum()
+    else:raise ValueError(op)
+    out=np.zeros(len(active));out[active]=q
+    return out
 
 def matrix_center(values,w,op):
     w=np.asarray(w,float);w=w/w.sum()
@@ -80,9 +109,10 @@ def geometric_center(records,template):
             result.extend((s,*default));continue
         w=np.asarray([a for a,_ in active]);v=np.asarray([b for _,b in active]);w=w/w.sum()
         if op in ("quantile_w1","sliced_wasserstein"):q=weighted_median(v,w)
-        elif op in ("reverse_kl","aitchison"):
+        elif op in ("reverse_kl","aitchison","hellinger","js","tv"):
             width=8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else n
-            q=np.concatenate([probability_center(v[:,j:j+width],w) for j in range(0,n,width)])
+            center=(lambda x:probability_center(x,w)) if op in ("reverse_kl","aitchison") else (lambda x:simplex_center(x,w,op))
+            q=np.concatenate([center(v[:,j:j+width]) for j in range(0,n,width)])
         else:
             if metric=="covmom":
                 d=(int(np.sqrt(1+4*n))-1)//2;mu=v[:,:d]

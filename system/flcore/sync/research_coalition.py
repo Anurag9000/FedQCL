@@ -14,7 +14,8 @@ from .tier_a_reports import blocks,pooled_report,make_layout
 CENTROID_KINDS=("tier_a_functional","tier_a_distributions","tier_a_ext_gradient_covariance","tier_a_ext_confusion")
 WORST_TASK_KINDS=("tier_a_replay_loss","tier_a_prototypes","tier_a_ext_bidirectional_transfer","tier_a_ext_anchor_retention")
 ENSEMBLE_KINDS=("tier_a_functional",)
-OBJECTIVES=("centroid_match","worst_task","ensemble_balanced","ensemble_retention")
+MULTIWAY_OBJECTIVES=("multiway_js_match","multiway_hellinger_match")
+OBJECTIVES=("centroid_match","worst_task","ensemble_balanced","ensemble_retention",*MULTIWAY_OBJECTIVES)
 BARYCENTER_KINDS=("tier_a_distributions","tier_a_ext_confusion")
 
 def weighted_centroid(records,template):
@@ -92,12 +93,52 @@ def ensemble_score(records,retention):
     past=max(losses["past"]) if retention else float(np.mean(losses["past"]))
     return (cur+past)/2
 
+def supports_multiway(kind,op):
+    from .comparison_registry import signal_index,native_operators
+    try:i=signal_index(kind)
+    except ValueError:return False
+    return (op=="default" and i in (2,6,21)) or (op=="js" and op in native_operators(i))
+
+def multiway_probability(records,width,objective,normalizer):
+    w=np.asarray([r[0] for r in records],float);w/=w.sum()
+    p=np.asarray([r[1] for r in records],float).reshape(len(records),-1,width)
+    p=p/p.sum(-1,keepdims=True)
+    mean=np.einsum("i,ijk->jk",w,p)
+    if objective=="multiway_js_match":
+        from scipy.special import xlogy
+        H=lambda v:-np.sum(xlogy(v,v),axis=-1)
+        spread=np.maximum(0.,H(mean)-w@H(p))/normalizer
+    else:
+        spread=1-np.linalg.norm(np.einsum("i,ijk->jk",w,np.sqrt(p)),axis=1)
+    return mean,spread
+
+def multiway_match(population,selected,objective):
+    from .comparators import prob_distance
+    chosen={r.client for r in selected};missing=0;groups={}
+    for group in zip(*(blocks(r) for r in population)):
+        _,label,n,metric,_,_=group[0]
+        if metric not in ("js","tv","comparison_hist","comparison_probability_rows"):continue
+        width=8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else n
+        all_rows=[(r.aggregation_weight,b[-1]) for r,b in zip(population,group) if b[-2]>0]
+        subset=[(r.aggregation_weight,b[-1]) for r,b in zip(population,group) if b[-2]>0 and r.client in chosen]
+        if not all_rows:continue
+        if not subset:missing+=1;continue
+        normalizer=math.log(max(2,len(all_rows)))
+        a,u=multiway_probability(all_rows,width,objective,normalizer)
+        b,v=multiway_probability(subset,width,objective,normalizer)
+        op="js" if objective=="multiway_js_match" else "hellinger"
+        score=.5*(np.mean([prob_distance(op,x,y) for x,y in zip(a,b)])+np.mean(np.abs(u-v)))
+        groups.setdefault(label,[]).append(float(score))
+    return missing,float(np.mean([np.mean(v) for v in groups.values()])) if groups else math.inf
+
 def select(ids,last,due,reports,k,objective):
     from .policies import distance,priority
     ids=tuple(sorted(ids));k=min(k,len(ids));mandatory=tuple(due[:k])
     valid={i:r for i in ids if (r:=reports.get(i)) is not None and r.valid()}
     allowed=CENTROID_KINDS if objective=="centroid_match" else WORST_TASK_KINDS if objective=="worst_task" else ENSEMBLE_KINDS
-    if any(r.kind not in allowed for r in valid.values()):raise ValueError("incompatible research objective")
+    if objective in MULTIWAY_OBJECTIVES:
+        if any(not supports_multiway(r.kind,json.loads(r.space.split(":",1)[1]).get("comparison","default")) for r in valid.values()):raise ValueError("incompatible multiway objective")
+    elif any(r.kind not in allowed for r in valid.values()):raise ValueError("incompatible research objective")
     template=next(iter(valid.values()),None)
     if template is not None and any((r.kind,r.space,r.labels,r.task)!=(template.kind,template.space,template.labels,template.task) for r in valid.values()):
         raise ValueError("unaligned coalition reports")
@@ -109,6 +150,9 @@ def select(ids,last,due,reports,k,objective):
         selected=[valid[i] for i in s if i in valid]
         tie=tuple(sorted(priority(i,last) for i in s))
         if not selected:return unknown,math.inf,math.inf,tie
+        if objective in MULTIWAY_OBJECTIVES:
+            missing,value=multiway_match(list(valid.values()),selected,objective)
+            return unknown,missing,value,tie
         if objective=="centroid_match":
             q=distance(target,weighted_centroid(selected,template));v=1. if q is None else q
             return unknown,v,v,tie

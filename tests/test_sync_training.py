@@ -78,6 +78,13 @@ class Training(unittest.TestCase):
             sys.path.insert(0,str(root/"scripts"))
             from core_suite import read_core_signal_entries
             cases.extend((entry["id"],entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]+ (["--sync-verify-branches","--sync-all-subsets"] if entry["id"]=="A01-M1" else [])) for entry in read_core_signal_entries())
+            # Actual training smoke coverage for new extraction, cache provenance,
+            # sequential state and tail-risk selection (not only analytic fixtures).
+            from research_methodologies import resolve_selector
+            research_smoke=("A96-M2","A103-M3","A125-M1","A127-M2","D01-A103-M1","D02-A103-M2","U01-A103-M3")
+            for ident in research_smoke:
+                entry=resolve_selector(ident)
+                cases.append(("A-research-"+ident,entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]))
             for entry in read_core_signal_entries(True):
                 if entry["id"].startswith("A13-") and entry["method"] in ("M12","M13","M23","M123"):
                     cases.append((entry["id"],entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]))
@@ -125,6 +132,19 @@ class Training(unittest.TestCase):
                     verified=verify_artifacts(out,events,rounds,2,json.loads((out/"final_summary.json").read_text()),policy)
                     self.assertEqual(verified["initial_downloads"],2)
                     if name=="A06-M1-threshold":self.assertTrue(any(not row["selected"] for row in rounds))
+                    if name.startswith("A-research-"):
+                        from flcore.sync.decision_audit import verify_decisions
+                        decisions=[json.loads(l) for l in (out/"decisions.jsonl").read_text().splitlines()]
+                        verify_decisions(json.loads((out/"config.json").read_text()),rounds,decisions,events)
+                        if name.endswith(("A125-M1","A127-M2")):
+                            for row in rounds:
+                                for i,report in row["sampled_reports"].items():
+                                    if report is None:continue
+                                    source=row["probe_cost"][i]["cached_update_source_round"]
+                                    self.assertLess(source,row["round"])
+                                    self.assertEqual(rounds[source]["task"],row["task"])
+                                    self.assertIn(int(i),rounds[source]["trained"])
+                                    self.assertEqual(report["window"],f"research_update:{source}")
                 if name.startswith("B-"):
                     self.assertTrue(all(v is None for row in rounds for v in row["sampled_reports"].values()))
                     self.assertEqual(len(json.loads((out/"analysis"/"ground_truth_comparison.json").read_text())["counterfactuals"]),2)

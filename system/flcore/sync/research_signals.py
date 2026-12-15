@@ -190,7 +190,11 @@ def extract(ex,c,data,t,r,version,kind):
             if not (getattr(ex.args,"dataset_manifest",None) or {}).get("public_probe_per_class"):
                 size=c.classes_per_task*(getattr(ex.args,"dataset_manifest",None) or {}).get("public_probe_per_class",0)
                 if name=="anchor_margin_erosion":hist(key,group,None)
-                else:vec(key,group,max(1,size) if name=="anchor_probabilistic_loss" else 4 if name=="anchor_learning_latency" else 3,None,0)
+                elif name=="anchor_learning_latency":
+                    vec(key+"_acquisition",group,2,None,0)
+                    vec(key+"_latency",group,1,None,0)
+                    vec(key+"_stable_latency",group,1,None,0)
+                else:vec(key,group,max(1,size) if name=="anchor_probabilistic_loss" else 3,None,0)
                 continue
             x=public_inputs(ex,c,k)
             C=c.classes_per_task
@@ -223,13 +227,11 @@ def extract(ex,c,data,t,r,version,kind):
                     c.signal_history[tag]=st
                 start_round=k*((ex.args.global_rounds+1)//ex.args.tasks) if hasattr(ex.args,"global_rounds") else 0
                 learned=st["first"]>=0;stable=st["first_stable"]>=0
-                # Censoring is explicit; conditional latency is a separate block
-                # in the sense of a missing whole vector if nobody learned.
-                if learned.any():
-                    q=[float(learned.float().mean()),float((st["first"][learned]-start_round).float().mean()),
-                       float(stable.float().mean()),float((~learned).float().mean())]
-                else:q=None
-                vec(key,group,4,q,len(x) if q is not None else 0)
+                # Always report observed acquisition fractions, including zero.
+                # Conditional latency is unavailable rather than zero for censored anchors.
+                vec(key+"_acquisition",group,2,[float(learned.float().mean()),float(stable.float().mean())],len(x))
+                vec(key+"_latency",group,1,[float((st["first"][learned]-start_round).float().mean())] if learned.any() else None,int(learned.sum()))
+                vec(key+"_stable_latency",group,1,[float((st["first_stable"][stable]-start_round).float().mean())] if stable.any() else None,int(stable.sum()))
                 continue
             st=observed_history(c,f"research_anchor:{name}:{k}:{ex.args.dataset_manifest['manifest_id']}",r,p.argmax(1)==y)
             acc=float(st["correct"].float().mean())

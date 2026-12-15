@@ -101,3 +101,7 @@ The run validator resolves every generated selector (including D/U policies), ch
 ## Tranche 4: actual update and additional response signals
 
 Completed-update reports use only cached actual training events before model download, with explicit age/source round and same-task validity; the functional efficiency probe uses fixed public anchors and exact parameter displacement. Reference interpolation is against the locally available frozen bootstrap, not an oracle pairwise fusion test. Receptive-field moments use at most four local examples and remain default-only pilots. The standardized coordinate scores are descriptive pooled-variance effect sizes, not tests of statistical significance; covariance shrinkage uses fixed 20% isotropic target, not estimated Ledoit–Wolf. No new architecture, dataset, or optimizer is introduced.
+
+### Decision-quality diagnostics
+
+The comparison screen writes `research_decision_diagnostics.jsonl` in its existing analysis job. It reports post-bootstrap equal-budget exact coalition agreement and mean slot replacement versus each selector's native default and the shared random control, alongside observed report availability and measured probe-cost totals. These are descriptive trajectory diagnostics, not independent seed replications. Acquisition latency preserves zero acquisition fractions and treats unobserved first-correct and sustained-correct times as censored/missing rather than zero.

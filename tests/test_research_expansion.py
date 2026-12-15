@@ -34,8 +34,8 @@ class ResearchInventory(unittest.TestCase):
         self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,206)])
         self.assertEqual(len(set(RESEARCH_KINDS)),110)
         for i in range(96,206):
-            from flcore.sync.comparison_registry import SHIFT_PAIRS
-            self.assertEqual(set(native_operators(i)),set(research_operators(i))|set(SHIFT_PAIRS.get(i,())))
+            from flcore.sync.comparison_registry import SHIFT_PAIRS,FOLLOWUP_PAIRS
+            self.assertEqual(set(native_operators(i)),set(research_operators(i))|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,())))
 
 @unittest.skipIf(torch is None,"torch unavailable")
 class ResearchSignals(unittest.TestCase):
@@ -111,7 +111,8 @@ class ResearchSignals(unittest.TestCase):
             ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2","lower_tail_quantile"))
             grid=tuple(o for o in ops if o in ("quantile_w1","quantile_w2","lower_tail_quantile"))
             groups=[("default",)]
-            if ordinary:groups.append(ordinary)
+            if i==136:groups.extend((op,) for op in ordinary)
+            elif ordinary:groups.append(ordinary)
             if grid:groups.append(grid)
             for group in groups:
                 op=group[0]

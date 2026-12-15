@@ -57,7 +57,7 @@ def subspace_overlap(a,b):
         return v[:rank].T if rank else None
     u,v=basis(a),basis(b)
     if u is None or v is None:return None
-    return (u.T@v).square().sum()/min(u.shape[1],v.shape[1])
+    return (u.T@v).square().sum()/max(u.shape[1],v.shape[1])
 
 def stein_u(x):
     # IMQ kernel (1+||x-y||^2)^(-1/2), standard Gaussian score -x.
@@ -235,17 +235,21 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                             v.append(F.cross_entropy(head(h*mask),y)-F.cross_entropy(a,y))
                     q=torch.stack(v)
                 elif i==7:
-                    base=features(ref,rx,batch);cost["forward_examples"]+=len(rx);mid=len(base)//2
-                    if mid>=2 and len(base)-mid>=2:
-                        scale=base[:mid].square().mean().sqrt().clamp_min(.05);D=fit_dictionary(base[:mid]/scale)
+                    from .shift_signals import split_ref
+                    base=features(ref,rx,batch);cost["forward_examples"]+=len(rx)
+                    fit,_,cal,_=split_ref(base,ry)
+                    if len(fit)>=2 and len(cal)>=2:
+                        scale=fit.square().mean().sqrt().clamp_min(.05);D=fit_dictionary(fit/scale)
                         if D is not None:
-                            a=sparse_codes(h/scale,D);b=sparse_codes(base[mid:]/scale,D)
-                            q=torch.cat((a.mean(0)-b.mean(0),(a>1e-6).float().mean(0)-(b>1e-6).float().mean(0),((h/scale-a@D).square().mean()-(base[mid:]/scale-b@D).square().mean()).reshape(1)))
+                            a=sparse_codes(h/scale,D);b=sparse_codes(cal/scale,D)
+                            q=torch.cat((a.mean(0)-b.mean(0),(a>1e-6).float().mean(0)-(b>1e-6).float().mean(0),((h/scale-a@D).square().mean()-(cal/scale-b@D).square().mean()).reshape(1)))
                 elif i in (9,11):
-                    a=project(h,d,ex.args,"stein_cf").double();b=project(rh,d,ex.args,"stein_cf").double();mid=len(b)//2
-                    if mid>=2 and len(b)-mid>=2:
-                        mu=b[:mid].mean(0);sd=b[:mid].std(0,unbiased=False).clamp_min(.05)
-                        a=(a-mu)/sd;b=(b[mid:]-mu)/sd
+                    from .shift_signals import split_ref
+                    a=project(h,d,ex.args,"stein_cf").double();b=project(rh,d,ex.args,"stein_cf").double()
+                    fit,_,cal,_=split_ref(b,ry)
+                    if len(fit)>=2 and len(cal)>=2:
+                        mu=fit.mean(0);sd=fit.std(0,unbiased=False).clamp_min(.05)
+                        a=(a-mu)/sd;b=(cal-mu)/sd
                         if i==9 and len(a)>=2:
                             u,v=stein_u(a),stein_u(b);q=torch.stack((u,v,u-v))
                         elif i==11:

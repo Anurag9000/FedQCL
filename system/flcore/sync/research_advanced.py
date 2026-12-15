@@ -174,3 +174,39 @@ def acquisition(model,x,y,k,batch,mode,cost):
         cost["acquisition_expensive_examples"]=cost.get("acquisition_expensive_examples",0)+len(xx)
         cost["acquisition_expanded_tasks"]=cost.get("acquisition_expanded_tasks",0)+int(target==16)
         return torch.stack((loss,tv)),len(xx)
+
+
+def persistence_curves(h,mode):
+    """Finite positive-lifetime H0/H1 bars, fixed 33-point filtration.
+    Two landscape orders per dimension; finite Betti counts normalized by n.
+    No unmatched essential H0 bar or diagram averaging.
+    """
+    if len(h)<8:return None
+    h=h[:16].detach().double();h=h-h.mean(0)
+    scale=h.norm(dim=1).square().mean().sqrt()
+    if scale<=1e-12:return None
+    distance=torch.cdist(h/scale,h/scale).cpu().numpy()
+    np.fill_diagonal(distance,0.)
+    bars=rips_bars(distance);grid=np.linspace(0,8,33);out=[]
+    for dim in (0,1):
+        a=bars[dim]
+        if mode=="betti_curve":
+            out.extend(sum(((b<=grid)&(grid<d)).astype(float) for b,d in a)/len(h) if a else np.zeros_like(grid))
+        else:
+            tent=np.array([np.maximum(0,np.minimum(grid-b,d-grid)) for b,d in a])
+            tent=np.vstack((tent,np.zeros((2,len(grid))))) if a else np.zeros((2,len(grid)))
+            out.extend(np.sort(tent,axis=0)[-2:][::-1].flatten())
+    return out
+
+def heat_trace(eig):
+    times=eig.new_tensor([.25,.5,1.,2.,4.])
+    return torch.exp(-times[:,None]*eig.clamp_min(0)[None,:]).mean(1)
+
+def sample_graph_heat(h):
+    if len(h)<8:return None
+    h=h[:32].detach().double();n=len(h)
+    d=torch.cdist(h,h);d.fill_diagonal_(float("inf"))
+    adj=torch.zeros_like(d);adj.scatter_(1,d.argsort(dim=1,stable=True)[:,:4],1.)
+    adj=torch.maximum(adj,adj.T);u=adj.sum(1).rsqrt()
+    L=torch.eye(n,dtype=h.dtype,device=h.device)-u[:,None]*adj*u[None,:]
+    return heat_trace(torch.linalg.eigvalsh(L))

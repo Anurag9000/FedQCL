@@ -2,7 +2,7 @@
 import numpy as np
 from .tier_a_reports import blocks
 from .policies import distance
-MODES=("off","mewma","mcusum","kernel_scan")
+MODES=("off","mewma","mcusum","kernel_scan","hotelling","covariance_scan","multiscale_kernel_scan","innovation")
 
 def vector(cur,ref):
     if distance(cur,ref) is None:return None
@@ -32,12 +32,17 @@ def step(state,x,r,task,mode):
     state["history"]=[*state["history"],x.tolist()][-8:]
     if len(state["fit"])<3:
         state["fit"].append(x.tolist());return None
-    if mode=="kernel_scan":
+    if mode in ("kernel_scan","multiscale_kernel_scan","covariance_scan"):
         h=np.asarray(state["history"]);m=min(3,len(h)//2)
         if m<2:return None
-        a,b=h[-2*m:-m],h[-m:]
         kernel=lambda u,v:np.exp(-np.mean((u[:,None,:]-v[None,:,:])**2,axis=-1)/.08)
-        z=max(0.,float(kernel(a,a).mean()+kernel(b,b).mean()-2*kernel(a,b).mean()))
+        def discrepancy(m):
+            a,b=h[-2*m:-m],h[-m:]
+            if mode=="covariance_scan":
+                a=a-a.mean(0);b=b-b.mean(0)
+                return float(np.linalg.norm((a.T@a-b.T@b)/(m-1))/len(x))
+            return max(0.,float(kernel(a,a).mean()+kernel(b,b).mean()-2*kernel(a,b).mean()))
+        z=max(discrepancy(j) for j in range(2,min(4,len(h)//2)+1)) if mode=="multiscale_kernel_scan" else discrepancy(m)
         return z/(1+z)
     if "whitener" not in state:
         a=np.asarray(state["fit"]);mu=a.mean(0);C=(a-mu).T@(a-mu)/len(a)
@@ -45,6 +50,17 @@ def step(state,x,r,task,mode):
         vals,U=np.linalg.eigh(C)
         state["mu"]=mu.tolist();state["whitener"]=((U/np.sqrt(vals))@U.T).tolist()
     v=np.asarray(state["whitener"])@(x-np.asarray(state["mu"]))
+    if mode=="hotelling":
+        q=float(np.dot(v,v)/len(v));return q/(1+q)
+    if mode=="innovation":
+        # Fixed diagonal ridge AR(1) fitted only on warm-up vectors, then
+        # whiten one-step residuals. Short-history descriptive pilot.
+        fit=np.asarray(state["fit"]);center=np.asarray(state["mu"])
+        a=fit[:-1]-center;b=fit[1:]-center
+        phi=np.clip((a*b).sum(0)/((a*a).sum(0)+.05),-.95,.95)
+        prev=np.asarray(state["history"][-2]);res=x-center-phi*(prev-center)
+        q=float(np.linalg.norm(np.asarray(state["whitener"])@res)/np.sqrt(len(x)))
+        return q/(1+q)
     old=np.asarray(state.get("accumulator",np.zeros(len(x))))
     if mode=="mewma":z=.35*v+.65*old
     else:

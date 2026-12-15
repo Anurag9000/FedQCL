@@ -292,8 +292,11 @@ def extract(ex,c,data,t,r,version,kind):
                   "conditional_coding_gain":4,"uncertainty_adjusted_margin":2,
                   "adaptive_brightness_acquisition":2,"anchor_procrustes_geometry":2,
                   "spatial_variogram_profile":6,"feature_split_half_reliability":3}.get(name)
+            special={"persistence_landscape":(132,"comparison_persistence_landscape"),"betti_curve":(66,"comparison_betti"),"graph_heat_trace":(5,"comparison_heat_trace")}.get(op) if name in ("feature_rips_persistence","feature_graph_signal_energy") else None
+            if special:size=special[0]
             if pair is None:
-                if name in hist_names:hist(key,group,None)
+                if special:put(key,group,size,special[1],None,0)
+                elif name in hist_names:hist(key,group,None)
                 elif name=="activation_statistic_heterogeneity":hist(key+"_means",group,None);hist(key+"_variances",group,None)
                 elif name=="relu_hurdle":
                     put(key+"_zero",group,1,"unit_l1");put(key+"_positive",group,8,"tv")
@@ -453,8 +456,8 @@ def extract(ex,c,data,t,r,version,kind):
                     positive=a[a>0]
                     put(key+"_positive",group,8,"tv",histogram_rows(positive[:,None]) if len(positive) else None,len(positive))
                     continue
-                elif name=="feature_rips_persistence":q=advanced.persistence_profile(h)
-                elif name=="feature_graph_signal_energy":q=advanced.graph_energy(h,y)
+                elif name=="feature_rips_persistence":q=advanced.persistence_curves(h,op) if special else advanced.persistence_profile(h)
+                elif name=="feature_graph_signal_energy":q=advanced.sample_graph_heat(h) if special else advanced.graph_energy(h,y)
                 elif name=="threeway_kernel_dependence":q=advanced.joint_dependence(h,seed(ex.args.seed,"threeway_kernel"))
                 elif name=="conditional_coding_gain":q=advanced.coding_gain(h,y,c.classes_per_task)
                 elif name=="uncertainty_adjusted_margin":
@@ -495,7 +498,8 @@ def extract(ex,c,data,t,r,version,kind):
                 elif name=="neighborhood_purity":q=neighbor_purity(h,y)
                 elif name=="twonn_geometry":q=twonn_logratio(h)
                 else:raise ValueError(name)
-            if name in hist_names:hist(key,group,q)
+            if special:put(key,group,size,special[1],q,n if q is not None else 0)
+            elif name in hist_names:hist(key,group,q)
             else:vec(key,group,size,q,n if q is not None else 0)
     cost["seconds"]=time.monotonic()-start
     if not total:return None,cost

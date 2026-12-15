@@ -120,6 +120,10 @@ def matrix_distance(op,mu,a,nu,b):
     if op=="affine_invariant":
         s=sym_fn(a,lambda x:1/np.sqrt(x),RIDGE)
         return bounded(norm(sym_fn(s@b@s,np.log,EPS)))
+    if op=="directed_logdet":
+        return bounded(np.trace(np.linalg.solve(b,a))-np.linalg.slogdet(a)[1]+np.linalg.slogdet(b)[1]-len(a))
+    if op=="von_neumann":
+        return bounded(np.trace(a@(sym_fn(a,np.log,RIDGE)-sym_fn(b,np.log,RIDGE))-a+b))
     if op=="logdet":
         logdet=lambda x:np.linalg.slogdet(x)[1]
         return bounded(logdet((a+b)/2)-.5*(logdet(a)+logdet(b)))
@@ -231,6 +235,27 @@ def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in SUBSPACE:return 0.
+    if op in ("directed_logdet","von_neumann"):
+        p=(math.isqrt(1+4*len(x))-1)//2
+        a=x[p:].reshape(p,p)-np.outer(x[:p],x[:p]);b=y[p:].reshape(p,p)-np.outer(y[:p],y[:p])
+        return matrix_distance(op,x[:p],a,y[:p],b)
+    if op=="neyman_chi2":
+        p,q=probability(x),probability(y)
+        return bounded(np.sum((p-q)**2/(p+EPS)))
+    if op=="circular_w1":
+        # Cycle graph earth mover distance with unit circumference.
+        flow=np.cumsum(probability(x)-probability(y))
+        return bounded(np.abs(flow-np.median(flow)).mean())
+    if op=="characteristic_l2":return bounded(norm(x-y)/np.sqrt(len(x)/2))
+    if op=="itakura_saito":
+        # Haar layout alternates mean detail energies and SDs; compare means only.
+        a=x.reshape(12,3)[::2]+EPS;b=y.reshape(12,3)[::2]+EPS
+        ratio=a/b
+        return bounded(np.mean(ratio-np.log(ratio)-1))
+    if op in ("persistence_landscape","graph_heat_trace","graph_diffusion"):
+        return bounded(np.sqrt(np.mean((x-y)**2)))
+    if op=="betti_curve":return bounded(np.mean(np.abs(x-y)))
+    if op in CDF and metric=="tv":return cdf_distance(op,probability(x),probability(y),np.arange(len(x),dtype=float))
     if op in ("upper_tail_quantile","lower_tail_quantile"):
         d=np.abs(x-y);grid=np.linspace(0,1,len(d));weights=(grid if op=="upper_tail_quantile" else 1-grid)**3
         # Trapezoid quadrature with normalized fixed tail weighting.
@@ -324,4 +349,4 @@ def compare_reports(a,b,layout):
     return float(np.mean([np.mean(v) for v in groups.values()]))
 
 def asymmetric(report):
-    return report is not None and report.metric=="tier_a" and json.loads(report.space.split(":",1)[1]).get("comparison") in (*ASYMMETRIC,"density_power","pearson_chi2")
+    return report is not None and report.metric=="tier_a" and json.loads(report.space.split(":",1)[1]).get("comparison") in (*ASYMMETRIC,"density_power","pearson_chi2","neyman_chi2","directed_logdet","von_neumann","itakura_saito")

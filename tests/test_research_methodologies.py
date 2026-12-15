@@ -1,0 +1,52 @@
+import sys,unittest
+from pathlib import Path
+from fractions import Fraction
+from itertools import combinations
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT/"system"),str(ROOT/"scripts")]
+from flcore.sync.sequential import update_scores
+from flcore.sync.policies import Report,distance,central_peer_select
+from research_methodologies import variants
+from test_sync_policies import args,report
+from flcore.sync.protocol import Controller
+
+class Methodologies(unittest.TestCase):
+    def test_inventory(self):
+        v=variants()
+        self.assertEqual(len(v),64)
+        self.assertEqual(len(set(x[0] for x in v)),len(v))
+        self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
+    def test_causal_filter(self):
+        for mode in ("ewma","cusum","velocity"):
+            state={}
+            a=update_scores(state,{0:.1},{0:"a"},0,0,"own",mode)[0]
+            b=update_scores(state,{0:.6},{0:"a"},1,0,"own",mode)[0]
+            self.assertTrue(b>0)
+            if a is not None:self.assertTrue(b>a)
+            c=update_scores(state,{0:.1},{0:"b"},2,0,"own",mode)[0]
+            self.assertEqual(a,c)
+            self.assertIsNone(update_scores(state,{0:None},{0:"b"},3,0,"own",mode)[0])
+            self.assertEqual(a,update_scores(state,{0:.1},{0:"b"},4,0,"own",mode)[0])
+    def test_controller_filter(self):
+        a=args("own",sync_mode="fixed",sync_k=2,sync_score_filter="ewma",sync_score_alpha=.35,
+               sync_score_baseline=.1,sync_score_allowance=.05)
+        c=Controller(a,range(3))
+        for r in range(3):
+            rs={i:report(i,20+i*10+r,r) for i in range(3)}
+            chosen=c.decide(r,rs)
+            self.assertIn("raw_scores",c.decisions[-1])
+            c.complete(r,rs,chosen,chosen)
+        self.assertEqual(c.decisions[-1]["score_filter"],"ewma")
+    def test_tail_risk_exact(self):
+        ids=tuple(range(5))
+        rs={i:Report(i,0,0,(0,1),(v,100-v)) for i,v in enumerate((0,10,25,70,100))}
+        for objective in ("minimax","rms"):
+            for k in range(1,6):
+                def cost(s):
+                    d=[min(float(distance(rs[i],rs[j])) for j in s) for i in ids if i not in s]
+                    return ((max(d,default=0.) if objective=="minimax" else sum(x*x for x in d)),sum(d),s)
+                got=central_peer_select(ids,{},(),rs,Fraction(1,10),k,objective=objective)
+                expected=min(combinations(ids,k),key=cost)
+                self.assertEqual(got,expected)
+        with self.assertRaises(ValueError):central_peer_select(ids,{},(),rs,.1,None,objective="minimax")
+if __name__=="__main__":unittest.main()

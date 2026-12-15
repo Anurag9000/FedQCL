@@ -5,14 +5,14 @@ RESEARCH = [
     "name": "weight_distribution",
     "view": "hist",
     "source": "01;12",
-    "description": "Signed weights of a deterministic bounded per-tensor sample"
+    "description": "Fan-in scaled signed weights of a deterministic bounded per-tensor sample"
   },
   {
     "id": "A97",
     "name": "weight_spectrum",
     "view": "hist",
     "source": "02;12",
-    "description": "Singular spectrum of a fixed sampled filter-row matrix, normalized by sqrt(input dimension)"
+    "description": "Singular spectrum of a fixed sampled filter-row matrix"
   },
   {
     "id": "A98",

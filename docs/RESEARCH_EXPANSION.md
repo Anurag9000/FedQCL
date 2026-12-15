@@ -1,4 +1,4 @@
-# ResNet-18 / CIFAR-100 research expansion — tranches 1–2
+# ResNet-18 / CIFAR-100 research expansion — tranches 1–3
 
 This opt-in comparison campaign retains the existing vanilla SGD + ER, task heads,
 full-state FedAvg, controlled stream, validation/test isolation and M1/M2/M3
@@ -9,7 +9,7 @@ mechanisms. Historical compact and extended suites keep their original definitio
 Derived from *Quantitative Analysis of Neural Networks* (chapters 1–4, 7–9,
 12–14, 20–21, 24, 33, 36, 42, 52, 65, 70–71, 76, 88).
 Stable IDs A96–A124 are implemented in research_registry.py and research_signals.py.
-This implements two tranches, not every proposed research method.
+This implements three tranches, not every proposed research method.
 
 - A96 weight_distribution: Signed weights of a deterministic bounded per-tensor sample (chapters 01;12).
 - A97 weight_spectrum: Singular spectrum of a fixed sampled filter-row matrix, normalized by sqrt(input dimension) (chapters 02;12).
@@ -61,8 +61,8 @@ in normalized input coordinates, not claimed physical luminance.
 
 ## Inventory
 
-124 families, 1040 pairs, 3122 fixed-budget screening training jobs (including 2 controls).
-Net +681 versus the pruned baseline. Historical compact
+124 families, 1040 pairs, 3186 fixed-budget screening training jobs (including 2 controls).
+Net +745 versus the pruned baseline. Historical compact
 and extended inventories are unchanged; comparison_exhaustive uses the same typed
 matrix. Generate via python scripts/build_job_ledger.py --suite comparisons.
 Tests cover inventory, mathematical fixtures, actual extractor reports, comparison
@@ -71,9 +71,13 @@ outcomes and estimator reliability still require execution.
 
 ## Deferred
 
-Sequential decision policies, new coalition objectives, causal interventions,
+Additional calibrated sequential tests, broader coalition utility objectives,
 predictive model extensions, compression and statistical validation campaigns
 require separate implementation and calibration. No placeholder selectors or
 unimplemented IDs are admitted to this matrix.
 
 Tranche 2 adds fixed domain-specific histogram scaling, 21-point quantile grids with trapezoidal W1/W2 quadrature, and tied-rank Spearman on aligned vectors. Parameter histogram weights are fan-in scaled; spectra use singular values of sampled rows (no extra fan-in division). Quantile pooling is an aligned descriptor centroid. Residual interventions and frozen-anchor patching are pre-admission, on local observation samples only, never on held-out test data.
+
+## Tranche 3: decision methodologies
+
+64 additional S14 seed-42 k=3 configurations, separate from signal/comparator Cartesian pairs. EWMA, one-sided descriptive CUSUM and positive score velocity on M1/M2; exact minimax omission and squared omission (RMS ranking) on M3. Eight prespecified complementary signal families. Filters reset on task boundaries, gaps, unavailable evidence and M1 reference changes. CUSUM baseline .1 and allowance .05 are predeclared descriptive design constants, not calibrated false-alarm guarantees. M2 monitors scores relative to the changing accepted report bank. Raw and filtered scores are logged and offline decision audit recomputes causal state. The minimax and RMS policies preserve mandatory client constraints and unknown-evidence priority; only fixed-count central exact M3 is allowed. Exhaustive threshold campaigns do not automatically cross these decision objectives.

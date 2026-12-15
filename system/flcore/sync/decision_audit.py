@@ -97,6 +97,11 @@ def verify_decisions(config,rounds,decisions,events):
             for i in ids:
                 x=observed[i]
                 shift_mode=config.get("sync_shift_reference","last_sync")
+                multi=config.get("sync_shift_multivariate","off")
+                if multi!="off":
+                    from .shift_multivariate import observe
+                    scores[i],refs[i]=observe(shift_reference_state.setdefault(i,{}),x,r,float(tau),multi)
+                    continue
                 if shift_mode!="last_sync":
                     from .shift_references import update
                     scores[i],refs[i]=update(shift_reference_state.setdefault(i,{}),x,r,shift_mode,float(tau))

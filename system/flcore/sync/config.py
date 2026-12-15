@@ -16,6 +16,8 @@ def add_arguments(parser):
     from .shift_references import MODES as SHIFT_REFERENCE_MODES
     from .shift_peer import MODES as SHIFT_PEER_MODES
     p.add_argument("--sync-shift-peer",choices=SHIFT_PEER_MODES,default="relative")
+    from .shift_multivariate import MODES as MULTIVARIATE_MODES
+    p.add_argument("--sync-shift-multivariate",choices=MULTIVARIATE_MODES,default="off")
     p.add_argument("--sync-shift-reference",choices=SHIFT_REFERENCE_MODES,default="last_sync")
     p.add_argument("--sync-local-reference",choices=["last_sync","previous","window"],default="last_sync")
     p.add_argument("--sync-research-center",choices=("arithmetic","aitchison"),default="arithmetic")
@@ -160,6 +162,8 @@ def validate(a):
     shift_reference=getattr(a,"sync_shift_reference","last_sync")
     if shift_reference!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or (getattr(a,"sync_score_filter","instant")!="instant" and shift_reference not in ("fixed","dual"))):
         raise ValueError("shift reference variant requires standalone typed M1; sequential filters require fixed or dual reference")
+    if getattr(a,"sync_shift_multivariate","off")!="off" and (shift_reference!="fixed" or getattr(a,"sync_score_filter","instant")!="instant" or getattr(a,"sync_comparison","default")!="default" or a.sync_signal not in ("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss","tier_a_ext_gradient_drift_factorization")):
+        raise ValueError("multivariate ranking requires compatible fixed reference and native report")
     if getattr(a,"sync_score_filter","instant")!="instant":
         if a.sync_policy not in ("own","server") or a.sync_dynamic_threshold or utility!="off" or a.sync_posttrain:
             raise ValueError("sequential novelty requires standalone causal M1/M2")

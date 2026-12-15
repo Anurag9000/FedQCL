@@ -116,7 +116,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
                  "tasks":5,"rounds":50,"flags":flags,"selection_timing":"pretrain","public_probe_per_class":PUBLIC_PROBE_PER_CLASS,
                  "counterfactual_rounds":spec["counterfactual_rounds"]}
             if "~" in selector:cfg["comparison"]=selector.split("~",1)[1]
-            for option,key in (("--sync-score-filter","score_filter"),("--sync-peer-objective","peer_objective"),("--sync-research-quantiles","research_quantiles"),("--sync-observation-size","observation_size"),("--sync-sketch-dim","sketch_dim"),("--sync-research-center","research_center"),("--sync-shift-reference","shift_reference")):
+            for option,key in (("--sync-score-filter","score_filter"),("--sync-peer-objective","peer_objective"),("--sync-research-quantiles","research_quantiles"),("--sync-observation-size","observation_size"),("--sync-sketch-dim","sketch_dim"),("--sync-research-center","research_center"),("--sync-shift-reference","shift_reference"),("--sync-shift-peer","shift_peer")):
                 if option in options:cfg[key]=options[options.index(option)+1]
             if compact:cfg.update(compact=True,all_subsets="--sync-all-subsets" in flags,threshold_slot=slot)
             elif comparison_screen and "--sync-all-subsets" in flags:cfg["all_subsets"]=True

@@ -55,6 +55,11 @@ def variants():
             for j,mode in enumerate(MODES[1:],9):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
                     [*x["flags"],"--sync-shift-reference",mode]))
+        if x["method"]=="M3" and family in ("A06","A103","A164"):
+            from flcore.sync.shift_peer import MODES
+            for j,mode in enumerate(MODES[1:],8):
+                output.append((f"U{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-shift-peer",mode]))
         if family=="A141":
             for j,mode in enumerate(("low","high"),7):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],

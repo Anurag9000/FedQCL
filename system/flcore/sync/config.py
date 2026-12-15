@@ -14,6 +14,8 @@ def add_arguments(parser):
     p.add_argument("--sync-min-observation",type=int,default=32)
     p.add_argument("--sync-history",type=int,default=5)
     from .shift_references import MODES as SHIFT_REFERENCE_MODES
+    from .shift_peer import MODES as SHIFT_PEER_MODES
+    p.add_argument("--sync-shift-peer",choices=SHIFT_PEER_MODES,default="relative")
     p.add_argument("--sync-shift-reference",choices=SHIFT_REFERENCE_MODES,default="last_sync")
     p.add_argument("--sync-local-reference",choices=["last_sync","previous","window"],default="last_sync")
     p.add_argument("--sync-research-center",choices=("arithmetic","aitchison"),default="arithmetic")
@@ -146,6 +148,8 @@ def validate(a):
     if min(a.sync_max_skip,a.sync_bank_age)<0:
         raise ValueError("invalid age")
     if a.sync_block_length<1 or a.sync_novelty_weight<0:raise ValueError("invalid scheduling setting")
+    if getattr(a,"sync_shift_peer","relative")!="relative" and (a.sync_policy!="peer" or a.sync_peer_transport!="central" or a.sync_peer_solver!="exact" or a.sync_mode!="fixed" or a.sync_peer_objective!="distance" or utility!="off" or a.sync_posttrain or a.sync_peer_loss or a.sync_signal not in ("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss")):
+        raise ValueError("historical M3 shift objectives require supported exact central reports")
     if getattr(a,"sync_shift_reference","last_sync")!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or a.sync_mode!="fixed" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or getattr(a,"sync_score_filter","instant")!="instant"):
         raise ValueError("shift reference variant requires standalone fixed-budget typed M1 without sequential filter")
     if getattr(a,"sync_score_filter","instant")!="instant":

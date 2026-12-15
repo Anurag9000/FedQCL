@@ -20,7 +20,8 @@ HIST_IDS=(14,22,26,29,34,36,39,42,43,57,58,59,60,69,77,82)
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
 TIME_IDS=(33,93,94)
-HIST_OPS=PROBABILITY+CDF+TRANSPORT+KERNEL+SUPPORT+("mahalanobis",)
+HIST_OPS=PROBABILITY+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+KERNEL+SUPPORT+("mahalanobis",)
+RFF_IDS=(13,61)
 QUANTILE_IDS=(17,)
 QUANTILE_OPS=("w1","w2","sliced_wasserstein")
 def native_operators(i):
@@ -33,6 +34,7 @@ def native_operators(i):
     if i in SUBSPACE_IDS:out.update(SUBSPACE)
     if i in BINARY_IDS:out.update(BINARY)
     if i in TIME_IDS:out.update(TIME)
+    if i in RFF_IDS:out.update(("multiscale_mmd","conditional_mmd"))
     return tuple(x for x in OPERATORS if x in out)
 def comparison_entries(rows):
     for row in rows:

@@ -221,7 +221,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
             cfg={"scope":"shift_alarm_analysis","expected_training":len(expected),"expected_ids":sorted(expected)}
         elif shift_domain_screen:
             expected=panel.ids();deps=[*training,validation_key,shift_validation_key]
-            outputs=("domain_matrix.csv","domain_matrix.json","domain_baseline_deltas.csv","domain_seed_summary.csv")
+            outputs=("domain_matrix.csv","domain_matrix.json","domain_baseline_deltas.csv","domain_seed_summary.csv")+(("intervention_harm.jsonl",) if intervention_screen else ())
             cfg={"scope":"shift_budget_analysis" if budget_screen else "shift_intervention_analysis" if intervention_screen else "shift_domain_analysis","expected_training":len(expected),"expected_ids":sorted(expected)}
         else:
             expected=expected_ids(comparison_axis,comparison_screen,comparison_shard);deps=[*training,validation_key,shift_validation_key] if comparison_screen else training;outputs=(*OUTPUTS,"research_decision_diagnostics.jsonl","research_rate_distortion.jsonl","research_outcomes.jsonl","research_coalition_attribution.jsonl","research_panel_eligibility.json") if comparison_screen else OUTPUTS

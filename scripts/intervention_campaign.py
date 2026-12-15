@@ -25,8 +25,11 @@ def cases():
     yield "B-RANDOM","none","baseline","random",[]
 def analyze(ledger,out):
     from shift_domain_campaign import analyze as base
-    return base(ledger,out,expected=ids(),settings=SETTINGS,seeds=SEEDS,
+    result=base(ledger,out,expected=ids(),settings=SETTINGS,seeds=SEEDS,
                 semantics="Matched clean-source CIFAR intervention panel; validation/test remain clean. Injected patch dependence guarantees are limited to assigned codes; source rank ground truth is not transformed distribution distance.")
+    from shift_harm_analysis import analyze as harm
+    harm(ledger,out)
+    return result
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser();p.add_argument("--ledger",required=True);p.add_argument("--output",required=True);a=p.parse_args()

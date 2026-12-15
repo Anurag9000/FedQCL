@@ -27,16 +27,16 @@
     "conditional_joint_tv": 0.55
   },
   "counterfactual_rounds": [
-    1,
     3,
-    11,
+    6,
     13,
-    21,
+    16,
     23,
-    31,
+    26,
     33,
-    41,
-    43
+    36,
+    43,
+    46
   ],
   "analysis_thresholds": {
     "distribution_tv": 0.2,

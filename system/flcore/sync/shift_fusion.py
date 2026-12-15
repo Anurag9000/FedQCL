@@ -39,7 +39,16 @@ def extract(ex,c,groups,t,r,cost,put):
                 gen=torch.Generator().manual_seed(seed(ex.args.seed,c.id,k,r,"fusion"))
                 ix=torch.randperm(len(x),generator=gen).to(x.device);cut=max(2,len(x)//3)
                 pilot=x[ix[:cut]];x=x[ix[cut:]];y=y[ix[cut:]]
-                gate=discrepancy(raw(pilot),raw(rx))
+                # A fixed class-stratified reference fit/holdout split is
+                # shared across clients and rounds; local pilot never enters evaluation.
+                aa=[];bb=[]
+                for label in ry.unique(sorted=True):
+                    ids=(ry==label).nonzero().flatten();h=len(ids)//2
+                    aa.extend(ids[:h].tolist());bb.extend(ids[h:].tolist())
+                if not aa or not bb:
+                    put(f"task_{k}",group,1,"unit_l1",None,0);continue
+                a=torch.as_tensor(aa,device=rx.device);b=torch.as_tensor(bb,device=rx.device)
+                gate=discrepancy(raw(pilot),raw(rx[a]))
                 depth={"cheap":0,"medium":1,"full":2}.get(mode)
                 if mode=="adaptive":
                     depth=0 if gate<.15 else 1 if gate<.35 else 2
@@ -72,16 +81,13 @@ def extract(ex,c,groups,t,r,cost,put):
                 channels=[(raw(x),raw(rx))]
                 if depth>=1:channels.extend(((h.norm(dim=1,keepdim=True),rh.norm(dim=1,keepdim=True)),(ent(p)[:,None],ent(rp)[:,None])))
                 if depth>=2:channels.extend(((gn(h,e)[:,None],gn(rh,re)[:,None]),((p-pp).abs().sum(1,keepdim=True)/2,(rp-rpp).abs().sum(1,keepdim=True)/2)))
+                # Observed and pseudo-windows use the SAME reference fit.
+                scores=[discrepancy(local,z[a]) for local,z in channels]
                 observed=combine(scores,method)
-                null=[];nr=len(rx)
+                null=[]
                 for _ in range(16):
-                    # Resample rows jointly across channels to preserve
-                    # their dependence; compare disjoint reference halves.
-                    order=torch.randperm(nr,generator=gen).to(rx.device)
-                    a,b=order[:nr//2],order[nr//2:]
-                    if len(a)==0:continue
-                    ii=a[torch.randint(len(a),(n,),generator=gen).to(a.device)]
-                    null.append(combine([discrepancy(z[ii],z[b]) for _,z in channels],method))
+                    ii=b[torch.randint(len(b),(n,),generator=gen).to(b.device)]
+                    null.append(combine([discrepancy(z[ii],z[a]) for _,z in channels],method))
                 # Smoothed midrank has no artificial zero/one endpoints.
                 val=[(1+sum(v<observed for v in null)+.5*sum(v==observed for v in null))/(len(null)+2)]
                 cost.setdefault("fusion_acquisition",{})[str(k)]={"depth":depth,"gate":gate,"pilot":cut,"evaluation":n,"channel_scores":scores,"raw_fused_score":observed,"reference_resample_scores":null,"depth_adjusted_score":val[0]}

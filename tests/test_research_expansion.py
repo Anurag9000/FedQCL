@@ -31,9 +31,9 @@ class ResearchInventory(unittest.TestCase):
         self.assertGreater(v,0)
         self.assertAlmostEqual(v,native_distance("aitchison","a","js",q,p,"tier_a_ext_confusion"))
     def test_stable_ids(self):
-        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,145)])
-        self.assertEqual(len(set(RESEARCH_KINDS)),49)
-        for i in range(96,145):
+        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,164)])
+        self.assertEqual(len(set(RESEARCH_KINDS)),68)
+        for i in range(96,164):
             self.assertEqual(set(native_operators(i)),set(research_operators(i)))
 
 @unittest.skipIf(torch is None,"torch unavailable")
@@ -74,6 +74,24 @@ class ResearchSignals(unittest.TestCase):
         self.assertAlmostEqual(float(dhsic([k,k,k])),0.)
         self.assertIsNone(variogram(torch.ones(2,3,8,8)))
         self.assertIsNone(graph_energy(x,torch.zeros(12,dtype=torch.long)))
+
+    def test_fold_and_er(self):
+        from flcore.sync.research_functional import folded,er_step
+        conv=torch.nn.Conv2d(3,4,3,padding=1,bias=False).eval()
+        bn=torch.nn.BatchNorm2d(4).eval()
+        with torch.no_grad():
+            bn.running_mean.copy_(torch.arange(4.));bn.running_var.copy_(torch.arange(4.)+1)
+            x=torch.randn(2,3,8,8);w,b=folded(conv,bn)
+            self.assertTrue(torch.allclose(bn(conv(x)),torch.nn.functional.conv2d(x,w,b,padding=1),atol=1e-6))
+        class Toy(torch.nn.Module):
+            def __init__(self):
+                super().__init__();self.shared=torch.nn.Linear(2,2);self.heads=torch.nn.ModuleList([torch.nn.Linear(2,2) for _ in range(2)])
+            def forward(self,x,k):return self.heads[k](self.shared(x))
+        m=Toy();x=torch.randn(4,2);y=torch.tensor([0,1,0,1]);train={0:(x,y),1:(x,y)}
+        before={k:v.detach().clone() for k,v in m.named_parameters()}
+        er_step(m,train,1,2,{"forward_examples":0,"backward_examples":0},.01,"head")
+        self.assertTrue(torch.equal(before["shared.weight"],m.shared.weight))
+        self.assertFalse(torch.equal(before["heads.1.weight"],m.heads[1].weight))
 
     def test_extract_compare_pool(self):
         from flcore.trainmodel.resnet import ResNet18_dpp
@@ -117,7 +135,16 @@ class ResearchSignals(unittest.TestCase):
                         self.assertEqual(a.window,"research_update:1")
                         c.model=model
                     else:
-                        for r in range(2 if entry["name"] in ("anchor_forgetting_events","anchor_margin_erosion","anchor_learning_latency") else 1):a,cost=ex.before(c,data,None,1,r,0)
+                        if entry["name"]=="last_download_interpolation":
+                            c.signal_history["last_download_state"]={k:v.clone() for k,v in model.state_dict().items()}
+                        if entry["name"]=="historical_update_influence":
+                            from flcore.sync.research_functional import cache_influence
+                            c.model=copy.deepcopy(model);start=ex.snapshot(c)
+                            with torch.no_grad():next(c.model.parameters()).add_(.001)
+                            cache_influence(ex,c,start,1,0);c.model=model
+                        if entry["name"]=="historical_update_influence":a,cost=ex.before(c,data,None,1,1,0)
+                        else:
+                            for r in range(2 if entry["name"] in ("anchor_forgetting_events","anchor_margin_erosion","anchor_learning_latency","temporal_activation_turnover") else 1):a,cost=ex.before(c,data,None,1,r,0)
                     self.assertIsNotNone(a);self.assertTrue(a.valid())
                     self.assertGreaterEqual(cost["seconds"],0)
                     for alt in group:

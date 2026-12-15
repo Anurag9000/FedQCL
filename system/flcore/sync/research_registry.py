@@ -342,6 +342,139 @@ RESEARCH = [
     "view": "pilot",
     "source": "68;109",
     "description": "Within-observation split-half stability of activation moments and class-kernel alignment"
+  },
+  {
+    "id": "A145",
+    "name": "replay_aware_virtual_utility",
+    "view": "pilot",
+    "source": "33.10;33.11",
+    "description": "Disjoint evaluation of virtual current plus pooled-replay SGD"
+  },
+  {
+    "id": "A146",
+    "name": "backbone_head_plasticity",
+    "view": "pilot",
+    "source": "33.10;33.11",
+    "description": "Separate backbone-only and task-head-only virtual ER effects"
+  },
+  {
+    "id": "A147",
+    "name": "batchnorm_state_substitution",
+    "view": "pilot",
+    "source": "32.08",
+    "description": "Isolated substitution of reference running means and variances"
+  },
+  {
+    "id": "A148",
+    "name": "conv_bn_folded_drift",
+    "view": "pilot",
+    "source": "12.08;34.08",
+    "description": "Aligned inference-equivalent folded convolution weights and biases"
+  },
+  {
+    "id": "A149",
+    "name": "restricted_model_stitching",
+    "view": "pilot",
+    "source": "29.01",
+    "description": "Held-out local downstream compatibility of reference stage-two features with a fitted diagonal affine adapter"
+  },
+  {
+    "id": "A150",
+    "name": "persistent_example_difficulty",
+    "view": "pilot",
+    "source": "14.02",
+    "description": "Observed cumulative and mean loss on aligned public anchors"
+  },
+  {
+    "id": "A151",
+    "name": "temporal_activation_turnover",
+    "view": "pilot",
+    "source": "13.06;18.12",
+    "description": "Consecutive-round aligned anchor preactivation sign turnover outside deadband"
+  },
+  {
+    "id": "A152",
+    "name": "feature_equivariance",
+    "view": "pilot",
+    "source": "36.06",
+    "description": "Spatially aligned stage-one response under a fixed translation"
+  },
+  {
+    "id": "A153",
+    "name": "activation_region_crossing",
+    "view": "pilot",
+    "source": "19.05",
+    "description": "Sampled activation sign crossings along a brightness path"
+  },
+  {
+    "id": "A154",
+    "name": "intervention_dose_response",
+    "view": "pilot",
+    "source": "32.12",
+    "description": "Paired loss response under increasing fixed-channel suppression"
+  },
+  {
+    "id": "A155",
+    "name": "attribution_faithfulness",
+    "view": "pilot",
+    "source": "25.10",
+    "description": "Matched gradient-ranked, random and low-ranked input deletion"
+  },
+  {
+    "id": "A156",
+    "name": "functional_low_rank_sensitivity",
+    "view": "pilot",
+    "source": "11.05",
+    "description": "Paired functional effect of two low-rank reconstructions of a fixed convolution"
+  },
+  {
+    "id": "A157",
+    "name": "batch_order_sensitivity",
+    "view": "pilot",
+    "source": "21.04",
+    "description": "Two-step replay-aware virtual update with reversed identical minibatch order"
+  },
+  {
+    "id": "A158",
+    "name": "historical_update_influence",
+    "view": "pilot",
+    "source": "10.09;21.12",
+    "description": "Current loss gradient alignment with sketches of actual preceding completed shared updates"
+  },
+  {
+    "id": "A159",
+    "name": "class_adjusted_covariance",
+    "view": "pilot",
+    "source": "13.08;57.01",
+    "description": "Class-balanced within-class projected feature covariance"
+  },
+  {
+    "id": "A160",
+    "name": "robust_projection_outlyingness",
+    "view": "pilot",
+    "source": "76.08",
+    "description": "Maximum robust outlyingness across common frozen-feature projections"
+  },
+  {
+    "id": "A161",
+    "name": "spatial_occlusion_interaction",
+    "view": "pilot",
+    "source": "42.12",
+    "description": "Factorial nonadditivity of disjoint spatial masks"
+  },
+  {
+    "id": "A162",
+    "name": "backbone_classifier_compatibility",
+    "view": "pilot",
+    "source": "34.06",
+    "description": "Crossed reference/local backbone and classifier functional effects"
+  },
+  {
+    "id": "A163",
+    "name": "last_download_interpolation",
+    "view": "pilot",
+    "source": "34.07",
+    "description": "Loss barrier from actually downloaded client checkpoint to current local state"
   }
 ]
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)

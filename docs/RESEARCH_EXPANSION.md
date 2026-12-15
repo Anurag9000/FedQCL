@@ -135,3 +135,27 @@ The comparison ledger contains an independent research-validation job, executabl
 The comparison analysis additionally emits same-state M3 rate-distortion on stored R02 41-point quantile reports reduced to 21 and 11 points. Exact fine-grid causal decision replay, payload sizes, pairwise distance errors and coalition slot replacement are measured; training quality is evaluated separately on the independently trained R variants. Cached research update references now use actual source-training age in bank aggregation, not resend age.
 
 Run synthetic validation alone: `python scripts/run_campaign.py --ledger experiments/job_ledger_comparisons.jsonl --stage research-validation --device cpu`.
+
+## Tranche 9: learning-effect and functional probes
+
+- A145: Disjoint evaluation of virtual current plus pooled-replay SGD (33.10;33.11).
+- A146: Separate backbone-only and task-head-only virtual ER effects (33.10;33.11).
+- A147: Isolated substitution of reference running means and variances (32.08).
+- A148: Aligned inference-equivalent folded convolution weights and biases (12.08;34.08).
+- A149: Held-out local downstream compatibility of reference stage-two features with a fitted diagonal affine adapter (29.01).
+- A150: Observed cumulative and mean loss on aligned public anchors (14.02).
+- A151: Consecutive-round aligned anchor preactivation sign turnover outside deadband (13.06;18.12).
+- A152: Spatially aligned stage-one response under a fixed translation (36.06).
+- A153: Sampled activation sign crossings along a brightness path (19.05).
+- A154: Paired loss response under increasing fixed-channel suppression (32.12).
+- A155: Matched gradient-ranked, random and low-ranked input deletion (25.10).
+- A156: Paired functional effect of two low-rank reconstructions of a fixed convolution (11.05).
+- A157: Two-step replay-aware virtual update with reversed identical minibatch order (21.04).
+- A158: Current loss gradient alignment with sketches of actual preceding completed shared updates (10.09;21.12).
+- A159: Class-balanced within-class projected feature covariance (13.08;57.01).
+- A160: Maximum robust outlyingness across common frozen-feature projections (76.08).
+- A161: Factorial nonadditivity of disjoint spatial masks (42.12).
+- A162: Crossed reference/local backbone and classifier functional effects (34.06).
+- A163: Loss barrier from actually downloaded client checkpoint to current local state (34.07).
+
+All 19 signals have default-only comparisons (57 additional screening runs). A145/A146/A157 use the actual current plus pooled replay sample-mean objective on disjoint observed splits, with fixed eval-mode BN; they approximate SGD+ER, not full local train-mode trajectories. A148 folds BN into convolution in inference coordinates; it does not claim general parameter gauge canonicalization. A149 is a restricted channelwise affine stitching probe. A158 uses actual completed update sketches, not fabricated attribution; causal historical influence requires separate intervention studies. A163 caches only the actually downloaded local state, checkpoints it locally, and never accesses an undelivered server model. Extra storage and computation must be included in resource assessment. No comparator Cartesian sweep is added for these pilots. Comparison inventory: 163 families, 1134 pairs, 3626 training runs.

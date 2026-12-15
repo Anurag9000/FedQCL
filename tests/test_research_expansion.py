@@ -14,9 +14,9 @@ except ImportError:torch=None
 
 class ResearchInventory(unittest.TestCase):
     def test_stable_ids(self):
-        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,114)])
-        self.assertEqual(len(set(RESEARCH_KINDS)),18)
-        for i in range(96,114):
+        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,125)])
+        self.assertEqual(len(set(RESEARCH_KINDS)),29)
+        for i in range(96,125):
             self.assertEqual(set(native_operators(i)),set(research_operators(i)))
 
 @unittest.skipIf(torch is None,"torch unavailable")
@@ -54,7 +54,13 @@ class ResearchSignals(unittest.TestCase):
         before={k:v.clone() for k,v in model.state_dict().items()}
         for entry,kind in zip(RESEARCH,RESEARCH_KINDS):
             i=int(entry["id"][1:]);ops=native_operators(i)
-            for op in (("default",ops[0]) if ops else ("default",)):
+            ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2"))
+            grid=tuple(o for o in ops if o in ("quantile_w1","quantile_w2"))
+            groups=[("default",)]
+            if ordinary:groups.append(ordinary)
+            if grid:groups.append(grid)
+            for group in groups:
+                op=group[0]
                 with self.subTest(signal=entry["id"],op=op):
                     c.signal_history={}
                     args=SimpleNamespace(sync_signal=kind,sync_sketch_dim=4,seed=7,device="cpu",
@@ -66,7 +72,7 @@ class ResearchSignals(unittest.TestCase):
                     for r in range(2 if entry["name"]=="anchor_forgetting_events" else 1):a,cost=ex.before(c,data,None,1,r,0)
                     self.assertIsNotNone(a);self.assertTrue(a.valid())
                     self.assertGreaterEqual(cost["seconds"],0)
-                    for alt in (ops if op!="default" else ("default",)):
+                    for alt in group:
                         args.sync_comparison=alt
                         v=wrap(a,c,args)
                         self.assertIsNotNone(v,alt);self.assertTrue(v.valid(),alt)

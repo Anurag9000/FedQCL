@@ -231,6 +231,17 @@ def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in SUBSPACE:return 0.
+    if op in ("quantile_w1","quantile_w2"):
+        diff=np.abs(x-y)
+        # Trapezoidal quadrature over a shared 21-point probability grid.
+        v=diff if op=="quantile_w1" else diff**2
+        integ=(v[0]/2+v[-1]/2+v[1:-1].sum())/(len(v)-1)
+        return bounded(integ if op=="quantile_w1" else np.sqrt(integ))
+    if op=="rank_spearman":
+        from scipy.stats import rankdata
+        a,b=rankdata(x),rankdata(y);a=a-a.mean();b=b-b.mean()
+        den=norm(a)*norm(b)
+        return None if den==0 else float(np.clip((1-np.dot(a,b)/den)/2,0,1))
     if op=="aitchison":
         p,q=probability(x),probability(y)
         # Fixed additive smoothing, explicitly a smoothed composition geometry.

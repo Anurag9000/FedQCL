@@ -24,12 +24,13 @@ def valid_layout(report):
         for name,group,n,metric,support,v in blocks(report):
             if name in names or group not in ("current","past") or type(n)!=int or n<1 or len(v)!=n or support<0 or not math.isfinite(support):return False
             names.add(name)
-            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff") or (metric=="moments" and n%2):return False
+            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff","comparison_quantile_grid") or (metric=="moments" and n%2):return False
             if metric=="covmom" and (math.isqrt(1+4*n)**2!=1+4*n or (math.isqrt(1+4*n)-1)%2):return False
             if metric=="comparison_hist" and (n%8 or (support and (min(v)<0 or any(abs(sum(v[j:j+8])-1)>1e-6 for j in range(0,n,8))))):return False
             if metric=="comparison_psd" and math.isqrt(n)**2!=n:return False
             if metric=="comparison_path" and n%6:return False
             if metric=="comparison_quantiles" and n%5:return False
+            if metric=="comparison_quantile_grid" and (n!=21 or (support and any(a>b for a,b in zip(v,v[1:])))):return False
             if metric=="comparison_probability_rows" and (n%4 or (support and (min(v)<0 or any(abs(sum(v[j:j+4])-1)>1e-6 for j in range(0,n,4))))):return False
             if support==0 and any(v):return False
             if support and metric=="unit_l1" and any(x<0 or x>1 for x in v):return False

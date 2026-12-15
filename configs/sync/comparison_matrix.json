@@ -35,7 +35,10 @@
     "functional",
     "dtw",
     "frechet",
-    "aitchison"
+    "aitchison",
+    "quantile_w1",
+    "quantile_w2",
+    "rank_spearman"
   ],
   "signal_families": [
     {
@@ -1439,7 +1442,9 @@
         "anderson_darling",
         "w1",
         "w2",
-        "energy"
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -1459,7 +1464,9 @@
         "anderson_darling",
         "w1",
         "w2",
-        "energy"
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -1479,7 +1486,9 @@
         "anderson_darling",
         "w1",
         "w2",
-        "energy"
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -1508,7 +1517,9 @@
         "anderson_darling",
         "w1",
         "w2",
-        "energy"
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -1517,7 +1528,8 @@
       "comparisons": [
         "default",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "rank_spearman"
       ]
     },
     {
@@ -1544,7 +1556,9 @@
         "anderson_darling",
         "w1",
         "w2",
-        "energy"
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -1587,7 +1601,9 @@
         "anderson_darling",
         "w1",
         "w2",
-        "energy"
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -1607,7 +1623,9 @@
         "anderson_darling",
         "w1",
         "w2",
-        "energy"
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -1627,7 +1645,9 @@
         "anderson_darling",
         "w1",
         "w2",
-        "energy"
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -1665,6 +1685,145 @@
         "canberra",
         "bray_curtis"
       ]
+    },
+    {
+      "id": "A114",
+      "signal": "weight_rank_profile",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A115",
+      "signal": "activation_statistic_heterogeneity",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
+      ]
+    },
+    {
+      "id": "A116",
+      "signal": "activation_correlation_profile",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
+      ]
+    },
+    {
+      "id": "A117",
+      "signal": "representation_anisotropy",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
+      ]
+    },
+    {
+      "id": "A118",
+      "signal": "selective_risk_profile",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A119",
+      "signal": "anchor_probabilistic_loss",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis",
+        "rank_spearman"
+      ]
+    },
+    {
+      "id": "A120",
+      "signal": "translation_response",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A121",
+      "signal": "frequency_response",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A122",
+      "signal": "residual_branch_effect",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A123",
+      "signal": "joint_residual_interaction",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A124",
+      "signal": "frozen_anchor_patch",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
     }
   ],
   "methods": [
@@ -1672,9 +1831,9 @@
     "M2",
     "M3"
   ],
-  "pairs": 950,
-  "primary_selectors": 2850,
-  "screening_runs": 2852,
-  "hybrid_selectors": 6650,
-  "exhaustive_training_runs": 9576360
+  "pairs": 1040,
+  "primary_selectors": 3120,
+  "screening_runs": 3122,
+  "hybrid_selectors": 7280,
+  "exhaustive_training_runs": 10483560
 }

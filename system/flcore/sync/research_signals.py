@@ -104,13 +104,24 @@ def extract(ex,c,data,t,r,version,kind):
         else:values.extend([0.]*(size+1))
     def hist(key,group,v):
         if v is not None:v=v.flatten()
-        put(key,group,8,"tv" if op=="default" else "comparison_hist",
-            histogram_rows(v[:,None]) if v is not None and len(v) else None,
-            len(v) if v is not None else 0)
+        if op in ("quantile_w1","quantile_w2"):
+            q=torch.quantile(v,torch.linspace(0,1,21,device=v.device)) if v is not None and len(v) else None
+            put(key,group,21,"comparison_quantile_grid",q,len(v) if v is not None else 0)
+        else:
+            # Fixed monotone scale transforms improve occupancy of the shared
+            # signed-log grid. They are part of the versioned representation.
+            u=v
+            if v is not None:
+                if name in ("population_activity","neighborhood_purity"):u=6*(v-.5)
+                elif name in ("filter_coherence","representation_anisotropy","spatial_autocorrelation","activation_correlation_profile"):u=3*v
+                elif name=="weight_spectrum":u=3*(v-1)
+            put(key,group,8,"tv" if op=="default" else "comparison_hist",
+                histogram_rows(u[:,None]) if u is not None and len(u) else None,
+                len(v) if v is not None else 0)
     def vec(key,group,size,v,n):
         put(key,group,size,"relative",v,n)
     d=max(2,min(16,ex.args.sync_sketch_dim))
-    parameter_names=("weight_distribution","weight_spectrum","filter_coherence","reference_weight_displacement")
+    parameter_names=("weight_distribution","weight_spectrum","filter_coherence","reference_weight_displacement","weight_rank_profile")
     if name in parameter_names:
         reference=dict(ex.anchor.named_parameters()) if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) else {}
         with torch.no_grad():
@@ -123,10 +134,18 @@ def extract(ex,c,data,t,r,version,kind):
                 else:group="current"
                 m=p.detach().float().reshape(p.shape[0],-1)
                 if name=="weight_distribution":
-                    flat=m.flatten();hist(key,group,flat[fixed_indices(len(flat),4096,flat.device)])
-                elif name=="weight_spectrum":
+                    flat=m.flatten()*math.sqrt(m.shape[1]);hist(key,group,flat[fixed_indices(len(flat),4096,flat.device)])
+                elif name in ("weight_spectrum","weight_rank_profile"):
                     rows=m[fixed_indices(len(m),16,m.device)]
-                    hist(key,group,torch.linalg.svdvals(rows)/math.sqrt(m.shape[1]))
+                    sigma=torch.linalg.svdvals(rows)
+                    if name=="weight_spectrum":hist(key,group,sigma)
+                    else:
+                        energy=sigma.square();total_energy=energy.sum()
+                        prob=sigma/sigma.sum().clamp_min(1e-12)
+                        q=torch.stack((total_energy/energy.max().clamp_min(1e-12),
+                            torch.exp(-(prob*prob.clamp_min(1e-12).log()).sum()) if total_energy>0 else total_energy,
+                            total_energy.sqrt()/math.sqrt(len(rows))))
+                        vec(key,group,3,q,len(rows))
                 elif name=="filter_coherence":
                     rows=m[fixed_indices(len(m),32,m.device)]
                     rows=rows[rows.norm(dim=1)>1e-12]
@@ -140,19 +159,22 @@ def extract(ex,c,data,t,r,version,kind):
                         z=a-b
                         q=torch.stack((z.norm(),z.norm()/(b.norm()+1e-12),F.cosine_similarity(a[None],b[None])[0]))
                     vec(key,group,3,q,p.numel() if q is not None else 0)
-    elif name in ("anchor_forgetting_events","anchor_retention"):
+    elif name in ("anchor_forgetting_events","anchor_retention","anchor_probabilistic_loss"):
         for k in range(t+1):
             group="current" if k==t else "past"; key=f"task_{k}"
             # The manifest defines ordered class-balanced anchors. An unavailable
             # public-probe configuration is an explicit missing report.
             if not (getattr(ex.args,"dataset_manifest",None) or {}).get("public_probe_per_class"):
-                vec(key,group,3,None,0);continue
+                size=c.classes_per_task*(getattr(ex.args,"dataset_manifest",None) or {}).get("public_probe_per_class",0)
+                vec(key,group,max(1,size) if name=="anchor_probabilistic_loss" else 3,None,0);continue
             x=public_inputs(ex,c,k)
             C=c.classes_per_task
             y=torch.arange(C,device=x.device).repeat_interleave(len(x)//C)
             if len(y)!=len(x):raise ValueError("public anchor label layout")
             with torch.no_grad():p=torch.cat([model(xx,k) for xx in x.split(c.batch_size)])
             cost["forward_examples"]+=len(x)
+            if name=="anchor_probabilistic_loss":
+                vec(key,group,len(x),F.cross_entropy(p,y,reduction="none"),len(x));continue
             st=observed_history(c,f"research_anchor:{name}:{k}:{ex.args.dataset_manifest['manifest_id']}",r,p.argmax(1)==y)
             acc=float(st["correct"].float().mean())
             if name=="anchor_forgetting_events":
@@ -187,11 +209,14 @@ def extract(ex,c,data,t,r,version,kind):
     else:
         for k in range(t+1):
             group="current" if k==t else "past"; key=f"task_{k}";pair=groups.get(k)
-            hist_names=("population_activity","true_class_margin","neighborhood_purity","twonn_geometry","spatial_autocorrelation")
+            hist_names=("population_activity","true_class_margin","neighborhood_purity","twonn_geometry","spatial_autocorrelation","activation_correlation_profile","representation_anisotropy")
             size={"class_selectivity":d,"directional_gradient_concentration":1,"gradient_noise_ratio":3,
-                  "kernel_target_alignment":1,"brightness_response":6}.get(name)
+                  "kernel_target_alignment":1,"brightness_response":6,"selective_risk_profile":4,
+                  "translation_response":6,"frequency_response":4,"residual_branch_effect":8,
+                  "joint_residual_interaction":3,"frozen_anchor_patch":3}.get(name)
             if pair is None:
                 if name in hist_names:hist(key,group,None)
+                elif name=="activation_statistic_heterogeneity":hist(key+"_means",group,None);hist(key+"_variances",group,None)
                 elif name=="relu_hurdle":
                     put(key+"_zero",group,1,"unit_l1");put(key+"_positive",group,8,"tv")
                 else:vec(key,group,size,None,0)
@@ -202,6 +227,53 @@ def extract(ex,c,data,t,r,version,kind):
                     z=torch.cat([model.layer1(F.relu(model.bn1(model.conv1(xx)))) for xx in x.split(c.batch_size)])
                 q=moran(z[:,fixed_indices(z.shape[1],d,z.device)])
                 cost["forward_examples"]+=n
+            elif name in ("translation_response","frequency_response"):
+                with torch.no_grad():
+                    p0=torch.cat([model(xx,k) for xx in x.split(c.batch_size)])
+                    probs=p0.softmax(-1);loss0=F.cross_entropy(p0,y);q=[]
+                    if name=="translation_response":
+                        # Reflection padding, no wraparound. Shift right by fixed pixels.
+                        variants=[F.pad(x,(a,0,0,0),mode="reflect")[...,:x.shape[-1]] for a in (1,2,4)]
+                    else:
+                        fft=torch.fft.rfft2(x)
+                        fy=torch.fft.fftfreq(x.shape[-2],device=x.device)[:,None]
+                        fx=torch.fft.rfftfreq(x.shape[-1],device=x.device)[None,:]
+                        mask=(fy.square()+fx.square())<=.15**2
+                        variants=[torch.fft.irfft2(fft*torch.where(mask,.5,1.),s=x.shape[-2:]),
+                                  torch.fft.irfft2(fft*torch.where(mask,1.,.5),s=x.shape[-2:])]
+                    for z in variants:
+                        v=torch.cat([model(xx,k) for xx in z.split(c.batch_size)])
+                        q.extend([F.cross_entropy(v,y)-loss0,(probs-v.softmax(-1)).abs().sum(1).mean()/2])
+                cost["forward_examples"]+=(1+len(variants))*n
+            elif name in ("residual_branch_effect","joint_residual_interaction","frozen_anchor_patch"):
+                def evaluate_mask(modules):
+                    hooks=[m.register_forward_hook(lambda mod,inp,out:torch.zeros_like(out)) for m in modules]
+                    try:
+                        with torch.no_grad():return torch.cat([model(xx,k) for xx in x.split(c.batch_size)])
+                    finally:
+                        for hook in hooks:hook.remove()
+                p0=evaluate_mask(());loss0=F.cross_entropy(p0,y);cost["forward_examples"]+=n
+                stages=[model.layer1[-1].bn2,model.layer2[-1].bn2,model.layer3[-1].bn2,model.layer4[-1].bn2]
+                if name=="residual_branch_effect":
+                    q=[]
+                    for m in stages:
+                        v=evaluate_mask((m,));cost["forward_examples"]+=n
+                        q.extend([F.cross_entropy(v,y)-loss0,(p0.softmax(-1)-v.softmax(-1)).abs().sum(1).mean()/2])
+                elif name=="joint_residual_interaction":
+                    a,b,ab=[F.cross_entropy(evaluate_mask(ms),y)-loss0 for ms in ((stages[1],),(stages[2],),(stages[1],stages[2]))]
+                    cost["forward_examples"]+=3*n;q=[a,b,ab-a-b]
+                elif ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False):
+                    vals=[];refs=[]
+                    with torch.no_grad():
+                        for xx in x.split(c.batch_size):
+                            h=ex.anchor.layer2(ex.anchor.layer1(F.relu(ex.anchor.bn1(ex.anchor.conv1(xx)))))
+                            ref=ex.anchor(xx,k);refs.append(ref)
+                            hook=model.layer2.register_forward_hook(lambda m,i,o:h)
+                            try:vals.append(model(xx,k))
+                            finally:hook.remove()
+                    v=torch.cat(vals);ref=torch.cat(refs);cost["forward_examples"]+=3*n
+                    q=[F.cross_entropy(v,y)-loss0,F.cross_entropy(ref,y)-loss0,
+                       (p0.softmax(-1)-v.softmax(-1)).abs().sum(1).mean()/2]
             elif name=="brightness_response":
                 # CIFAR normalized-input coordinates, not a claimed physical luminance model.
                 with torch.no_grad():
@@ -238,6 +310,25 @@ def extract(ex,c,data,t,r,version,kind):
                 elif name=="directional_gradient_concentration":q=directional_concentration(g)
                 elif name=="gradient_noise_ratio":q=noise_components(g)
                 elif name=="kernel_target_alignment":q=target_alignment(h,y)
+                elif name=="activation_statistic_heterogeneity":
+                    z=h[:,fixed_indices(h.shape[1],min(64,h.shape[1]),h.device)]
+                    hist(key+"_means",group,z.mean(0) if n>=2 else None)
+                    hist(key+"_variances",group,z.var(0,unbiased=False) if n>=2 else None)
+                    continue
+                elif name=="activation_correlation_profile":
+                    z=h[:,fixed_indices(h.shape[1],min(64,h.shape[1]),h.device)];z=z-z.mean(0)
+                    z=z[:,z.norm(dim=0)>1e-12]
+                    if n>=3 and z.shape[1]>=2:
+                        u=F.normalize(z,dim=0,eps=1e-12);corr=u.T@u
+                        idx=torch.triu_indices(len(corr),len(corr),1,device=corr.device);q=corr[idx[0],idx[1]]
+                elif name=="representation_anisotropy":
+                    z=h[h.norm(dim=1)>1e-12]
+                    if len(z)>=3:
+                        sim=unit_rows(z)@unit_rows(z).T;idx=torch.triu_indices(len(z),len(z),1,device=z.device);q=sim[idx[0],idx[1]]
+                elif name=="selective_risk_profile":
+                    order=p.max(1).values.argsort(descending=True,stable=True)
+                    err=(logits.argmax(1)!=y).float()[order]
+                    if n>=4:q=torch.stack([err[:max(1,math.ceil(n*f))].mean() for f in (.25,.5,.75,1.)])
                 elif name=="neighborhood_purity":q=neighbor_purity(h,y)
                 elif name=="twonn_geometry":q=twonn_logratio(h)
                 else:raise ValueError(name)
@@ -245,4 +336,4 @@ def extract(ex,c,data,t,r,version,kind):
             else:vec(key,group,size,q,n if q is not None else 0)
     cost["seconds"]=time.monotonic()-start
     if not total:return None,cost
-    return ex._vector(c,t,r,version,kind,make_layout(layout,f"research_v1:{name}:{ex.args.seed}:{d}"),values,total,"tier_a"),cost
+    return ex._vector(c,t,r,version,kind,make_layout(layout,f"research_v2:{name}:{ex.args.seed}:{d}"),values,total,"tier_a"),cost

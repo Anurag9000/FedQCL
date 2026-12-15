@@ -24,6 +24,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python scripts/build_job_ledger.py --suite comparisons --output /tmp/fedqcl-ci/job_ledger_comparisons.jsonl
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage research-validation --device cpu
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage shift-validation --device cpu
       - run: python scripts/build_job_ledger.py --output /tmp/fedqcl-ci/job_ledger.jsonl
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger.jsonl --estimate-only
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger.jsonl --dry-run --stage calibration
@@ -73,6 +74,7 @@ jobs:
       - run: pip install numpy scikit-learn scipy
       - run: FEDQCL_COMPARISON_TRAINING_TEST=1 python -m unittest discover -s tests -p test_comparison_axis.py -v
       - run: python -m unittest discover -s tests -p test_research_expansion.py -v
+      - run: python -m unittest discover -s tests -p test_shift_signals.py -v
       - run: python -m unittest discover -s tests -p test_statistical_audit.py -v
       - run: python -m unittest discover -s tests -p test_expanded_signals.py -v
       - run: FEDQCL_TRAINING_TEST=1 python -m unittest discover -s tests -p test_sync_training.py -v

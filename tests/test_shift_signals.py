@@ -1,8 +1,11 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
-import torch
-from flcore.sync.shift_signals import composition,factorization,pit,texture,coverage
+try:
+    import torch
+    from flcore.sync.shift_signals import composition,factorization,pit,texture,coverage
+except ImportError:torch=None
+@unittest.skipIf(torch is None,"torch unavailable")
 class ShiftSignals(unittest.TestCase):
     def test_native_comparisons(self):
         import numpy as np

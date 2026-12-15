@@ -106,6 +106,11 @@ def verify_decisions(config,rounds,decisions,events):
         elif policy=="server":
             for i in ids:
                 x=observed[i];scores[i],refs[i]=bank_score(x,bank[i],r,config["sync_bank_age"],config["sync_include_self"],"aggregate") if x else (None,None)
+        shift_peer_mode=config.get("sync_shift_peer","relative");shift_diagnostics=None
+        if shift_peer_mode!="relative":
+            from .shift_peer import observe
+            scores,refs,shift_diagnostics=observe(shift_reference_state,ids,observed,r,float(tau))
+            if normal(shift_diagnostics)!=normal(d["shift_peer_diagnostics"]):raise ValueError("global shift diagnostics mismatch")
         if normal(refs)!=normal(d["references"]) or normal(versions)!=normal(d["bank_versions"]):raise ValueError("reference identity/version")
         filter_mode=config.get("sync_score_filter","instant")
         if filter_mode!="instant":
@@ -120,6 +125,9 @@ def verify_decisions(config,rounds,decisions,events):
         if list(due)!=list(d["due"]) or float(tau)!=d["threshold"]:raise ValueError("due/threshold mismatch")
         if r==0:chosen=ids
         elif policy in ("own","server"):chosen=novelty_admit(ids,last,due,scores,tau,k)
+        elif policy=="peer" and shift_peer_mode!="relative":
+            from .shift_peer import choose
+            chosen=choose(ids,last,due,observed,scores,shift_diagnostics,tau,k,shift_peer_mode)
         elif policy=="peer":chosen=(central_peer_select if central else peer_select)(ids,last,due,observed,tau,k,config["sync_peer_solver"],config["sync_peer_objective"],config["sync_coverage_weight"]!="equal")
         else:chosen=baseline_select(policy,ids,due,last,k,config["seed"],r)
         if list(chosen)!=list(row["selected"]) or list(chosen)!=list(d["selected"]):raise ValueError("causal selection mismatch")

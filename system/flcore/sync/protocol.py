@@ -274,6 +274,10 @@ class Controller:
                     refs[i]={"local":refs[i],"server":ref}
                 else:
                     scores[i],refs[i]=score,ref
+        shift_peer_mode=getattr(a,"sync_shift_peer","relative");shift_diagnostics=None
+        if shift_peer_mode!="relative":
+            from .shift_peer import observe
+            scores,refs,shift_diagnostics=observe(self.shift_reference_state,ids,reports,r,float(threshold))
         filter_mode=getattr(a,"sync_score_filter","instant")
         raw_scores=dict(scores)
         if filter_mode!="instant":
@@ -284,6 +288,9 @@ class Controller:
         if peer:
             if r==0:
                 selected=ids
+            elif policy=="peer" and shift_peer_mode!="relative":
+                from .shift_peer import choose
+                selected=choose(ids,last,due,reports,scores,shift_diagnostics,threshold,k,shift_peer_mode)
             elif policy=="peer":
                 selected=central_peer_select(ids,last,due,reports,threshold,k,
                     a.sync_peer_solver,a.sync_peer_objective,getattr(a,"sync_coverage_weight","equal")!="equal")
@@ -376,6 +383,7 @@ class Controller:
             d["reference_sources"]={i:self.local[i].audit_bank_sources.get(refs.get(i),[]) if server and isinstance(refs.get(i),str) else [] for i in ids}
             if peer:
                 d["peer_distances"]=[{"clients":[i,j],"distance":None if (v:=distance(reports[i],reports[j])) is None else float(v)} for i in ids for j in ids if i<j]
+        if shift_diagnostics is not None:d["shift_peer_diagnostics"]=shift_diagnostics
         if peer:d["m3_protocol"]=M3_PROTOCOL
         self.decisions.append(d)
         return selected

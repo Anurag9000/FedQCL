@@ -22,6 +22,19 @@ class ShiftPolicies(unittest.TestCase):
             a=update(fixed,report(r,r*.1),r,"fixed")[0]
             b=update(dual,report(r,r*.1),r,"dual")[0]
         self.assertAlmostEqual(a,.3);self.assertAlmostEqual(b,.3)
+    def test_common_drift(self):
+        from dataclasses import replace
+        from flcore.sync.shift_peer import observe,choose
+        state={};ids=(0,1,2)
+        a={i:replace(report(0,.2),client=i) for i in ids}
+        observe(state,ids,a,0,.1)
+        b={i:replace(report(1,.8),client=i) for i in ids}
+        scores,refs,d=observe(state,ids,b,1,.1)
+        self.assertAlmostEqual(d["global_centroid_distance"],.6)
+        self.assertAlmostEqual(d["relative_component_rms"],0.)
+        self.assertGreater(d["common_component_rms"],0.)
+        for mode in ("absolute","absolute_relative","global_weighted"):
+            self.assertEqual(choose(ids,{},(),b,scores,d,.1,1,mode),(0,))
     def test_detectors(self):
         for mode in EXTRA_MODES:
             state={}

@@ -214,6 +214,8 @@ def analyze(ledger,out):
         diagnostics(train,out/"research_decision_diagnostics.jsonl")
         from research_rate_distortion import diagnostics as rate_distortion
         rate_distortion(train,out/"research_rate_distortion.jsonl")
+        from research_outcome_analysis import diagnostics as outcome_diagnostics
+        outcome_diagnostics(train,out)
     seed_panel=tuple(sorted({seed for _,seed in required_groups}))
     deltas=baseline_deltas(rows);summary=seed_summary(rows,deltas,seed_panel)
     csv_rows(out/"matrix.csv",rows);csv_rows(out/"matched_baseline_deltas.csv",deltas);csv_rows(out/"seed_summary.csv",summary);csv_rows(out/"ground_truth_settings.csv",truths.values());plot(out,summary)

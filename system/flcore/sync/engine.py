@@ -168,11 +168,11 @@ def aggregate(global_model,clients,weights,complete):
         return aggregate_delta(global_model,clients,weights)
     return fedavg(copy.deepcopy(global_model),clients,weights) if clients else global_model
 
-def download(client,model,complete):
+def download(client,model,complete,round_id=None,version=None):
     if not complete:raise ValueError("research requires complete-state FedAvg")
     client.model.load_state_dict(model.state_dict())
     from .research_functional import cache_download
-    cache_download(client)
+    cache_download(client,round_id,version)
 
 def evaluate(model,loaders,task,r,version,device,classes):
     model.eval()
@@ -411,6 +411,8 @@ def run_research(args):
                         1+sum(len(v) for v in c.task_memories.values()) if mode=="replay" else
                         aggregation_weights(a,clients,datasets,[c.id],complete_state)[0] if mode=="aggregation" and a.sync_weighting!="processed" else 1.)
                     reports[c.id]=replace(reports[c.id],importance=max(1.,float(importance)))
+                    if a.sync_peer_objective in ("centroid_match","ensemble_balanced","ensemble_retention"):
+                        reports[c.id]=replace(reports[c.id],aggregation_weight=float(aggregation_weights(a,clients,datasets,[c.id],complete_state)[0]))
                 from .wire import quantize_report
                 reports[c.id],probe_cost[c.id]["quantization_l2"]=quantize_report(reports[c.id],a.sync_wire_format)
                 if reports[c.id] is not None and a.sync_windowed and reports[c.id].kind not in ("tier_a_cached_update",*RESEARCH_CACHED_KINDS):
@@ -455,13 +457,13 @@ def run_research(args):
                 starts[i]=ctl.local[i].model_version
                 if fresh:
                     ctl.transport.send(r,"pretrain","server",i,"MODEL_DOWNLOAD",{"version":ctl.model_version,"schema":schema["id"]},payload)
-                    download(c,model,complete_state)
+                    download(c,model,complete_state,r,ctl.model_version)
                     ctl.transport.send(r,"pretrain",i,"server","MODEL_ACK",{"version":ctl.model_version})
                     ctl.local[i].model_version=ctl.model_version;ctl.local[i].local_revision=0
                     starts[i]=ctl.model_version;pre_downloaded.append(i)
                 if a.sync_refresh and ctl.local[i].model_version!=ctl.model_version:
                     ctl.transport.send(r,"refresh","server",i,"MODEL_REFRESH",{"version":ctl.model_version,**({"schema":schema["id"]} if a.sync_bandwidth_audit else {})},payload)
-                    download(c,model,complete_state)
+                    download(c,model,complete_state,r,ctl.model_version)
                     if a.sync_bandwidth_audit:ctl.transport.send(r,"refresh",i,"server","MODEL_ACK",{"version":ctl.model_version})
                     ctl.local[i].model_version=ctl.model_version
                     ctl.local[i].local_revision=0
@@ -552,7 +554,7 @@ def run_research(args):
                 delivered=not fails(r,"download",i)
                 ctl.transport.send(r,"download","server",i,"MODEL_DOWNLOAD",{"version":ctl.model_version,**({"schema":schema["id"]} if a.sync_bandwidth_audit else {})},payload,delivered)
                 if delivered:
-                    download(clients[i],model,complete_state)
+                    download(clients[i],model,complete_state,r,ctl.model_version)
                     downloaded.append(i)
                     if a.sync_bandwidth_audit:ctl.transport.send(r,"download",i,"server","MODEL_ACK",{"version":ctl.model_version})
             ctl.complete(r,reports,accepted,downloaded,uploaded,ingested=True)

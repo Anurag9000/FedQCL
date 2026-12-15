@@ -112,9 +112,10 @@ def folded_blocks(m):
         b=b.detach()
         yield key,torch.cat((w[choose(len(w),128,w.device)],b[choose(len(b),16,b.device)]))
 
-def cache_download(c):
+def cache_download(c,round_id=None,version=None):
     if getattr(getattr(c,"research_args",None),"sync_signal",None)=="tier_a_ext_last_download_interpolation":
         c.signal_history["last_download_state"]={k:v.detach().cpu().clone() for k,v in c.model.state_dict().items()}
+        c.signal_history["last_download_provenance"]={"round":round_id,"version":version}
 
 def cache_influence(ex,c,start,t,r):
     # Only actual completed local parameter deltas; no server look-ahead.
@@ -245,6 +246,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
         elif name=="historical_update_influence":
             hist=[v for v in c.signal_history.get("influence_updates",[]) if 0<r-v["round"]<=max(1,ex.args.sync_bank_age)]
             if hist:
+                cost["influence_source_rounds"]=[v["round"] for v in hist]
                 m.zero_grad(set_to_none=True)
                 for xx,yy in zip(x.split(batch),y.split(batch)):
                     (F.cross_entropy(m(xx,k),yy,reduction="sum")/n).backward()
@@ -290,6 +292,9 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
         elif name=="last_download_interpolation":
             state=c.signal_history.get("last_download_state")
             if state is not None:
+                source=c.signal_history.get("last_download_provenance",{})
+                cost["last_download_round"]=source.get("round");cost["last_download_version"]=source.get("version")
+                cost["cached_reference_bytes"]=sum(v.numel()*v.element_size() for v in state.values())
                 local=m.state_dict();tmp=copy.deepcopy(m);ls=[]
                 for a in (0.,.25,.5,.75,1.):
                     tmp.load_state_dict({key:(state[key].to(v)*(1-a)+v*a) if v.is_floating_point() else v for key,v in local.items()})

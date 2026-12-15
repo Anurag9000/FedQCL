@@ -12,24 +12,31 @@ TIME=("functional","dtw","frechet")
 OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME
 DIRECT=("angular","canberra","bray_curtis")
 ASYMMETRIC=("kl","reverse_kl")
-# Explicit signal-specific native views. Do not infer semantics from vector size.
-PROB_IDS=(2,6,21,50,74,79)
-COV_IDS=(1,5,10,12,16,35,67,81)
-HIST_IDS=(26,42,43)
+# Typed native views. Fixed histogram bins approximate actual observed distributions.
+PROB_IDS=(2,6,18,21,50,74,79)
+COV_IDS=(1,10,11,12,16,35,67,81)
+PSD_IDS=(15,32,52)
+HIST_IDS=(14,22,26,29,34,36,39,42,43,57,58,59,60,69,77,82)
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
+TIME_IDS=(33,93,94)
+HIST_OPS=PROBABILITY+CDF+TRANSPORT+KERNEL+SUPPORT+("mahalanobis",)
+QUANTILE_IDS=(17,)
+QUANTILE_OPS=("w1","w2","sliced_wasserstein")
 def native_operators(i):
     out=set(DIRECT)
     if i in PROB_IDS:out.update(PROBABILITY)
     if i in COV_IDS:out.update(MATRIX+("gaussian_ot","mahalanobis"))
-    if i in HIST_IDS:out.update(PROBABILITY+CDF+TRANSPORT+KERNEL+SUPPORT)
+    if i in PSD_IDS:out.update(MATRIX)
+    if i in HIST_IDS:out.update(HIST_OPS)
+    if i in QUANTILE_IDS:out.update(QUANTILE_OPS)
     if i in SUBSPACE_IDS:out.update(SUBSPACE)
     if i in BINARY_IDS:out.update(BINARY)
+    if i in TIME_IDS:out.update(TIME)
     return tuple(x for x in OPERATORS if x in out)
-def comparison_entries(rows,include_native=True):
+def comparison_entries(rows):
     for row in rows:
         i=int(row["id"].split("-")[0][1:])
-        for view,ops in (("history",OPERATORS),("native",native_operators(i) if include_native else ())):
-            for op in ops:
-                yield {**row,"id":row["id"]+"~"+view+"~"+op,"comparison":op,"comparison_view":view,
-                       "flags":[*row["flags"],"--sync-comparison",op,"--sync-comparison-view",view]}
+        for op in native_operators(i):
+            yield {**row,"id":row["id"]+"~"+op,"comparison":op,"comparison_view":"native",
+                   "flags":[*row["flags"],"--sync-comparison",op,"--sync-comparison-view","native"]}

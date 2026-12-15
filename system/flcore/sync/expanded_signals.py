@@ -103,6 +103,7 @@ def extract(ex,c,data,t,r,version,kind):
             put(k,"memory",C+3,flat(counts/counts.sum(),math.log1p(len(items)),math.log1p(age),
                  cost["replay_loss_change_by_task"].get(k,0.)),len(items))
         return finish()
+    from .comparators import histogram_rows,use_hist,use_time,path_values,WINDOW
     if name=="temporal_trajectory":
         for k in range(t+1):
             pair=groups.get(k)
@@ -114,8 +115,11 @@ def extract(ex,c,data,t,r,version,kind):
                 h=torch.bincount(yy,minlength=C).float();h=h/h.sum()
                 z=flat(h,loss)
                 if not hist or hist[-1][0]!=r:hist.append((r,z.tolist()))
-                hist[:]=hist[-max(3,ex.args.sync_history):]
+                hist[:]=hist[-max(WINDOW,ex.args.sync_history):]
                 cost["forward_examples"]+=len(xx)
+            if use_time(ex.args):
+                v=path_values(hist,r) if pair is not None else None
+                put(k,"trajectory",WINDOW*(C+1),v,WINDOW if v is not None else 0,"comparison_path");continue
             if len(hist)<2 or pair is None:put(k,"trajectory",4);continue
             z=torch.tensor([a[1] for a in hist]);ts=torch.tensor([a[0] for a in hist])
             steps=(z[1:]-z[:-1]).norm(dim=1)/(ts[1:]-ts[:-1]).clamp_min(1)
@@ -157,8 +161,14 @@ def extract(ex,c,data,t,r,version,kind):
            "cluster_geometry":3,"preactivation":4*d,"batchnorm_shift":3*d,
            "robust_quantiles":5*d,"perturbation":3,"residual_paths":4,
            "coactivation":d*d+d}
+    native_hist=use_hist(ex.args,name,("loss_tails","decision_geometry"))
+    if native_hist:sizes[name]=8*(3 if name=="decision_geometry" else 1)
     conditional=name in ("conditional_gradients","loss_tails","confusion","activation_gram","cluster_geometry")
     metric={"joint_observables":"covmom","confusion":"js","kernel_mmd":"bounded_l2","sliced_wasserstein":"bounded_l1","support_coverage":"tv"}.get(name,"relative")
+    if native_hist:metric="comparison_hist"
+    if name=="conditional_gradients" and getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","gaussian_ot","mahalanobis"):metric="moments"
+    if name=="support_coverage" and getattr(ex.args,"sync_comparison","default") in ("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi"):metric="comparison_probability_rows"
+    if name=="sliced_wasserstein" and getattr(ex.args,"sync_comparison","default") in ("w1","w2","sliced_wasserstein"):metric="comparison_quantiles"
     for k in range(t+1):
         pair=groups.get(k); labels=range(C) if conditional else (None,)
         if pair is None:
@@ -197,7 +207,7 @@ def extract(ex,c,data,t,r,version,kind):
                 # Five quantiles, mean, empirical top-decile average.
                 tail=n*.1;whole=int(tail);ordered=l.sort(descending=True).values
                 cvar=(ordered[:whole].sum()+(tail-whole)*ordered[min(whole,n-1)])/tail
-                q=flat(quant(l),l.mean(),cvar)
+                q=histogram_rows(l[:,None]) if native_hist else flat(quant(l),l.mean(),cvar)
             elif name=="fisher_structure":q=(b.T@b/n).flatten()
             elif name=="activation_gram":q=(a.T@a/n).flatten()
             elif name=="sliced_wasserstein":
@@ -229,7 +239,7 @@ def extract(ex,c,data,t,r,version,kind):
                 top=pr.topk(2,dim=1).values
                 ent=-(pr*pr.clamp_min(1e-12).log()).sum(1)
                 energy=-torch.logsumexp(logits[mask],dim=1)
-                q=flat(quant(top[:,0]-top[:,1]),quant(ent),quant(energy))
+                q=histogram_rows(torch.stack((top[:,0]-top[:,1],ent,energy),1)) if native_hist else flat(quant(top[:,0]-top[:,1]),quant(ent),quant(energy))
             elif name=="gradient_cancellation":
                 norms=b.norm(dim=1);q=flat(torch.where(norms.sum()>0,1-b.sum(0).norm()/norms.sum().clamp_min(1e-12),norms.sum()),
                     b.sign().mean(0).abs().mean(),norms.mean())

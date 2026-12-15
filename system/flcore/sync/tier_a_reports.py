@@ -20,7 +20,8 @@ def valid_layout(report):
         for name,group,n,metric,support,v in blocks(report):
             if name in names or group not in ("current","past") or type(n)!=int or n<1 or len(v)!=n or support<0 or not math.isfinite(support):return False
             names.add(name)
-            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv") or (metric=="moments" and n%2):return False
+            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv","covmom") or (metric=="moments" and n%2):return False
+            if metric=="covmom" and (math.isqrt(1+4*n)**2!=1+4*n or (math.isqrt(1+4*n)-1)%2):return False
             if support==0 and any(v):return False
             if support and metric=="unit_l1" and any(x<0 or x>1 for x in v):return False
             if support and metric in ("js","tv") and (min(v)<0 or sum(v)<=0):return False
@@ -40,6 +41,11 @@ def report_distance(a,b):
         sb,y=bb[-2:]
         if not sa and not sb:continue
         if not sa or not sb:d=1.
+        elif metric=="covmom":
+            p=(math.isqrt(1+4*n)-1)//2
+            cx=[x[p+i*p+j]-x[i]*x[j] for i in range(p) for j in range(p)]
+            cy=[y[p+i*p+j]-y[i]*y[j] for i in range(p) for j in range(p)]
+            d=(relative(x[:p],y[:p])+relative(cx,cy))/2
         elif metric=="relative":d=relative(x,y)
         elif metric=="unit_l1":d=sum(abs(u-v) for u,v in zip(x,y))/n
         elif metric=="bounded_l2":

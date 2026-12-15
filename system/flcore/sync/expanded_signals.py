@@ -42,6 +42,10 @@ def native_head(model,x,y,k,batch,args,d):
 def extract(ex,c,data,t,r,version,kind):
     if kind not in KINDS:raise ValueError("unknown expanded signal")
     name=kind.removeprefix("tier_a_ext_")
+    from .expanded_registry import AUDIT_NAMES
+    if name in AUDIT_NAMES:
+        from .audit_signals import extract as audit_extract
+        return audit_extract(ex,c,data,t,r,version,kind)
     from .layer_signals import ENHANCED,extract as layer_extract
     from .expanded_registry import LAYER_NAMES
     if name in (*LAYER_NAMES,*ENHANCED):return layer_extract(ex,c,data,t,r,version,kind)
@@ -66,7 +70,7 @@ def extract(ex,c,data,t,r,version,kind):
     def finish():
         cost["seconds"]=time.monotonic()-start
         if not total:return None,cost
-        return ex._vector(c,t,r,version,kind,make_layout(layout,f"expanded_v1:{name}:{ex.args.seed}:{d}"),values,total,"tier_a"),cost
+        return ex._vector(c,t,r,version,kind,make_layout(layout,f"expanded_v1:{name}:{ex.args.seed}:{d}"),values,max(1,sum(len(xx) for xx,yy in groups.values())),"tier_a"),cost
     if name=="virtual_transfer":
         # Deterministic disjoint update/evaluation samples. A single current-data
         # virtual SGD step is tested against every available historical task.
@@ -146,7 +150,7 @@ def extract(ex,c,data,t,r,version,kind):
         return finish()
     # Fixed-size, task-aware blocks with explicit missing evidence.
     sizes={"gradient_covariance":d+d*d+2,"conditional_gradients":2*d,
-           "joint_observables":(2*d+1)**2,"kernel_mmd":4*d,"loss_tails":7,
+           "joint_observables":(2*d+1)+(2*d+1)**2,"kernel_mmd":4*d,"loss_tails":7,
            "fisher_structure":d*d,"activation_gram":d*d,"sliced_wasserstein":5*d,
            "support_coverage":4*d,"gradient_subspace":d*d,"gradient_curvature":3,
            "confusion":C,"decision_geometry":15,"gradient_cancellation":3,
@@ -154,7 +158,7 @@ def extract(ex,c,data,t,r,version,kind):
            "robust_quantiles":5*d,"perturbation":3,"residual_paths":4,
            "coactivation":d*d+d}
     conditional=name in ("conditional_gradients","loss_tails","confusion","activation_gram","cluster_geometry")
-    metric={"confusion":"js","kernel_mmd":"bounded_l2","sliced_wasserstein":"bounded_l1","support_coverage":"tv"}.get(name,"relative")
+    metric={"joint_observables":"covmom","confusion":"js","kernel_mmd":"bounded_l2","sliced_wasserstein":"bounded_l1","support_coverage":"tv"}.get(name,"relative")
     for k in range(t+1):
         pair=groups.get(k); labels=range(C) if conditional else (None,)
         if pair is None:
@@ -183,7 +187,7 @@ def extract(ex,c,data,t,r,version,kind):
                 mu=b.mean(0);v=cov(b);q=flat(mu,v,v.trace(),mu.square().sum())
             elif name=="conditional_gradients":q=flat(b.mean(0),b.square().mean(0))
             elif name=="joint_observables":
-                joint=torch.cat((a,b,l[:,None]),1);q=cov(joint).flatten()
+                joint=torch.cat((a,b,l[:,None]),1);q=flat(joint.mean(0),joint.T@joint/len(joint))
             elif name=="kernel_mmd":
                 gen=torch.Generator().manual_seed(seed(ex.args.seed,"expanded_rff",d))
                 w=torch.randn((d,4*d),generator=gen).to(a)*2
@@ -225,7 +229,7 @@ def extract(ex,c,data,t,r,version,kind):
                 energy=-torch.logsumexp(logits[mask],dim=1)
                 q=flat(quant(top[:,0]-top[:,1]),quant(ent),quant(energy))
             elif name=="gradient_cancellation":
-                norms=b.norm(dim=1);q=flat(1-b.sum(0).norm()/norms.sum().clamp_min(1e-12),
+                norms=b.norm(dim=1);q=flat(torch.where(norms.sum()>0,1-b.sum(0).norm()/norms.sum().clamp_min(1e-12),norms.sum()),
                     b.sign().mean(0).abs().mean(),norms.mean())
             elif name=="cluster_geometry":
                 center=a.mean(0);global_center=z.mean(0)

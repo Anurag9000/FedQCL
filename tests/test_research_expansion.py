@@ -165,7 +165,12 @@ class ResearchSignals(unittest.TestCase):
                         v=wrap(a,c,args)
                         self.assertIsNotNone(v,alt);self.assertTrue(v.valid(),alt)
                         b=replace(v,client=1)
-                        self.assertAlmostEqual(distance(v,b),0.,places=6,msg=alt)
+                        score=distance(v,b)
+                        if alt=="rank_spearman" and score is None:
+                            # Constant ranks are undefined, even on self comparison.
+                            from flcore.sync.tier_a_reports import blocks
+                            self.assertTrue(all(len(set(row[-1]))<=1 for row in blocks(v) if row[-2]>0))
+                        else:self.assertAlmostEqual(score,0.,places=6,msg=alt)
                         self.assertTrue(pooled([v,b],v).valid(),alt)
         self.assertTrue(all(torch.equal(v,model.state_dict()[k]) for k,v in before.items()))
 if __name__=="__main__":unittest.main()

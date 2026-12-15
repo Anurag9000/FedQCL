@@ -408,13 +408,15 @@ def native_distance(op,name,metric,x,y,kind):
     return None
 
 def compare_reports(a,b,layout):
-    from .tier_a_reports import blocks
+    from .tier_a_reports import blocks,structural_absence
     op=layout["comparison"];view=layout["comparison_view"];groups={}
     for left,right in zip(blocks(a),blocks(b)):
         name,group,_,metric,sa,x=left;sb,y=right[-2:]
         if view!="native" or not compatible_block(op,metric,a.kind):continue
         if not sa and not sb:continue
-        if not sa or not sb:v=1.
+        if not sa or not sb:
+            if not structural_absence(a):continue
+            v=1.
         else:v=native_distance(op,name,metric,x,y,a.kind)
         if v is not None:groups.setdefault(group,[]).append(float(np.clip(v,0,1)))
     if not groups:return None

@@ -53,7 +53,7 @@ def cases():
     for sid,seed in (("S01",43),("S08",43),("S13",43),("S18",43),("S04",43),("S14",43)):
         for mode in ("random","server"):add("confirmation",sid,seed,mode,mode)
         add("learned",sid,seed,"server-learned","server")
-        for kind in ("huber","quadratic_ridge"):
+        for kind in ("huber","quadratic_ridge","lower_quantile","pairwise_rank"):
             add("learned",sid,seed,"server-learned-"+kind,"server")
             rows[-1]["model_kind"]=kind
     for mode in ("random","server","peer"):
@@ -90,7 +90,7 @@ def build(output):
         v=add("data","validate",ident+"-validate",cfg,[sys.executable,"scripts/validate_streams.py",str(folder),"--receipt",str(folder/"validation_receipt.json"),"--verify-source"],[d],[folder/"validation_receipt.json",*[folder/"ground_truth"/x for x in ("distributions.npz","specification.json","allocation_index.npz")]])
         data[sid,seed]=(folder,v,cfg,spec)
     training=[];calibration_keys={}
-    model_paths={kind:root/"analysis"/("utility_model.json" if kind=="ridge" else f"utility_model_{kind}.json") for kind in ("ridge","huber","quadratic_ridge")}
+    model_paths={kind:root/"analysis"/("utility_model.json" if kind=="ridge" else f"utility_model_{kind}.json") for kind in ("ridge","huber","quadratic_ridge","lower_quantile","pairwise_rank")}
     for case in cases():
         sid,seed,name=case["setting_id"],case["seed"],case["name"]
         folder,dep,dcfg,spec=data[sid,seed];n=case["clients"];k=case["k"]

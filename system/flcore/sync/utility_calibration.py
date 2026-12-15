@@ -7,7 +7,53 @@ from pathlib import Path
 import numpy as np
 
 FEATURES=("intercept","analytical_score","risk","retention_ok","fraction_selected","round_progress")
-MODEL_KINDS=("ridge","huber","quadratic_ridge")
+MODEL_KINDS=("ridge","huber","quadratic_ridge","lower_quantile","pairwise_rank")
+
+def quantile_coef(X,y,tau=.2):
+    """Exact regularized pinball fit via a linear program.
+
+    y-Xb=u-v; u,v>=0. Coefficients use positive-minus-negative
+    components. Intercept is unpenalized, L1 strength fixed at .01.
+    """
+    from scipy.optimize import linprog
+    n,d=X.shape
+    from scipy.sparse import eye,hstack,csr_matrix
+    eq=hstack([csr_matrix(X),csr_matrix(-X),eye(n,format="csr"),-eye(n,format="csr")],format="csr")
+    penalty=np.full(d,.01);penalty[0]=0.
+    result=linprog(np.r_[penalty,penalty,np.full(n,tau/n),np.full(n,(1-tau)/n)],
+                   A_eq=eq,b_eq=y,bounds=(0,None),method="highs")
+    if not result.success:raise ValueError("pinball optimizer failed: "+str(result.message))
+    return result.x[:d]-result.x[d:2*d]
+
+def rank_coef(X,y,train):
+    """Pairwise logistic ranking on same-trajectory/round/budget safe sets.
+
+    A positive affine calibration on training-only targets maps the ranking
+    score to utility units for the existing gate and residual diagnostics.
+    """
+    from itertools import combinations
+    from scipy.optimize import minimize
+    groups={}
+    for i,row in enumerate(train):
+        groups.setdefault((row["group"],row["round"],len(row["subset"])),[]).append(i)
+    diffs=[];weights=[]
+    for ids in groups.values():
+        ids=[i for i in ids if train[i]["features"][3]>0] or ids
+        pairs=[(i,j) if y[i]>y[j] else (j,i) for i,j in combinations(ids,2) if abs(y[i]-y[j])>1e-10]
+        for i,j in pairs:
+            diffs.append(X[i,1:]-X[j,1:]);weights.append(1/len(pairs))
+    if not diffs:raise ValueError("no unequal matched ranking targets")
+    D=np.asarray(diffs);w=np.asarray(weights);w/=w.sum()
+    def objective(b):
+        from scipy.special import expit
+        z=D@b
+        return float(w@np.logaddexp(0,-z)+.01*(b@b)/2),-(D.T@(w*expit(-z)))+.01*b
+    opt=minimize(objective,np.zeros(X.shape[1]-1),jac=True,method="L-BFGS-B")
+    if not opt.success or not np.isfinite(opt.x).all():raise ValueError("pairwise optimizer failed")
+    score=X[:,1:]@opt.x
+    var=float(np.var(score));scale=max(0.,float(np.mean((score-score.mean())*(y-y.mean())))/var) if var>1e-12 else 0.
+    return np.r_[y.mean()-scale*score.mean(),scale*opt.x]
+
 
 def basis(features,kind,center,scale):
     x=np.asarray(features,dtype=float)
@@ -73,9 +119,13 @@ def fit(train,cal,kind="ridge"):
             converged=np.linalg.norm(nxt-coef)<=1e-9*(1+np.linalg.norm(coef))
             coef=nxt
             if converged:break
+    if kind=="lower_quantile":coef=quantile_coef(X,y)
+    if kind=="pairwise_rank":coef=rank_coef(X,y,train)
     model={"schema":1 if kind=="ridge" else 2,"features":list(FEATURES),"coef":coef.tolist()}
     if kind!="ridge":model.update(kind=kind,center=center.tolist(),scale=scale.tolist())
     if kind=="huber":model["huber_delta"]=float(delta)
+    if kind=="lower_quantile":model["target_quantile"]=.2
+    if kind=="pairwise_rank":model["ranking_semantics"]="matched same-size pairs; training-only nonnegative affine calibration"
     by={}
     for x in cal:by.setdefault((x["group"],x["round"],len(x["subset"])),[]).append(x)
     gains=[];analytic=[];errors=[]

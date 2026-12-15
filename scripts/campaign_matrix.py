@@ -24,7 +24,10 @@ def read_catalog():
 def variants(include_hybrids=False,comparison_axis=False):
     rows=read_core_signal_entries(include_hybrids)
     if comparison_axis:
-        from flcore.sync.comparison_registry import comparison_entries
+        from flcore.sync.comparison_registry import comparison_entries,native_operators,OPERATORS
+        spec=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
+        base=[{"id":r["id"].split("-")[0],"signal":r["signal"],"comparisons":["default",*native_operators(int(r["id"].split("-")[0][1:]))]} for r in rows if r["method"]=="M1"]
+        if spec["signal_families"]!=base or spec["operators"]!=list(OPERATORS):raise ValueError("comparison matrix differs from typed registry")
         rows=[*rows,*comparison_entries(rows)]
     selectors=[(x["id"],x["signal"],x["method"],x["policy"],x["flags"]) for x in rows]
     return [*selectors,("B-RANDOM","none","baseline","random",[])]
@@ -35,19 +38,28 @@ def experiment_id(setting,seed,k,selector):
 def threshold_id(setting,seed,tau,selector):
     return f"{setting}-seed{seed}-t{round(tau*100):02d}-{selector}"
 
-def primary_ids(comparison_axis=False,comparison_screen=False):
+def primary_ids(comparison_axis=False,comparison_screen=False,comparison_shard=None):
     c=read_catalog()
     if comparison_screen:return {experiment_id("S14",42,3,x[0]) for x in variants(False,True)}|{experiment_id("S14",42,5,"B-FULL")}
-    return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(c["settings"],c["seeds"],c["budgets"],variants(True,comparison_axis))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(c["settings"],c["seeds"])}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(c["settings"],c["seeds"],c["thresholds"],variants(True,comparison_axis)[:-1])}
+    settings,seeds=comparison_scope(c,comparison_shard)
+    return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(settings,seeds,c["budgets"],variants(True,comparison_axis))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(settings,seeds)}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(settings,seeds,c["thresholds"],variants(True,comparison_axis)[:-1])}
 
-def expected_ids(comparison_axis=False,comparison_screen=False):
-    base=primary_ids(comparison_axis,comparison_screen)
+def expected_ids(comparison_axis=False,comparison_screen=False,comparison_shard=None):
+    base=primary_ids(comparison_axis,comparison_screen,comparison_shard)
     if comparison_screen:return base
     selectors={x[0] for x in variants(True,comparison_axis)[:-1]}
     sources={x for x in base if '-'.join(x.split('-')[-2:]) in selectors}
     return base|{x+"-B-BYTES" for x in sources}|{x+"-B-COUNT" for x in sources if "-t" in x}
 
-def build(output,compact=False,require_shortlist=False,comparison_axis=False,comparison_screen=False):
+def comparison_scope(c,shard):
+    if shard is None:return c["settings"],c["seeds"]
+    sid,seed=shard
+    settings=[s for s in c["settings"] if s["id"]==sid]
+    if not settings or seed not in c["seeds"]:raise ValueError("invalid comparison shard")
+    return settings,[seed]
+
+def build(output,compact=False,require_shortlist=False,comparison_axis=False,comparison_screen=False,comparison_shard=None):
+    if comparison_shard is not None and (compact or not comparison_axis or comparison_screen):raise ValueError("shards require comparison_exhaustive")
     if comparison_screen and not comparison_axis:raise ValueError("comparison screen requires comparison axis")
     from flcore.sync.backbone import BACKBONE
     from flcore.sync.bandwidth import ARTIFACTS as COMM_ARTIFACTS
@@ -57,6 +69,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
     suite="comparisons" if comparison_screen else "comparison_exhaustive" if comparison_axis else "core" if compact else "exhaustive"
     seeds=[42] if comparison_screen else [c["compact"]["seed"]] if compact else c["seeds"]
     result_root=ROOT/"research_results"/((suite+"-" if comparison_axis else "compact-" if compact else "comprehensive-")+commit[:12])
+    if comparison_shard is not None:result_root=result_root/(str(comparison_shard[0])+"-seed"+str(comparison_shard[1]))
     def add(stage,kind,ident,cfg,cmd,deps,artifacts):
         identity={k:v for k,v in cfg.items() if k not in ("data_root","source_output")}
         key=hashlib.sha256(json.dumps([kind,ident,commit,identity],sort_keys=True).encode()).hexdigest()[:16]
@@ -65,6 +78,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
     data={}
     settings=c["settings"]+([{"id":"S14N10","name":"S14 paired split, ten clients","kind":"split_dynamic","path":"configs/sync/settings/S14N10.json"}] if compact else [])
     if comparison_screen:settings=[s for s in settings if s["id"]=="S14"]
+    if comparison_shard is not None:settings,seeds=comparison_scope(c,comparison_shard)
     for setting,seed in product(settings,seeds):
         sid=setting["id"];sp=ROOT/setting["path"];spec=json.loads(sp.read_text())
         spec_hash=hashlib.sha256(sp.read_bytes()).hexdigest()
@@ -157,8 +171,8 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
             cfg={"scope":"controlled_compact","expected_training":COMPACT_TRAIN_COUNT,"expected_ids":sorted(expected),"expected_groups":7,"calibration":str(cal_receipt),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"shortlist":str(receipt)}
             outputs=(*OUTPUTS,*EXTRA_OUTPUTS)
         else:
-            expected=expected_ids(comparison_axis,comparison_screen);deps=training;outputs=OUTPUTS
-            cfg={"scope":"controlled_comprehensive","expected_training":len(expected),"comparison_axis":comparison_axis,"comparison_screen":comparison_screen,"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest()}
+            expected=expected_ids(comparison_axis,comparison_screen,comparison_shard);deps=training;outputs=OUTPUTS
+            cfg={"scope":"controlled_comprehensive","expected_training":len(expected),"comparison_axis":comparison_axis,"comparison_screen":comparison_screen,"comparison_shard":comparison_shard,"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest()}
         add("postprocess","analysis","compact-analysis" if compact else "comprehensive-analysis",cfg,[sys.executable,"scripts/analyze_controlled_campaign.py","--ledger",str(output.resolve()),"--output",str(result)],deps,[result/name for name in outputs])
         assert len(training)==len(expected)==(COMPACT_TRAIN_COUNT if compact else len(expected)) and {j["semantic_id"] for j in jobs if j["kind"]=="train"}==expected
     assert len(jobs)==((COMPACT_JOB_COUNT if finalists is not None else (SCREEN_COUNT+55) if calibration_ready else 54) if compact else (len(expected)+2*len(data)+1))

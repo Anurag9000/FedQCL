@@ -16,6 +16,10 @@ def blocks(report):
 def valid_layout(report):
     try:
         if not report.space.startswith("tier_a:"):return False
+        layout=json.loads(report.space.split(":",1)[1]);op=layout.get("comparison")
+        if op is not None:
+            from .comparison_registry import compatible_block
+            if layout.get("comparison_view")!="native":return False
         names=set();available=False
         for name,group,n,metric,support,v in blocks(report):
             if name in names or group not in ("current","past") or type(n)!=int or n<1 or len(v)!=n or support<0 or not math.isfinite(support):return False
@@ -30,7 +34,7 @@ def valid_layout(report):
             if support==0 and any(v):return False
             if support and metric=="unit_l1" and any(x<0 or x>1 for x in v):return False
             if support and metric in ("js","tv") and (min(v)<0 or sum(v)<=0):return False
-            available|=support>0
+            available|=support>0 and (op is None or compatible_block(op,metric,report.kind))
         return available
     except (ValueError,TypeError,KeyError,IndexError):return False
 

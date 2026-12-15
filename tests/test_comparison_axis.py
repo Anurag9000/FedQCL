@@ -1,0 +1,153 @@
+"""Comparison-axis inventory, analytic distances and actual native-report views."""
+import copy,json,math,os,sys,tempfile,unittest
+from pathlib import Path
+from dataclasses import replace
+from types import SimpleNamespace
+import numpy as np
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT/"system"),str(ROOT/"scripts")]
+from flcore.sync.comparison_registry import *
+from flcore.sync.comparators import (measure,prob_distance,matrix_distance,vector,subspace,
+    binary,trajectory,native_distance,wrap,sinkhorn_cost)
+from flcore.sync.policies import Report,distance,pooled,central_peer_select,peer_select
+from flcore.sync.tier_a_reports import make_layout
+from core_suite import read_core_signal_entries
+from campaign_matrix import variants,expected_ids,build
+
+class ComparisonAxis(unittest.TestCase):
+    def test_inventory(self):
+        cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
+        self.assertEqual(len(OPERATORS),39)
+        rows=read_core_signal_entries();alts=list(comparison_entries(rows))
+        self.assertEqual(len(alts),2727)
+        self.assertEqual(len({r["id"] for r in alts}),len(alts))
+        self.assertEqual(cat["pairs"],1004)
+        self.assertEqual(len(variants(False,True)),3013)
+        self.assertEqual(len(variants(True,True)),7029)
+        self.assertEqual(len(expected_ids(True,True)),3014)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),140565)
+        self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
+        for row in alts:
+            self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
+        self.assertNotIn("kl",native_operators(8))
+        self.assertNotIn("dtw",native_operators(26))
+        self.assertNotIn("ks",native_operators(6))
+        self.assertNotIn("bures",native_operators(7))
+        self.assertNotIn("sliced_wasserstein",native_operators(26))
+        self.assertIn("ks",native_operators(26))
+        self.assertIn("dtw",native_operators(33))
+
+    def test_materialized_screen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"ledger.jsonl"
+            jobs=build(path,comparison_axis=True,comparison_screen=True)
+            train=[j for j in jobs if j["kind"]=="train"]
+            self.assertEqual(len(train),3014)
+            self.assertEqual(len(jobs),3017)
+            self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
+            self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2727)
+            self.assertTrue(all(j["config"]["selection_mode"]=="fixed" for j in train))
+
+    def test_probability_and_distribution(self):
+        p=np.array([.7,.2,.1]);q=np.array([.2,.3,.5])
+        for op in PROBABILITY:
+            self.assertAlmostEqual(prob_distance(op,p,p),0.,places=7)
+            self.assertGreater(prob_distance(op,p,q),0.)
+            if op not in ASYMMETRIC:self.assertAlmostEqual(prob_distance(op,p,q),prob_distance(op,q,p))
+        self.assertNotAlmostEqual(prob_distance("kl",p,q),prob_distance("kl",q,p))
+        self.assertNotAlmostEqual(prob_distance("renyi",p,q),prob_distance("renyi",q,p))
+        z=np.array([[0.],[1.],[2.]])
+        a=np.array([1.,0.,0.]);b=np.array([0.,0.,1.])
+        self.assertAlmostEqual(measure("ks",a,b,z),1.)
+        self.assertAlmostEqual(measure("w1",a,b,z),2/3)
+        self.assertAlmostEqual(measure("w2",a,b,z),2/3)
+        self.assertAlmostEqual(measure("sinkhorn",a,b,z),4/5)
+        for op in CDF+TRANSPORT+KERNEL+SUPPORT+("mahalanobis",):
+            self.assertAlmostEqual(measure(op,p,p,z),0.,places=7)
+            self.assertTrue(0<=measure(op,p,q,z)<=1)
+        # Unequal and near-singular histograms must converge, not normalize NaN.
+        c=(z-z.T)**2
+        self.assertTrue(math.isfinite(sinkhorn_cost(p,q,c)))
+
+    def test_matrix_subspace_binary_time(self):
+        a=np.diag([1.,4.]);b=np.diag([4.,9.]);u=np.zeros(2);v=np.ones(2)
+        self.assertAlmostEqual(matrix_distance("bures",u,a,u,b),math.sqrt(2)/(1+math.sqrt(2)))
+        self.assertAlmostEqual(matrix_distance("gaussian_ot",u,a,v,b),2/3)
+        for op in MATRIX+("gaussian_ot","mahalanobis"):
+            self.assertAlmostEqual(matrix_distance(op,u,a,u,a),0.,places=6)
+            self.assertTrue(0<=matrix_distance(op,u,a,v,b)<=1)
+        x=np.diag([1.,0.]);y=np.diag([0.,1.])
+        for op in SUBSPACE:self.assertAlmostEqual(subspace(op,x,y),1.)
+        self.assertIsNone(subspace("principal_angles",np.eye(2),x))
+        x=np.array([1.,0.,1.,0.]);y=np.array([1.,1.,0.,0.])
+        self.assertAlmostEqual(binary("hamming",x,y),.5)
+        self.assertAlmostEqual(binary("jaccard",x,y),2/3)
+        self.assertAlmostEqual(binary("dice",x,y),.5)
+        for op in TIME:
+            a=np.array([[0.],[1.],[2.]]);b=np.array([[2.],[1.],[0.]])
+            self.assertEqual(trajectory(op,a,a),0.)
+            self.assertGreater(trajectory(op,a,b),0.)
+        for op in DIRECT:self.assertEqual(vector(op,np.zeros(3),np.zeros(3)),0.)
+
+    def test_directed_m3_and_pooling(self):
+        values=[[.8,.1,.1],[.1,.8,.1],[.4,.4,.2],[.01,.01,.98]]
+        for op in ASYMMETRIC:
+            args=SimpleNamespace(sync_comparison=op,sync_comparison_view="native")
+            rs={}
+            for i,v in enumerate(values):
+                a=Report(i,0,0,(0,1,2,3),(10.,*v),kind="tier_a_distributions",metric="tier_a",
+                         space=make_layout([("labels","current",3,"js")],"fixed"),sample_count=10)
+                rs[i]=wrap(a,None,args)
+            ids=tuple(rs)
+            self.assertNotAlmostEqual(distance(rs[0],rs[3]),distance(rs[3],rs[0]))
+            for k in (None,1,2,3,4):
+                self.assertEqual(central_peer_select(ids,{},(),rs,.1,k),
+                                 peer_select(ids,{},(),rs,.1,k))
+            pooled_report=pooled([rs[0],rs[1]],rs[0])
+            np.testing.assert_allclose(pooled_report.counts,(20.,.45,.45,.1))
+            self.assertTrue(pooled_report.valid())
+
+    @unittest.skipUnless(os.getenv("FEDQCL_COMPARISON_TRAINING_TEST")=="1","actual extractor tests require training profile")
+    def test_all_special_native_views(self):
+        import torch
+        from flcore.trainmodel.resnet import ResNet18_dpp
+        from flcore.sync.signals import SignalExtractor
+        torch.set_num_threads(1);torch.manual_seed(19)
+        model=ResNet18_dpp(num_tasks=2,num_classes_per_task=2)
+        data=[(torch.randn(3,8,8),torch.tensor(i%2)) for i in range(16)]
+        c=SimpleNamespace(id=0,device=torch.device("cpu"),model=model,classes_per_task=2,num_tasks=2,
+            task_memories={0:data},batch_size=4,current_samples=16,memory_size=16,signal_history={},memory_rounds={0:0})
+        for row in read_core_signal_entries():
+            if row["method"]!="M1":continue
+            i=int(row["id"][1:3]);groups=[]
+            if i in HIST_IDS:
+                ops=[op for op in HIST_OPS if i!=1 or op not in ("gaussian_ot","mahalanobis")]
+                groups.append(("ks",ops))
+            if i in PROB_IDS:groups.append(("kl",PROBABILITY))
+            if i in COV_IDS:groups.append(("bures",MATRIX+("gaussian_ot","mahalanobis")))
+            if i in PSD_IDS:groups.append(("bures",MATRIX))
+            if i in SUBSPACE_IDS:groups.append(("principal_angles",SUBSPACE))
+            if i in BINARY_IDS:groups.append(("hamming",BINARY))
+            if i in TIME_IDS:groups.append(("dtw",TIME))
+            if i in QUANTILE_IDS:groups.append(("sliced_wasserstein",QUANTILE_OPS))
+            if i in RFF_IDS:groups.append(("multiscale_mmd",("multiscale_mmd","conditional_mmd")))
+            for representative,ops in groups:
+                with self.subTest(signal=row["id"],view=representative):
+                    c.signal_history={}
+                    args=SimpleNamespace(sync_signal=row["flags"][1],sync_sketch_dim=4,seed=7,device="cpu",
+                        sync_observation_size=16,sync_min_observation=1,sync_native_space=True,sync_history=6,
+                        sync_comparison=representative,sync_comparison_view="native",sync_bank_age=5,
+                        dataset_manifest={"public_probe_per_class":2,"manifest_id":"test_public"})
+                    ex=SignalExtractor(args,copy.deepcopy(model));ex.tier_a_anchor_ready=True
+                    ex.tier_a_public_cache={k:torch.stack([data[j][0] for j in (0,2,1,3)]) for k in range(2)}
+                    for r in range(6 if i in TIME_IDS else 1):a,_=ex.before(c,data,None,1,r,0)
+                    self.assertIsNotNone(a);self.assertTrue(a.valid())
+                    for op in ops:
+                        args.sync_comparison=op
+                        v=wrap(a,c,args)
+                        self.assertIsNotNone(v,op);self.assertTrue(v.valid(),op)
+                        b=replace(v,client=1)
+                        self.assertAlmostEqual(distance(v,b),0.,places=6,msg=op)
+                        self.assertTrue(pooled([v,b],v).valid(),op)
+if __name__=="__main__":unittest.main()

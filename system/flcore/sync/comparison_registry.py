@@ -9,7 +9,12 @@ SUBSPACE=("principal_angles","chordal","projection")
 BINARY=("hamming","jaccard","dice")
 SUPPORT=("nearest_coverage","chamfer","hausdorff")
 TIME=("functional","dtw","frechet")
-OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME
+# Keep mathematical primitives available for historical analysis, but not as
+# runnable selector variants. Support-only histogram distances discard mass;
+# projection duplicates chordal; Hamming duplicates A63's default.
+RETIRED_OPERATORS=frozenset((*SUPPORT,"projection","hamming"))
+ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME
+OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
 ASYMMETRIC=("kl","reverse_kl","renyi")
 # Typed native views. Fixed histogram bins approximate actual observed distributions.
@@ -24,6 +29,27 @@ HIST_OPS=PROBABILITY+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+
 RFF_IDS=(13,61)
 QUANTILE_IDS=(17,)
 QUANTILE_OPS=("sliced_wasserstein",)
+# Audit pruning: preserve the distinct default of every A-series family.
+# No alternatives for low-support/noisy estimators until reliability is established.
+DEFAULT_ONLY=frozenset((71,74,75,76,78,82,84,85,86,87,91,92))
+SINKHORN_PILOTS=frozenset((1,14))
+def exclusion_reason(i,op):
+    if op in RETIRED_OPERATORS:
+        return "support-only histogram distance" if op in SUPPORT else "equivalent to retained distance"
+    if (i==43 and op in HIST_OPS) or (i==94 and op in TIME):
+        return "identical representation and comparator in A26 or A93"
+    if (i in (2,6,21) and op=="js") or (i in (18,50,74,79) and op=="tv"):
+        return "equivalent to default probability distance"
+    if i in (2,6,18,21,43,50,74,79) and op=="bray_curtis":
+        return "equivalent to total variation on equal-mass probability vectors"
+    if i==55 and op in DIRECT:
+        return "scalar angular degeneracy or equivalent scalar default distance"
+    if i in DEFAULT_ONLY and op!="default":
+        return "estimator reliability: default-only pilot"
+    if op=="sinkhorn" and i not in SINKHORN_PILOTS:
+        return "cost: retained on representative A01 and A14 probes"
+    return None
+
 def native_operators(i):
     out=set(DIRECT)
     if i in PROB_IDS:out.update(PROBABILITY)
@@ -35,7 +61,7 @@ def native_operators(i):
     if i in BINARY_IDS:out.update(BINARY)
     if i in TIME_IDS:out.update(TIME)
     if i in RFF_IDS:out.update(("multiscale_mmd","conditional_mmd"))
-    return tuple(x for x in OPERATORS if x in out)
+    return tuple(x for x in OPERATORS if x in out and exclusion_reason(i,x) is None)
 def comparison_entries(rows):
     for row in rows:
         i=int(row["id"].split("-")[0][1:])

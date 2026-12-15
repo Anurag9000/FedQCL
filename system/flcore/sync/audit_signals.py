@@ -156,6 +156,14 @@ def extract(ex,c,data,t,r,version,kind):
     labels=range(C) if name=="conditional_raw_input" else range(3) if name in ("loss_conditioned_gradient","density_conditioned_loss") else range(5) if name=="internal_intervention" else (None,*range(C)) if name=="calibration_errors" else (None,)
     metric={"joint_mmd":"bounded_l2","paired_error_disagreement":"unit_l1","model_fisher":"covmom",
             "output_covariance":"covmom","copula":"tv","mixture_occupancy":"tv"}.get(name,"relative")
+    from .comparators import histogram_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
+    native_hist=use_hist(args,name,("raw_input","conditional_raw_input","pca_residual","reference_knn","robust_shape","reference_density","boundary_sensitivity","input_attribution"))
+    if native_hist:
+        sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric="comparison_hist"
+    if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet"):sizes[name]=16;metric="comparison_psd"
+    if use_time(args):sizes[name]=3*WINDOW;metric="comparison_path"
+    multi=name=="joint_mmd" and getattr(args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
+    if multi:sizes[name]=12*d;metric="comparison_rff"
     # Model Fisher uses a zero-mean + second-moment layout: covariance == Fisher.
     layout=[];values=[];total=0;observations=0
     def put(k,label,v,n):
@@ -197,7 +205,7 @@ def extract(ex,c,data,t,r,version,kind):
                     # location/dispersion/quantiles; images are normalized.
                     edges=pixels.new_tensor([-2.,-1.,-.5,0.,.5,1.,2.])
                     hist=F.one_hot(torch.bucketize(pixels.contiguous(),edges),8).float().mean(0)
-                    result[label]=(flat(summary(a),summary(pixels),hist),len(a))
+                    result[label]=(histogram_rows(pixels) if native_hist else flat(summary(a),summary(pixels),hist),len(a))
         elif name=="raw_spatial":
             # CIFAR RGB, spatial gradients and frequency energy.
             u=x;f=torch.fft.rfft2(u).abs().square()
@@ -253,7 +261,7 @@ def extract(ex,c,data,t,r,version,kind):
                     js.append(torch.cat([g.detach().flatten()[torch.linspace(0,g.numel()-1,min(8,g.numel()),device=g.device).round().long()] for g in gs]))
                     cost["forward_examples"]+=1;cost["backward_examples"]+=1
                 j=torch.stack(js);g=j@j.T
-                result[None]=(flat(g/g.norm().clamp_min(1e-12),g.trace()),4)
+                result[None]=(flat(g) if metric=="comparison_psd" else flat(g/g.norm().clamp_min(1e-12),g.trace()),4)
         elif name in ("boundary_sensitivity","jacobian_spectrum","input_attribution"):
             xx=x[:2].detach().requires_grad_(True);yy=y[:2];m=len(xx)
             logits=model(xx,k);cost["forward_examples"]+=m
@@ -262,7 +270,7 @@ def extract(ex,c,data,t,r,version,kind):
                 margin=logits.gather(1,yy[:,None])[:,0]-logits.gather(1,alt.argmax(1)[:,None])[:,0]
                 grad=torch.autograd.grad(margin.sum(),xx)[0].flatten(1).norm(dim=1)
                 dist=margin/grad.clamp_min(1e-8)
-                result[None]=(summary(dist),m);cost["backward_examples"]+=m
+                result[None]=(histogram_rows(dist[:,None]) if native_hist else summary(dist),m);cost["backward_examples"]+=m
             elif name=="jacobian_spectrum":
                 j=torch.stack([torch.autograd.grad(logits[:,i].sum(),xx,retain_graph=i+1<C)[0].flatten(1) for i in range(C)],1)
                 s=torch.linalg.svdvals(j);e=s.square();mass=e.sum(1)
@@ -274,7 +282,7 @@ def extract(ex,c,data,t,r,version,kind):
                     u=(xx.detach()*alpha).requires_grad_(True)
                     g=torch.autograd.grad(model(u,k).gather(1,yy[:,None]).sum(),u)[0];acc+=g
                 q=(xx.detach()*acc/4).permute(0,2,3,1).reshape(-1,3)
-                result[None]=(summary(q),m);cost["forward_examples"]+=4*m;cost["backward_examples"]+=4*m
+                result[None]=(histogram_rows(q) if native_hist else summary(q),m);cost["forward_examples"]+=4*m;cost["backward_examples"]+=4*m
         elif name=="internal_intervention":
             # Channel/branch ablation on copied model, one layer at a time.
             with torch.no_grad():
@@ -303,16 +311,16 @@ def extract(ex,c,data,t,r,version,kind):
             if name=="pca_residual":
                 mu=rz.mean(0);_,_,vh=torch.linalg.svd(rz-mu,full_matrices=False)
                 basis=vh[:min(3,len(vh),max(1,d-1))];u=z-mu;err=(u-(u@basis.T)@basis).norm(dim=1)
-                result[None]=(summary(err),n)
+                result[None]=(histogram_rows(err[:,None]) if native_hist else summary(err),n)
             elif name=="reference_knn":
                 dist=torch.cdist(z,rz).topk(min(3,len(rz)),largest=False).values.mean(1)
-                result[None]=(summary(dist),n)
+                result[None]=(histogram_rows(dist[:,None]) if native_hist else summary(dist),n)
             elif name=="joint_mmd":
                 joint=torch.cat((z,g,loss[:,None]),1)
                 gen=torch.Generator().manual_seed(seed(args.seed,"joint_rff",d))
                 w=torch.randn((joint.shape[1],4*d),generator=gen).to(joint)
                 b=torch.rand(4*d,generator=gen).to(joint)*2*math.pi
-                result[None]=(math.sqrt(2/(4*d))*torch.cos(joint@w+b).mean(0),n)
+                result[None]=(multiscale_embedding(joint,seed(args.seed,"multi_joint",d),"joint",4*d) if multi else math.sqrt(2/(4*d))*torch.cos(joint@w+b).mean(0),n)
             elif name=="loss_conditioned_gradient":
                 b=torch.bucketize(loss.contiguous(),loss.new_tensor([.5,1.5]))
                 for label in labels:
@@ -336,7 +344,7 @@ def extract(ex,c,data,t,r,version,kind):
                 med=z.median(0).values;mad=(z-med).abs().median(0).values
                 q=torch.quantile(z,z.new_tensor([.1,.25,.5,.75,.9]),dim=0)
                 sd=z.std(0,unbiased=False).clamp_min(1e-8);u=(z-z.mean(0))/sd
-                result[None]=(flat(med,mad,q[3]-q[1],q[0],q[4],u.pow(3).mean(0),u.pow(4).mean(0)-3,(q[3]+q[1]-2*q[2])/(q[3]-q[1]).clamp_min(1e-8)),n)
+                result[None]=(histogram_rows(z) if native_hist else flat(med,mad,q[3]-q[1],q[0],q[4],u.pow(3).mean(0),u.pow(4).mean(0)-3,(q[3]+q[1]-2*q[2])/(q[3]-q[1]).clamp_min(1e-8)),n)
             elif name=="energy_concentration":
                 a=h.square();w=a/a.sum(1,keepdim=True).clamp_min(1e-12);hhi=w.square().sum(1)
                 sort=w.sort(1).values;idx=torch.arange(1,w.shape[1]+1,device=w.device)
@@ -360,7 +368,7 @@ def extract(ex,c,data,t,r,version,kind):
             elif name=="reference_density":
                 mu=rz.mean(0);var=rz.var(0,unbiased=False).clamp_min(1e-5)
                 nll=.5*((z-mu).square()/var+var.log()+math.log(2*math.pi)).sum(1)
-                result[None]=(summary(nll),n)
+                result[None]=(histogram_rows(nll[:,None]) if native_hist else summary(nll),n)
             elif name=="density_ratio":
                 # Held-out balanced domain classifier; fixed L2 ridge, no tuning
                 # on the held-out rows. Logit estimates equal-prior log ratio.
@@ -408,7 +416,14 @@ def extract(ex,c,data,t,r,version,kind):
                 hist=c.signal_history.setdefault(f"audit:{name}:{k}",[])
                 q=flat(an.mean(),gn.mean(),loss.mean())
                 if not hist or hist[-1][0]!=r:hist.append((r,q.tolist()))
-                hist[:]=hist[-max(4,getattr(args,"sync_history",5)):]
+                hist[:]=hist[-max(WINDOW,getattr(args,"sync_history",5)):]
+                if use_time(args):
+                    v=path_values(hist,r)
+                    if v is not None:result[None]=(v,WINDOW)
+                    for label in labels:
+                        vv,nn=result.get(label,(None,0));put(k,label,vv,nn)
+                    observations+=WINDOW if v is not None else 0
+                    continue
                 if len(hist)>=3:
                     u=torch.tensor([v for _,v in hist]);tt=torch.tensor([rr for rr,_ in hist])
                     delta=u[1:]-u[:-1];dt=(tt[1:]-tt[:-1]).clamp_min(1);steps=delta.norm(dim=1)/dt

@@ -34,6 +34,10 @@ def variants():
             for j,n in enumerate((4,8),5):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
                     [*x["flags"],"--sync-sketch-dim",str(n)]))
+        if family=="A141":
+            for j,mode in enumerate(("low","high"),7):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-research-acquisition",mode]))
     return output
 
 def resolve_selector(selector):

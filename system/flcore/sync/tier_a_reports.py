@@ -24,12 +24,13 @@ def valid_layout(report):
         for name,group,n,metric,support,v in blocks(report):
             if name in names or group not in ("current","past") or type(n)!=int or n<1 or len(v)!=n or support<0 or not math.isfinite(support):return False
             names.add(name)
-            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff","comparison_quantile_grid") or (metric=="moments" and n%2):return False
+            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff","comparison_quantile_grid","uncertain_mean") or (metric=="moments" and n%2):return False
             if metric=="covmom" and (math.isqrt(1+4*n)**2!=1+4*n or (math.isqrt(1+4*n)-1)%2):return False
             if metric=="comparison_hist" and (n%8 or (support and (min(v)<0 or any(abs(sum(v[j:j+8])-1)>1e-6 for j in range(0,n,8))))):return False
             if metric=="comparison_psd" and math.isqrt(n)**2!=n:return False
             if metric=="comparison_path" and n%6:return False
             if metric=="comparison_quantiles" and n%5:return False
+            if metric=="uncertain_mean" and (n!=2 or (support and (support<2 or abs(v[0])>1+1e-8 or v[1]<v[0]**2-1e-7 or v[1]>1+1e-8))):return False
             if metric=="comparison_quantile_grid" and (n not in (11,21,41) or (support and any(a>b for a,b in zip(v,v[1:])))):return False
             if metric=="comparison_probability_rows" and (n%4 or (support and (min(v)<0 or any(abs(sum(v[j:j+4])-1)>1e-6 for j in range(0,n,4))))):return False
             if support==0 and any(v):return False
@@ -60,6 +61,12 @@ def report_distance(a,b):
             cx=[x[p+i*p+j]-x[i]*x[j] for i in range(p) for j in range(p)]
             cy=[y[p+i*p+j]-y[i]*y[j] for i in range(p) for j in range(p)]
             d=(relative(x[:p],y[:p])+relative(cx,cy))/2
+        elif metric=="uncertain_mean":
+            # Independent-example plug-in SE with prespecified variance floor;
+            # a descriptive uncertainty-adjusted score, not a p-value.
+            vx=max(0.,x[1]-x[0]**2);vy=max(0.,y[1]-y[0]**2)
+            z=abs(x[0]-y[0])/math.sqrt(vx/sa+vy/sb+.01)
+            d=z/(1+z)
         elif metric=="relative":d=relative(x,y)
         elif metric=="unit_l1":d=sum(abs(u-v) for u,v in zip(x,y))/n
         elif metric=="bounded_l2":

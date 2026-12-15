@@ -1956,6 +1956,73 @@
         "canberra",
         "bray_curtis"
       ]
+    },
+    {
+      "id": "A136",
+      "signal": "feature_rips_persistence",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A137",
+      "signal": "feature_graph_signal_energy",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A138",
+      "signal": "threeway_kernel_dependence",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A139",
+      "signal": "conditional_coding_gain",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A140",
+      "signal": "uncertainty_adjusted_margin",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A141",
+      "signal": "adaptive_brightness_acquisition",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A142",
+      "signal": "anchor_procrustes_geometry",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A143",
+      "signal": "spatial_variogram_profile",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A144",
+      "signal": "feature_split_half_reliability",
+      "comparisons": [
+        "default"
+      ]
     }
   ],
   "methods": [
@@ -1963,10 +2030,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1102,
-  "primary_selectors": 3306,
-  "screening_runs": 3524,
-  "hybrid_selectors": 7714,
-  "exhaustive_training_runs": 11108520,
-  "methodology_screening_runs": 216
+  "pairs": 1115,
+  "primary_selectors": 3345,
+  "screening_runs": 3569,
+  "hybrid_selectors": 7805,
+  "exhaustive_training_runs": 11239560,
+  "methodology_screening_runs": 222
 }

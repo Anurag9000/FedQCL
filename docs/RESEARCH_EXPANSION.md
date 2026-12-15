@@ -8,7 +8,7 @@ mechanisms. Historical compact and extended suites keep their original definitio
 
 Derived from *Quantitative Analysis of Neural Networks* (chapters 1–4, 7–9,
 12–14, 20–21, 24, 33, 36, 42, 52, 65, 70–71, 76, 88).
-Stable IDs A96–A135 are implemented in research_registry.py and research_signals.py.
+Stable IDs A96–A144 are implemented in research_registry.py and research_signals.py.
 This implements four tranches, not every proposed research method.
 
 - A96 weight_distribution: Fan-in scaled signed weights of a deterministic bounded per-tensor sample (chapters 01;12).
@@ -73,8 +73,8 @@ in normalized input coordinates, not claimed physical luminance.
 
 ## Inventory
 
-135 families, 1102 pairs, 3524 fixed-budget screening training jobs (including 2 controls).
-Net +1083 versus the pruned baseline. Historical compact
+144 families, 1115 pairs, 3569 fixed-budget screening training jobs (including 2 controls).
+Net +1128 versus the pruned baseline. Historical compact
 and extended inventories are unchanged; comparison_exhaustive uses the same typed
 matrix. Generate via python scripts/build_job_ledger.py --suite comparisons.
 Tests cover inventory, mathematical fixtures, actual extractor reports, comparison
@@ -109,3 +109,17 @@ The comparison screen writes `research_decision_diagnostics.jsonl` in its existi
 ## Tranche 5: model-based sequential evidence and resolution/resource ablations
 
 D04: exact Beta-Bernoulli online run-length posterior, constant .1 hazard, thresholded bounded novelty. The output ranks posterior mass on segment lengths 1–2 after at least four observations. This is a model-dependent change detector, not an unconditional change-point probability. D05: fixed positive betting mixture on bounded novelty with prespecified conditional null mean bound .15. The wealth is an e-process only under that conditional null; restarting per reference/task/gap limits the guarantee to an individual segment. Fixed-budget selection uses a monotone transform of log wealth, not a significance test or a claim of calibrated real-data detection. Resource variants R01–R06 test 11/41 versus 21 quantiles, 32/64 versus 128 observation cap, and 4/8 versus 16 effective sketch/channel dimensions on explicitly compatible signals. These are actual independently trained selector variants. Report sizes are changed by representation resolution rather than unsafe quantization of support counts. The analysis compares R variants to the same native comparator at reference resolution and records probe costs. The earlier smoke-test failure was caused by a missing test import path; this is repaired.
+
+## Tranche 6: advanced bounded observables and acquisition controls
+
+- A136: Bounded exact H0/H1 Vietoris–Rips finite persistence summaries on normalized local embeddings (88;103).
+- A137: Class-label smoothness and Laplacian spectral energy on local feature kNN graph (104;105).
+- A138: Three-way dHSIC on fixed projected activation coordinates with permuted reference (92;93).
+- A139: Disjoint held-out regularized feature decoder versus smoothed class prior (66;85).
+- A140: Mean and second moment of bounded true-class margin with support-aware standardized distance (59;60;70).
+- A141: Cheap disjoint pilot determines expensive paired perturbation probe size (79;84;101).
+- A142: Matched public anchor feature Procrustes residual relative to frozen reference (07;34;74).
+- A143: Directional stage-one spatial semivariograms at fixed lags (65;94).
+- A144: Within-observation split-half stability of activation moments and class-kernel alignment (68;109).
+
+R07/R08 compare fixed-low and fixed-high acquisition to the adaptive default on A141. The gate uses four disjoint cheap examples; the expensive paired perturbation is measured on up to four or sixteen other examples. No incompatible signal substitution. Topology uses exact finite H0/H1 on at most 16 points, not a full network topology claim. Joint independence uses a biased three-kernel V-statistic with eight permuted descriptive controls, not calibrated p-values. Coding gain uses a disjoint regularized decoder against a smoothed prior. Advanced small-support methods are default-only pilots. Uncertainty-adjusted margins use support and bounded moment estimates; the variance floor and conditional-independence approximation are descriptive. No guarantee of nominal coverage on non-IID client data.

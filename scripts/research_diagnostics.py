@@ -30,7 +30,7 @@ def probe_totals(rows):
     reports=[v for r in rows for v in r["sampled_reports"].values()]
     costs=[v for r in rows for v in r["probe_cost"].values()]
     out={"report_opportunities":len(reports),"available_reports":sum(v is not None for v in reports)}
-    for key in ("seconds","forward_examples","backward_examples"):
+    for key in ("seconds","forward_examples","backward_examples","acquisition_pilot_examples","acquisition_expensive_examples","acquisition_expanded_tasks"):
         values=[float(v[key]) for v in costs if key in v]
         if any(not math.isfinite(v) or v<0 for v in values):raise ValueError("invalid probe cost")
         out["probe_"+key+"_sum"]=sum(values) if values else None

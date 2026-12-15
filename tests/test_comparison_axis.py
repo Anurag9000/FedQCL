@@ -19,13 +19,13 @@ class ComparisonAxis(unittest.TestCase):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
         self.assertEqual(len(OPERATORS),69)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),3195)
+        self.assertEqual(len(alts),3477)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1322)
-        self.assertEqual(len(variants(False,True)),3967)
-        self.assertEqual(len(variants(True,True)),9255)
-        self.assertEqual(len(expected_ids(True,True)),4488)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),185085)
+        self.assertEqual(cat["pairs"],1416)
+        self.assertEqual(len(variants(False,True)),4249)
+        self.assertEqual(len(variants(True,True)),9913)
+        self.assertEqual(len(expected_ids(True,True)),4770)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),198245)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -49,25 +49,25 @@ class ComparisonAxis(unittest.TestCase):
         self.assertFalse(set(native_operators(43)) & set(HIST_OPS))
         self.assertFalse(set(native_operators(94)) & set(TIME))
         self.assertFalse(set(native_operators(55)) & set(DIRECT))
-        self.assertEqual({i for i in range(1,96) if "sinkhorn" in native_operators(i)}, {1,14})
+        self.assertEqual({i for i in range(1,96) if "sinkhorn" in native_operators(i)}, {i for i in SINKHORN_PILOTS if i<96})
         for row in read_core_signal_entries(True,include_research=True):
             i=int(row["id"].split("-")[0][1:])
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],3966)
-        self.assertEqual(cat["screening_runs"],4488)
+        self.assertEqual(cat["primary_selectors"],4248)
+        self.assertEqual(cat["screening_runs"],4770)
         self.assertEqual(cat["methodology_screening_runs"],520)
-        self.assertEqual(cat["hybrid_selectors"],9254)
-        self.assertEqual(cat["exhaustive_training_runs"],13326120)
+        self.assertEqual(cat["hybrid_selectors"],9912)
+        self.assertEqual(cat["exhaustive_training_runs"],14273640)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),4488)
-            self.assertEqual(len(jobs),4495)
+            self.assertEqual(len(train),4770)
+            self.assertEqual(len(jobs),4777)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -79,7 +79,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),3195+48+18)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),3477+48+18)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),48)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),18)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS

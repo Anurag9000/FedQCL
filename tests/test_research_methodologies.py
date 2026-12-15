@@ -30,7 +30,7 @@ class Methodologies(unittest.TestCase):
             self.assertIsNotNone(row,ident)
             self.assertEqual((row["signal"],row["method"],row["policy"],row["flags"]),(signal,mechanism,policy,flags))
         self.assertIsNone(resolve_selector("A999-M1"))
-        self.assertIsNone(resolve_selector("A96-M1~sinkhorn"))
+        self.assertIsNone(resolve_selector("A99-M1~sinkhorn"))
     def test_causal_filter(self):
         for mode in ("ewma","cusum","velocity"):
             state={}

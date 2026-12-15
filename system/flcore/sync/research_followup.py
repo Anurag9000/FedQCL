@@ -270,4 +270,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         for b in (head(fake_quant(h,bits,rh.abs().amax())),F.linear(h,fake_quant(head.weight,bits,head.weight.abs().amax(1,keepdim=True)),head.bias)):
                             v.extend((*response(a,b,y),(a-b).square().mean().sqrt()))
                     q=torch.stack(v)
-        put(key,group,size,"relative",q,n if q is not None else 0)
+        if i==12 and getattr(ex.args,"sync_comparison","default")!="default":
+            for region in range(4):
+                put(key+f":region{region}",group,d*d,"comparison_psd",None if q is None else q[region*d*d:(region+1)*d*d],n if q is not None else 0)
+        else:put(key,group,size,"relative",q,n if q is not None else 0)

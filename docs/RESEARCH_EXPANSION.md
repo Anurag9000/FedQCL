@@ -73,8 +73,8 @@ in normalized input coordinates, not claimed physical luminance.
 
 ## Inventory
 
-135 families, 1102 pairs, 3372 fixed-budget screening training jobs (including 2 controls).
-Net +931 versus the pruned baseline. Historical compact
+135 families, 1102 pairs, 3524 fixed-budget screening training jobs (including 2 controls).
+Net +1083 versus the pruned baseline. Historical compact
 and extended inventories are unchanged; comparison_exhaustive uses the same typed
 matrix. Generate via python scripts/build_job_ledger.py --suite comparisons.
 Tests cover inventory, mathematical fixtures, actual extractor reports, comparison
@@ -105,3 +105,7 @@ Completed-update reports use only cached actual training events before model dow
 ### Decision-quality diagnostics
 
 The comparison screen writes `research_decision_diagnostics.jsonl` in its existing analysis job. It reports post-bootstrap equal-budget exact coalition agreement and mean slot replacement versus each selector's native default and the shared random control, alongside observed report availability and measured probe-cost totals. These are descriptive trajectory diagnostics, not independent seed replications. Acquisition latency preserves zero acquisition fractions and treats unobserved first-correct and sustained-correct times as censored/missing rather than zero.
+
+## Tranche 5: model-based sequential evidence and resolution/resource ablations
+
+D04: exact Beta-Bernoulli online run-length posterior, constant .1 hazard, thresholded bounded novelty. The output ranks posterior mass on segment lengths 1–2 after at least four observations. This is a model-dependent change detector, not an unconditional change-point probability. D05: fixed positive betting mixture on bounded novelty with prespecified conditional null mean bound .15. The wealth is an e-process only under that conditional null; restarting per reference/task/gap limits the guarantee to an individual segment. Fixed-budget selection uses a monotone transform of log wealth, not a significance test or a claim of calibrated real-data detection. Resource variants R01–R06 test 11/41 versus 21 quantiles, 32/64 versus 128 observation cap, and 4/8 versus 16 effective sketch/channel dimensions on explicitly compatible signals. These are actual independently trained selector variants. Report sizes are changed by representation resolution rather than unsafe quantization of support counts. The analysis compares R variants to the same native comparator at reference resolution and records probe costs. The earlier smoke-test failure was caused by a missing test import path; this is repaired.

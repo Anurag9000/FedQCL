@@ -49,8 +49,10 @@ def diagnostics(train,path):
             rr=rows(j);cfg=j["config"]
             base=selector.split("~")[0]
             if base.startswith(("D","U")):base=base.split("-",1)[1]
+            elif selector.startswith("R"):base=selector.split("-",1)[1]
             result={"experiment_id":cfg["experiment_id"],"selector_id":selector,**probe_totals(rr),
-                    "default_selector":base if base in by_selector else None,"vs_default":None,"vs_random":None}
+                    "default_selector":base if base in by_selector else None,"vs_default":None,"vs_random":None,
+                    "reference_probe_cost":probe_totals(rows(by_selector[base])) if base in by_selector and selector.startswith("R") else None}
             if base in by_selector:result["vs_default"]=decision_overlap(rr,decisions(base))
             if cfg["k"]==by_selector["B-RANDOM"]["config"]["k"]:
                 result["vs_random"]=decision_overlap(rr,decisions("B-RANDOM"))

@@ -13,7 +13,7 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),64)
+        self.assertEqual(len(v),216)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
     def test_every_selector_resolves(self):
@@ -36,6 +36,31 @@ class Methodologies(unittest.TestCase):
             self.assertEqual(a,c)
             self.assertIsNone(update_scores(state,{0:None},{0:"b"},3,0,"own",mode)[0])
             self.assertEqual(a,update_scores(state,{0:.1},{0:"b"},4,0,"own",mode)[0])
+    def test_bocpd_and_eprocess(self):
+        import math
+        from flcore.sync.sequential import bocpd_step,betting_step
+        p=bocpd_step(None,0)
+        self.assertEqual(p,[(1.,1,2)])
+        p=bocpd_step(p,1)
+        # Reset predictive 1/2; old segment predictive 1/3.
+        self.assertAlmostEqual(p[0][0],.05/(.05+.9/3))
+        for bit in [0]*30+[1]*6:
+            p=bocpd_step(p,bit)
+            self.assertAlmostEqual(sum(v[0] for v in p),1.)
+        logs=None
+        for _ in range(30):logs,le=betting_step(logs,.15,.15)
+        self.assertAlmostEqual(le,0.)
+        for _ in range(30):logs,le=betting_step(logs,1.,.15)
+        self.assertGreater(le,math.log(20))
+        # Exact conditional mean of wealth after a Bernoulli null observation.
+        _,lo=betting_step(None,0.,.15);_,hi=betting_step(None,1.,.15)
+        self.assertAlmostEqual(.85*math.exp(lo)+.15*math.exp(hi),1.)
+        for mode in ("bocpd","eprocess"):
+            state={}
+            for r in range(8):
+                score=update_scores(state,{0:.7},{0:"same"},r,0,"own",mode)[0]
+            self.assertTrue(0<=score<=1)
+            self.assertIsNone(update_scores(state,{0:None},{0:"same"},8,0,"own",mode)[0])
     def test_controller_filter(self):
         a=args("own",sync_mode="fixed",sync_k=2,sync_score_filter="ewma",sync_score_alpha=.35,
                sync_score_baseline=.1,sync_score_allowance=.05)

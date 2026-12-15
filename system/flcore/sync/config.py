@@ -31,7 +31,7 @@ def add_arguments(parser):
     p.add_argument("--sync-coverage-weight",choices=["equal","samples","replay","aggregation"],default="equal")
     p.add_argument("--sync-update-weighted",action="store_true")
     p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match","minimax","rms"],default="distance")
-    p.add_argument("--sync-score-filter",choices=["instant","ewma","cusum","velocity"],default="instant")
+    p.add_argument("--sync-score-filter",choices=["instant","ewma","cusum","velocity","bocpd","eprocess"],default="instant")
     p.add_argument("--sync-score-alpha",type=float,default=.35)
     p.add_argument("--sync-score-baseline",type=float,default=.1)
     p.add_argument("--sync-score-allowance",type=float,default=.05)
@@ -79,6 +79,7 @@ def add_arguments(parser):
     p.add_argument("--sync-comparison-view",choices=("native",),default="native")
     p.add_argument("--sync-histogram-distance",choices=["tv","js","hellinger"],default="tv")
     p.add_argument("--sync-sketch-dim",type=int,default=128)
+    p.add_argument("--sync-research-quantiles",type=int,choices=(11,21,41),default=21)
     p.add_argument("--sync-byte-cap",type=int,default=0,help="Hard logical bytes per round including bootstrap")
     p.add_argument("--sync-bootstrap-byte-cap",type=int,default=0)
     p.add_argument("--sync-budget-reserve",action="store_true",help="Reserve a lower bound on future deadline-required model transfers")
@@ -146,6 +147,8 @@ def validate(a):
             raise ValueError("sequential novelty requires standalone causal M1/M2")
         if not 0<a.sync_score_alpha<=1 or not 0<=a.sync_score_baseline<=1 or not 0<=a.sync_score_allowance<=1:
             raise ValueError("invalid sequential filter coefficients")
+        if a.sync_score_filter=="eprocess" and not 0<a.sync_score_baseline+a.sync_score_allowance<1:
+            raise ValueError("e-process null mean bound must lie strictly between zero and one")
     if a.sync_peer_objective in ("minimax","rms") and (a.sync_policy!="peer" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact" or a.sync_coverage_weight!="equal" or utility!="off"):
         raise ValueError("tail-risk objectives require exact equal-weight fixed-count central M3")
     if a.sync_dynamic_threshold and (a.sync_policy not in ("own","server","combined12") or a.sync_mode!="threshold"):
@@ -182,6 +185,8 @@ def validate(a):
         raise ValueError("research permits only vanilla SGD + ER, without FEDQCL queues, reference models or weighted sampling")
     if a.sync_weighting!="current" or a.sync_aggregation!="complete" or a.sync_memory_profile!="uniform" or not a.sync_local_capture or a.sync_policy=="mass_stratified" or a.sync_signal=="replay_queue":
         raise ValueError("research requires current-shard-weighted full-state FedAvg and uniform task-balanced replay")
+    if getattr(a,"sync_research_quantiles",21)!=21 and (getattr(a,"sync_comparison","default") not in ("quantile_w1","quantile_w2") or not a.sync_signal.startswith("tier_a_ext_")):
+        raise ValueError("quantile resolution requires a research quantile comparison")
     if a.sync_sketch_dim<1:
         raise ValueError("invalid sketch dimension")
     if a.sync_fallback and (a.sync_policy!="peer" or a.sync_peer_transport not in ("central","direct","relay") or a.sync_posttrain or a.sync_counterfactual or a.sync_byte_cap or a.sync_campaign_byte_cap):

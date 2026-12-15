@@ -39,7 +39,7 @@ class Utility(unittest.TestCase):
         from flcore.sync.utility_calibration import predict,load_model
         import json,tempfile
         from pathlib import Path
-        for kind in ("huber","quadratic_ridge"):
+        for kind in ("huber","quadratic_ridge","lower_quantile","pairwise_rank"):
             model=fit(train,cal,kind)
             self.assertEqual(model["kind"],kind)
             self.assertEqual(model["schema"],2)
@@ -48,6 +48,12 @@ class Utility(unittest.TestCase):
                 loaded=load_model(path)
                 self.assertEqual(loaded,model)
                 self.assertAlmostEqual(predict(loaded,cal[0]["features"]),predict(model,cal[0]["features"]))
+        from flcore.sync.utility_calibration import quantile_coef,rank_coef
+        import numpy as np
+        X=np.ones((5,1));y=np.arange(5,dtype=float)
+        self.assertLessEqual(float(quantile_coef(X,y)[0]),1.)
+        x=np.column_stack((np.ones(5),np.arange(5)))
+        self.assertGreater(rank_coef(x,y,train)[1],0.)
         with self.assertRaises(ValueError):fit(train,train)
 
     def test_adaptive_precision_causal(self):

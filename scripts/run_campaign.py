@@ -71,6 +71,11 @@ def valid(job):
                 from intervention_campaign import ids,SETTINGS,SEEDS
             else:
                 from shift_domain_campaign import ids,SETTINGS,SEEDS
+            if job["config"]["scope"]=="shift_intervention_analysis":
+                harm=[json.loads(l) for l in Path(job["artifacts"][4]).read_text().splitlines()]
+                expected={(eid,10*t+w) for eid in ids() for t in range(5) for w in (3,6)}
+                if len(harm)!=len(expected) or {(v["experiment"],v["round"]) for v in harm}!=expected:return False
+                if any(v["post_onset"]!=(v["round"]%10>=5) for v in harm):return False
             r=json.loads(Path(job["artifacts"][1]).read_text())
             return r["schema"]==1 and set(r["ids"])==ids()==set(job["config"]["expected_ids"]) and r["training_runs"]==len(r["results"])==len(ids())==job["config"]["expected_training"] and {v["experiment_id"] for v in r["results"]}==ids() and r["matched_groups"]==len(SETTINGS)*len(SEEDS)
         if job["kind"]=="analysis" and job["config"].get("scope")=="shift_synthetic_benchmark":

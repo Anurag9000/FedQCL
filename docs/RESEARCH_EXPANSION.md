@@ -73,7 +73,7 @@ in normalized input coordinates, not claimed physical luminance.
 
 ## Inventory
 
-187 families, 1166 pairs, 3849 fixed-budget screening training jobs (including 2 controls).
+187 families, 1166 pairs, 3945 fixed-budget screening training jobs (including 2 controls).
 Net +1197 versus the pruned baseline. Historical compact
 and extended inventories are unchanged; comparison_exhaustive uses the same typed
 matrix. Generate via python scripts/build_job_ledger.py --suite comparisons.
@@ -266,3 +266,15 @@ Twelve fixed-reference M1 variants on A06/A103/A164/A165: shrinkage-whitened MEW
 ### Intervention harm and reference controls
 
 IS00–IS09 counterfactual checkpoints now bracket each task's intervention onset (windows 3 and 6). The intervention analysis writes `intervention_harm.jsonl`, comparing actual selection with full participation, the exact mean over same-size subsets, and the best same-size subset from the same pre-round model state. Loss differences are descriptive validation outcomes, not admission signals. A187 uses a shared class-stratified reference split and the same reference fit for observed and resampled comparisons; its ranks remain descriptive, not calibrated p-values.
+
+### Current ledger inventory after the intervention and calibration expansion
+
+| Suite | Training configurations | Total jobs |
+|---|---:|---:|
+| comparisons | 3945 | 3950 |
+| shift_domains | 384 | 435 |
+| shift_interventions | 300 | 363 |
+| shift_budgets | 156 | 171 |
+| shift_alarms | 160 | 323 |
+
+The expansion adds 96 main-screen entries and 616 entries in the three new panels (712 scheduled training entries, not necessarily unique across suites). No production performance results or statistically validated winning method are asserted. Concept-label changes, full multivariate dependence preservation for natural images, additional high-dimensional geometry estimators, and live alarm-controlled admission require separate implementation and verification.

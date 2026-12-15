@@ -13,7 +13,7 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),520)
+        self.assertEqual(len(v),13510)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
     def test_observation_minimum(self):
@@ -22,6 +22,22 @@ class Methodologies(unittest.TestCase):
                 n=int(flags[flags.index("--sync-observation-size")+1])
                 m=int(flags[flags.index("--sync-min-observation")+1]) if "--sync-min-observation" in flags else 32
                 self.assertLessEqual(m,n,ident)
+    def test_all_generated_sync_arguments(self):
+        import argparse
+        from flcore.sync.config import add_arguments,validate
+        from core_suite import CORE_RUNTIME_FLAGS,read_core_signal_entries
+        from flcore.sync.comparison_registry import comparison_entries
+        p=argparse.ArgumentParser()
+        add_arguments(p)
+        p.set_defaults(num_clients=5,hide_one_client=False,hidden_clients_per_round=0,model="resnet18",algorithm="FedAvg",times=1,prev=0,tasks=5,global_rounds=49,auto_break=False,client_drop_rate=0.,train_slow_rate=0.,send_slow_rate=0.,time_select=False,num_new_clients=0,privacy=False,memory_size=500,batch_size=13,memory_batch_size=13,local_epochs=5,few_shot=False)
+        rows=read_core_signal_entries(True,include_research=True)
+        configs=[(x["id"],x["policy"],x["flags"]) for x in [*rows,*comparison_entries(rows)]]
+        configs.extend((i,p,f) for i,_,_,p,f in variants())
+        for ident,policy,flags in configs:
+            try:
+                a=p.parse_args(["--sync-policy",policy,"--sync-er","--sync-local-capture",*CORE_RUNTIME_FLAGS,*flags])
+                validate(a)
+            except (ValueError,SystemExit) as e:self.fail(f"{ident}: {e}")
     def test_every_selector_resolves(self):
         from campaign_matrix import variants as signal_variants
         from research_methodologies import resolve_selector

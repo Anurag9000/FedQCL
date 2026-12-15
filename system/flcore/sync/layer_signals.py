@@ -102,9 +102,9 @@ def extract(ex,c,data,t,r,version,kind):
     if name in PARAM:
         for n,m in conv.items():
             p=min(4*d,m.weight.numel())
-            add(n, p+p*p+2 if name=="gradient_covariance" else p*p if name=="fisher_structure" else 7*p if name in ("layer_parameter_gradients","gradient_weight") else 5)
+            add(n, p+p*p if name=="gradient_covariance" else p*p if name=="fisher_structure" else 7*p if name in ("layer_parameter_gradients","gradient_weight") else 5,"covmom" if name=="gradient_covariance" else "relative")
     elif name in ("layer_error","preactivation_joint","gradient_activation","gradient_propagation"):
-        for n,p in relus.items():add(n,7*p if name=="layer_error" else 3*p+9*p*p if name=="preactivation_joint" else 7*p if name=="gradient_activation" else 4)
+        for n,p in relus.items():add(n,7*p if name=="layer_error" else 3*p+9*p*p if name=="preactivation_joint" else 7*p if name=="gradient_activation" else 4,"covmom" if name=="preactivation_joint" else "relative")
     elif name in ("synaptic_contributions","synaptic_utilization"):
         for n,p in layerdims.items():add(n,7*p if name=="synaptic_contributions" else 4*p)
     elif name in ("preactivation","conditional_preactivation","relu_boundaries","neuron_divergence","coactivation","activation_patterns","robust_quantiles","activation_spectrum","spatial_features","spatial_gram","spatial_frequency","activation_gram"):
@@ -114,8 +114,8 @@ def extract(ex,c,data,t,r,version,kind):
                 size={"preactivation":9*p,"conditional_preactivation":9*p,"relu_boundaries":4*p,
                       "neuron_divergence":8*p,"coactivation":p+p*p,"activation_patterns":2**p,
                       "robust_quantiles":5*p,"activation_spectrum":p+3,"spatial_features":4*p,
-                      "spatial_gram":p*p,"spatial_frequency":5*p,"activation_gram":2*p*p}[name]
-                add(n if label is None else f"{n}:class{label}",size,"tv" if name in ("neuron_divergence","activation_patterns") else "relative")
+                      "spatial_gram":p*p,"spatial_frequency":5*p,"activation_gram":p+p*p}[name]
+                add(n if label is None else f"{n}:class{label}",size,"tv" if name in ("neuron_divergence","activation_patterns") else "covmom" if name=="activation_gram" else "relative")
     elif name in ("batchnorm_shift","normalization_transform"):
         for n,p in bndims.items():add(n,4*p if name=="batchnorm_shift" else 6*p)
     elif name=="residual_paths":
@@ -183,7 +183,7 @@ def extract(ex,c,data,t,r,version,kind):
                 for n,vs in samples.items():
                     z=torch.stack(vs);p=z.shape[1]
                     if name=="gradient_covariance":
-                        co=cov(z);mu=z.mean(0);q=flat(mu,co,co.trace(),mu.square().sum())
+                        q=flat(z.mean(0),gram(z))
                     elif name=="fisher_structure":q=gram(z)
                     elif name=="gradient_sparsity":
                         v=z.abs();mass=v.sum(1);top=v.topk(max(1,p//4),dim=1).values.sum(1)
@@ -217,7 +217,7 @@ def extract(ex,c,data,t,r,version,kind):
                             if name=="layer_error":q=summary(b)
                             elif name=="gradient_activation":q=summary(a.relu()*b)
                             elif name=="preactivation_joint":
-                                joint=torch.cat((a,a.relu(),b),1);q=flat(joint.mean(0),cov(joint))
+                                joint=torch.cat((a,a.relu(),b),1);q=flat(joint.mean(0),gram(joint))
                             else:
                                 e=errors[n].flatten(1).norm(dim=1);gain=e/(prev.clamp_min(1e-12)) if prev is not None else torch.ones_like(e)
                                 q=flat(e.mean(),e.square().mean(),gain.mean(),(b.abs()<1e-8).float().mean());prev=e
@@ -277,13 +277,13 @@ def extract(ex,c,data,t,r,version,kind):
                                 elif name=="robust_quantiles":q=quant(a.relu())
                                 elif name=="activation_spectrum":
                                     eig=torch.linalg.eigvalsh(cov(a.relu())).clamp_min(0);w=eig/eig.sum().clamp_min(1e-12)
-                                    q=flat(w,eig.sum(),torch.exp(-(w*w.clamp_min(1e-12).log()).sum()),eig.sum()/eig.max().clamp_min(1e-12))
+                                    q=flat(w,eig.sum(),torch.where(eig.sum()>0,torch.exp(-(w*w.clamp_min(1e-12).log()).sum()),eig.sum()),eig.sum()/eig.max().clamp_min(1e-12))
                                 elif name=="spatial_features":
                                     u=channels(zz.relu(),d).flatten(2)
                                     q=flat(u.mean(-1).mean(0),u.var(-1,unbiased=False).mean(0),u.amax(-1).mean(0),(u==0).float().mean((0,2)))
                                 elif name=="spatial_gram":
                                     u=channels(zz.relu(),d).flatten(2);q=(u@u.transpose(1,2)/u.shape[-1]).mean(0)
-                                elif name=="activation_gram":q=flat(gram(a.relu()),gram(a.relu(),True))
+                                elif name=="activation_gram":q=flat(a.relu().mean(0),gram(a.relu()))
                                 elif name=="spatial_frequency":
                                     u=channels(zz.relu(),d);f=torch.fft.rfft2(u).abs().square()
                                     h,w=u.shape[-2:];fy=torch.fft.fftfreq(h,device=u.device).abs()[:,None];fx=torch.fft.rfftfreq(w,device=u.device)[None,:]
@@ -301,4 +301,4 @@ def extract(ex,c,data,t,r,version,kind):
             v,count=result.get(key,(None,0));put(k,key,size,metric,v,count)
     cost["seconds"]=time.monotonic()-start
     if not support_total:return None,cost
-    return ex._vector(c,t,r,version,kind,make_layout(layout,f"layer_observatory_v1:{name}:{ex.args.seed}:{d}"),values,support_total,"tier_a"),cost
+    return ex._vector(c,t,r,version,kind,make_layout(layout,f"layer_observatory_v2:{name}:{ex.args.seed}:{d}"),values,max(1,sum(min(8 if name in (*PARAM,*ERROR) else 32,len(xx)) for xx,yy in groups.values())),"tier_a"),cost

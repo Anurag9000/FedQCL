@@ -61,7 +61,14 @@
     "graph_diffusion",
     "graph_heat_trace",
     "copula_mmd",
-    "copula_w1"
+    "copula_w1",
+    "sobolev_path",
+    "conditional_energy",
+    "hellinger_kantorovich",
+    "unbalanced_w1",
+    "persistence_silhouette",
+    "orthogonal_procrustes",
+    "resistance_matrix"
   ],
   "signal_families": [
     {
@@ -579,7 +586,8 @@
         "functional",
         "dtw",
         "frechet",
-        "derivative_functional"
+        "derivative_functional",
+        "sobolev_path"
       ]
     },
     {
@@ -1027,7 +1035,8 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "conditional_energy"
       ]
     },
     {
@@ -1469,7 +1478,8 @@
         "bray_curtis",
         "functional",
         "dtw",
-        "frechet"
+        "frechet",
+        "sobolev_path"
       ]
     },
     {
@@ -1621,7 +1631,9 @@
       "id": "A102",
       "signal": "relu_hurdle",
       "comparisons": [
-        "default"
+        "default",
+        "hellinger_kantorovich",
+        "unbalanced_w1"
       ]
     },
     {
@@ -2023,7 +2035,8 @@
       "comparisons": [
         "default",
         "persistence_landscape",
-        "betti_curve"
+        "betti_curve",
+        "persistence_silhouette"
       ]
     },
     {
@@ -2068,7 +2081,8 @@
       "id": "A142",
       "signal": "anchor_procrustes_geometry",
       "comparisons": [
-        "default"
+        "default",
+        "orthogonal_procrustes"
       ]
     },
     {
@@ -2685,7 +2699,8 @@
       "id": "A224",
       "signal": "activation_effective_resistance",
       "comparisons": [
-        "default"
+        "default",
+        "resistance_matrix"
       ]
     },
     {
@@ -2904,10 +2919,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1310,
-  "primary_selectors": 3930,
-  "screening_runs": 4410,
-  "hybrid_selectors": 9170,
-  "exhaustive_training_runs": 13205160,
+  "pairs": 1318,
+  "primary_selectors": 3954,
+  "screening_runs": 4434,
+  "hybrid_selectors": 9226,
+  "exhaustive_training_runs": 13285800,
   "methodology_screening_runs": 478
 }

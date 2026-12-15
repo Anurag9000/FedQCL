@@ -299,6 +299,9 @@ def extract(ex,c,data,t,r,version,kind):
                   "adaptive_brightness_acquisition":2,"anchor_procrustes_geometry":2,
                   "spatial_variogram_profile":6,"feature_split_half_reliability":3}.get(name)
             special={"persistence_landscape":(132,"comparison_persistence_landscape"),"betti_curve":(66,"comparison_betti"),"graph_heat_trace":(5,"comparison_heat_trace")}.get(op) if name in ("feature_rips_persistence","feature_graph_signal_energy") else None
+            if name=="feature_rips_persistence" and op=="persistence_silhouette":special=(66,"comparison_silhouette")
+            if name=="anchor_procrustes_geometry" and op=="orthogonal_procrustes":special=(4*d,"comparison_anchor_matrix")
+            if name=="relu_hurdle" and op in ("hellinger_kantorovich","unbalanced_w1"):special=(8,"comparison_submass")
             if special:size=special[0]
             if pair is None:
                 if special:put(key,group,size,special[1],None,0)
@@ -317,8 +320,12 @@ def extract(ex,c,data,t,r,version,kind):
                 if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) and (getattr(ex.args,"dataset_manifest",None) or {}).get("public_probe_per_class"):
                     from .extra_signals import features
                     xx=public_inputs(ex,c,k);xx=xx[fixed_indices(len(xx),32,xx.device)]
-                    q=advanced.procrustes(features(model,xx,c.batch_size),features(ex.anchor,xx,c.batch_size))
-                    n=len(xx);cost["forward_examples"]+=2*n
+                    if special:
+                        if len(xx)>=4:
+                            xx=xx[fixed_indices(len(xx),4,xx.device)];h=features(model,xx,c.batch_size);q=h[:,fixed_indices(h.shape[1],d,h.device)];q=q-q.mean(0);n=4;cost["forward_examples"]+=n
+                    else:
+                        q=advanced.procrustes(features(model,xx,c.batch_size),features(ex.anchor,xx,c.batch_size))
+                        n=len(xx);cost["forward_examples"]+=2*n
             elif name=="spatial_variogram_profile":
                 with torch.no_grad():
                     z=torch.cat([model.layer1(F.relu(model.bn1(model.conv1(xx)))) for xx in x.split(c.batch_size)])
@@ -458,8 +465,11 @@ def extract(ex,c,data,t,r,version,kind):
                 elif name=="relu_hurdle":
                     # Preserve per-image zero fraction and positive values as distinct blocks.
                     a=h[:,fixed_indices(h.shape[1],d,h.device)]
-                    put(key+"_zero",group,1,"unit_l1",(a<=0).float().mean(),n)
                     positive=a[a>0]
+                    if special:
+                        q=histogram_rows(positive[:,None])*len(positive)/a.numel() if len(positive) else a.new_zeros(8)
+                        put(key,group,8,"comparison_submass",q,n);continue
+                    put(key+"_zero",group,1,"unit_l1",(a<=0).float().mean(),n)
                     put(key+"_positive",group,8,"tv",histogram_rows(positive[:,None]) if len(positive) else None,len(positive))
                     continue
                 elif name=="feature_rips_persistence":q=advanced.persistence_curves(h,op) if special else advanced.persistence_profile(h)

@@ -292,7 +292,7 @@ class Controller:
             from .sequential import update_scores
             if not hasattr(self,"sequential_scores"):self.sequential_scores={}
             scores=update_scores(self.sequential_scores,scores,refs,r,expected_task,("server" if getattr(a,"sync_shift_reference","last_sync")=="dual" else policy),filter_mode,
-                a.sync_score_alpha,a.sync_score_baseline,a.sync_score_allowance,getattr(a,"seed",0))
+                a.sync_score_alpha,a.sync_score_baseline,a.sync_score_allowance,getattr(a,"seed",0),getattr(a,"sync_score_calibration","fixed"))
         if peer:
             if r==0:
                 selected=ids
@@ -387,6 +387,7 @@ class Controller:
         if filter_mode!="instant":
             d["raw_scores"]={i:None if x is None else float(x) for i,x in raw_scores.items()}
             d["score_filter"]=filter_mode
+            d["score_calibration"]=getattr(a,"sync_score_calibration","fixed")
         if getattr(a,"sync_audit_references",False):
             d["reference_sources"]={i:self.local[i].audit_bank_sources.get(refs.get(i),[]) if server and isinstance(refs.get(i),str) else [] for i in ids}
             if peer:

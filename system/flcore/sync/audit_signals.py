@@ -167,7 +167,7 @@ def hvp_spectral_hist(model,x,y,k,cost,args):
     cost["forward_examples"]+=len(x);cost["backward_examples"]+=len(x)
     if getattr(args,"sync_comparison","default") in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
         v=torch.cat(spectral_values);w=torch.cat(spectral_weights);ix=v.argsort();v=v[ix];w=w[ix];c=(w/w.sum()).cumsum(0)
-        grid=torch.linspace(0,1,21,device=v.device,dtype=v.dtype)
+        grid=torch.linspace(0,1,getattr(args,"sync_research_quantiles",21),device=v.device,dtype=v.dtype)
         return v[torch.searchsorted(c.contiguous(),grid).clamp_max(len(v)-1)]
     return torch.stack(masses).mean(0)
 
@@ -206,7 +206,7 @@ def extract(ex,c,data,t,r,version,kind):
     if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):sizes[name]=16;metric="comparison_psd"
     op=getattr(args,"sync_comparison","default")
     if name in ("hessian_spectrum","jacobian_spectrum") and op!="default":
-        if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):sizes[name]=21;metric="comparison_quantile_grid"
+        if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):sizes[name]=getattr(args,"sync_research_quantiles",21);metric="comparison_quantile_grid"
         else:sizes[name]=8;metric="comparison_hist"
     if name=="precision_structure" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):metric="comparison_psd"
     if name=="gauss_newton" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):
@@ -330,7 +330,7 @@ def extract(ex,c,data,t,r,version,kind):
                 j=torch.stack([torch.autograd.grad(logits[:,i].sum(),xx,retain_graph=i+1<C)[0].flatten(1) for i in range(C)],1)
                 s=torch.linalg.svdvals(j);e=s.square();mass=e.sum(1)
                 if metric=="comparison_hist":result[None]=(histogram_rows(s.reshape(-1,1)),m)
-                elif metric=="comparison_quantile_grid":result[None]=(torch.quantile(s.flatten(),torch.linspace(0,1,21,device=s.device)),m)
+                elif metric=="comparison_quantile_grid":result[None]=(torch.quantile(s.flatten(),torch.linspace(0,1,getattr(args,"sync_research_quantiles",21),device=s.device)),m)
                 else:result[None]=(flat(mass.mean(),s[:,0].mean(),s.sum(1).mean(),(mass/e[:,0].clamp_min(1e-12)).mean(),(s[:,0]/s[:,-1].clamp_min(1e-8)).mean()),m)
                 cost["backward_examples"]+=m*C
             else:

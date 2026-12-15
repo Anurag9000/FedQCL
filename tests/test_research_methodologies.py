@@ -13,7 +13,7 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),17990)
+        self.assertEqual(len(v),31090)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
     def test_observation_minimum(self):
@@ -58,6 +58,15 @@ class Methodologies(unittest.TestCase):
             self.assertEqual(a,c)
             self.assertIsNone(update_scores(state,{0:None},{0:"b"},3,0,"own",mode)[0])
             self.assertEqual(a,update_scores(state,{0:.1},{0:"b"},4,0,"own",mode)[0])
+    def test_causal_warmup_calibration(self):
+        state={}
+        for r,s in enumerate((.1,.2,.3)):
+            self.assertIsNone(update_scores(state,{0:s},{0:"fixed"},r,0,"own","ewma",calibration="warmup")[0])
+        self.assertAlmostEqual(update_scores(state,{0:.2},{0:"fixed"},3,0,"own","ewma",calibration="warmup")[0],.5)
+        self.assertGreater(update_scores(state,{0:.9},{0:"fixed"},4,0,"own","ewma",calibration="warmup")[0],.5)
+        self.assertEqual(state[0]["warmup"],[.1,.2,.3])
+        self.assertIsNone(update_scores(state,{0:.9},{0:"fixed"},6,0,"own","ewma",calibration="warmup")[0])
+        self.assertEqual(state[0]["warmup"],[.9])
     def test_bocpd_and_eprocess(self):
         import math
         from flcore.sync.sequential import bocpd_step,betting_step

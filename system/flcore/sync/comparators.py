@@ -207,6 +207,9 @@ def measure(op,p,q,z=GRID,curves=None):
         return trajectory(op,*curves)
     c=squared_dist(z,z);delta=p-q
     if op=="sinkhorn":return bounded(sinkhorn_cost(p,q,c)-.5*(sinkhorn_cost(p,p,c)+sinkhorn_cost(q,q,c)))
+    if op in ("gaussian_mmd","laplacian_mmd"):
+        k=np.exp(-c/(2*.5**2)) if op=="gaussian_mmd" else np.exp(-np.sqrt(c)/.5)
+        return bounded(np.sqrt(max(0.,delta@k@delta)))
     if op in ("multiscale_mmd","conditional_mmd"):
         k=sum(np.exp(-c/(2*s*s)) for s in (.2,.5,1.))/3
         return bounded(np.sqrt(max(0.,delta@k@delta)))
@@ -311,6 +314,13 @@ def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in (*SUBSPACE,"rank_spearman"):return 0.
+    if op in ("higher_criticism","berk_jones"):return float(np.mean(np.abs(x-y)))
+    if op in ("distance_covariance_profile","conditional_distance_covariance"):return bounded(np.sqrt(np.mean((x-y)**2)))
+    if op=="copula_tail_coexceedance":
+        z=np.array([(i%4,(i//4)%4,i//16) for i in range(64)])
+        masks=[(z[:,i]==v)&(z[:,j]==v) for i,j in ((0,1),(0,2),(1,2)) for v in (0,3)]
+        p,q=probability(x),probability(y)
+        return float(np.mean([abs(p[b].sum()-q[b].sum()) for b in masks]))
     if op=="lancaster_profile_l2":return bounded(norm(x-y))
     if op=="exact_crossmatch":return .5*(abs(x[0]-y[0])+bounded(abs(x[1]-y[1])))
     if op=="generalized_graph_edge_count":return (abs(x[0]-y[0])+abs(x[1]-y[1])+bounded(abs(x[2]-y[2])))/3

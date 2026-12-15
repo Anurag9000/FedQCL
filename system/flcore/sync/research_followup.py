@@ -116,6 +116,23 @@ def shift(x):
 def extract(name,ex,c,m,groups,t,r,cost,put,d):
     i=NAMES.index(name);batch=c.batch_size
     ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
+    if i==0 and getattr(ex.args,"sync_comparison","default")=="conditional_distance_covariance":
+        for k in range(t+1):
+            pair=groups.get(k);h=y=None
+            if pair is not None:
+                x,y=pair;h=features(m,x,batch);cost["forward_examples"]+=len(x)
+                head=m.heads[k];p=head(h).softmax(1);loss=-p.gather(1,y[:,None]).clamp_min(1e-12).log().flatten()
+                g,_=gain_geometry(h,head,y,columns(h,d));observables=(h.norm(dim=1),g.norm(dim=1),loss)
+            for label in range(c.classes_per_task):
+                n=int((y==label).sum()) if y is not None else 0;q=None
+                if n>=4:
+                    matrices=[]
+                    for v in observables:
+                        z=v[y==label].double();A=(z[:,None]-z[None,:]).abs()
+                        matrices.append(A-A.mean(0)-A.mean(1,keepdim=True)+A.mean())
+                    q=torch.stack([(matrices[a]*matrices[b]).mean().clamp_min(0).sqrt() for a,b in ((0,1),(0,2),(1,2))])
+                put(f"task_{k}:class_{label}","current" if k==t else "past",3,"relative",q,n if q is not None else 0)
+        return
     geometry={};activity={}
     if i in (2,3):
         for k,(x,y) in groups.items():

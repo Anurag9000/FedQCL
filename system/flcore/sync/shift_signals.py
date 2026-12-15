@@ -155,9 +155,37 @@ def channel_stats(m,x,batch):
         layers.append(v)
     return [torch.cat(v)[:,::max(1,v[0].shape[1]//32)][:,:32] for v in zip(*layers)]
 
+def sparse_reference_effect(local,reference,labels,mode,op,seed_value):
+    """Held-out reference resampling, matched observation count; descriptive
+    sparse aggregate, not a formal HC/BJ null test under dependent channels."""
+    rng=torch.Generator().manual_seed(seed_value);prob=[]
+    for a,b in zip(local,reference):
+        fit,_,cal,_=split_ref(b,labels)
+        if min(len(a),len(fit),len(cal))<2:continue
+        if mode=="exceedance":
+            lo,hi=torch.quantile(fit,fit.new_tensor([.1,.9]),dim=0)
+            stat=lambda v:((v<lo)|(v>hi)).float().mean(0)
+        else:
+            grid=fit.new_tensor([.1,.25,.5,.75,.9]);q=torch.quantile(fit,grid,dim=0)
+            sd=fit.std(0,unbiased=False).clamp_min(.05)
+            stat=lambda v:((torch.quantile(v,grid,dim=0)-q).abs()/sd).mean(0)
+        observed=stat(a)
+        null=torch.stack([stat(cal[torch.randint(len(cal),(len(a),),generator=rng).to(cal.device)]) for _ in range(64)])
+        prob.append((1+(null>=observed).sum(0)).double()/65)
+    if not prob:return None
+    p=torch.cat(prob).sort().values;n=len(p);rank=torch.arange(1,n+1,device=p.device,dtype=p.dtype)/n
+    active=(rank>p)&(p<=.5)
+    if not active.any():score=p.new_zeros(())
+    elif op=="higher_criticism":score=(math.sqrt(n)*(rank[active]-p[active])/torch.sqrt(p[active]*(1-p[active]))).max()
+    else:
+        a,b=rank[active],p[active]
+        score=(n*(torch.xlogy(a,a/b)+torch.xlogy(1-a,(1-a)/(1-b)))).max()
+    return torch.stack((score/(1+score),(p<=.1).double().mean()))
+
 @torch.no_grad()
 def extract(name,ex,c,model,groups,t,r,cost,put,d):
     ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
+    op=getattr(ex.args,"sync_comparison","default")
     for k in range(t+1):
         pair=groups.get(k);q=None;n=0
         group="current" if k==t else "past";metric="relative"
@@ -202,7 +230,11 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                         scale=v.std(0,unbiased=False).clamp_min(.05)
                         grid=u.new_tensor([.1,.25,.5,.75,.9])
                         ds.append(((torch.quantile(u,grid,dim=0)-torch.quantile(v,grid,dim=0)).abs()/scale).mean(0))
-                    if name=="reference_channel_exceedance":
+                    if op in ("higher_criticism","berk_jones"):
+                        mode="exceedance" if name=="reference_channel_exceedance" else "quantile"
+                        q=sparse_reference_effect(a[-1:] if mode=="exceedance" else a,b[-1:] if mode=="exceedance" else b,ry,mode,op,seed(ex.args.seed,c.id,k,r,"sparse_reference"))
+                        cost["sparse_reference_resamples"]=64
+                    elif name=="reference_channel_exceedance":
                         lo,hi=torch.quantile(b[-1],b[-1].new_tensor([.1,.9]),dim=0)
                         v=(a[-1]<lo).float().mean(0);w=(a[-1]>hi).float().mean(0)
                         q=flat([v.mean(),w.mean(),(v+w).max()])
@@ -270,4 +302,4 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                                 coef=torch.linalg.solve(f.T@f+pen,f.T@rf)
                                 u=l-(design(a)@coef)[:,0];v=rc[:,0]-(design(bc)@coef)[:,0]
                                 q=flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
-        put(f"task_{k}",group,SIZES[name],metric,q,n if q is not None else 0)
+        put(f"task_{k}",group,2 if op in ("higher_criticism","berk_jones") else SIZES[name],metric,q,n if q is not None else 0)

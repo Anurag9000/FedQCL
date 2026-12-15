@@ -414,7 +414,8 @@ def extract(ex,c,data,t,r,version,kind):
                 inputs=(z,g,loss[:,None]);ks=[centered_kernel(a,name=="hsic") for a in inputs];q=[]
                 for a,b in ((0,1),(0,2),(1,2)):
                     v=(ks[a]*ks[b]).sum()
-                    q.append(v/max(1,(n-1)**2) if name=="hsic" else (v/(ks[a].norm()*ks[b].norm()).clamp_min(1e-12)).clamp(0,1).sqrt())
+                    if op=="distance_covariance_profile":q.append((v/(n*n)).clamp_min(0).sqrt())
+                    else:q.append(v/max(1,(n-1)**2) if name=="hsic" else (v/(ks[a].norm()*ks[b].norm()).clamp_min(1e-12)).clamp(0,1).sqrt())
                 result[None]=(flat(q),n)
             elif name=="copula":
                 u=torch.stack((ranks(an),ranks(gn),ranks(loss)),1);b=(u*4).long().clamp(0,3);idx=b@torch.tensor([1,4,16],device=b.device)

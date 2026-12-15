@@ -1,0 +1,77 @@
+"""Research signals: analytic checks, actual ResNet-18 reports and pooling."""
+import copy,math,os,sys,unittest
+from pathlib import Path
+from types import SimpleNamespace
+from dataclasses import replace
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT/"system"),str(ROOT/"scripts")]
+from flcore.sync.research_registry import RESEARCH,RESEARCH_KINDS,research_operators
+from flcore.sync.comparison_registry import native_operators
+from flcore.sync.policies import distance,pooled
+try:
+    import torch
+except ImportError:torch=None
+
+class ResearchInventory(unittest.TestCase):
+    def test_stable_ids(self):
+        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,114)])
+        self.assertEqual(len(set(RESEARCH_KINDS)),18)
+        for i in range(96,114):
+            self.assertEqual(set(native_operators(i)),set(research_operators(i)))
+
+@unittest.skipIf(torch is None,"torch unavailable")
+class ResearchSignals(unittest.TestCase):
+    def test_analytic(self):
+        from flcore.sync.research_signals import directional_concentration,noise_components,target_alignment,moran,observed_history,twonn_logratio
+        g=torch.tensor([[1.,0.],[-1.,0.]])
+        self.assertAlmostEqual(float(directional_concentration(g)),0.)
+        self.assertAlmostEqual(float(directional_concentration(g.abs())),1.)
+        self.assertAlmostEqual(float(noise_components(g)[0]),1.)
+        y=torch.tensor([0,0,1,1]);h=torch.nn.functional.one_hot(y).float()
+        self.assertAlmostEqual(float(target_alignment(h,y)),1.,places=6)
+        self.assertIsNone(target_alignment(h,torch.zeros(4,dtype=torch.long)))
+        self.assertIsNone(moran(torch.ones(2,3,4,4)))
+        self.assertIsNone(twonn_logratio(torch.zeros(5,3)))
+        c=SimpleNamespace(signal_history={})
+        observed_history(c,"a",0,torch.tensor([1,1]))
+        state=observed_history(c,"a",1,torch.tensor([0,1]))
+        self.assertEqual(state["counts"].tolist(),[1,0])
+        observed_history(c,"a",1,torch.tensor([0,1]))
+        state=observed_history(c,"a",3,torch.tensor([0,0]))
+        self.assertEqual(state["counts"].tolist(),[1,0])
+        self.assertEqual(state["observed_pairs"],1)
+
+    def test_extract_compare_pool(self):
+        from flcore.trainmodel.resnet import ResNet18_dpp
+        from flcore.sync.signals import SignalExtractor
+        from flcore.sync.comparators import wrap
+        torch.set_num_threads(1);torch.manual_seed(19)
+        # Same ResNet-18 architecture, tiny synthetic CIFAR-shaped fixtures.
+        model=ResNet18_dpp(num_tasks=2,num_classes_per_task=2)
+        data=[(torch.randn(3,32,32),torch.tensor(i%2)) for i in range(12)]
+        c=SimpleNamespace(id=0,device=torch.device("cpu"),model=model,classes_per_task=2,num_tasks=2,
+            task_memories={0:data},batch_size=4,current_samples=12,memory_size=12,signal_history={},memory_rounds={0:0})
+        before={k:v.clone() for k,v in model.state_dict().items()}
+        for entry,kind in zip(RESEARCH,RESEARCH_KINDS):
+            i=int(entry["id"][1:]);ops=native_operators(i)
+            for op in (("default",ops[0]) if ops else ("default",)):
+                with self.subTest(signal=entry["id"],op=op):
+                    c.signal_history={}
+                    args=SimpleNamespace(sync_signal=kind,sync_sketch_dim=4,seed=7,device="cpu",
+                        sync_observation_size=12,sync_min_observation=1,sync_native_space=True,sync_history=6,
+                        sync_comparison=op,sync_comparison_view="native",sync_bank_age=5,
+                        dataset_manifest={"public_probe_per_class":2,"manifest_id":"test_public"})
+                    ex=SignalExtractor(args,copy.deepcopy(model));ex.tier_a_anchor_ready=True
+                    ex.tier_a_public_cache={k:torch.stack([data[j][0] for j in (0,2,1,3)]) for k in range(2)}
+                    for r in range(2 if entry["name"]=="anchor_forgetting_events" else 1):a,cost=ex.before(c,data,None,1,r,0)
+                    self.assertIsNotNone(a);self.assertTrue(a.valid())
+                    self.assertGreaterEqual(cost["seconds"],0)
+                    for alt in (ops if op!="default" else ("default",)):
+                        args.sync_comparison=alt
+                        v=wrap(a,c,args)
+                        self.assertIsNotNone(v,alt);self.assertTrue(v.valid(),alt)
+                        b=replace(v,client=1)
+                        self.assertAlmostEqual(distance(v,b),0.,places=6,msg=alt)
+                        self.assertTrue(pooled([v,b],v).valid(),alt)
+        self.assertTrue(all(torch.equal(v,model.state_dict()[k]) for k,v in before.items()))
+if __name__=="__main__":unittest.main()

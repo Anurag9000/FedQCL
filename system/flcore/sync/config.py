@@ -1,5 +1,5 @@
 """Research flags; no effect on legacy execution."""
-from .expanded_registry import KINDS as EXPANDED_KINDS, NATIVE as EXPANDED_NATIVE
+from .expanded_registry import ALL_KINDS as EXPANDED_KINDS, NATIVE as EXPANDED_NATIVE
 
 from .comparison_registry import OPERATORS, native_operators
 

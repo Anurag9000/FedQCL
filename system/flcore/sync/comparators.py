@@ -231,6 +231,11 @@ def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in SUBSPACE:return 0.
+    if op=="aitchison":
+        p,q=probability(x),probability(y)
+        # Fixed additive smoothing, explicitly a smoothed composition geometry.
+        a,b=np.log(p+EPS),np.log(q+EPS)
+        return bounded(norm((a-a.mean())-(b-b.mean())))
     if op in DIRECT:return vector(op,x,y)
     if metric=="comparison_hist" and op in HIST_OPS:
         # 8 fixed bins per channel; equally weighted channels.

@@ -67,8 +67,9 @@ def variants():
             for j,mode in enumerate(("mewma","mcusum","kernel_scan"),20):
                 output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference","fixed","--sync-shift-multivariate",mode]))
         if x["method"]=="M1" and family in ("A06","A103","A164","A165"):
-            for j,mode in enumerate(("hotelling","covariance_scan","multiscale_kernel_scan","innovation"),23):
+            for j,mode in enumerate(("hotelling","covariance_scan","multiscale_kernel_scan","innovation","graph_scan"),23):
                 output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference","fixed","--sync-shift-multivariate",mode]))
+            output.append(("D28-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference","fixed","--sync-score-filter","conformal_power"]))
         if family in ("A164","A165","A166","A176","A178","A181","A183","A184","A186","A187"):
             for j,n in enumerate((16,64),23):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-observation-size",str(n)]))
@@ -77,6 +78,8 @@ def variants():
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-acquisition",mode]))
             for j,mode in enumerate(("max","top2"),21):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-fusion",mode]))
+            for j,flag,mode in ((25,"--sync-shift-acquisition","cost_gain"),(26,"--sync-shift-fusion","redundancy"),(27,"--sync-shift-fusion","rank_mean")):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],flag,mode]))
         if family=="A141":
             for j,mode in enumerate(("low","high"),7):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],

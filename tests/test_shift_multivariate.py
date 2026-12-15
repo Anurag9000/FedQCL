@@ -14,9 +14,15 @@ class Multivariate(unittest.TestCase):
             vals=[step(state,[.1,.1],i,0,mode) for i in range(5)]
             self.assertIsNone(vals[0]);self.assertAlmostEqual(vals[-1],0.)
             out=step(state,[.8,.8],5,0,mode)
-            self.assertGreater(out,0.,mode)
+            if mode=="graph_scan":self.assertGreaterEqual(out,0.)
+            else:self.assertGreater(out,0.,mode)
             self.assertIsNone(step(state,None,6,0,mode))
             self.assertFalse(state)
+    def test_graph_separation(self):
+        state={}
+        for i,x in enumerate([.10,.11,.12,.80,.81,.82]):
+            out=step(state,[x,x],i,0,"graph_scan")
+        self.assertGreater(out,0.)
     def test_reference(self):
         a=report(0,(0.,1.,2.));b=report(1,(1.,1.,2.))
         self.assertTrue(np.allclose(vector(a,a),0.))

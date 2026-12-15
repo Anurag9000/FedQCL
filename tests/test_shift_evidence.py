@@ -21,8 +21,8 @@ class Evidence(unittest.TestCase):
     def test_ledger(self):
         from campaign_matrix import build
         self.assertFalse(set(CAL_SEEDS)&set(TEST_SEEDS))
-        self.assertEqual(len(ids()),160)
+        self.assertEqual(len(ids()),400)
         with tempfile.TemporaryDirectory() as d:
             jobs=build(Path(d)/"ledger.jsonl",comparison_axis=True,comparison_screen=True,shift_domain_screen="alarms")
             self.assertEqual({j["semantic_id"] for j in jobs if j["kind"]=="train"},ids())
-            self.assertEqual(len(jobs),323)
+            self.assertEqual(len(jobs),563)

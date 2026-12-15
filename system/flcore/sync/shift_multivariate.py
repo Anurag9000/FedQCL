@@ -2,7 +2,7 @@
 import numpy as np
 from .tier_a_reports import blocks
 from .policies import distance
-MODES=("off","mewma","mcusum","kernel_scan","hotelling","covariance_scan","multiscale_kernel_scan","innovation")
+MODES=("off","mewma","mcusum","kernel_scan","hotelling","covariance_scan","multiscale_kernel_scan","innovation","graph_scan")
 
 def vector(cur,ref):
     if distance(cur,ref) is None:return None
@@ -32,6 +32,17 @@ def step(state,x,r,task,mode):
     state["history"]=[*state["history"],x.tolist()][-8:]
     if len(state["fit"])<3:
         state["fit"].append(x.tolist());return None
+    if mode=="graph_scan":
+        from .graph_statistics import pairwise,mst_edges,mixing
+        h=np.asarray(state["history"]);m=min(3,len(h)//2)
+        if m<2:return None
+        h=h[-2*m:];d=pairwise(h)
+        if np.max(d)==0:return 0.
+        ix=np.random.default_rng(2027+r).permutation(2*m)
+        y=np.repeat([False,True],m)[ix]
+        effect=mixing(mst_edges(d[np.ix_(ix,ix)]),y)
+        z=max(0.,-float(effect[1])) if effect is not None else 0.
+        return z/(1+z)
     if mode in ("kernel_scan","multiscale_kernel_scan","covariance_scan"):
         h=np.asarray(state["history"]);m=min(3,len(h)//2)
         if m<2:return None

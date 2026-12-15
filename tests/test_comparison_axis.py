@@ -73,7 +73,8 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2913)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2913+48)
+            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),48)
             self.assertTrue(all(j["config"]["selection_mode"]=="fixed" for j in train))
 
     def test_probability_and_distribution(self):

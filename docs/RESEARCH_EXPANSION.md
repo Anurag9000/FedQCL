@@ -1,4 +1,4 @@
-# ResNet-18 / CIFAR-100 research expansion — tranches 1–4
+# ResNet-18 / CIFAR-100 research expansion — tranches 1–8
 
 This opt-in comparison campaign retains the existing vanilla SGD + ER, task heads,
 full-state FedAvg, controlled stream, validation/test isolation and M1/M2/M3
@@ -9,7 +9,7 @@ mechanisms. Historical compact and extended suites keep their original definitio
 Derived from *Quantitative Analysis of Neural Networks* (chapters 1–4, 7–9,
 12–14, 20–21, 24, 33, 36, 42, 52, 65, 70–71, 76, 88).
 Stable IDs A96–A144 are implemented in research_registry.py and research_signals.py.
-This implements four tranches, not every proposed research method.
+This implements eight tranches. The comparison campaign adds 1,128 training configurations, and the separate utility campaign adds 12 fitted-selector configurations. Qualification, calibration on real training trajectories, and broader advanced candidates remain subject to actual execution.
 
 - A96 weight_distribution: Fan-in scaled signed weights of a deterministic bounded per-tensor sample (chapters 01;12).
 - A97 weight_spectrum: Singular spectrum of a fixed sampled filter-row matrix (chapters 02;12).

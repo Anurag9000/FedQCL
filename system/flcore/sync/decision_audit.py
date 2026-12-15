@@ -118,7 +118,7 @@ def verify_decisions(config,rounds,decisions,events):
             raw={str(i):None if v is None else float(v) for i,v in scores.items()}
             if raw!=normal(d["raw_scores"]) or d["score_filter"]!=filter_mode:
                 raise ValueError("recorded raw novelty differs from causal recomputation")
-            scores=update_scores(sequential_state,scores,refs,r,row["task"],policy,filter_mode,
+            scores=update_scores(sequential_state,scores,refs,r,row["task"],("server" if config.get("sync_shift_reference","last_sync")=="dual" else policy),filter_mode,
                 config["sync_score_alpha"],config["sync_score_baseline"],config["sync_score_allowance"])
         scorelog={str(i):None if v is None else float(v) for i,v in scores.items()}
         if scorelog!=normal(d["scores"]):raise ValueError("recorded novelty differs from causal recomputation")

@@ -20,8 +20,10 @@ def valid_layout(report):
         for name,group,n,metric,support,v in blocks(report):
             if name in names or group not in ("current","past") or type(n)!=int or n<1 or len(v)!=n or support<0 or not math.isfinite(support):return False
             names.add(name)
-            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv","covmom") or (metric=="moments" and n%2):return False
+            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_history","comparison_hist") or (metric=="moments" and n%2):return False
             if metric=="covmom" and (math.isqrt(1+4*n)**2!=1+4*n or (math.isqrt(1+4*n)-1)%2):return False
+            if metric=="comparison_history" and (n!=37 or (support and (min(v[:25])<0 or abs(sum(v[:25])-1)>1e-6 or any(abs(x)>1 for x in v[25:])))):return False
+            if metric=="comparison_hist" and (n%8 or (support and (min(v)<0 or any(abs(sum(v[j:j+8])-1)>1e-6 for j in range(0,n,8))))):return False
             if support==0 and any(v):return False
             if support and metric=="unit_l1" and any(x<0 or x>1 for x in v):return False
             if support and metric in ("js","tv") and (min(v)<0 or sum(v)<=0):return False
@@ -35,6 +37,10 @@ def relative(x,y):
     return norm([a-b for a,b in zip(x,y)])/den if den else 0.
 
 def report_distance(a,b):
+    layout=json.loads(a.space.split(":",1)[1])
+    if layout.get("comparison"):
+        from .comparators import compare_reports
+        return compare_reports(a,b,layout)
     groups={}
     for aa,bb in zip(blocks(a),blocks(b)):
         _,group,n,metric,sa,x=aa

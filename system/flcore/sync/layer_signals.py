@@ -96,6 +96,7 @@ def extract(ex,c,data,t,r,version,kind):
         relus[n+".bn1"]=min(m.bn1.num_features,d);relus[n+".sum"]=min(m.bn2.num_features,d)
     layerdims={n:min(m.out_channels,d) for n,m in conv.items()}
     bndims={n:min(m.num_features,d) for n,m in bn.items()}
+    native_hist=(getattr(ex.args,"sync_comparison","default") not in ("default","angular","canberra","bray_curtis") and getattr(ex.args,"sync_comparison_view","native")=="native" and name in ("preactivation","conditional_preactivation","neuron_divergence"))
     # A stable block schema is constructed independently of sample availability.
     spec=[]
     def add(n,size,metric="relative"):spec.append((n,size,metric))
@@ -116,7 +117,8 @@ def extract(ex,c,data,t,r,version,kind):
                       "neuron_divergence":8*p,"coactivation":p+p*p,"activation_patterns":2**p,
                       "robust_quantiles":5*p,"activation_spectrum":p+3,"spatial_features":4*p,
                       "spatial_gram":p*p,"spatial_frequency":5*p,"activation_gram":p+p*p}[name]
-                add(n if label is None else f"{n}:class{label}",size,"tv" if name in ("neuron_divergence","activation_patterns") else "covmom" if name=="activation_gram" else "relative")
+                if native_hist:size=8*p
+                add(n if label is None else f"{n}:class{label}",size,"comparison_hist" if native_hist else "tv" if name in ("neuron_divergence","activation_patterns") else "covmom" if name=="activation_gram" else "relative")
     elif name in ("batchnorm_shift","normalization_transform"):
         for n,p in bndims.items():add(n,4*p if name=="batchnorm_shift" else 6*p)
     elif name=="residual_paths":
@@ -267,7 +269,10 @@ def extract(ex,c,data,t,r,version,kind):
                                 if not count:continue
                                 key=n if label is None else f"{n}:class{label}"
                                 a=rows(zz,d);p=a.shape[1]
-                                if name in ("preactivation","conditional_preactivation"):q=flat(summary(a),(a<0).float().mean(0),(a.abs()<.1).float().mean(0))
+                                if native_hist:
+                                    edges=torch.tensor([-2.,-1.,-.1,0.,.1,1.,2.],device=a.device)
+                                    q=F.one_hot(torch.bucketize(a.contiguous(),edges),8).float().mean(0).flatten()
+                                elif name in ("preactivation","conditional_preactivation"):q=flat(summary(a),(a<0).float().mean(0),(a.abs()<.1).float().mean(0))
                                 elif name=="relu_boundaries":q=flat((a>0).float().mean(0),(a.abs()<.1).float().mean(0),a.abs().mean(0),(a<-.1).float().mean(0))
                                 elif name=="neuron_divergence":
                                     edges=torch.tensor([-2.,-1.,-.1,0.,.1,1.,2.],device=a.device)

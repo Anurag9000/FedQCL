@@ -284,7 +284,11 @@ def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",obj
         return peer_select(ids,last,due,reports,threshold,k,solver,objective,weighted)
     distances={}
     for i,j in combinations(ids,2):
-        distances[i,j]=distances[j,i]=distance(reports.get(i),reports.get(j))
+        x,y=reports.get(i),reports.get(j)
+        distances[i,j]=distance(x,y)
+        # KL is directed: omission cost is D(omitted || representative).
+        from .comparators import asymmetric
+        distances[j,i]=distance(y,x) if asymmetric(x) or asymmetric(y) else distances[i,j]
     def closest(i,s):
         return min((distances[i,j] for j in s if i!=j and distances[i,j] is not None),default=None)
     def subsets(mandatory,size):

@@ -14,7 +14,10 @@ def verify_source_inventory(root,manifest,raw,test):
         source=test if "/test/" in name else raw
         with np.load(root/name,allow_pickle=True) as z:d=z["data"].item()
         ids=d["ids"].astype(int)
-        if not np.array_equal(np.asarray(source.targets)[ids],d["y"]):raise ValueError("source label mismatch "+name)
+        labels=np.asarray(source.targets)[ids];order=manifest.get("task_order")
+        if order is not None:
+            c=manifest["classes_per_task"];labels=np.argsort(order)[labels//c]*c+labels%c
+        if not np.array_equal(labels,d["y"]):raise ValueError("source label mismatch "+name)
         x=np.rint((d["x"]*np.asarray(manifest["normalization"]["std"])[None,:,None,None]+np.asarray(manifest["normalization"]["mean"])[None,:,None,None])*255)
         if not np.array_equal(x.astype(np.uint8).transpose(0,2,3,1),source.data[ids]):raise ValueError("source pixels mismatch "+name)
         verified+=len(ids)

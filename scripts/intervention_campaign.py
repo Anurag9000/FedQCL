@@ -5,7 +5,9 @@ import json
 ROOT=Path(__file__).resolve().parents[1]
 SELECTORS=("A06-M1","A13-M3","A57-M1","A103-M1","A138-M3","A164-M1","A187-M1","U09-A06-M3")
 SEEDS=(42,43,44)
-SETTINGS=tuple(f"IS{i:02d}" for i in range(18))
+SETTINGS=tuple(f"IS{i:02d}" for i in range(27))
+EXTRA_SELECTORS=("A199-M1","A251-M1")
+def selectors(sid):return (*SELECTORS,*EXTRA_SELECTORS) if sid in SETTINGS[18:] else SELECTORS
 def catalog():
     result=[]
     for sid in SETTINGS:
@@ -15,10 +17,10 @@ def catalog():
     return result
 def ids():
     from campaign_matrix import experiment_id
-    return {experiment_id(s,seed,3,x) for s,seed,x in product(SETTINGS,SEEDS,(*SELECTORS,"B-RANDOM"))}|{experiment_id(s,seed,5,"B-FULL") for s,seed in product(SETTINGS,SEEDS)}
-def cases():
+    return {experiment_id(s,seed,3,x) for s,seed in product(SETTINGS,SEEDS) for x in (*selectors(s),"B-RANDOM")}|{experiment_id(s,seed,5,"B-FULL") for s,seed in product(SETTINGS,SEEDS)}
+def cases(sid=None):
     from research_methodologies import resolve_selector
-    for x in SELECTORS:
+    for x in selectors(sid):
         a=resolve_selector(x)
         if a is None:raise ValueError("unknown intervention selector")
         yield a["id"],a["signal"],a["method"],a["policy"],a["flags"]

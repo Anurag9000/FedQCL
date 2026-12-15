@@ -8,6 +8,8 @@ def validate_spec(s,n,tasks,windows):
         raise ValueError("controlled stream dimensions")
     if s["domain"] not in DOMAINS or not 2<=s["domain_bins"]<=10:
         raise ValueError("unsupported domain")
+    if "task_order" in s:
+        if s["mode"]!="named" or s["setting"]!="similar" or sorted(s["task_order"])!=list(range(tasks)) or any(type(v)!=int for v in s["task_order"]):raise ValueError("task permutation contract")
     if "intervention" in s:
         import sys
         from pathlib import Path

@@ -61,7 +61,8 @@ def reconstruct(root,manifest):
         m=manifest["tasks_data"][task];sl=slice(task*w,(task+1)*w);cs=slice(task*c,(task+1)*c)
         require(np.array_equal(joint[sl,:,cs,:],m["joint_counts"]),"joint count mismatch")
         from stream_design import target_profiles
-        expected,expected_schedule=target_profiles(spec,task,c,np.random.default_rng(np.random.SeedSequence([manifest["seed"],task,3])))
+        source_task=spec.get("task_order",list(range(t)))[task]
+        expected,expected_schedule=target_profiles(spec,source_task,c,np.random.default_rng(np.random.SeedSequence([manifest["seed"],source_task,3])))
         require(np.allclose(expected,m["requested_joint"]) and expected_schedule==m["schedule"],"requested profile/schedule differs from prespecified design")
         requested[sl,:,cs,:]=expected
         for entry in m["schedule"]:schedule.append(dict(entry,round=task*w+entry["window"],task=task))

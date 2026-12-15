@@ -19,30 +19,10 @@ from .audit_signals import hvp_summary
 NAMES=["label_availability_monitor","multiscale_observation_monitor","diagnostic_escalation"]
 
 def compact_quantiles(v,resolution,capacity,seed_value):
-    """Bounded-per-level randomized compactor; KLL-style, not a theorem-backed
-    KLL parameterization. Weight conservation is exact; rank error is empirical.
-    """
-    a=v.detach().flatten().cpu().numpy();rng=np.random.default_rng(seed_value)
-    if len(a)<=capacity:return torch.quantile(v,torch.linspace(0,1,resolution,device=v.device)),len(a)
-    levels=[[]]
-    def push(value,level):
-        while len(levels)<=level:levels.append([])
-        levels[level].append(value)
-        if len(levels[level])<=capacity:return
-        x=np.sort(levels[level]);levels[level]=[]
-        if len(x)%2:
-            if rng.integers(2):levels[level]=[x[-1]];x=x[:-1]
-            else:levels[level]=[x[0]];x=x[1:]
-        parity=int(rng.integers(2))
-        for value in x[parity::2]:push(value,level+1)
-    for x in a:push(x,0)
-    values=np.array([v for level in levels for v in level]);weights=np.array([2**j for j,level in enumerate(levels) for v in level],dtype=np.int64)
-    if weights.sum()!=len(a):raise ArithmeticError("compactor mass mismatch")
-    ix=np.argsort(values,kind="stable");values=values[ix];cs=np.cumsum(weights[ix])
-    ranks=np.linspace(0,len(a)-1,resolution);lo=np.floor(ranks).astype(int);hi=np.ceil(ranks).astype(int)
-    z=values[np.searchsorted(cs,lo,side="right")]*(hi-ranks)+values[np.searchsorted(cs,hi,side="right")]*(ranks-lo)
-    same=lo==hi;z[same]=values[np.searchsorted(cs,lo[same],side="right")]
-    return torch.as_tensor(z,device=v.device,dtype=v.dtype),len(values)
+    from .quantile_compactor import compact_numpy
+    if len(v)<=capacity:return torch.quantile(v,torch.linspace(0,1,resolution,device=v.device)),len(v)
+    q,n=compact_numpy(v.detach().cpu().numpy(),resolution,capacity,seed_value)
+    return torch.as_tensor(q,device=v.device,dtype=v.dtype),n
 
 def release(history,r,task,delay,prob,y):
     # Keep a bounded sealed queue; no label statistic until reveal round.

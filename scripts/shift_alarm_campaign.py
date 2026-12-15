@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import numpy as np
 from shift_evidence import path_threshold,alpha_spending,alarm_metrics
+from final_research_analysis import detection_survival
 ROOT=Path(__file__).resolve().parents[1]
 SELECTORS=("R11-A103-M1","D20-A164-M1","D28-A103-M1","R26-A187-M1","R27-A187-M1")
 SETTINGS=("IS00","IS01","IS09")
@@ -68,7 +69,8 @@ def analyze(ledger,out):
                     start=10*t+5;end=10*(t+1)
                     h=hit[:,start:end];yes=h.any(1)
                     events.append({"task":t,"event_detection_fraction":float(yes.mean()),
-                                   "delay_among_detected":float(h.argmax(1)[yes].mean()) if yes.any() else None})
+                                   "delay_among_detected":float(h.argmax(1)[yes].mean()) if yes.any() else None,
+                                   "detection_survival":detection_survival(h),"pre_onset_alarm_fraction":float(hit[:,10*t:start].any(1).mean())})
             a=alpha_spending(cal,x)
             results.append({"selector":selector,"setting":sid,"threshold":threshold,"alarm":alarm,"task_events":events,
                             "mean_score_availability":float(np.mean([table[selector,sid,seed][1] for seed in TEST_SEEDS])),

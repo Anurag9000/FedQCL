@@ -9,7 +9,7 @@ import numpy as np
 from .extra_signals import features
 from .research_functional import public
 from .research_advanced import rips_bars
-from .graph_statistics import diagram_distance,pairwise,mst_edges,knn_edges,mixing
+from .graph_statistics import diagram_distance,pairwise,mst_edges,knn_edges,mixing,minimum_matching_edges,generalized_edge_count
 from .signals import seed
 
 NAMES=["reference_persistence_bottleneck","reference_persistence_w1","reference_persistence_w2","reference_mst_crossmatch","reference_knn_crossmatch"]
@@ -17,6 +17,7 @@ NAMES=["reference_persistence_bottleneck","reference_persistence_w1","reference_
 @torch.no_grad()
 def extract(name,ex,c,m,groups,t,r,cost,put,d):
     i=NAMES.index(name);ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
+    op=getattr(ex.args,"sync_comparison","default")
     for k in range(t+1):
         pair=groups.get(k);anchor=public(ex,c,k) if ref is not None else None
         group="current" if k==t else "past";q=None;n=0
@@ -44,6 +45,6 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         ix=torch.randperm(2*n,generator=rng).numpy()
                         distance=pairwise(z.cpu().numpy()[ix]);labels=labels[ix]
                         if distance.max()>1e-12:
-                            edges=mst_edges(distance) if i==3 else knn_edges(distance)
-                            q=mixing(edges,labels)
-        put(f"task_{k}:joint_window",group,2,"relative",q,n if q is not None else 0)
+                            edges=minimum_matching_edges(distance) if op=="exact_crossmatch" else mst_edges(distance) if i==3 else knn_edges(distance)
+                            q=generalized_edge_count(edges,labels) if op=="generalized_graph_edge_count" else mixing(edges,labels)
+        put(f"task_{k}:joint_window",group,3 if op=="generalized_graph_edge_count" else 2,"relative",q,n if q is not None else 0)

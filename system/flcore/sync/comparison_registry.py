@@ -50,6 +50,12 @@ THIRD_AUDIT_PAIRS={17:("sliced_wasserstein2","max_sliced_wasserstein2",),74:("co
 FOLLOWUP_OPERATORS+=THIRD_AUDIT_OPERATORS
 for _i,_ops in THIRD_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+# Local joint-window probe variants retain only typed finite summaries on the wire.
+FOURTH_AUDIT_OPERATORS=("lancaster_profile_l2","exact_crossmatch","generalized_graph_edge_count","compensation_profile","cca_profile_l2")
+FOURTH_AUDIT_PAIRS={138:("lancaster_profile_l2",),209:("exact_crossmatch","generalized_graph_edge_count"),210:("generalized_graph_edge_count",),218:("compensation_profile",),237:("cca_profile_l2",)}
+FOLLOWUP_OPERATORS+=FOURTH_AUDIT_OPERATORS
+for _i,_ops in FOURTH_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -122,6 +128,7 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in FOURTH_AUDIT_PAIRS.get(i,()):return metric=="relative"
     if op in THIRD_AUDIT_PAIRS.get(i,()):
         if i==17:return metric=="comparison_quantiles"
         if i in (74,173,174,175):return metric=="tv"

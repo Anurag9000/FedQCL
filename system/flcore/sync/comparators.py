@@ -311,6 +311,15 @@ def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in (*SUBSPACE,"rank_spearman"):return 0.
+    if op=="lancaster_profile_l2":return bounded(norm(x-y))
+    if op=="exact_crossmatch":return .5*(abs(x[0]-y[0])+bounded(abs(x[1]-y[1])))
+    if op=="generalized_graph_edge_count":return (abs(x[0]-y[0])+abs(x[1]-y[1])+bounded(abs(x[2]-y[2])))/3
+    if op=="compensation_profile":
+        a=np.diff(x,prepend=0.);b=np.diff(y,prepend=0.)
+        return float((np.abs(np.maximum(a,0)-np.maximum(b,0)).mean()+np.abs(np.maximum(-a,0)-np.maximum(-b,0)).mean())/2)
+    if op=="cca_profile_l2":
+        n=len(x)//2
+        return float(np.sqrt((np.mean((x[:n]-y[:n])**2)+np.mean(((x[n:]-y[n:])/2)**2))/2))
     if op in ("sliced_wasserstein2","max_sliced_wasserstein2"):
         d=(x.reshape(5,-1)-y.reshape(5,-1))**2
         w=np.array([.175,.2,.25,.2,.175])[:,None];cost=(w*d).sum(0)

@@ -69,6 +69,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
     suite="comparisons" if comparison_screen else "comparison_exhaustive" if comparison_axis else "core" if compact else "exhaustive"
     seeds=[42] if comparison_screen else [c["compact"]["seed"]] if compact else c["seeds"]
     result_root=ROOT/"research_results"/((suite+"-" if comparison_axis else "compact-" if compact else "comprehensive-")+commit[:12])
+    if comparison_shard is not None:result_root=result_root/(str(comparison_shard[0])+"-seed"+str(comparison_shard[1]))
     def add(stage,kind,ident,cfg,cmd,deps,artifacts):
         identity={k:v for k,v in cfg.items() if k not in ("data_root","source_output")}
         key=hashlib.sha256(json.dumps([kind,ident,commit,identity],sort_keys=True).encode()).hexdigest()[:16]

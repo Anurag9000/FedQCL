@@ -309,4 +309,5 @@ if __name__=="__main__":
     if a.comparison_shard:
         sid,seed=a.comparison_shard.split(":");shard=(sid,int(seed))
     output=a.output or ROOT/"experiments"/({"core":"job_ledger.jsonl","pilot":"job_ledger_pilot.jsonl","extended":"job_ledger_extended.jsonl","exhaustive":"job_ledger_exhaustive.jsonl","utility":"job_ledger_utility.jsonl","comparisons":"job_ledger_comparisons.jsonl","comparison_exhaustive":"job_ledger_comparison_exhaustive.jsonl"}[a.suite])
+    if shard and a.output is None:output=output.with_name(output.stem+"_"+shard[0]+"_seed"+str(shard[1])+output.suffix)
     build(output,a.tiny_root.resolve() if a.tiny_root else None,a.suite,a.require_shortlist,shard)

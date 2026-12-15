@@ -32,6 +32,12 @@ class RemainingMath(unittest.TestCase):
         from flcore.sync.research_remaining import pid
         a=torch.tensor([0,0,1,1]);b=torch.tensor([0,1,0,1])
         np.testing.assert_allclose(pid(a,b,a^b),[0,0,0,np.log(2)],atol=1e-7)
+    def test_cca_reference_fit(self):
+        from flcore.sync.research_remaining import cca
+        torch.manual_seed(17)
+        a=torch.randn(32,4);b=torch.randn(12,4)
+        q=cca(b,b,a,a)
+        self.assertTrue(torch.isfinite(q).all());self.assertTrue(torch.allclose(q[1:],torch.ones(2,dtype=q.dtype),atol=1e-7))
     def test_transport(self):
         from flcore.sync.research_remaining import partial_transport,gw
         a=np.array([[0.],[1.],[2.]])

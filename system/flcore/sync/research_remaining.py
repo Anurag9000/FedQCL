@@ -16,7 +16,7 @@ from .graph_statistics import pairwise
 from .signals import seed
 
 NAMES=["gauge_canonicalized_drift","singular_vector_leverage","weight_orthogonality_defect","layer_jacobian_transport","restricted_dynamical_isometry","head_parameter_sharpness","searched_decision_boundary","downstream_compensation","pathway_restoration","stimulus_noise_correlation","discrete_pid_imin","local_tangent_geometry","geodesic_distortion","activation_effective_resistance","conditional_domain_classifier","weight_sign_magnitude_coupling","rate_matched_synchrony","reference_partial_transport","reference_gromov_wasserstein","median_of_means_location","huber_reference_location","adaptive_covariance_shrinkage","conditional_permutation_dependence","heldout_projection_drift","bootstrap_descriptor_uncertainty","temporal_extreme_clustering","heldout_regularized_cca","conditional_residual_dependence","persistence_image_profile"]
-SIZES=(3,4,2,8,4,3,3,4,3,3,4,4,3,3,3,5,3,3,3,3,3,4,3,3,3,3,3,3,128)
+SIZES=(2,4,2,8,4,3,3,4,3,3,4,4,3,3,3,5,3,3,3,3,3,4,3,3,4,3,3,3,128)
 
 def relative(a,b):
     return (a-b).norm()/(a.norm()+b.norm()).clamp_min(1e-12)
@@ -75,8 +75,22 @@ def stage_transport(m,x,k,cost,gen,isometry):
         s=torch.linalg.eigvalsh(mats[-1].double()@mats[-1].double().T).clamp_min(0).sqrt()
         live=s>1e-8
         return torch.stack((s.mean(),s.max(),live.double().mean(),s[live].log().square().mean() if live.any() else s.new_tensor(0.)))
+    # Direct stage JVPs use independent orthonormal directions in each
+    # actual stage-input space, in addition to the composed input JVPs.
     gain=torch.stack([a.square().sum()/len(a) for a in mats]).sqrt()
-    return torch.cat((gain,torch.cat((gain[:1],gain[1:]/gain[:-1].clamp_min(1e-8)))))
+    z=F.relu(m.bn1(m.conv1(x))).detach();cost["forward_examples"]+=1
+    local=[]
+    for j in range(1,5):
+        layer=getattr(m,"layer"+str(j))
+        directions=torch.linalg.qr(torch.randn(z.numel(),4,generator=gen).to(z),mode="reduced")[0].T
+        row=[]
+        with torch.enable_grad():
+            for v in directions:
+                _,u=torch.autograd.functional.jvp(layer,z,v.reshape_as(z),create_graph=False)
+                row.append(u.square().sum());cost["forward_examples"]+=1;cost["backward_examples"]+=2
+        local.append(torch.stack(row).mean().sqrt())
+        z=layer(z).detach();cost["forward_examples"]+=1
+    return torch.cat((gain,torch.stack(local)))
 
 def head_sharpness(h,head,y,cost):
     # Euclidean task-head parameter ball, bias included, three ascent steps.
@@ -292,15 +306,16 @@ def conditional_permutation(a,b,y,gen):
         rows.append(torch.stack((obs,null.mean(),obs-null.mean())))
     return torch.stack(rows).mean(0) if rows else None
 
-def cca(a,b,gen):
-    if len(a)<8:return None
-    ix=torch.randperm(len(a),generator=gen).to(a.device);m=len(a)//2
-    x,y=a[ix[:m]].double(),b[ix[:m]].double();u,v=x.mean(0),y.mean(0);x=x-u;y=y-v
+def cca(a,b,ra,rb):
+    # Fit canonical directions on paired reserved reference views; evaluate
+    # on different local paired views, with fixed ridge and no local tuning.
+    if min(len(a),len(ra))<4:return None
+    x,y=ra.double(),rb.double();m=len(x);u,v=x.mean(0),y.mean(0);x=x-u;y=y-v
     def white(z):
         e,Q=torch.linalg.eigh(z.T@z/m+.1*torch.eye(z.shape[1],device=z.device))
         return (Q/e.sqrt())@Q.T
     A,B=white(x),white(y);U,s,V=torch.linalg.svd(A@(x.T@y/m)@B)
-    x=(a[ix[m:]].double()-u)@A@U[:,:2];y=(b[ix[m:]].double()-v)@B@V[:2].T
+    x=(a.double()-u)@A@U[:,:2];y=(b.double()-v)@B@V[:2].T
     return torch.stack((s[:2].mean(),corr(x[:,0],y[:,0]),corr(x[:,1],y[:,1])))
 
 def persistence_image(h):
@@ -328,7 +343,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         q=torch.stack((relative(a,u),relative(b,v),relative(block.conv1.weight,getattr(ref,"layer"+str(stage))[j].conv1.weight)));n=a.shape[0]
                     # Only first two components canonical; raw displacement is
                     # an audit diagnostic, not part of the selection distance.
-                    if q is not None:cost.setdefault("gauge_raw_displacement",{})[key]=float(q[-1]);q=torch.stack((q[0],q[1],(q[0]+q[1])/2))
+                    if q is not None:cost.setdefault("gauge_raw_displacement",{})[key]=float(q[-1]);q=q[:2]
                 else:
                     w=block.conv1.weight.detach().flatten(1);w=w[columns(w.T,16)]
                     n=len(w)
@@ -415,7 +430,8 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                             for _ in range(32):
                                 aa=torch.randint(n,(n,),generator=gen).to(z.device);bb=torch.randint(len(rz),(len(rz),),generator=gen).to(z.device)
                                 vals.append(delta(z[aa],rz[bb]))
-                            vals=torch.stack(vals);q=torch.stack((delta(z,rz),vals.std(unbiased=False),torch.quantile(vals,.95)-torch.quantile(vals,.05)))
+                            vals=torch.stack(vals);effect=delta(z,rz);se=vals.std(unbiased=False)
+                            q=torch.stack((effect,se,torch.quantile(vals,.95)-torch.quantile(vals,.05),effect/(se+.05)))
                     elif i==25:
                         rp=encoder.heads[k](rh).softmax(1)
                         rg=(rp-F.one_hot(ry,rp.shape[1])).norm(dim=1)*(rh.square().sum(1)+1).sqrt()
@@ -429,5 +445,6 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         q=[rate,event,run/10]
                     elif i==26:
                         b=project(features(encoder,x.flip(-1),c.batch_size),d,ex.args,"remaining_features")
-                        cost["forward_examples"]+=n;q=cca(z,b,gen)
+                        rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
+                        cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb)
         put(f"task_{k}:remaining",group,d if i in (19,20) else SIZES[i],"relative",q,n if q is not None else 0)

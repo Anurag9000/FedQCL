@@ -45,7 +45,7 @@ def reconstruct(root,manifest):
             if intervention:
                 for window in range(w):
                     mask=data["window"]==window
-                    _,record=apply(data["x"][mask],data["y"][mask],data["ids"][mask],manifest["normalization"],intervention,manifest["seed"],task,i,window)
+                    _,record=apply(data["x"][mask],data["y"][mask],data["ids"][mask],manifest["normalization"],intervention,manifest["seed"],task,i,window,c)
                     intervention_records.append(record)
             # Recover exact uint8 pixels from normalized values; rank independently.
             x=np.rint((data["x"]*np.asarray(manifest["normalization"]["std"])[None,:,None,None]+np.asarray(manifest["normalization"]["mean"])[None,:,None,None])*255)
@@ -116,6 +116,19 @@ def reconstruct(root,manifest):
     if intervention:
         meta["intervention_records"]=intervention_records
         meta["allocation_semantics"]="source-image rank and original labels, not transformed image distance"
+        if intervention["kind"]=="concept_cycle":
+            # Preserve source allocation and requested-profile arrays verbatim.
+            # Independently permute the verified source joint counts, then
+            # check them against the per-window observed-label receipts.
+            obs=joint.copy()
+            for task in range(t):
+                sl=slice(task*w+intervention["onset"],(task+1)*w);cs=slice(task*c,(task+1)*c)
+                obs[sl,:,cs,:]=np.roll(joint[sl,:,cs,:],1,axis=2)
+            for record in intervention_records:
+                task=record["task"];r=task*w+record["window"];i=record["client"]
+                require(np.array_equal(obs[r,i,task*c:(task+1)*c].sum(-1),record["observed_label_counts"]),"observed label receipt mismatch")
+            arrays["observed_joint_counts"]=obs;arrays["observed_counts"]=obs.sum(-1)
+            meta["observed_label_semantics"]="cyclic permutation within task after onset; source ranks unchanged"
     return arrays,meta,np.asarray(sorted(allocation),dtype=np.int64)
 
 def build(root,manifest):

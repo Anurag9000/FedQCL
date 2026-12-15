@@ -73,11 +73,12 @@ class ResearchClient:
         manifest=getattr(self.research_args,"dataset_manifest",None) or {}
         intervention=manifest.get("intervention")
         if intervention:
-            from .interventions import apply
-            xdata=xdata.copy();records={}
+            from .interventions import apply,observed_labels
+            xdata=xdata.copy();labels=labels.copy();records={}
             for w in sorted(windows):
                 idx=data["window"][mask]==w
-                xdata[idx],record=apply(xdata[idx],labels[idx],data["ids"][mask][idx],manifest["normalization"],intervention,self.research_seed,task,self.id,w)
+                xdata[idx],record=apply(xdata[idx],labels[idx],data["ids"][mask][idx],manifest["normalization"],intervention,self.research_seed,task,self.id,w,self.classes_per_task)
+                labels[idx]=observed_labels(labels[idx],intervention,task,w,self.classes_per_task)
                 records[w]=record
             self.window_intervention_records=records
         x=torch.from_numpy(xdata).float()
@@ -185,7 +186,7 @@ def download(client,model,complete,round_id=None,version=None):
     from .research_functional import cache_download
     cache_download(client,round_id,version)
 
-def evaluate(model,loaders,task,r,version,device,classes):
+def evaluate(model,loaders,task,r,version,device,classes,concept=False):
     model.eval()
     rows=[]
     with torch.no_grad():
@@ -193,10 +194,15 @@ def evaluate(model,loaders,task,r,version,device,classes):
             counts=[0]*classes
             correct=[0]*classes
             loss=0.;brier=0.;bin_n=[0]*15;bin_conf=[0.]*15;bin_correct=[0]*15
+            changed_loss=0.;changed_correct=0
             for loader in loaders[t]:
                 for x,y in loader:
                     x,y=x.to(device),y.to(device)%classes
                     logits=model(x,t)
+                    if concept:
+                        changed=(y+1)%classes
+                        changed_loss+=torch.nn.functional.cross_entropy(logits,changed,reduction="sum").item()
+                        changed_correct+=int((logits.argmax(1)==changed).sum())
                     loss+=torch.nn.functional.cross_entropy(logits,y,reduction="sum").item()
                     prob=logits.softmax(-1);conf,pred=prob.max(-1)
                     target=torch.nn.functional.one_hot(y,num_classes=classes)
@@ -215,6 +221,7 @@ def evaluate(model,loaders,task,r,version,device,classes):
                          "ece":sum(abs(a-b) for a,b in zip(bin_conf,bin_correct))/sum(counts),
                          "count":sum(counts),"class_counts":counts,
                          "class_correct":correct})
+            if concept:rows[-1].update(changed_rule_accuracy=changed_correct/sum(counts),changed_rule_loss=changed_loss/sum(counts))
     return rows
 
 def atomic_json(path,obj):
@@ -603,7 +610,7 @@ def run_research(args):
                         for i in range(a.num_clients):verify_shard(a,u,"test",i)
                         loaders[u]=[DataLoader(read_client_data(os.path.join(a.dataset,f"task_{u}"),i,False),
                                                batch_size=a.batch_size,shuffle=False) for i in range(a.num_clients)]
-            metrics.extend(evaluate(model,loaders,t,r,ctl.model_version,device,a.num_classes))
+            metrics.extend(evaluate(model,loaders,t,r,ctl.model_version,device,a.num_classes,concept=bool(intervention and intervention["kind"]=="concept_cycle")))
             rounds.append({"round":r,"task":t,"available":list(available),"selected":list(selected),"trained":trained,"fallback":fallback_ids,
                            "uploaded":uploaded,"accepted":list(accepted),"downloaded":downloaded,
                            "start_versions":starts,"aggregation_weights":dict(zip(accepted,weights)),"version":ctl.model_version,"outcomes":outcomes,
@@ -682,7 +689,9 @@ def run_research(args):
             for u in range(a.tasks):
                 for i in range(a.num_clients):verify_shard(a,u,"test",i)
                 test_loaders[u]=[DataLoader(read_client_data(os.path.join(a.dataset,f"task_{u}"),i,False),batch_size=a.batch_size,shuffle=False) for i in range(a.num_clients)]
-            held=evaluate(model,test_loaders,a.tasks-1,a.global_rounds,ctl.model_version,device,a.num_classes)
+            held=evaluate(model,test_loaders,a.tasks-1,a.global_rounds,ctl.model_version,device,a.num_classes,concept=bool(intervention and intervention["kind"]=="concept_cycle"))
+            if intervention and intervention["kind"]=="concept_cycle":
+                summary.update(test_changed_rule_accuracy=sum(x["changed_rule_accuracy"] for x in held)/len(held),test_changed_rule_loss=sum(x["changed_rule_loss"] for x in held)/len(held))
             atomic_json(out/"heldout_test_metrics.json",{"evaluation_split":"test","ground_truth_hash":config["ground_truth_hash"],"rows":held})
             summary.update(test_final_accuracy=sum(x["accuracy"] for x in held)/len(held),test_worst_task_accuracy=min(x["accuracy"] for x in held),test_worst_class_accuracy=min(c/n for x in held for c,n in zip(x["class_correct"],x["class_counts"]) if n))
         atomic_json(out/"final_summary.json",summary)

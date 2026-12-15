@@ -96,6 +96,12 @@ def analyze_run(out,rounds,decisions,metrics,counterfactuals,events=()):
     config=json.loads((Path(out)/"config.json").read_text()) if (Path(out)/"config.json").exists() else {}
     with np.load(root/"distributions.npz") as z:
         counts=z["counts"];p=z["realized_labels"];q=z["realized_joint"].reshape(*p.shape[:2],-1);joint=z["spatial_joint"];label=z["spatial_label"];conditional=z["spatial_conditional"]
+        if "observed_counts" in z:
+            counts=z["observed_counts"];p=counts/counts.sum(-1,keepdims=True)
+            q=z["observed_joint_counts"].reshape(*p.shape[:2],-1);q=q/q.sum(-1,keepdims=True)
+            # A common within-round label permutation preserves spatial TV
+            # and conditional spatial distances. Cross-round comparisons
+            # must use the actual observed label coordinates above.
     from .statistics import js
     from .tier_a_reports import blocks
     from .policies import Report,distance

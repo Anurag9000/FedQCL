@@ -8,12 +8,35 @@ import hashlib
 from itertools import product
 import numpy as np
 
-KINDS=("clean","blur","noise","rotation","occlusion","frequency","contrast","color","covariance","parity")
+KINDS=("clean","blur","noise","rotation","occlusion","frequency","contrast","color","covariance","parity","concept_cycle","blur_incremental","blur_gradual","blur_transient","blur_recurring","blur_periodic","temporal_patch_alternating","temporal_patch_clustered")
 DEPENDENCE=("covariance","parity")
+MORPHOLOGIES=("blur_incremental","blur_gradual","blur_transient","blur_recurring","blur_periodic")
+TEMPORAL=("temporal_patch_alternating","temporal_patch_clustered")
+
+def observed_labels(y,spec,task,window,classes=20):
+    """Original source labels remain in shards. Concept rule is an in-task
+    cyclic permutation, applied once at reveal and reconstruction of replay."""
+    y=np.asarray(y)
+    if spec["kind"]!="concept_cycle" or window<spec["onset"]:return y.copy()
+    if np.any((y<task*classes)|(y>=(task+1)*classes)):raise ValueError("concept label outside task")
+    return task*classes+(y-task*classes+1)%classes
+
+def strength(spec,window):
+    kind=spec["kind"];j=window-spec["onset"]
+    if kind in TEMPORAL:
+        pre=(0.,1.,0.,1.,0.);post=(1.,0.,1.,0.,1.) if kind==TEMPORAL[0] else (1.,1.,1.,0.,0.)
+        return (pre+post)[window]
+    if j<0 or kind=="clean":return 0.
+    profiles={"blur_incremental":(.2,.4,.6,.8,1.),"blur_gradual":(.2,.4,.6,.8,1.),
+              "blur_transient":(1.,1.,0.,0.,0.),"blur_recurring":(1.,1.,0.,0.,1.),
+              "blur_periodic":(1.,.5,0.,.5,1.)}
+    return profiles[kind][j] if kind in profiles else 1.
+
 
 def validate(spec,windows):
     if set(spec)!={"kind","onset","scope","schema"} or spec["schema"]!=1 or spec["kind"] not in KINDS or spec["scope"]!="all_clients" or type(spec["onset"]) is not int or not 1<=spec["onset"]<windows:
         raise ValueError("invalid training-window intervention")
+    if spec["kind"] in (*MORPHOLOGIES,*TEMPORAL,"concept_cycle") and (windows!=10 or spec["onset"]!=5):raise ValueError("follow-up intervention requires five pre/post windows")
 
 def seed_for(*parts):
     return int.from_bytes(hashlib.sha256(repr(parts).encode()).digest()[:8],"little")
@@ -59,18 +82,32 @@ def boxblur(x):
     h,w=x.shape[-2:]
     return (sum(v[:,:,i:i+h,j:j+w] for i in range(3) for j in range(3))+4)//9
 
-def apply(x,y,ids,normalization,spec,seed,task,client,window):
+def apply(x,y,ids,normalization,spec,seed,task,client,window,classes=20):
     """Return transformed normalized data and JSON-compatible audit record."""
     validate(spec,10)
     x=np.asarray(x);ids=np.asarray(ids);y=np.asarray(y)
     if x.ndim!=4 or x.shape[1:]!=(3,32,32) or len(x)!=len(ids) or len(y)!=len(ids) or len(np.unique(ids))!=len(ids):raise ValueError("invalid CIFAR window")
-    kind=spec["kind"];active=window>=spec["onset"] and kind!="clean"
+    kind=spec["kind"];dose=strength(spec,window);active=dose>0
     z=pixels(x,normalization);assigned=0;patch_counts=None
     if kind in DEPENDENCE:
         v,assigned=codes(ids,y,kind,active,seed,task,client,window)
         for j,(a,b) in enumerate(((2,2),(2,26),(26,2))):
             z[:,:,a:a+4,b:b+4]=v[:,j,None,None,None]
         patch_counts={str(tuple(int(q) for q in code)):int(n) for code,n in zip(*np.unique(v,axis=0,return_counts=True))}
+    elif kind in TEMPORAL:
+        # Same number of high/low windows per phase, different ordering.
+        # All rows in the window share the injected patch; phase-level
+        # window marginals are exact, full-image law is not asserted equal.
+        z[:,:,2:6,2:6]=224 if dose else 32
+    elif kind in MORPHOLOGIES:
+        if dose:
+            blurred=boxblur(z).astype(np.uint8)
+            if kind=="blur_gradual":
+                # Deterministic exact nearest integer mixture count, independent of input/label.
+                order=sorted(range(len(ids)),key=lambda j:seed_for(seed,task,client,window,int(ids[j]),"gradual-mixture"))
+                assigned=int(round(dose*len(ids)));z[order[:assigned]]=blurred[order[:assigned]]
+            else:z=np.rint((1-dose)*z.astype(float)+dose*blurred.astype(float)).clip(0,255).astype(np.uint8)
+    elif kind=="concept_cycle":pass  # pixels unchanged, observed label separately derived
     elif active:
         if kind=="blur":z=boxblur(z).astype(np.uint8)
         elif kind=="noise":
@@ -93,6 +130,13 @@ def apply(x,y,ids,normalization,spec,seed,task,client,window):
     digest.update(ids[order].astype("<i8").tobytes());digest.update(y[order].astype("<i8").tobytes());digest.update(z[order].tobytes())
     receipt={"kind":kind,"active":bool(active),"task":int(task),"client":int(client),"window":int(window),"samples":len(ids),
              "pixel_sha256":digest.hexdigest(),"balanced_patch_samples":assigned,"patch_counts":patch_counts}
+    if kind in (*MORPHOLOGIES,*TEMPORAL,"concept_cycle"):
+        receipt["strength"]=float(dose)
+        receipt["mixture_samples"]=int(assigned) if kind=="blur_gradual" else None
+    if kind=="concept_cycle":
+        labels=observed_labels(y,spec,task,window,classes)
+        receipt["observed_label_sha256"]=hashlib.sha256(labels[order].astype("<i8").tobytes()).hexdigest()
+        receipt["observed_label_counts"]=np.bincount(labels-task*classes,minlength=classes).tolist()
     return normalized(z,normalization),receipt
 
 def patch_margins(counts):

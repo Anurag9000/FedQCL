@@ -37,8 +37,10 @@ def analyze(ledger,out):
         for line in (root/"counterfactuals.jsonl").read_text().splitlines():
             x=json.loads(line);branches[x["round"]].append(x)
         if set(branches)!=set(c["counterfactual_rounds"]):raise ValueError("missing intervention checkpoints")
+        manifest=json.loads((root/"ground_truth"/"dataset_manifest.json").read_text());spec=manifest["controlled_stream"]["intervention"]
+        from flcore.sync.interventions import strength
         for r,rows in sorted(branches.items()):
-            result.append({"experiment":job["semantic_id"],"setting":c["setting_id"],"seed":c["partition_seed"],"post_onset":r%10>=5,**summarize(rows,c["clients"])})
+            result.append({"experiment":job["semantic_id"],"setting":c["setting_id"],"seed":c["partition_seed"],"post_onset":r%10>=5,"intervention_kind":spec["kind"],"intervention_strength":strength(spec,r%10),**summarize(rows,c["clients"])})
     dest=Path(out)/"intervention_harm.jsonl"
     dest.write_text("".join(json.dumps(x,allow_nan=False)+"\n" for x in result))
     return result

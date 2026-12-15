@@ -241,4 +241,4 @@ The comparison screen now includes A96–A239, 1,295 signal/comparator pairs and
 
 The distribution-shift expansion also provides the independent `--suite shift_domains` ledger (384 trajectories, including 96 control-setting trajectories) and `--stage shift-validation` synthetic calibration. See the research expansion document for limits.
 
-Additional prespecified panels: `--suite shift_interventions` (300 trajectories), `--suite shift_budgets` (156 trajectories), and `--suite shift_alarms` (400 trajectories). All are planned ledgers, not empirical results; some controls overlap across suites. See [Research expansion](docs/RESEARCH_EXPANSION.md).
+Additional prespecified panels: `--suite shift_interventions` (540 trajectories), `--suite shift_budgets` (156 trajectories), and `--suite shift_alarms` (400 trajectories). All are planned ledgers, not empirical results; some controls overlap across suites. See [Research expansion](docs/RESEARCH_EXPANSION.md).

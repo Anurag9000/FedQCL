@@ -273,7 +273,7 @@ IS00–IS09 counterfactual checkpoints now bracket each task's intervention onse
 |---|---:|---:|
 | comparisons | 3945 | 3950 |
 | shift_domains | 384 | 435 |
-| shift_interventions | 300 | 363 |
+| shift_interventions | 540 | 651 |
 | shift_budgets | 156 | 171 |
 | shift_alarms | 400 | 563 |
 
@@ -352,3 +352,8 @@ D27 adds an adjacent-window MST edge-deficit ranking on four fixed-reference sig
 - A239 `persistence_image_profile`: Fixed-grid lifetime-weighted finite persistence image. Source: shift 16;22.
 
 All 29 families use default-only relative descriptor comparisons, crossed with M1/M2/M3. No raw samples or point clouds leave clients; existing IDs are unchanged. A211 removes only the aligned internal positive rescaling gauge, not arbitrary network permutations. A214 uses restricted end-to-end input JVPs at stage outputs, not a full layer Jacobian; A215 is restricted isometry. A216 is a task-head ball ascent lower bound, A217 is a bounded gradient search with censored failures, A218 is descriptive attenuation, A219 ranks restoration channels on disjoint pilot rows. A221 uses the I_min PID convention. A228 solves fixed-mass partial OT; A229 is a multistart local GW optimum, not globally exact. A230–A239 are estimator-focused signal pilots rather than modifications of earlier IDs. No p-values, inferential coverage, or production efficacy claims are made. The fixed-budget screen has 4365 trajectories (3885 primary, 478 methodology, two controls); 4370 jobs.
+
+
+## Tranche 31: real-stream controlled morphology and concept settings
+
+IS10–IS17 add in-task cyclic label rule, incremental blur strength, gradual exact-count blur mixture, transient blur, recurring blur, periodic blur, alternating patch-window control, and clustered patch-window alternative. The last pair has the same pre-phase and matched post-phase window-level binary marginal, not a claim of equal natural-image sample laws. Incremental/gradual/recurring/periodic schedules each have nominal cumulative blur dose 3 over five post-onset windows; transient dose 2, original abrupt dose 5. Realized mixture count and strength are recorded. Concept changes observed labels only, stores independently reconstructed observed-label joint counts alongside original source counts and evaluates both original and changed-rule accuracy/loss on identical held-out examples; counterfactual and selection utility remain based on original clean validation labels. Replay recomputes the label rule for each originally revealed window. Eight additional settings × three seeds × ten existing selector/control configurations = 240 planned trajectories; intervention panel now 540 trajectories / 651 jobs. Existing settings and selector IDs retain their semantics. Full real-data execution is outstanding.

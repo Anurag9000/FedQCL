@@ -70,7 +70,7 @@ def extract(ex,c,data,t,r,version,kind):
     def finish():
         cost["seconds"]=time.monotonic()-start
         if not total:return None,cost
-        return ex._vector(c,t,r,version,kind,make_layout(layout,f"expanded_v1:{name}:{ex.args.seed}:{d}"),values,max(1,sum(len(xx) for xx,yy in groups.values())),"tier_a"),cost
+        return ex._vector(c,t,r,version,kind,make_layout(layout,f"expanded_v2:{name}:{ex.args.seed}:{d}"),values,max(1,sum(len(xx) for xx,yy in groups.values())),"tier_a"),cost
     if name=="virtual_transfer":
         # Deterministic disjoint update/evaluation samples. A single current-data
         # virtual SGD step is tested against every available historical task.
@@ -203,7 +203,9 @@ def extract(ex,c,data,t,r,version,kind):
             elif name=="sliced_wasserstein":
                 # Fixed projection directions; L1 over quantile grid is
                 # a discrete sliced-W1 approximation (not exact continuous OT).
-                q=quant(project(a,d,ex.args,"sliced"))
+                gen=torch.Generator().manual_seed(seed(ex.args.seed,"sliced_unit_directions",d))
+                directions=F.normalize(torch.randn((d,d),generator=gen).to(a),dim=0)
+                q=quant(a@directions)
             elif name=="support_coverage":
                 # Fixed public RFF-like directions with occupancy bins.
                 u=project(a,d,ex.args,"support")

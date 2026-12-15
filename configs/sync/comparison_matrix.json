@@ -1,0 +1,1630 @@
+{
+  "schema": 1,
+  "operators": [
+    "kl",
+    "reverse_kl",
+    "jeffreys",
+    "js",
+    "tv",
+    "hellinger",
+    "triangular",
+    "renyi",
+    "ks",
+    "cvm",
+    "anderson_darling",
+    "w1",
+    "w2",
+    "sliced_wasserstein",
+    "gaussian_ot",
+    "sinkhorn",
+    "multiscale_mmd",
+    "conditional_mmd",
+    "energy",
+    "mahalanobis",
+    "angular",
+    "canberra",
+    "bray_curtis",
+    "bures",
+    "log_euclidean",
+    "affine_invariant",
+    "logdet",
+    "principal_angles",
+    "chordal",
+    "projection",
+    "hamming",
+    "jaccard",
+    "dice",
+    "nearest_coverage",
+    "chamfer",
+    "hausdorff",
+    "functional",
+    "dtw",
+    "frechet"
+  ],
+  "signal_families": [
+    {
+      "id": "A01",
+      "signal": "activation_distribution",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A02",
+      "signal": "functional_predictions",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A03",
+      "signal": "replay_loss_forgetting",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A04",
+      "signal": "gradient_interference",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A05",
+      "signal": "class_conditional_prototypes",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A06",
+      "signal": "current_historical_js",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A07",
+      "signal": "model_update_similarity",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A08",
+      "signal": "replay_aware_gradients",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A09",
+      "signal": "virtual_transfer",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A10",
+      "signal": "gradient_covariance",
+      "comparisons": [
+        "default",
+        "gaussian_ot",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A11",
+      "signal": "conditional_gradients",
+      "comparisons": [
+        "default",
+        "gaussian_ot",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A12",
+      "signal": "joint_observables",
+      "comparisons": [
+        "default",
+        "gaussian_ot",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A13",
+      "signal": "kernel_mmd",
+      "comparisons": [
+        "default",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A14",
+      "signal": "loss_tails",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A15",
+      "signal": "fisher_structure",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A16",
+      "signal": "activation_gram",
+      "comparisons": [
+        "default",
+        "gaussian_ot",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A17",
+      "signal": "sliced_wasserstein",
+      "comparisons": [
+        "default",
+        "sliced_wasserstein",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A18",
+      "signal": "support_coverage",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A19",
+      "signal": "gradient_subspace",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "principal_angles",
+        "chordal",
+        "projection"
+      ]
+    },
+    {
+      "id": "A20",
+      "signal": "gradient_curvature",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A21",
+      "signal": "confusion",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A22",
+      "signal": "decision_geometry",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A23",
+      "signal": "gradient_cancellation",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A24",
+      "signal": "cluster_geometry",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A25",
+      "signal": "replay_age",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A26",
+      "signal": "preactivation",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A27",
+      "signal": "batchnorm_shift",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A28",
+      "signal": "anchor_similarity",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A29",
+      "signal": "robust_quantiles",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A30",
+      "signal": "perturbation",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A31",
+      "signal": "residual_paths",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A32",
+      "signal": "coactivation",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A33",
+      "signal": "temporal_trajectory",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "functional",
+        "dtw",
+        "frechet"
+      ]
+    },
+    {
+      "id": "A34",
+      "signal": "layer_error",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A35",
+      "signal": "preactivation_joint",
+      "comparisons": [
+        "default",
+        "gaussian_ot",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A36",
+      "signal": "synaptic_contributions",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A37",
+      "signal": "relu_boundaries",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A38",
+      "signal": "gradient_propagation",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A39",
+      "signal": "gradient_activation",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A40",
+      "signal": "layer_parameter_gradients",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A41",
+      "signal": "normalization_transform",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A42",
+      "signal": "conditional_preactivation",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A43",
+      "signal": "neuron_divergence",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A44",
+      "signal": "synaptic_utilization",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A45",
+      "signal": "spatial_features",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A46",
+      "signal": "cross_layer_transform",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A47",
+      "signal": "gradient_weight",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A48",
+      "signal": "gradient_sparsity",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A49",
+      "signal": "activation_spectrum",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A50",
+      "signal": "activation_patterns",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A51",
+      "signal": "input_sensitivity",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A52",
+      "signal": "spatial_gram",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A53",
+      "signal": "pooling_response",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A54",
+      "signal": "spatial_frequency",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A55",
+      "signal": "cross_layer_similarity",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A56",
+      "signal": "model_data_decomposition",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A57",
+      "signal": "raw_input",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A58",
+      "signal": "conditional_raw_input",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A59",
+      "signal": "pca_residual",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A60",
+      "signal": "reference_knn",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A61",
+      "signal": "joint_mmd",
+      "comparisons": [
+        "default",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A62",
+      "signal": "loss_conditioned_gradient",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A63",
+      "signal": "paired_error_disagreement",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "hamming",
+        "jaccard",
+        "dice"
+      ]
+    },
+    {
+      "id": "A64",
+      "signal": "bidirectional_transfer",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A65",
+      "signal": "calibration_errors",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A66",
+      "signal": "gradient_loss_tail",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A67",
+      "signal": "model_fisher",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A68",
+      "signal": "raw_spatial",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A69",
+      "signal": "robust_shape",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A70",
+      "signal": "energy_concentration",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A71",
+      "signal": "neural_information",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A72",
+      "signal": "hsic",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A73",
+      "signal": "distance_correlation",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A74",
+      "signal": "copula",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A75",
+      "signal": "cross_cumulants",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A76",
+      "signal": "higher_information",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A77",
+      "signal": "reference_density",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A78",
+      "signal": "density_ratio",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A79",
+      "signal": "mixture_occupancy",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A80",
+      "signal": "density_conditioned_loss",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A81",
+      "signal": "output_covariance",
+      "comparisons": [
+        "default",
+        "gaussian_ot",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A82",
+      "signal": "boundary_sensitivity",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    },
+    {
+      "id": "A83",
+      "signal": "internal_intervention",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A84",
+      "signal": "hessian_spectrum",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A85",
+      "signal": "jacobian_spectrum",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A86",
+      "signal": "gauss_newton",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A87",
+      "signal": "neural_tangent",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
+      ]
+    },
+    {
+      "id": "A88",
+      "signal": "natural_gradient",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A89",
+      "signal": "learning_rate_response",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A90",
+      "signal": "neural_collapse",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A91",
+      "signal": "precision_structure",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A92",
+      "signal": "activation_graph",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A93",
+      "signal": "temporal_dependence",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "functional",
+        "dtw",
+        "frechet"
+      ]
+    },
+    {
+      "id": "A94",
+      "signal": "drift_path",
+      "comparisons": [
+        "default",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "functional",
+        "dtw",
+        "frechet"
+      ]
+    },
+    {
+      "id": "A95",
+      "signal": "input_attribution",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "gaussian_ot",
+        "sinkhorn",
+        "multiscale_mmd",
+        "conditional_mmd",
+        "energy",
+        "mahalanobis",
+        "angular",
+        "canberra",
+        "bray_curtis",
+        "nearest_coverage",
+        "chamfer",
+        "hausdorff"
+      ]
+    }
+  ],
+  "methods": [
+    "M1",
+    "M2",
+    "M3"
+  ],
+  "pairs": 1004,
+  "primary_selectors": 3012,
+  "screening_runs": 3014,
+  "hybrid_selectors": 7028,
+  "exhaustive_training_runs": 10120680
+}

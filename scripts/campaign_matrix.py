@@ -48,6 +48,7 @@ def expected_ids(comparison_axis=False,comparison_screen=False):
     return base|{x+"-B-BYTES" for x in sources}|{x+"-B-COUNT" for x in sources if "-t" in x}
 
 def build(output,compact=False,require_shortlist=False,comparison_axis=False,comparison_screen=False):
+    if comparison_screen and not comparison_axis:raise ValueError("comparison screen requires comparison axis")
     from flcore.sync.backbone import BACKBONE
     from flcore.sync.bandwidth import ARTIFACTS as COMM_ARTIFACTS
     c=read_catalog();commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()

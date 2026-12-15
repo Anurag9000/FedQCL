@@ -78,12 +78,12 @@ def wasserstein(p,q,z,power):
 def squared_dist(x,y):
     return np.maximum(((x[:,None,:]-y[None,:,:])**2).sum(2),0.)
 
-def sinkhorn_cost(p,q,c,eps=.2):
+def sinkhorn_cost(p,q,c,eps=.5):
     # Log-domain Sinkhorn, KL regularization against product marginals.
     from scipy.special import logsumexp
     a=p>0;b=q>0;p=p[a];q=q[b];c=c[np.ix_(a,b)]
     lp=np.log(p);lq=np.log(q);u=np.zeros_like(p);v=np.zeros_like(q)
-    for _ in range(400):
+    for _ in range(2000):
         u=-logsumexp(lq[None,:]+v[None,:]-c/eps,axis=1)
         v=-logsumexp(lp[:,None]+u[:,None]-c/eps,axis=0)
         plan=np.exp(lp[:,None]+lq[None,:]+u[:,None]+v[None,:]-c/eps)
@@ -240,7 +240,7 @@ def native_distance(op,name,metric,x,y,kind):
             mu,nu=x[:p],y[:p];a=x[p:].reshape(p,p)-np.outer(mu,mu);b=y[p:].reshape(p,p)-np.outer(nu,nu)
         elif metric=="moments":
             p=len(x)//2;mu,nu=x[:p],y[:p];a=np.diag(np.maximum(0,x[p:]-mu**2));b=np.diag(np.maximum(0,y[p:]-nu**2))
-        elif metric=="comparison_psd" and op in MATRIX:
+        elif metric in ("comparison_psd","cka") and op in MATRIX:
             p=math.isqrt(len(x));mu=nu=np.zeros(p);a=x.reshape(p,p);b=y.reshape(p,p)
         else:return None
         return matrix_distance(op,mu,a,nu,b)
@@ -264,7 +264,7 @@ def compare_reports(a,b,layout):
             # Evaluate only declared compatible blocks, even when one side absent.
             compatible=(op in DIRECT or (metric=="comparison_hist" and op in HIST_OPS) or
                 (op in PROBABILITY and metric in ("js","tv","comparison_probability_rows")) or
-                (op in MATRIX+("gaussian_ot","mahalanobis") and metric in ("covmom","moments","comparison_psd")) or
+                (op in MATRIX+("gaussian_ot","mahalanobis") and metric in ("covmom","moments","comparison_psd","cka")) or
                 (op in SUBSPACE and a.kind=="tier_a_ext_gradient_subspace") or
                 (op in BINARY and a.kind=="tier_a_ext_paired_error_disagreement") or
                 (op in ("multiscale_mmd","conditional_mmd") and metric=="comparison_rff") or (op in TIME and metric=="comparison_path") or (op in QUANTILE_OPS and metric=="comparison_quantiles"))

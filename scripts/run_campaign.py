@@ -184,6 +184,13 @@ def valid(job):
                         src=row["probe_cost"][i]["cached_update_source_round"]
                         if not 0<=src<row["round"] or not report["window"].startswith("cached_update:") or int(report["window"].split(":")[1])!=src:return False
                         if i not in [str(c) for c in rounds[src]["trained"]] or rounds[src]["task"]!=row["task"]:return False
+            if entry["signal"] in ("completed_update_allocation","completed_update_turning","completed_update_function"):
+                for row in rounds:
+                    for i,rep in row["sampled_reports"].items():
+                        if rep is None:continue
+                        src=row["probe_cost"][i]["cached_update_source_round"]
+                        if not 0<=src<row["round"] or rep["window"]!=f"research_update:{src}":return False
+                        if i not in [str(c) for c in rounds[src]["trained"]] or rounds[src]["task"]!=row["task"]:return False
             if not baseline and any("replay_loss_by_task" not in cost for row in rounds for cost in row["probe_cost"].values()):return False
         n=job["config"].get("rounds",50);tasks=job["config"].get("tasks",5)
         if job["config"].get("campaign") in ("task_il_48","task_il_joint"):

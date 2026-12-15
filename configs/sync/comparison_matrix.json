@@ -38,7 +38,11 @@
     "aitchison",
     "quantile_w1",
     "quantile_w2",
-    "rank_spearman"
+    "rank_spearman",
+    "standardized_max",
+    "standardized_rms",
+    "shrinkage_bures",
+    "shrinkage_mahalanobis"
   ],
   "signal_families": [
     {
@@ -71,7 +75,8 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "standardized_max"
       ]
     },
     {
@@ -179,7 +184,11 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "standardized_max",
+        "standardized_rms",
+        "shrinkage_bures",
+        "shrinkage_mahalanobis"
       ]
     },
     {
@@ -195,7 +204,8 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "standardized_max"
       ]
     },
     {
@@ -211,7 +221,11 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "standardized_max",
+        "standardized_rms",
+        "shrinkage_bures",
+        "shrinkage_mahalanobis"
       ]
     },
     {
@@ -282,7 +296,11 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "standardized_max",
+        "standardized_rms",
+        "shrinkage_bures",
+        "shrinkage_mahalanobis"
       ]
     },
     {
@@ -577,7 +595,11 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "standardized_max",
+        "standardized_rms",
+        "shrinkage_bures",
+        "shrinkage_mahalanobis"
       ]
     },
     {
@@ -1282,7 +1304,11 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "standardized_max",
+        "standardized_rms",
+        "shrinkage_bures",
+        "shrinkage_mahalanobis"
       ]
     },
     {
@@ -1824,6 +1850,112 @@
         "canberra",
         "bray_curtis"
       ]
+    },
+    {
+      "id": "A125",
+      "signal": "completed_update_allocation",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A126",
+      "signal": "completed_update_turning",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A127",
+      "signal": "completed_update_function",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A128",
+      "signal": "reference_interpolation_barrier",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A129",
+      "signal": "effective_receptive_field",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A130",
+      "signal": "occlusion_response",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A131",
+      "signal": "contrast_response",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A132",
+      "signal": "blur_response",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A133",
+      "signal": "nonlinear_response_remainder",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A134",
+      "signal": "anchor_margin_erosion",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
+      ]
+    },
+    {
+      "id": "A135",
+      "signal": "anchor_learning_latency",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
     }
   ],
   "methods": [
@@ -1831,10 +1963,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1040,
-  "primary_selectors": 3120,
-  "screening_runs": 3186,
-  "hybrid_selectors": 7280,
-  "exhaustive_training_runs": 10483560,
+  "pairs": 1102,
+  "primary_selectors": 3306,
+  "screening_runs": 3372,
+  "hybrid_selectors": 7714,
+  "exhaustive_training_runs": 11108520,
   "methodology_screening_runs": 64
 }

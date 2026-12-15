@@ -172,7 +172,7 @@ def extract(ex,c,data,t,r,version,kind):
     if native_hist:metric="comparison_hist"
     multi=name=="kernel_mmd" and getattr(ex.args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
     if multi:sizes[name]=12*d;metric="comparison_rff"
-    if name=="conditional_gradients" and getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","gaussian_ot","mahalanobis"):metric="moments"
+    if name=="conditional_gradients" and getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","gaussian_ot","mahalanobis","standardized_max"):metric="moments"
     if name=="support_coverage" and getattr(ex.args,"sync_comparison","default") in ("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi"):metric="comparison_probability_rows"
     if name=="sliced_wasserstein" and getattr(ex.args,"sync_comparison","default") in ("w1","w2","sliced_wasserstein"):metric="comparison_quantiles"
     for k in range(t+1):

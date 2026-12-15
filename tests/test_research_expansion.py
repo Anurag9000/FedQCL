@@ -22,14 +22,18 @@ class ResearchInventory(unittest.TestCase):
         self.assertAlmostEqual(native_distance("rank_spearman","a","relative",[1,2,3],[3,2,1],"tier_a_ext_class_selectivity"),1.)
         self.assertAlmostEqual(native_distance("rank_spearman","a","relative",[1,2,3],[10,20,30],"tier_a_ext_class_selectivity"),0.)
         self.assertIsNone(native_distance("rank_spearman","a","relative",[1,1,1],[1,2,3],"tier_a_ext_class_selectivity"))
+        a=np.array([0.,0.,1.,0.,0.,1.]);b=np.array([1.,0.,2.,0.,0.,1.])
+        for op in ("standardized_max","standardized_rms","shrinkage_mahalanobis"):
+            self.assertGreater(native_distance(op,"a","covmom",a,b,"tier_a_ext_gradient_covariance"),0.)
+        self.assertAlmostEqual(native_distance("shrinkage_bures","a","covmom",a,b,"tier_a_ext_gradient_covariance"),0.,places=6)
         p=np.array([.2,.3,.5]);q=np.array([.3,.2,.5])
         v=native_distance("aitchison","a","js",p,q,"tier_a_ext_confusion")
         self.assertGreater(v,0)
         self.assertAlmostEqual(v,native_distance("aitchison","a","js",q,p,"tier_a_ext_confusion"))
     def test_stable_ids(self):
-        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,125)])
-        self.assertEqual(len(set(RESEARCH_KINDS)),29)
-        for i in range(96,125):
+        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,136)])
+        self.assertEqual(len(set(RESEARCH_KINDS)),40)
+        for i in range(96,136):
             self.assertEqual(set(native_operators(i)),set(research_operators(i)))
 
 @unittest.skipIf(torch is None,"torch unavailable")
@@ -65,6 +69,7 @@ class ResearchSignals(unittest.TestCase):
         c=SimpleNamespace(id=0,device=torch.device("cpu"),model=model,classes_per_task=2,num_tasks=2,
             task_memories={0:data},batch_size=4,current_samples=12,memory_size=12,signal_history={},memory_rounds={0:0})
         before={k:v.clone() for k,v in model.state_dict().items()}
+        from flcore.sync.research_updates import CACHED_KINDS,capture,complete
         for entry,kind in zip(RESEARCH,RESEARCH_KINDS):
             i=int(entry["id"][1:]);ops=native_operators(i)
             ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2"))
@@ -82,7 +87,20 @@ class ResearchSignals(unittest.TestCase):
                         dataset_manifest={"public_probe_per_class":2,"manifest_id":"test_public"})
                     ex=SignalExtractor(args,copy.deepcopy(model));ex.tier_a_anchor_ready=True
                     ex.tier_a_public_cache={k:torch.stack([data[j][0] for j in (0,2,1,3)]) for k in range(2)}
-                    for r in range(2 if entry["name"]=="anchor_forgetting_events" else 1):a,cost=ex.before(c,data,None,1,r,0)
+                    if kind in CACHED_KINDS:
+                        # Exercise the real capture/cache path on completed, nonzero local updates.
+                        c.model=copy.deepcopy(model)
+                        for r in range(2):
+                            costs={"seconds":0.,"forward_examples":0}
+                            start=capture(ex,c,1,kind,costs)
+                            with torch.no_grad():
+                                next(c.model.parameters()).add_(.001*(r+1))
+                            complete(ex,c,start,1,r,0,kind,costs)
+                        a,cost=ex.before(c,data,None,1,2,0)
+                        self.assertEqual(a.window,"research_update:1")
+                        c.model=model
+                    else:
+                        for r in range(2 if entry["name"] in ("anchor_forgetting_events","anchor_margin_erosion","anchor_learning_latency") else 1):a,cost=ex.before(c,data,None,1,r,0)
                     self.assertIsNotNone(a);self.assertTrue(a.valid())
                     self.assertGreaterEqual(cost["seconds"],0)
                     for alt in group:

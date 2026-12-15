@@ -1,4 +1,4 @@
-# ResNet-18 / CIFAR-100 research expansion — tranches 1–3
+# ResNet-18 / CIFAR-100 research expansion — tranches 1–4
 
 This opt-in comparison campaign retains the existing vanilla SGD + ER, task heads,
 full-state FedAvg, controlled stream, validation/test isolation and M1/M2/M3
@@ -8,8 +8,8 @@ mechanisms. Historical compact and extended suites keep their original definitio
 
 Derived from *Quantitative Analysis of Neural Networks* (chapters 1–4, 7–9,
 12–14, 20–21, 24, 33, 36, 42, 52, 65, 70–71, 76, 88).
-Stable IDs A96–A124 are implemented in research_registry.py and research_signals.py.
-This implements three tranches, not every proposed research method.
+Stable IDs A96–A135 are implemented in research_registry.py and research_signals.py.
+This implements four tranches, not every proposed research method.
 
 - A96 weight_distribution: Fan-in scaled signed weights of a deterministic bounded per-tensor sample (chapters 01;12).
 - A97 weight_spectrum: Singular spectrum of a fixed sampled filter-row matrix (chapters 02;12).
@@ -42,6 +42,18 @@ This implements three tranches, not every proposed research method.
 - A123 joint_residual_interaction: Factorial loss interaction of stage-2 and stage-3 final residual branches (chapters 26;32).
 - A124 frozen_anchor_patch: Paired stage-2 activation replacement using the frozen bootstrap model on the same images (chapters 26;29).
 
+- A125 completed_update_allocation: Actual completed local update energy allocation and relative stage displacement (chapters 04;15;21).
+- A126 completed_update_turning: Angle and magnitude change between consecutive completed local updates in shared sketch coordinates (chapters 15;21).
+- A127 completed_update_function: Actual before/after public-anchor prediction change, loss improvement, and parameter-normalized efficiency (chapters 15;33).
+- A128 reference_interpolation_barrier: Loss barrier along interpolation between frozen bootstrap and local model states (chapters 05;12;34).
+- A129 effective_receptive_field: Spatial second moments and anisotropy of input-gradient energy for a selected stage-center response (chapters 36;42).
+- A130 occlusion_response: Paired functional responses to fixed central image masks of different sizes (chapters 25;36;42).
+- A131 contrast_response: Paired functional responses to fixed contrast changes (chapters 36;42).
+- A132 blur_response: Paired functional responses to fixed spatial smoothing kernels (chapters 36;42).
+- A133 nonlinear_response_remainder: Finite-difference local linear prediction residual for a fixed brightness perturbation (chapters 05;16).
+- A134 anchor_margin_erosion: Observed per-anchor historical peak minus current true-label margin (chapters 09;14;33).
+- A135 anchor_learning_latency: Observed first-correct and sustained-correct acquisition latency with explicit unlearned fraction (chapters 09;14;33).
+
 ### Comparison and pooling
 
 One histogram block per scalar observation distribution; the default is TV.
@@ -61,8 +73,8 @@ in normalized input coordinates, not claimed physical luminance.
 
 ## Inventory
 
-124 families, 1040 pairs, 3186 fixed-budget screening training jobs (including 2 controls).
-Net +745 versus the pruned baseline. Historical compact
+135 families, 1102 pairs, 3372 fixed-budget screening training jobs (including 2 controls).
+Net +931 versus the pruned baseline. Historical compact
 and extended inventories are unchanged; comparison_exhaustive uses the same typed
 matrix. Generate via python scripts/build_job_ledger.py --suite comparisons.
 Tests cover inventory, mathematical fixtures, actual extractor reports, comparison
@@ -85,3 +97,7 @@ Tranche 2 adds fixed domain-specific histogram scaling, 21-point quantile grids 
 ## Artifact validation
 
 The run validator resolves every generated selector (including D/U policies), checks flags against the registered execution contract, and verifies causal decisions using pre-admission reports. The analysis uses the actual required setting/seed groups: one for a comparison screen or single exhaustive shard, seven for compact, and 72 for full comprehensive campaigns. Single-seed analyses do not manufacture inferential confidence intervals. New tests enumerate selector-resolution contracts and mathematical comparator cases.
+
+## Tranche 4: actual update and additional response signals
+
+Completed-update reports use only cached actual training events before model download, with explicit age/source round and same-task validity; the functional efficiency probe uses fixed public anchors and exact parameter displacement. Reference interpolation is against the locally available frozen bootstrap, not an oracle pairwise fusion test. Receptive-field moments use at most four local examples and remain default-only pilots. The standardized coordinate scores are descriptive pooled-variance effect sizes, not tests of statistical significance; covariance shrinkage uses fixed 20% isotropic target, not estimated Ledoit–Wolf. No new architecture, dataset, or optimizer is introduced.

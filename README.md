@@ -1,4 +1,4 @@
-> **Pruned typed comparison campaign:** 95 A-series signals × retained compatible comparisons = 813 signal–comparison pairs (including defaults), 2,439 M1/M2/M3 selectors plus shared random/full controls = 2,441 fixed-budget screening trajectories. See [comparison axis and pruning policy](docs/STATISTICAL_COMPARISON_AXIS.md). The original compact campaign remains available for continuity.
+> **Expanded typed comparison campaign:** 135 A-series signals with 1,102 retained signal–comparison pairs, 3,306 M1/M2/M3 selectors, 64 separate decision variants and two controls = 3,372 fixed-budget screening trajectories. See [comparison axis](docs/STATISTICAL_COMPARISON_AXIS.md). The historical compact campaign remains available for continuity.
 
 > **Active A01–A95 matrix:** 285 statistical selectors (95 × M1/M2/M3), one shared random baseline, one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](docs/STATISTICAL_AUDIT_V2.md).
 
@@ -237,4 +237,4 @@ interventions and reuse the width-five baseline. The temporal-overlap mirror is 
 
 ### Opt-in research expansion (ResNet-18 / CIFAR-100)
 
-The comparison screen now includes A96–A124, 1,040 signal/comparator pairs and 64 separate methodology variants: 3,186 planned training runs including two controls. Generate with `python scripts/build_job_ledger.py --suite comparisons`. The original compact and historical suites remain source-bound. See [Research expansion](docs/RESEARCH_EXPANSION.md) for estimators, scope, pooling semantics, validation and deferred items.
+The comparison screen now includes A96–A135, 1,102 signal/comparator pairs and 64 separate methodology variants: 3,372 planned training runs including two controls. Generate with `python scripts/build_job_ledger.py --suite comparisons`. The original compact and historical suites remain source-bound. See [Research expansion](docs/RESEARCH_EXPANSION.md) for estimators, scope, pooling semantics, validation and deferred items.

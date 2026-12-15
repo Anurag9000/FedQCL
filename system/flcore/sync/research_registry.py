@@ -202,6 +202,83 @@ RESEARCH = [
     "view": "vector",
     "source": "26;29",
     "description": "Paired stage-2 activation replacement using the frozen bootstrap model on the same images"
+  },
+  {
+    "id": "A125",
+    "name": "completed_update_allocation",
+    "view": "vector",
+    "source": "04;15;21",
+    "description": "Actual completed local update energy allocation and relative stage displacement"
+  },
+  {
+    "id": "A126",
+    "name": "completed_update_turning",
+    "view": "pilot",
+    "source": "15;21",
+    "description": "Angle and magnitude change between consecutive completed local updates in shared sketch coordinates"
+  },
+  {
+    "id": "A127",
+    "name": "completed_update_function",
+    "view": "vector",
+    "source": "15;33",
+    "description": "Actual before/after public-anchor prediction change, loss improvement, and parameter-normalized efficiency"
+  },
+  {
+    "id": "A128",
+    "name": "reference_interpolation_barrier",
+    "view": "pilot",
+    "source": "05;12;34",
+    "description": "Loss barrier along interpolation between frozen bootstrap and local model states"
+  },
+  {
+    "id": "A129",
+    "name": "effective_receptive_field",
+    "view": "pilot",
+    "source": "36;42",
+    "description": "Spatial second moments and anisotropy of input-gradient energy for a selected stage-center response"
+  },
+  {
+    "id": "A130",
+    "name": "occlusion_response",
+    "view": "vector",
+    "source": "25;36;42",
+    "description": "Paired functional responses to fixed central image masks of different sizes"
+  },
+  {
+    "id": "A131",
+    "name": "contrast_response",
+    "view": "vector",
+    "source": "36;42",
+    "description": "Paired functional responses to fixed contrast changes"
+  },
+  {
+    "id": "A132",
+    "name": "blur_response",
+    "view": "vector",
+    "source": "36;42",
+    "description": "Paired functional responses to fixed spatial smoothing kernels"
+  },
+  {
+    "id": "A133",
+    "name": "nonlinear_response_remainder",
+    "view": "vector",
+    "source": "05;16",
+    "description": "Finite-difference local linear prediction residual for a fixed brightness perturbation"
+  },
+  {
+    "id": "A134",
+    "name": "anchor_margin_erosion",
+    "view": "hist",
+    "source": "09;14;33",
+    "description": "Observed per-anchor historical peak minus current true-label margin"
+  },
+  {
+    "id": "A135",
+    "name": "anchor_learning_latency",
+    "view": "vector",
+    "source": "09;14;33",
+    "description": "Observed first-correct and sustained-correct acquisition latency with explicit unlearned fraction"
   }
 ]
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)
@@ -216,7 +293,7 @@ def research_operators(i):
     entry=RESEARCH[i-96]
     if entry["view"]=="hist":
         return HIST_RESEARCH_OPS+("quantile_w1","quantile_w2")
-    if entry["view"]=="hurdle":
+    if entry["view"] in ("hurdle","pilot"):
         return ()  # dedicated zero-mass plus conditional-positive default
     # Scalar alignment/concentration: alternate normalized scalar distances duplicate default.
     if entry["name"] in ("directional_gradient_concentration","kernel_target_alignment"):

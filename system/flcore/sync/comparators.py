@@ -255,7 +255,7 @@ def native_distance(op,name,metric,x,y,kind):
     if op in PROBABILITY and metric in ("js","tv"):return prob_distance(op,x,y)
     if op in PROBABILITY and metric=="comparison_probability_rows":
         return np.mean([prob_distance(op,a,b) for a,b in zip(x.reshape(-1,4),y.reshape(-1,4))])
-    if op in MATRIX+("gaussian_ot","mahalanobis"):
+    if op in MATRIX+("gaussian_ot","mahalanobis","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis"):
         if metric=="covmom":
             p=(math.isqrt(1+4*len(x))-1)//2
             mu,nu=x[:p],y[:p];a=x[p:].reshape(p,p)-np.outer(mu,mu);b=y[p:].reshape(p,p)-np.outer(nu,nu)
@@ -264,6 +264,14 @@ def native_distance(op,name,metric,x,y,kind):
         elif metric in ("comparison_psd","cka") and op in MATRIX:
             p=math.isqrt(len(x));mu=nu=np.zeros(p);a=x.reshape(p,p);b=y.reshape(p,p)
         else:return None
+        if op in ("standardized_max","standardized_rms"):
+            # Descriptive standardized effects, not p-values or SEs.
+            z=np.abs(mu-nu)/np.sqrt(np.maximum(0,(np.diag(a)+np.diag(b))/2)+RIDGE)
+            return bounded(z.max() if op=="standardized_max" else np.sqrt(np.mean(z*z)))
+        if op in ("shrinkage_bures","shrinkage_mahalanobis"):
+            def shrink(c):
+                c=psd(c);return .8*c+.2*np.trace(c)/len(c)*np.eye(len(c))
+            return matrix_distance(op.removeprefix("shrinkage_"),mu,shrink(a),nu,shrink(b))
         return matrix_distance(op,mu,a,nu,b)
     if op in SUBSPACE and kind=="tier_a_ext_gradient_subspace":
         p=math.isqrt(len(x));return subspace(op,x.reshape(p,p),y.reshape(p,p),min(3,p-1))

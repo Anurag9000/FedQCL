@@ -14,7 +14,9 @@ TIME=("functional","dtw","frechet")
 # projection duplicates chordal; Hamming duplicates A63's default.
 RETIRED_OPERATORS=frozenset((*SUPPORT,"projection","hamming"))
 COMPOSITION=("aitchison",)
-RESEARCH_COMPARATORS=("quantile_w1","quantile_w2","rank_spearman")
+RESEARCH_COMPARATORS=("quantile_w1","quantile_w2","rank_spearman","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis")
+STANDARDIZED_IDS=(1,10,11,12,16,35,81)
+FULL_COV_IDS=(10,12,16,35,81)
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -58,6 +60,8 @@ def native_operators(i):
         return tuple(x for x in OPERATORS if x in research_operators(i))
     out=set(DIRECT)
     if i==21:out.update(COMPOSITION)
+    if i in STANDARDIZED_IDS:out.add("standardized_max")
+    if i in FULL_COV_IDS:out.update(("standardized_rms","shrinkage_bures","shrinkage_mahalanobis"))
     if i in PROB_IDS:out.update(PROBABILITY)
     if i in COV_IDS:out.update(MATRIX+("gaussian_ot","mahalanobis"))
     if i in PSD_IDS:out.update(MATRIX)
@@ -89,6 +93,8 @@ def compatible_block(op,metric,kind):
         from .research_registry import HIST_RESEARCH_OPS
         return (metric=="comparison_hist" and op in HIST_RESEARCH_OPS) or (metric=="comparison_quantile_grid" and op in ("quantile_w1","quantile_w2")) or (metric=="relative" and op in (*DIRECT,"rank_spearman"))
     if op in COMPOSITION:return i==21 and metric=="js"
+    if op=="standardized_max":return i in STANDARDIZED_IDS and metric in ("moments","covmom")
+    if op in ("standardized_rms","shrinkage_bures","shrinkage_mahalanobis"):return i in FULL_COV_IDS and metric=="covmom"
     if op in DIRECT:return True
     if metric=="comparison_hist" and i in HIST_IDS and op in HIST_OPS:return True
     if op in PROBABILITY and metric in ("js","tv","comparison_probability_rows") and i in PROB_IDS:return True

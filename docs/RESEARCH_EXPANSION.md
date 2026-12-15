@@ -364,3 +364,24 @@ IS10–IS17 add in-task cyclic label rule, incremental blur strength, gradual ex
 The main comparison ledger now has a separate offline reparameterization job depending on the trained B-FULL checkpoint and validated public-anchor shards. It checks compensated BN affine rescaling, internal channel permutation, their composition, and an uncompensated scaling negative control on copied models. Raw parameter drift, unaligned canonical drift, known-permutation-aligned canonical drift, per-task maximum logit error and feature drift are reported. No additional training trajectory or test access. Main screen: 4,365 planned trajectories / 4,371 jobs. The job is independently re-executable for artifact validation. A230/A231 preserve aligned location vectors; A214/A215 use common seeded input directions; reference-dependent pilots no longer substitute the local model when a frozen encoder is unavailable. The concept evaluation receipt includes changed-rule correct counts and loss; artifact validation checks these against the aggregate. Prior checkpoint serialization failure motivated test-only cleanup of no-longer-needed model files.
 
 A214 now includes four independent direct stage JVP gain estimates as well as the composed input-to-stage gains. A211 excludes a redundant average of its two canonical drift coordinates. A235 adds a descriptive effect/(bootstrap SD + fixed floor) coordinate, not a calibrated test. A237 fits ridge CCA on paired reserved reference views and evaluates on separate local paired views.
+
+
+## Tranche 33: continual-learning mechanism and identifiability probes
+
+- A240 `feature_lineage`: Anchor-response matching with held-out functional agreement and split/merge candidates. Source: 33.03.
+- A241 `feature_differentiation`: Divergence of reference-similar channels on held-out anchors. Source: 33.05.
+- A242 `module_formation_stability`: Fixed-threshold activation graph community co-membership stability. Source: 33.06.
+- A243 `task_interference_matrix`: Directed held-out task loss changes after individual task SGD steps. Source: 33.10.
+- A244 `backbone_curvature_influence`: Damped projected shared-backbone Hessian influence and solve residual. Source: 10.08.
+- A245 `checkpoint_tracin`: Learning-rate-weighted paired public-anchor gradient inner products at actual completed local checkpoints. Source: 10.09.
+- A246 `feature_necessity_frontier`: Held-out ranked versus random feature removal at three fractions. Source: 32.
+- A247 `circuit_transferability`: Cross-task transfer of pilot-discovered feature intervention. Source: 32.11.
+- A248 `kronecker_separability`: Rank-one Kronecker residual of declared convolution reshape. Source: 12.05.
+- A249 `backbone_curvature_alignment`: Gradient energy along signed Ritz modes in shared-backbone coordinates. Source: 05.08.
+- A250 `empirical_model_fisher_gap`: Direct projected empirical-versus-model Fisher discrepancy. Source: 05.04;05.05.
+- A251 `confusion_label_shift`: Regularized confusion inversion of unlabeled prediction frequencies with fit diagnostics. Source: shift 1.2.
+- A252 `calibration_slope_intercept`: Disjoint reference-fit top-label log-odds calibration and local residual diagnostics. Source: 68.01.
+- A253 `conditional_conformal_coverage`: Class-conditioned empirical coverage and set width at fixed marginal conformal thresholds. Source: 68.07.
+- A254 `conditional_activation_gradient_information`: Discretized activation-gradient MI conditional on loss bin and label. Source: 85.04;shift 11.
+
+45 additional planned default-only trajectories. A240/A241 compare disjoint reserved anchor halves and consecutive observed states; A240 matches sampled channels only and split/merge candidates are descriptive. A243/A247 use fixed disjoint local subsets, not live optimization changes. A244/A249 use a four-step Krylov subspace of the last residual stage, not a full-backbone Hessian; damped solve residual is reported. A245 accumulates actual completed local pre-download checkpoint contributions for fixed public anchor pairs; current contribution is a separate diagnostic and is not included in history. A251 solves a regularized simplex moment fit from unlabeled current predictions; identifiability depends on stable conditional predictions and confusion conditioning. A252 fits reference top-label log-odds calibration; A253 reports class-specific empirical coverage under marginal thresholds, not conditional validity. A254 uses finite loss/label bins and reports supported mass. Current inventory: 4410 planned main trajectories / 4416 jobs. All additions are bounded pilots; scientific qualification requires completed runs.

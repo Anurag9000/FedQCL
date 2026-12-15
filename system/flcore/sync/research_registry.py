@@ -1011,6 +1011,113 @@ RESEARCH.extend([
     "description": "Fixed-grid lifetime-weighted finite persistence image"
   }
 ])
+RESEARCH.extend([
+  {
+    "id": "A240",
+    "name": "feature_lineage",
+    "view": "pilot",
+    "source": "33.03",
+    "description": "Anchor-response matching with held-out functional agreement and split/merge candidates"
+  },
+  {
+    "id": "A241",
+    "name": "feature_differentiation",
+    "view": "pilot",
+    "source": "33.05",
+    "description": "Divergence of reference-similar channels on held-out anchors"
+  },
+  {
+    "id": "A242",
+    "name": "module_formation_stability",
+    "view": "pilot",
+    "source": "33.06",
+    "description": "Fixed-threshold activation graph community co-membership stability"
+  },
+  {
+    "id": "A243",
+    "name": "task_interference_matrix",
+    "view": "pilot",
+    "source": "33.10",
+    "description": "Directed held-out task loss changes after individual task SGD steps"
+  },
+  {
+    "id": "A244",
+    "name": "backbone_curvature_influence",
+    "view": "pilot",
+    "source": "10.08",
+    "description": "Damped projected shared-backbone Hessian influence and solve residual"
+  },
+  {
+    "id": "A245",
+    "name": "checkpoint_tracin",
+    "view": "pilot",
+    "source": "10.09",
+    "description": "Learning-rate-weighted paired public-anchor gradient inner products at actual completed local checkpoints"
+  },
+  {
+    "id": "A246",
+    "name": "feature_necessity_frontier",
+    "view": "pilot",
+    "source": "32",
+    "description": "Held-out ranked versus random feature removal at three fractions"
+  },
+  {
+    "id": "A247",
+    "name": "circuit_transferability",
+    "view": "pilot",
+    "source": "32.11",
+    "description": "Cross-task transfer of pilot-discovered feature intervention"
+  },
+  {
+    "id": "A248",
+    "name": "kronecker_separability",
+    "view": "pilot",
+    "source": "12.05",
+    "description": "Rank-one Kronecker residual of declared convolution reshape"
+  },
+  {
+    "id": "A249",
+    "name": "backbone_curvature_alignment",
+    "view": "pilot",
+    "source": "05.08",
+    "description": "Gradient energy along signed Ritz modes in shared-backbone coordinates"
+  },
+  {
+    "id": "A250",
+    "name": "empirical_model_fisher_gap",
+    "view": "pilot",
+    "source": "05.04;05.05",
+    "description": "Direct projected empirical-versus-model Fisher discrepancy"
+  },
+  {
+    "id": "A251",
+    "name": "confusion_label_shift",
+    "view": "pilot",
+    "source": "shift 1.2",
+    "description": "Regularized confusion inversion of unlabeled prediction frequencies with fit diagnostics"
+  },
+  {
+    "id": "A252",
+    "name": "calibration_slope_intercept",
+    "view": "pilot",
+    "source": "68.01",
+    "description": "Disjoint reference-fit top-label log-odds calibration and local residual diagnostics"
+  },
+  {
+    "id": "A253",
+    "name": "conditional_conformal_coverage",
+    "view": "pilot",
+    "source": "68.07",
+    "description": "Class-conditioned empirical coverage and set width at fixed marginal conformal thresholds"
+  },
+  {
+    "id": "A254",
+    "name": "conditional_activation_gradient_information",
+    "view": "pilot",
+    "source": "85.04;shift 11",
+    "description": "Discretized activation-gradient MI conditional on loss bin and label"
+  }
+])
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)
 RESEARCH_KINDS = tuple("tier_a_ext_"+name for name in RESEARCH_NAMES)
 # Histograms are one normalized row per block. No TV variant: default is TV.

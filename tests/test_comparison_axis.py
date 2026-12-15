@@ -17,15 +17,15 @@ from campaign_matrix import variants,expected_ids,build
 class ComparisonAxis(unittest.TestCase):
     def test_inventory(self):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
-        self.assertEqual(len(OPERATORS),59)
+        self.assertEqual(len(OPERATORS),61)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),3093)
+        self.assertEqual(len(alts),3168)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1236)
-        self.assertEqual(len(variants(False,True)),3709)
-        self.assertEqual(len(variants(True,True)),8653)
-        self.assertEqual(len(expected_ids(True,True)),4171)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),173045)
+        self.assertEqual(cat["pairs"],1266)
+        self.assertEqual(len(variants(False,True)),3799)
+        self.assertEqual(len(variants(True,True)),8863)
+        self.assertEqual(len(expected_ids(True,True)),4261)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),177245)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -55,26 +55,26 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],3708)
-        self.assertEqual(cat["screening_runs"],4171)
+        self.assertEqual(cat["primary_selectors"],3798)
+        self.assertEqual(cat["screening_runs"],4261)
         self.assertEqual(cat["methodology_screening_runs"],461)
-        self.assertEqual(cat["hybrid_selectors"],8652)
-        self.assertEqual(cat["exhaustive_training_runs"],12459240)
+        self.assertEqual(cat["hybrid_selectors"],8862)
+        self.assertEqual(cat["exhaustive_training_runs"],12761640)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),4171)
-            self.assertEqual(len(jobs),4176)
+            self.assertEqual(len(train),4261)
+            self.assertEqual(len(jobs),4266)
             self.assertEqual(sum(j["config"].get("scope")=="shift_synthetic_benchmark" for j in jobs),1)
             validation=next(j for j in jobs if j["config"].get("scope")=="research_synthetic_validation")
             analysis=next(j for j in jobs if j["config"].get("scope")=="controlled_comprehensive")
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),3093+48)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),3168+48)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),48)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
             self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))
@@ -156,6 +156,11 @@ class ComparisonAxis(unittest.TestCase):
                 ops=[op for op in HIST_OPS if i!=1 or op not in ("gaussian_ot","mahalanobis")]
                 groups.append(("ks",ops))
             if i in PROB_IDS:groups.append(("kl",PROBABILITY))
+            if i==74:groups.append(("copula_mmd",("copula_mmd","copula_w1")))
+            if i in (84,85):groups.append(("ks",("ks","cvm","anderson_darling","w1","w2","energy")))
+            if i==85:groups.append(("quantile_w1",("quantile_w1","quantile_w2")))
+            if i==86:groups.append(("bures",MATRIX))
+            if i==92:groups.extend((op,(op,)) for op in ("graph_diffusion","graph_heat_trace"))
             if i in COV_IDS:groups.append(("bures",MATRIX+("gaussian_ot","mahalanobis")))
             if i in STANDARDIZED_IDS:groups.append(("standardized_max",("standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis")))
             if i==21:groups.append(("aitchison",("aitchison",)))

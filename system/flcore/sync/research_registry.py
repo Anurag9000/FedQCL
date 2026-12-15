@@ -769,6 +769,43 @@ RESEARCH.extend([
     "description": "Separate activation and head-weight symmetric fake quantization response at 4/8 bits"
   }
 ])
+RESEARCH.extend([
+  {
+    "id": "A206",
+    "name": "reference_persistence_bottleneck",
+    "view": "pilot",
+    "source": "distribution-shift 22.3;23.2",
+    "description": "Finite H0/H1 bottleneck distance to matched frozen-reference point cloud"
+  },
+  {
+    "id": "A207",
+    "name": "reference_persistence_w1",
+    "view": "pilot",
+    "source": "distribution-shift 22.3;23.2",
+    "description": "Finite H0/H1 persistence Wasserstein-1 distance to matched frozen-reference point cloud"
+  },
+  {
+    "id": "A208",
+    "name": "reference_persistence_w2",
+    "view": "pilot",
+    "source": "distribution-shift 22.3;23.2",
+    "description": "Finite H0/H1 persistence Wasserstein-2 distance to matched frozen-reference point cloud"
+  },
+  {
+    "id": "A209",
+    "name": "reference_mst_crossmatch",
+    "view": "pilot",
+    "source": "distribution-shift 22.3;23.2",
+    "description": "Friedman–Rafsky MST edge mixing and exact conditional permutation variance"
+  },
+  {
+    "id": "A210",
+    "name": "reference_knn_crossmatch",
+    "view": "pilot",
+    "source": "distribution-shift 22.3;23.2",
+    "description": "Directed kNN graph edge mixing and exact conditional permutation variance"
+  }
+])
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)
 RESEARCH_KINDS = tuple("tier_a_ext_"+name for name in RESEARCH_NAMES)
 # Histograms are one normalized row per block. No TV variant: default is TV.

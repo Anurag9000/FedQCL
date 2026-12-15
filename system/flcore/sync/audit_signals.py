@@ -128,6 +128,44 @@ def hvp_summary(model,x,y,k,cost,args):
     cost["forward_examples"]+=len(x);cost["backward_examples"]+=3*len(x)
     return flat(dot(v,hv),dot(hv,hv),dot(gg,hg)/dot(gg,gg).clamp_min(1e-12),dot(gg,gg),dot(hg,hg)/dot(gg,gg).clamp_min(1e-12),ritz)
 
+def hvp_spectral_hist(model,x,y,k,cost,args):
+    """Two deterministic Rademacher stochastic Lanczos quadrature probes,
+    up to four Krylov steps. Signed log-bin mass with Ritz spectral weights.
+    Not the full Hessian eigenspectrum; one local example only.
+    """
+    params=active_params(model,k);loss=F.cross_entropy(model(x,k),y)
+    g=torch.autograd.grad(loss,params,create_graph=True)
+    dot=lambda a,b:sum((u*v).sum() for u,v in zip(a,b))
+    gen=torch.Generator().manual_seed(seed(args.seed,"hessian_slq",k))
+    masses=[]
+    for _ in range(2):
+        q=[(torch.randint(2,p.shape,generator=gen,dtype=torch.int8).to(p)*2-1) for p in params]
+        norm=dot(q,q).sqrt();q=[v/norm for v in q]
+        basis=[];diagonal=[];off=[]
+        for j in range(4):
+            basis.append(q)
+            h=torch.autograd.grad(g,params,grad_outputs=q,retain_graph=True)
+            cost["backward_examples"]+=len(x)
+            alpha=dot(q,h);diagonal.append(alpha)
+            residual=[v-alpha*u for v,u in zip(h,q)]
+            if j:
+                residual=[v-off[-1]*u for v,u in zip(residual,basis[-2])]
+            # Full reorthogonalization on this short Krylov basis.
+            for u in basis:
+                beta=dot(u,residual);residual=[a-beta*b for a,b in zip(residual,u)]
+            beta=dot(residual,residual).sqrt()
+            if j==3 or float(beta)<=1e-9:break
+            off.append(beta);q=[v/beta for v in residual]
+        T=torch.diag(torch.stack(diagonal).double())
+        if off:
+            e=torch.stack(off).double();T=T+torch.diag(e,1)+torch.diag(e,-1)
+        values,vectors=torch.linalg.eigh(T);weights=vectors[0].square()
+        z=values.sign()*torch.log1p(values.abs())
+        bins=torch.bucketize(z.contiguous(),z.new_tensor([-2.,-1.,-.25,0.,.25,1.,2.]))
+        masses.append(z.new_zeros(8).scatter_add_(0,bins,weights))
+    cost["forward_examples"]+=len(x);cost["backward_examples"]+=len(x)
+    return torch.stack(masses).mean(0)
+
 def extract(ex,c,data,t,r,version,kind):
     name=kind.removeprefix("tier_a_ext_")
     if name not in AUDIT_NAMES:raise ValueError(name)
@@ -161,6 +199,12 @@ def extract(ex,c,data,t,r,version,kind):
     if native_hist:
         sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric="comparison_hist"
     if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet"):sizes[name]=16;metric="comparison_psd"
+    op=getattr(args,"sync_comparison","default")
+    if name in ("hessian_spectrum","jacobian_spectrum") and op!="default":
+        if op in ("quantile_w1","quantile_w2"):sizes[name]=21;metric="comparison_quantile_grid"
+        else:sizes[name]=8;metric="comparison_hist"
+    if name=="gauss_newton" and op in ("bures","log_euclidean","affine_invariant","logdet"):
+        sizes[name]=C*C;metric="comparison_psd"
     if name=="activation_graph":
         op=getattr(args,"sync_comparison","default")
         if op=="graph_diffusion":sizes[name]=d*d;metric="comparison_graph_diffusion"
@@ -248,15 +292,16 @@ def extract(ex,c,data,t,r,version,kind):
                     b=virtual(model,train,k,[(t,(u[j:],v[j:]))],[.005],cost)[0][0]
                     result[None]=(flat(a,b),min(len(test[0]),len(u)-j))
         elif name=="hessian_spectrum":
-            result[None]=(hvp_summary(model,x[:1],y[:1],k,cost,args),1)
+            result[None]=((hvp_spectral_hist(model,x[:1],y[:1],k,cost,args) if metric=="comparison_hist" else hvp_summary(model,x[:1],y[:1],k,cost,args)),1)
         elif name in ("gauss_newton","neural_tangent"):
             if name=="gauss_newton":
                 logits,j=projected_parameter_jacobian(model,x[:1],k,cost)
                 p=logits.softmax(0);h=torch.diag(p)-p[:,None]*p[None,:]
                 # Nonzero spectrum of J^T H J via output-space factorization.
                 e,u=torch.linalg.eigh(h);sq=(u*e.clamp_min(0).sqrt())@u.T
-                e=torch.linalg.eigvalsh(sq@(j@j.T)@sq).clamp_min(0)
-                result[None]=(flat(e.sum(),e.max(),e.square().sum(),(e>1e-7).sum(),e.sum()/e.max().clamp_min(1e-12)),1)
+                G=sq@(j@j.T)@sq
+                e=torch.linalg.eigvalsh(G).clamp_min(0)
+                result[None]=(flat(G) if metric=="comparison_psd" else flat(e.sum(),e.max(),e.square().sum(),(e>1e-7).sum(),e.sum()/e.max().clamp_min(1e-12)),1)
             else:
                 ix=torch.linspace(0,len(rx)-1,4,device=x.device).round().long();js=[]
                 for i in ix:
@@ -278,7 +323,9 @@ def extract(ex,c,data,t,r,version,kind):
             elif name=="jacobian_spectrum":
                 j=torch.stack([torch.autograd.grad(logits[:,i].sum(),xx,retain_graph=i+1<C)[0].flatten(1) for i in range(C)],1)
                 s=torch.linalg.svdvals(j);e=s.square();mass=e.sum(1)
-                result[None]=(flat(mass.mean(),s[:,0].mean(),s.sum(1).mean(),(mass/e[:,0].clamp_min(1e-12)).mean(),(s[:,0]/s[:,-1].clamp_min(1e-8)).mean()),m)
+                if metric=="comparison_hist":result[None]=(histogram_rows(s.reshape(-1,1)),m)
+                elif metric=="comparison_quantile_grid":result[None]=(torch.quantile(s.flatten(),torch.linspace(0,1,21,device=s.device)),m)
+                else:result[None]=(flat(mass.mean(),s[:,0].mean(),s.sum(1).mean(),(mass/e[:,0].clamp_min(1e-12)).mean(),(s[:,0]/s[:,-1].clamp_min(1e-8)).mean()),m)
                 cost["backward_examples"]+=m*C
             else:
                 acc=torch.zeros_like(xx)

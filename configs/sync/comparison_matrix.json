@@ -59,7 +59,9 @@
     "persistence_landscape",
     "betti_curve",
     "graph_diffusion",
-    "graph_heat_trace"
+    "graph_heat_trace",
+    "copula_mmd",
+    "copula_w1"
   ],
   "signal_families": [
     {
@@ -1241,7 +1243,11 @@
       "id": "A74",
       "signal": "copula",
       "comparisons": [
-        "default"
+        "default",
+        "js",
+        "hellinger",
+        "copula_mmd",
+        "copula_w1"
       ]
     },
     {
@@ -1362,28 +1368,49 @@
       "id": "A84",
       "signal": "hessian_spectrum",
       "comparisons": [
-        "default"
+        "default",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2"
       ]
     },
     {
       "id": "A85",
       "signal": "jacobian_spectrum",
       "comparisons": [
-        "default"
+        "default",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
       "id": "A86",
       "signal": "gauss_newton",
       "comparisons": [
-        "default"
+        "default",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
       ]
     },
     {
       "id": "A87",
       "signal": "neural_tangent",
       "comparisons": [
-        "default"
+        "default",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet"
       ]
     },
     {
@@ -2527,6 +2554,41 @@
       "comparisons": [
         "default"
       ]
+    },
+    {
+      "id": "A206",
+      "signal": "reference_persistence_bottleneck",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A207",
+      "signal": "reference_persistence_w1",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A208",
+      "signal": "reference_persistence_w2",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A209",
+      "signal": "reference_mst_crossmatch",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A210",
+      "signal": "reference_knn_crossmatch",
+      "comparisons": [
+        "default"
+      ]
     }
   ],
   "methods": [
@@ -2534,10 +2596,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1236,
-  "primary_selectors": 3708,
-  "screening_runs": 4171,
-  "hybrid_selectors": 8652,
-  "exhaustive_training_runs": 12459240,
+  "pairs": 1266,
+  "primary_selectors": 3798,
+  "screening_runs": 4261,
+  "hybrid_selectors": 8862,
+  "exhaustive_training_runs": 12761640,
   "methodology_screening_runs": 461
 }

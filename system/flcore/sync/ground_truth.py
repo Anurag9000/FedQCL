@@ -158,7 +158,7 @@ def analyze_run(out,rounds,decisions,metrics,counterfactuals,events=()):
             native=json.loads(signal["space"].split(":",1)[1]) if signal["space"].startswith("tier_a:") else {}
             is_js=(signal["kind"]=="tier_a_distributions" and not native.get("comparison") and
                    config.get("sync_research_center","arithmetic")=="arithmetic" and
-                   decision.get("score_filter","instant")=="instant")
+                   decision.get("score_filter","instant")=="instant" and config.get("sync_shift_reference","last_sync")=="last_sync")
             if is_js and abs(float(estimate)-expected_js)>1e-8:raise ValueError("A06 JS score disagrees with exact current/replay truth")
             comparisons.append({"exact_js_error":abs(float(estimate)-expected_js) if is_js else None,"round":r,"regime":phase["regime"],"client":i,"reference":j,"kind":kind,
                                 "estimated_distance":float(estimate),"label_tv":tv(pr,reference_p),"label_js":js(pr,reference_p),"joint_tv":tv(qr,reference_q),

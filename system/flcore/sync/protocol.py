@@ -392,7 +392,7 @@ class Controller:
                     recipients=self.decisions[-1]["available"] if self.args.sync_delivery=="broadcast" else downloaded
                     self.deliver_bank(r,recipients,"reference")
             for i in complete:
-                self.local[i].last_sync=r;self.local[i].last_report=reports.get(i)
+                self.local[i].last_sync=r;self.local[i].last_report=(self.m3_view.get(i) if policy in M3_POLICIES and hasattr(self,"m3_view") else reports.get(i))
             if policy in M3_POLICIES and getattr(self.args,"sync_utility","off")=="off":
                 self.decisions[-1]["accepted_coverage"]=coverage(self.ids,accepted,self.m3_view,threshold_value(self.args.sync_threshold))
             self.decisions[-1].update(accepted=list(accepted),downloaded=list(downloaded),complete=sorted(complete),model_version=self.model_version)
@@ -407,7 +407,7 @@ class Controller:
             self.local[i].local_revision = 0
         for i in complete:
             self.local[i].last_sync = r
-            self.local[i].last_report = reports.get(i)
+            self.local[i].last_report = self.m3_view.get(i) if policy in M3_POLICIES and hasattr(self,"m3_view") else reports.get(i)
         if policy in M3_POLICIES:
             self.decisions[-1]["accepted_coverage"]=coverage(self.ids,accepted,self.m3_view,threshold_value(self.args.sync_threshold))
         self.decisions[-1].update(accepted=list(accepted),downloaded=list(downloaded),

@@ -289,13 +289,17 @@ def extract(ex,c,data,t,r,version,kind):
                                     u=channels(zz.relu(),d);f=torch.fft.rfft2(u).abs().square()
                                     h,w=u.shape[-2:];fy=torch.fft.fftfreq(h,device=u.device).abs()[:,None];fx=torch.fft.rfftfreq(w,device=u.device)[None,:]
                                     low=(fy.square()+fx.square())<=.25**2
+                                    multiplicity=torch.full((f.shape[-1],),2.,device=u.device);multiplicity[0]=1
+                                    if w%2==0:multiplicity[-1]=1
+                                    f=f*multiplicity
                                     energy=f.sum((-2,-1)).clamp_min(1e-12)
                                     lo=(f*low).sum((-2,-1))/energy
                                     # Haar-like finite differences on adjacent pixels.
                                     dh=(u[...,1:,:]-u[...,:-1,:]).square().mean((-2,-1)) if h>1 else torch.zeros_like(lo)
                                     dw=(u[...,:,1:]-u[...,:,:-1]).square().mean((-2,-1)) if w>1 else torch.zeros_like(lo)
                                     hh=(u[...,1:,1:]-u[...,1:,:-1]-u[...,:-1,1:]+u[...,:-1,:-1]).square().mean((-2,-1)) if h>1 and w>1 else torch.zeros_like(lo)
-                                    q=flat(lo.mean(0),(1-lo).mean(0),dh.mean(0),dw.mean(0),hh.mean(0))
+                                    hi=torch.where(energy>1e-12,1-lo,torch.zeros_like(lo))
+                                    q=flat(lo.mean(0),hi.mean(0),dh.mean(0),dw.mean(0),hh.mean(0))
                                 else:raise ValueError(name)
                                 result[key]=(q,count)
         for key,size,metric in spec:

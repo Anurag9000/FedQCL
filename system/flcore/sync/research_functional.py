@@ -128,7 +128,7 @@ def cache_influence(ex,c,start,t,r):
 def extract(name,ex,c,m,groups,t,r,cost,put,dim):
     ref=ex.anchor if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) else None
     def emit(k,size,q,n):
-        put(f"task_{k}","current" if k==t else "past",size,"relative",q,n if q is not None else 0)
+        put(f"task_{k}","current" if k==t else "past",size,"comparison_psd" if name=="class_adjusted_covariance" and getattr(ex.args,"sync_comparison","default")!="default" else "relative",q,n if q is not None else 0)
     if name=="conv_bn_folded_drift":
         with torch.no_grad():
             for key,v in folded_blocks(m):

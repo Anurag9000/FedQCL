@@ -318,4 +318,6 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             for alpha in (.1,.2):
                 for label in range(c.classes_per_task):put(f"task{k}:alpha{alpha}:class{label}",group,2,"relative",None,0)
                 for tag in ("low","high"):put(f"task{k}:alpha{alpha}:difficulty_{tag}",group,2,"relative",None,0)
+        elif i==11 and getattr(ex.args,"sync_comparison","default")!="default":
+            put(f"task_{k}:prior",group,c.classes_per_task,"tv",q[:c.classes_per_task] if q is not None else None,n if q is not None else 0)
         else:put(f"task_{k}:final",group,c.classes_per_task+3 if i==11 else SIZES[i],"relative",q,n if q is not None else 0)

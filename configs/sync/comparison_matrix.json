@@ -312,7 +312,9 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -423,6 +425,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -481,6 +484,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -511,7 +515,9 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -533,6 +539,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -573,7 +580,9 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -610,6 +619,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -660,6 +670,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -708,6 +719,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -736,6 +748,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -774,6 +787,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -821,6 +835,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -859,6 +874,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -923,6 +939,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -943,7 +960,9 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -1002,6 +1021,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -1030,6 +1050,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -1059,6 +1080,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -1087,6 +1109,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -1171,7 +1194,9 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -1203,6 +1228,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -1254,8 +1280,13 @@
       "signal": "copula",
       "comparisons": [
         "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
         "js",
         "hellinger",
+        "triangular",
+        "renyi",
         "copula_mmd",
         "copula_w1"
       ]
@@ -1293,6 +1324,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -1379,11 +1411,20 @@
       "signal": "hessian_spectrum",
       "comparisons": [
         "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
         "ks",
         "cvm",
         "anderson_darling",
         "w1",
-        "w2"
+        "w2",
+        "energy"
       ]
     },
     {
@@ -1391,6 +1432,14 @@
       "signal": "jacobian_spectrum",
       "comparisons": [
         "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
         "ks",
         "cvm",
         "anderson_darling",
@@ -1409,7 +1458,9 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -1420,7 +1471,9 @@
         "bures",
         "log_euclidean",
         "affine_invariant",
-        "logdet"
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -1512,6 +1565,7 @@
         "w1",
         "w2",
         "gaussian_ot",
+        "sinkhorn",
         "multiscale_mmd",
         "conditional_mmd",
         "energy",
@@ -1538,6 +1592,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -1560,6 +1615,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -1582,6 +1638,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -1613,6 +1670,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -1654,6 +1712,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2",
@@ -1700,6 +1759,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -1722,6 +1782,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -1744,6 +1805,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -1811,6 +1873,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -1833,6 +1896,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -1855,6 +1919,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -2016,6 +2081,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "energy",
         "quantile_w1",
         "quantile_w2"
@@ -2204,7 +2270,13 @@
       "id": "A159",
       "signal": "class_adjusted_covariance",
       "comparisons": [
-        "default"
+        "default",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -2311,6 +2383,7 @@
         "triangular",
         "renyi",
         "density_power",
+        "pearson_chi2",
         "neyman_chi2"
       ]
     },
@@ -2327,6 +2400,7 @@
         "triangular",
         "renyi",
         "density_power",
+        "pearson_chi2",
         "neyman_chi2"
       ]
     },
@@ -2343,6 +2417,9 @@
         "triangular",
         "renyi",
         "kuiper",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
         "circular_w1"
       ]
     },
@@ -2396,6 +2473,9 @@
         "ks",
         "cvm",
         "anderson_darling",
+        "w1",
+        "w2",
+        "energy",
         "pearson_chi2",
         "neyman_chi2"
       ]
@@ -2531,7 +2611,13 @@
       "id": "A200",
       "signal": "regional_channel_covariance",
       "comparisons": [
-        "default"
+        "default",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -2891,7 +2977,15 @@
       "id": "A251",
       "signal": "confusion_label_shift",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi"
       ]
     },
     {
@@ -2942,10 +3036,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1322,
-  "primary_selectors": 3966,
-  "screening_runs": 4488,
-  "hybrid_selectors": 9254,
-  "exhaustive_training_runs": 13326120,
+  "pairs": 1416,
+  "primary_selectors": 4248,
+  "screening_runs": 4770,
+  "hybrid_selectors": 9912,
+  "exhaustive_training_runs": 14273640,
   "methodology_screening_runs": 520
 }

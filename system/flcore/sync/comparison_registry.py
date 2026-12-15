@@ -29,6 +29,10 @@ FINAL_PAIRS[235]=["uncertainty_lcb"]
 FINAL_OPERATORS.append("uncertainty_lcb")
 FOLLOWUP_OPERATORS+=tuple(FINAL_OPERATORS)
 for _i,_ops in FINAL_PAIRS.items():FOLLOWUP_PAIRS[_i]=(*FOLLOWUP_PAIRS.get(_i,()),*_ops)
+# Audited expansion: typed, finite-summary views only.
+AUDIT_PAIRS={15:("directed_logdet","von_neumann",),22:("sinkhorn",),26:("sinkhorn",),28:("directed_logdet","von_neumann",),29:("sinkhorn",),32:("directed_logdet","von_neumann",),34:("sinkhorn",),36:("sinkhorn",),39:("sinkhorn",),40:("sinkhorn",),42:("sinkhorn",),45:("sinkhorn",),47:("sinkhorn",),51:("sinkhorn",),52:("directed_logdet","von_neumann",),57:("sinkhorn",),58:("sinkhorn",),59:("sinkhorn",),60:("sinkhorn",),67:("directed_logdet","von_neumann",),69:("sinkhorn",),74:("kl","reverse_kl","jeffreys","renyi","triangular",),77:("sinkhorn",),84:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","energy",),85:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi",),86:("directed_logdet","von_neumann",),87:("directed_logdet","von_neumann",),95:("sinkhorn",),96:("sinkhorn",),97:("sinkhorn",),98:("sinkhorn",),100:("sinkhorn",),103:("sinkhorn",),107:("sinkhorn",),108:("sinkhorn",),109:("sinkhorn",),115:("sinkhorn",),116:("sinkhorn",),117:("sinkhorn",),134:("sinkhorn",),159:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),173:("pearson_chi2",),174:("pearson_chi2",),175:("pearson_chi2","neyman_chi2","density_power",),181:("w1","w2","energy",),200:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),251:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi",)}
+for _i,_ops in AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -48,7 +52,7 @@ QUANTILE_OPS=("sliced_wasserstein",)
 # Audit pruning: preserve the distinct default of every A-series family.
 # No alternatives for low-support/noisy estimators until reliability is established.
 DEFAULT_ONLY=frozenset((71,74,75,76,78,82,84,85,86,87,91,92))
-SINKHORN_PILOTS=frozenset((1,14))
+SINKHORN_PILOTS=frozenset((1,14,22,26,29,34,36,39,40,42,45,47,51,57,58,59,60,69,77,95,96,97,98,100,103,107,108,109,115,116,117,134,))
 def exclusion_reason(i,op):
     if op in RETIRED_OPERATORS:
         return "support-only histogram distance" if op in SUPPORT else "equivalent to retained distance"
@@ -101,6 +105,12 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in AUDIT_PAIRS.get(i,()):
+        if i in (15,28,32,52,67,86,87,159,200) and op in (*MATRIX,"directed_logdet","von_neumann"):
+            return metric in ("comparison_psd","cka","covmom")
+        if i in (84,85):return metric=="comparison_hist"
+        if i in (74,173,174,175,181,251):return metric=="tv"
+        if op=="sinkhorn":return metric=="comparison_hist"
     if op in FOLLOWUP_PAIRS.get(i,()):
         if op in FINAL_OPERATORS:return metric=={"hellinger_kantorovich":"comparison_submass","unbalanced_w1":"comparison_submass","sobolev_path":"comparison_path","orthogonal_procrustes":"comparison_anchor_matrix","persistence_silhouette":"comparison_silhouette","resistance_matrix":"comparison_resistance","conditional_energy":"comparison_hist","uncertainty_lcb":"relative"}[op]
         if i in (84,85):return metric==("comparison_quantile_grid" if op in ("quantile_w1","quantile_w2") else "comparison_hist")

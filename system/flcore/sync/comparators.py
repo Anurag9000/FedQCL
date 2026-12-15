@@ -291,9 +291,12 @@ def native_distance(op,name,metric,x,y,kind):
         centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
         return np.mean([measure("energy",a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])
     if op in ("directed_logdet","von_neumann"):
-        p=(math.isqrt(1+4*len(x))-1)//2
-        a=x[p:].reshape(p,p)-np.outer(x[:p],x[:p]);b=y[p:].reshape(p,p)-np.outer(y[:p],y[:p])
-        return matrix_distance(op,x[:p],a,y[:p],b)
+        if metric=="covmom":
+            p=(math.isqrt(1+4*len(x))-1)//2
+            a=x[p:].reshape(p,p)-np.outer(x[:p],x[:p]);b=y[p:].reshape(p,p)-np.outer(y[:p],y[:p])
+            return matrix_distance(op,x[:p],a,y[:p],b)
+        p=math.isqrt(len(x))
+        return matrix_distance(op,np.zeros(p),x.reshape(p,p),np.zeros(p),y.reshape(p,p))
     if op in ("copula_mmd","copula_w1"):
         # Flattened rank cells use code i+4*j+16*k, not ordinal code geometry.
         z=np.array([(i%4,(i//4)%4,i//16) for i in range(64)],float)/4+.125
@@ -326,6 +329,9 @@ def native_distance(op,name,metric,x,y,kind):
     if op in ("persistence_landscape","graph_heat_trace","graph_diffusion"):
         return bounded(np.sqrt(np.mean((x-y)**2)))
     if op=="betti_curve":return bounded(np.mean(np.abs(x-y)))
+    if op in ("w1","w2","energy") and metric=="tv":
+        centers=((np.arange(len(x))+.5)/len(x))[:,None]
+        return measure(op,x,y,centers)
     if op in CDF and metric=="tv":return cdf_distance(op,probability(x),probability(y),np.arange(len(x),dtype=float))
     if op in ("upper_tail_quantile","lower_tail_quantile"):
         d=np.abs(x-y);grid=np.linspace(0,1,len(d));weights=(grid if op=="upper_tail_quantile" else 1-grid)**3

@@ -9,9 +9,9 @@ class CompactCampaign(unittest.TestCase):
     def test_design(self):
         finalists={"M1":"A06-M1","M2":"A08-M2","M3":"A01-M3"}
         cases=compact_cases(finalists);ids=compact_ids(finalists)
-        self.assertEqual(len(compact_ids(None)),167)
-        self.assertEqual(len(cases),216)
-        self.assertEqual(len(ids),240)
+        self.assertEqual(len(compact_ids(None)),287)
+        self.assertEqual(len(cases),336)
+        self.assertEqual(len(ids),360)
         self.assertEqual(sum(x[1]=="threshold" for x in cases),12)
         self.assertEqual(sum(x.endswith("-B-BYTES") for x in ids),12)
         self.assertEqual(sum(x.endswith("-B-COUNT") for x in ids),12)
@@ -22,7 +22,7 @@ class CompactCampaign(unittest.TestCase):
     def test_rank_no_test(self):
         rows=[dict(selector_id=x[0],final_accuracy=.7,forgetting=.1,total_bytes=10,mean_joint_coverage_regret=.1,test_final_accuracy=1 if x[0].startswith("A08") else 0) for x in variants()[:-1]]
         f,_=rank(rows);self.assertEqual(f,{m:"A01-"+m for m in ("M1","M2","M3")})
-        rows[-1]["final_accuracy"]=.8;self.assertEqual(rank(rows)[0]["M3"],"A55-M3")
+        rows[-1]["final_accuracy"]=.8;self.assertEqual(rank(rows)[0]["M3"],"A95-M3")
     def test_sparse_single_seed(self):
         rows=[dict(experiment_id=s,selector_id=s,setting_id="S01",partition_seed=42,k=k,ground_truth_hash="h",final_accuracy=.5,total_bytes=10) for s,k in (("B-FULL",5),("B-RANDOM",3),("A01-M1",3))]
         delta=baseline_deltas(rows);summary=seed_summary(rows,delta,(42,))
@@ -51,7 +51,7 @@ class CompactCampaign(unittest.TestCase):
                 with self.assertRaises(ValueError):build(dest,compact=True,require_shortlist=True)
             with patch("compact_calibration.calibration_valid",return_value=True),patch("compact_campaign.shortlist_valid",return_value=True),patch.object(Path,"read_text",fake_receipt):
                 expanded=build(dest,compact=True,require_shortlist=True)
-            self.assertEqual(len(first),54);self.assertEqual(len(initial),222);self.assertEqual(len(expanded),318)
+            self.assertEqual(len(first),54);self.assertEqual(len(initial),342);self.assertEqual(len(expanded),438)
             self.assertEqual(initial[:len(first)],first);self.assertEqual(expanded[:len(initial)],initial)
             train=[j for j in expanded if j["kind"]=="train"]
             self.assertEqual({j["semantic_id"] for j in train},compact_ids(finalists,include_scale=True))
@@ -67,9 +67,9 @@ class CompactCampaign(unittest.TestCase):
                     self.assertEqual(source["config"]["selection_mode"],"threshold")
                     self.assertIn(shortlist,source["dependencies"])
                 elif j["stage"]!="screening":self.assertIn(shortlist,j["dependencies"])
-            self.assertEqual(len(expanded[-1]["dependencies"]),289)
+            self.assertEqual(len(expanded[-1]["dependencies"]),409)
             work=estimate(expanded)
-            self.assertEqual(work["training_jobs"],262)
+            self.assertEqual(work["training_jobs"],382)
             self.assertGreater(work["counterfactual_checkpoints"],1054)
             self.assertGreaterEqual(work["counterfactual_aggregate_evaluations"],32320)
 

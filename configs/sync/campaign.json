@@ -161,7 +161,7 @@
     "random"
   ],
   "full_baseline": true,
-  "notes": "55 families; compact screens 165 M1–M3 selectors with one random and one full-participation control; exhaustive crosses seven mechanisms and retains matched count/byte controls where schedules differ.",
+  "notes": "95 families; compact screens 285 M1–M3 selectors with one random and one full-participation control; exhaustive crosses seven mechanisms and retains matched count/byte controls where schedules differ.",
   "thresholds": [
     0.05,
     0.1,
@@ -183,7 +183,7 @@
       "S13"
     ],
     "oldest_anchor": null,
-    "training_runs": 240,
+    "training_runs": 360,
     "rank_rule": "equal rank sum: validation final accuracy descending, forgetting ascending, total bytes ascending, mean joint coverage regret ascending; selector ID tie break",
     "counterfactual_all_subsets": true,
     "calibration": {

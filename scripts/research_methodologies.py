@@ -1,7 +1,9 @@
-"""Prespecified fixed-budget methodology screen on complementary signals."""
+"""Prespecified fixed-budget methodology screen with typed discrepancy interactions."""
+from functools import lru_cache
 SELECTED_SIGNALS=["A01","A03","A06","A08","A22","A56","A103","A112"]
 FILTERS=("ewma","cusum","velocity","bocpd","eprocess")
 OBJECTIVES=("minimax","rms")
+@lru_cache(maxsize=1)
 def variants():
     from core_suite import read_core_signal_entries
     rows=read_core_signal_entries(include_research=True)
@@ -96,16 +98,57 @@ def variants():
             for j,mode in enumerate(("low","high"),7):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
                     [*x["flags"],"--sync-research-acquisition",mode]))
+    # Rank/coverage objectives accept every bounded typed comparator. More
+    # assumption-sensitive sequential filters retain their declared signal
+    # pilots but now cross their compatible explicit discrepancies.
+    from flcore.sync.comparison_registry import comparison_entries
+    seen={v[0] for v in output}
+    def add(ident,x,flags):
+        key=ident+"-"+x["id"]
+        if key not in seen:
+            output.append((key,x["signal"],x["method"],x["policy"],[*x["flags"],*flags]));seen.add(key)
+    for x in [*rows,*comparison_entries(rows)]:
+        family=x["id"].split("-")[0];method=x["method"];op=x.get("comparison","default")
+        if method in ("M1","M2"):
+            for j,mode in enumerate(FILTERS[:3],1):
+                add(f"D{j:02d}",x,["--sync-score-filter",mode])
+            if family in SELECTED_SIGNALS:
+                for j,mode in enumerate(FILTERS[3:],4):
+                    add(f"D{j:02d}",x,["--sync-score-filter",mode])
+            if family in ("A01","A03","A06","A103"):
+                for j,mode in enumerate(("page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector"),6):
+                    add(f"D{j:02d}",x,["--sync-score-filter",mode])
+        else:
+            for j,mode in enumerate(OBJECTIVES,1):
+                add(f"U{j:02d}",x,["--sync-peer-objective",mode])
+        if method=="M1" and family in ("A06","A103","A164","A165"):
+            for j,(ref,mode) in enumerate(((ref,mode) for ref in ("fixed","dual") for mode in ("ewma","cusum","bocpd")),14):
+                add(f"D{j:02d}",x,["--sync-shift-reference",ref,"--sync-score-filter",mode])
+            add("D28",x,["--sync-shift-reference","fixed","--sync-score-filter","conformal_power"])
+        if method=="M1" and family in ("A06","A103","A164"):
+            from flcore.sync.shift_references import MODES
+            for j,mode in enumerate(MODES[1:],9):
+                add(f"R{j:02d}",x,["--sync-shift-reference",mode])
+        if family!="A85" and op in ("quantile_w1","quantile_w2"):
+            for j,n in enumerate((11,41),1):
+                add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])
     return output
+
+@lru_cache(maxsize=1)
+def _base_index():
+    from core_suite import read_core_signal_entries
+    return {r["id"]:r for r in read_core_signal_entries(True,include_research=True)}
+
+@lru_cache(maxsize=1)
+def _method_index():
+    return {ident:{"id":ident,"signal":signal,"method":method,"policy":policy,"flags":flags} for ident,signal,method,policy,flags in variants()}
 
 def resolve_selector(selector):
     """Resolve real executable selectors, including legacy hybrid variants."""
-    from core_suite import read_core_signal_entries
     from flcore.sync.comparison_registry import lookup_comparison_entry
-    rows=read_core_signal_entries(True,include_research=True)
-    entry=next((x for x in rows if x["id"]==selector),None)
-    if entry is not None:return entry
-    if "~" in selector and selector.startswith("A"):return lookup_comparison_entry(selector,rows)
-    for ident,signal,method,policy,flags in variants():
-        if ident==selector:return {"id":ident,"signal":signal,"method":method,"policy":policy,"flags":flags}
-    return None
+    rows=_base_index()
+    if selector in rows:return rows[selector]
+    if "~" in selector and selector.startswith("A"):
+        base=rows.get(selector.partition("~")[0])
+        return lookup_comparison_entry(selector,[base]) if base else None
+    return _method_index().get(selector)

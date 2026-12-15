@@ -2792,6 +2792,111 @@
       "comparisons": [
         "default"
       ]
+    },
+    {
+      "id": "A240",
+      "signal": "feature_lineage",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A241",
+      "signal": "feature_differentiation",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A242",
+      "signal": "module_formation_stability",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A243",
+      "signal": "task_interference_matrix",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A244",
+      "signal": "backbone_curvature_influence",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A245",
+      "signal": "checkpoint_tracin",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A246",
+      "signal": "feature_necessity_frontier",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A247",
+      "signal": "circuit_transferability",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A248",
+      "signal": "kronecker_separability",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A249",
+      "signal": "backbone_curvature_alignment",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A250",
+      "signal": "empirical_model_fisher_gap",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A251",
+      "signal": "confusion_label_shift",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A252",
+      "signal": "calibration_slope_intercept",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A253",
+      "signal": "conditional_conformal_coverage",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A254",
+      "signal": "conditional_activation_gradient_information",
+      "comparisons": [
+        "default"
+      ]
     }
   ],
   "methods": [
@@ -2799,10 +2904,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1295,
-  "primary_selectors": 3885,
-  "screening_runs": 4365,
-  "hybrid_selectors": 9065,
-  "exhaustive_training_runs": 13053960,
+  "pairs": 1310,
+  "primary_selectors": 3930,
+  "screening_runs": 4410,
+  "hybrid_selectors": 9170,
+  "exhaustive_training_runs": 13205160,
   "methodology_screening_runs": 478
 }

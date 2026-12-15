@@ -503,6 +503,9 @@ def run_research(args):
                     begin_cache=time.monotonic();update_starts[i]=extractor.snapshot(c)
                     probe_cost[i]["influence_cache_seconds"]=time.monotonic()-begin_cache
                 c.train_round(r,t,datasets[i])
+                if a.sync_signal=="tier_a_ext_checkpoint_tracin":
+                    from .research_final import tracin_capture
+                    tracin_capture(extractor,c,t,r,probe_cost[i])
                 if a.sync_signal=="tier_a_ext_historical_update_influence":
                     from .research_functional import cache_influence
                     begin_cache=time.monotonic();cache_influence(extractor,c,update_starts.pop(i),t,r)

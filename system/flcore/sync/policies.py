@@ -125,6 +125,8 @@ def evidence_round(report):
     """Cached update age is measured from training, not the report resend."""
     if report.kind=="tier_a_cached_update" and report.window.startswith("cached_update:"):
         return int(report.window.split(":",1)[1])
+    if report.kind in ("tier_a_ext_completed_update_allocation","tier_a_ext_completed_update_turning","tier_a_ext_completed_update_function") and report.window.startswith("research_update:"):
+        return int(report.window.split(":",1)[1])
     return report.round
 
 def bank_score(report, bank, round_id, age=5, include_self=False, kind="latest"):

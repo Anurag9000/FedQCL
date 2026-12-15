@@ -107,7 +107,12 @@ def extract(ex,c,data,t,r,version,kind):
         if v is not None:v=v.flatten()
         if op in ("quantile_w1","quantile_w2","lower_tail_quantile"):
             resolution=getattr(ex.args,"sync_research_quantiles",21)
-            q=torch.quantile(v,torch.linspace(0,1,resolution,device=v.device)) if v is not None and len(v) else None
+            mode=getattr(ex.args,"sync_research_quantile_estimator","exact")
+            if v is not None and len(v) and mode!="exact":
+                from .research_monitoring import compact_quantiles
+                q,retained=compact_quantiles(v,resolution,int(mode.removeprefix("compact")),seed(ex.args.seed,key,"quantile_compactor"))
+                cost.setdefault("quantile_compactor",{})[key]={"input":len(v),"retained":retained,"capacity_per_level":int(mode.removeprefix("compact"))}
+            else:q=torch.quantile(v,torch.linspace(0,1,resolution,device=v.device)) if v is not None and len(v) else None
             put(key,group,resolution,"comparison_quantile_grid",q,len(v) if v is not None else 0)
         else:
             # Fixed monotone scale transforms improve occupancy of the shared
@@ -128,8 +133,10 @@ def extract(ex,c,data,t,r,version,kind):
     cache=None
     from . import research_functional
     from . import shift_signals
-    from . import research_followup, research_joint_windows, research_remaining, research_final
-    if name in research_final.NAMES:
+    from . import research_followup, research_joint_windows, research_remaining, research_final, research_monitoring
+    if name in research_monitoring.NAMES:
+        research_monitoring.extract(name,ex,c,model,groups,t,r,cost,put,d)
+    elif name in research_final.NAMES:
         research_final.extract(name,ex,c,model,groups,t,r,cost,put,d)
     elif name in research_remaining.NAMES:
         research_remaining.extract(name,ex,c,model,groups,t,r,cost,put,d)

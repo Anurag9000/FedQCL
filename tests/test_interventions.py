@@ -57,9 +57,9 @@ class Interventions(unittest.TestCase):
         a,r=apply(x,self.y,self.ids,self.norm,spec,42,0,1,6,2);self.assertTrue(np.array_equal(a,x));self.assertEqual(r["affected_samples"],0)
     def test_ledger(self):
         from campaign_matrix import build
-        self.assertEqual(len(catalog()),27);self.assertEqual(len(ids()),864)
+        self.assertEqual(len(catalog()),27);self.assertEqual(len(ids()),924)
         with tempfile.TemporaryDirectory() as d:
             jobs=build(Path(d)/"ledger.jsonl",comparison_axis=True,comparison_screen=True,shift_domain_screen="interventions")
             self.assertEqual({j["semantic_id"] for j in jobs if j["kind"]=="train"},ids())
-            self.assertEqual(len(jobs),1029)
+            self.assertEqual(len(jobs),1089)
 if __name__=="__main__":unittest.main()

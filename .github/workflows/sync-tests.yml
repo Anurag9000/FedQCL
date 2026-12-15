@@ -89,6 +89,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_research_followup.py -v
       - run: python -m unittest discover -s tests -p test_research_remaining.py -v
       - run: python -m unittest discover -s tests -p test_research_final.py -v
+      - run: python -m unittest discover -s tests -p test_research_monitoring.py -v
       - run: python -m unittest discover -s tests -p test_shift_signals.py -v
       - run: python -m unittest discover -s tests -p test_statistical_audit.py -v
       - run: python -m unittest discover -s tests -p test_expanded_signals.py -v

@@ -5,7 +5,7 @@ import json
 ROOT=Path(__file__).resolve().parents[1]
 SELECTORS=("A06-M1","A13-M3","A57-M1","A103-M1","A138-M3","A164-M1","A187-M1","U09-A06-M3")
 SEEDS=(42,43,44)
-SETTINGS=tuple(f"IS{i:02d}" for i in range(10))
+SETTINGS=tuple(f"IS{i:02d}" for i in range(18))
 def catalog():
     result=[]
     for sid in SETTINGS:
@@ -26,7 +26,7 @@ def cases():
 def analyze(ledger,out):
     from shift_domain_campaign import analyze as base
     result=base(ledger,out,expected=ids(),settings=SETTINGS,seeds=SEEDS,
-                semantics="Matched clean-source CIFAR intervention panel; validation/test remain clean. Injected patch dependence guarantees are limited to assigned codes; source rank ground truth is not transformed distribution distance.")
+                semantics="Matched clean-source CIFAR intervention panel; original validation/test labels stay clean and concept runs additionally report the changed rule on identical examples. Injected patch dependence guarantees are limited to assigned codes/window marginals; source rank ground truth is not transformed image distance.")
     from shift_harm_analysis import analyze as harm
     harm(ledger,out)
     return result

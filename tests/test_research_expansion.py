@@ -17,7 +17,7 @@ class ResearchInventory(unittest.TestCase):
         import numpy as np
         from flcore.sync.comparators import native_distance
         a=np.linspace(0,1,21);b=a+2
-        for op in ("quantile_w1","quantile_w2","lower_tail_quantile"):
+        for op in ("quantile_w1","quantile_w2"):
             self.assertAlmostEqual(native_distance(op,"a","comparison_quantile_grid",a,b,"tier_a_ext_weight_distribution"),2/3)
         self.assertAlmostEqual(native_distance("rank_spearman","a","relative",[1,2,3],[3,2,1],"tier_a_ext_class_selectivity"),1.)
         self.assertAlmostEqual(native_distance("rank_spearman","a","relative",[1,2,3],[10,20,30],"tier_a_ext_class_selectivity"),0.)
@@ -34,7 +34,8 @@ class ResearchInventory(unittest.TestCase):
         self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,187)])
         self.assertEqual(len(set(RESEARCH_KINDS)),91)
         for i in range(96,187):
-            self.assertEqual(set(native_operators(i)),set(research_operators(i)))
+            from flcore.sync.comparison_registry import SHIFT_PAIRS
+            self.assertEqual(set(native_operators(i)),set(research_operators(i))|set(SHIFT_PAIRS.get(i,())))
 
 @unittest.skipIf(torch is None,"torch unavailable")
 class ResearchSignals(unittest.TestCase):

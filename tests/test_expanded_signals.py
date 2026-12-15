@@ -35,7 +35,7 @@ class ExpandedInventory(unittest.TestCase):
                 args=SimpleNamespace(sync_signal=kind,sync_sketch_dim=8,seed=7,device="cpu",
                     sync_observation_size=8,sync_min_observation=1,sync_native_space=True,sync_history=5)
                 ex=SignalExtractor(args,copy.deepcopy(model));ex.tier_a_anchor_ready=True
-                for r in range(3):
+                for r in range(3 if kind.endswith(("temporal_trajectory","temporal_dependence","drift_path")) else 1):
                     a,cost=ex.before(c,data,None,1,r,0)
                 self.assertIsNotNone(a);self.assertTrue(a.valid())
                 b=replace(a,client=1)

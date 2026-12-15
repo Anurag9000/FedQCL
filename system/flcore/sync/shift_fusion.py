@@ -7,7 +7,12 @@ from .research_functional import public
 
 def raw(x):
     z=x.flatten(1)
-    return torch.stack((z.mean(1),z.std(1,unbiased=False)),1)
+    # Include channel and local spatial dependence in the cheap gate.
+    # Adjacent differences detect some texture/edge changes missed by mean/SD.
+    g=x.mean(1);dx=(g[:,:,1:]-g[:,:,:-1]).abs().mean((1,2));dy=(g[:,1:,:]-g[:,:-1,:]).abs().mean((1,2))
+    rgb=x.mean((2,3));center=x-rgb[:,:,None,None]
+    corr=(center[:,0]*center[:,1]).mean((1,2))/(center[:,0].square().mean((1,2))*center[:,1].square().mean((1,2))).clamp_min(1e-8).sqrt()
+    return torch.cat((torch.stack((z.mean(1),z.std(1,unbiased=False),dx,dy,corr),1),rgb),1)
 
 def discrepancy(a,b):
     sd=b.std(0,unbiased=False).clamp_min(.05)
@@ -36,7 +41,11 @@ def extract(ex,c,groups,t,r,cost,put):
                 pilot=x[ix[:cut]];x=x[ix[cut:]];y=y[ix[cut:]]
                 gate=discrepancy(raw(pilot),raw(rx))
                 depth={"cheap":0,"medium":1,"full":2}.get(mode)
-                if mode=="adaptive":depth=0 if gate<.15 else 1 if gate<.35 else 2
+                if mode=="adaptive":
+                    depth=0 if gate<.15 else 1 if gate<.35 else 2
+                    # Independent deterministic exploration prevents a raw
+                    # gate from permanently suppressing expensive signals.
+                    if float(torch.rand((),generator=gen))<.2:depth=2
                 if mode=="random":depth=int(torch.randint(0,3,(1,),generator=gen).item())
                 if depth is None:raise ValueError(mode)
                 scores=[discrepancy(raw(x),raw(rx))]
@@ -56,8 +65,26 @@ def extract(ex,c,groups,t,r,cost,put):
                     rpp=ref.heads[k](features(ref,trans(rx),c.batch_size)).softmax(-1)
                     cost["forward_examples"]+=n+len(rx)
                     scores.append(discrepancy((p-pp).abs().sum(1,keepdim=True)/2,(rp-rpp).abs().sum(1,keepdim=True)/2))
-                val=[combine(scores,method)]
-                cost.setdefault("fusion_acquisition",{})[str(k)]={"depth":depth,"gate":gate,"pilot":cut,"evaluation":n,"channel_scores":scores}
+                # Compare acquired score against depth-matched empirical
+                # reference resamples; each pseudo-window uses the same
+                # channels and fusion rule. Overlapping resamples are a
+                # descriptive calibration, NOT exchangeable p-values.
+                channels=[(raw(x),raw(rx))]
+                if depth>=1:channels.extend(((h.norm(dim=1,keepdim=True),rh.norm(dim=1,keepdim=True)),(ent(p)[:,None],ent(rp)[:,None])))
+                if depth>=2:channels.extend(((gn(h,e)[:,None],gn(rh,re)[:,None]),((p-pp).abs().sum(1,keepdim=True)/2,(rp-rpp).abs().sum(1,keepdim=True)/2)))
+                observed=combine(scores,method)
+                null=[];nr=len(rx)
+                for _ in range(16):
+                    # Resample rows jointly across channels to preserve
+                    # their dependence; compare disjoint reference halves.
+                    order=torch.randperm(nr,generator=gen).to(rx.device)
+                    a,b=order[:nr//2],order[nr//2:]
+                    if len(a)==0:continue
+                    ii=a[torch.randint(len(a),(n,),generator=gen).to(a.device)]
+                    null.append(combine([discrepancy(z[ii],z[b]) for _,z in channels],method))
+                # Smoothed midrank has no artificial zero/one endpoints.
+                val=[(1+sum(v<observed for v in null)+.5*sum(v==observed for v in null))/(len(null)+2)]
+                cost.setdefault("fusion_acquisition",{})[str(k)]={"depth":depth,"gate":gate,"pilot":cut,"evaluation":n,"channel_scores":scores,"raw_fused_score":observed,"reference_resample_scores":null,"depth_adjusted_score":val[0]}
         # The scalar summarizes acquired channels only; different depths
         # intentionally estimate different ensembles, not imputed zeros.
         put(f"task_{k}",group,1,"unit_l1",val,n)

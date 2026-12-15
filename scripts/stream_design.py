@@ -1,10 +1,12 @@
 """Prespecified profiles and joint exact client-window allocation."""
 import numpy as np
 
+DOMAINS=("brightness","contrast","color","texture","high_frequency","edge_anisotropy","central_patch")
+
 def validate_spec(s,n,tasks,windows):
     if s["schema"]!=1 or (s["clients"],s["tasks"],s["windows"])!=(n,tasks,windows):
         raise ValueError("controlled stream dimensions")
-    if s["domain"]!="brightness" or not 2<=s["domain_bins"]<=10:
+    if s["domain"] not in DOMAINS or not 2<=s["domain_bins"]<=10:
         raise ValueError("unsupported domain")
     if s["mode"] not in ("balanced_dynamic","dirichlet","custom","named","split_dynamic"):raise ValueError("stream mode")
     if not np.isfinite(s["alpha"]) or s["alpha"]<=0 or not 0<=s["temporal_persistence"]<=1:
@@ -21,9 +23,36 @@ def validate_spec(s,n,tasks,windows):
     if len(set(s["counterfactual_rounds"]))!=len(s["counterfactual_rounds"]) or any(not 0<=r<tasks*windows for r in s["counterfactual_rounds"]):
         raise ValueError("counterfactual schedule")
 
-def domain_ids(ids,pixels,bins):
-    # Stable within-class equal-frequency rank using exact integer brightness.
-    scores=pixels.astype(np.int64).sum(axis=(1,2,3))
+def domain_scores(pixels,domain):
+    # NHWC uint8 source coordinates. Use integer-valued deterministic scores
+    # so ties have a portable sample-ID convention. No pixel transformation.
+    x=np.asarray(pixels,dtype=np.int64)
+    if x.ndim!=4 or x.shape[-1]!=3:raise ValueError("expected NHWC RGB source images")
+    if domain=="brightness":return x.sum((1,2,3))
+    if domain=="contrast":
+        v=x.reshape(len(x),-1);return v.shape[1]*(v*v).sum(1)-v.sum(1)**2
+    if domain=="color":return (x[...,0]-x[...,2]).sum((1,2))
+    g=x.sum(-1)
+    if domain=="texture":
+        c=g[:,1:-1,1:-1];code=np.zeros(c.shape,dtype=np.uint8)
+        for j,(a,b) in enumerate(((0,0),(0,1),(0,2),(1,2),(2,2),(2,1),(2,0),(1,0))):
+            code|=((g[:,a:a+c.shape[1],b:b+c.shape[2]]>=c).astype(np.uint8)<<j)
+        # Within-image number of occupied local binary patterns.
+        return np.asarray([len(np.unique(v)) for v in code],dtype=np.int64)
+    if domain=="high_frequency":
+        lap=4*g[:,1:-1,1:-1]-g[:,:-2,1:-1]-g[:,2:,1:-1]-g[:,1:-1,:-2]-g[:,1:-1,2:]
+        return (lap*lap).sum((1,2))
+    if domain=="edge_anisotropy":
+        dx=np.diff(g,axis=2);dy=np.diff(g,axis=1)
+        return (dx*dx).sum((1,2))-(dy*dy).sum((1,2))
+    if domain=="central_patch":
+        H,W=g.shape[1:];patch=g[:,H//4:3*H//4,W//4:3*W//4]
+        return H*W*patch.sum((1,2))-patch.shape[1]*patch.shape[2]*g.sum((1,2))
+    raise ValueError(domain)
+
+def domain_ids(ids,pixels,bins,domain="brightness"):
+    # Stable within-class equal-frequency ranks on the declared source statistic.
+    scores=domain_scores(pixels,domain)
     order=np.lexsort((ids,scores))
     return [ids[part] for part in np.array_split(order,bins)]
 
@@ -169,7 +198,7 @@ def allocate_joint(rows,cols,target,allocate):
 def joint_allocate(spec,task,train_ids,raw_data,rng,allocate,client_rows,read_pixels,target_rng=None):
     n,w,d=spec["clients"],spec["windows"],spec["domain_bins"]
     c=len(train_ids)
-    sources=[domain_ids(ids,read_pixels(raw_data,ids),d) for ids in train_ids]
+    sources=[domain_ids(ids,read_pixels(raw_data,ids),d,spec["domain"]) for ids in train_ids]
     cols=np.asarray([len(ids) for group in sources for ids in group])
     rows=window_workloads(spec,int(cols.sum()))
     targets,schedule=target_profiles(spec,task,c,rng if target_rng is None else target_rng)

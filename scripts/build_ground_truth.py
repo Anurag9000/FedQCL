@@ -31,6 +31,8 @@ def reconstruct(root,manifest):
     n,t,c,w,d=manifest["clients"],manifest["tasks"],manifest["classes_per_task"],manifest["windows"],spec["domain_bins"]
     joint=np.zeros((t*w,n,t*c,d),dtype=np.int64);requested=np.zeros_like(joint,dtype=float)
     schedule=[];allocation=[];tol=spec["tolerances"]
+    from stream_design import domain_scores
+    rank_axis=spec["domain"]+"_rank_bin"
     for task in range(t):
         chunks=[]
         for i in range(n):
@@ -38,7 +40,7 @@ def reconstruct(root,manifest):
             # Recover exact uint8 pixels from normalized values; rank independently.
             x=np.rint((data["x"]*np.asarray(manifest["normalization"]["std"])[None,:,None,None]+np.asarray(manifest["normalization"]["mean"])[None,:,None,None])*255)
             require(np.all((x>=0)&(x<=255)),"pixel range")
-            chunks.extend(zip(data["ids"],data["y"],data["window"],np.full(len(x),i),x.astype(np.int64).sum((1,2,3))))
+            chunks.extend(zip(data["ids"],data["y"],data["window"],np.full(len(x),i),domain_scores(x.transpose(0,2,3,1),spec["domain"])))
         arr=np.asarray(chunks,dtype=np.int64)
         for label in range(task*c,(task+1)*c):
             a=arr[arr[:,1]==label];order=np.lexsort((a[:,0],a[:,4]))
@@ -95,9 +97,9 @@ def reconstruct(root,manifest):
         temporal_joint=np.asarray([1-pairwise(q[:,i]) for i in range(n)]),
         temporal_change=tv(p[1:],p[:-1]),joint_temporal_change=tv(q[1:],q[:-1]),label_error=label_error,joint_error=joint_error)
     meta={"schema":1,"manifest_id":manifest["manifest_id"],"specification":spec,"schedule":schedule,
-          "allocation_index_columns":["source_sample_id","round","client","global_class","brightness_rank_bin"],
+          "allocation_index_columns":["source_sample_id","round","client","global_class",rank_axis],
           "stream_spec_sha256":manifest["controlled_stream_sha256"],
-          "axes":{"counts":["round","client","global_class"],"joint_counts":["round","client","global_class","brightness_rank_bin"],"spatiotemporal":"round-major, client-minor"},
+          "axes":{"counts":["round","client","global_class"],"joint_counts":["round","client","global_class",rank_axis],"spatiotemporal":"round-major, client-minor"},
           "metrics":{"similarity":"1-total variation","spatial_js":"base-2 JS divergence (distance)","conditional":"overlap-weighted within-class TV; NaN if no shared classes"},
           "setting_id":spec.get("setting_id","S14"),"max_pairwise_label_error":float(np.max(np.abs(target_dist-realized_dist))),
           "max_label_tv":float(label_error.max()),"max_joint_tv":float(joint_error.max())}

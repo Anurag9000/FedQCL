@@ -60,6 +60,10 @@ def valid(job):
         if job["kind"]=="analysis" and job["config"].get("campaign")=="task_il_joint":
             receipt=json.loads(Path(job["artifacts"][0]).read_text())
             return receipt["completed"]==receipt["expected"]==job["config"]["expected_training"] and receipt["incomplete"]==0
+        if job["kind"]=="analysis" and job["config"].get("scope")=="shift_alarm_analysis":
+            from shift_alarm_campaign import ids,SELECTORS,SETTINGS,CAL_SEEDS,TEST_SEEDS
+            r=json.loads(Path(job["artifacts"][0]).read_text())
+            return r["schema"]==1 and set(r["ids"])==ids()==set(job["config"]["expected_ids"]) and r["training_runs"]==len(ids())==job["config"]["expected_training"] and r["calibration_seeds"]==list(CAL_SEEDS) and r["evaluation_seeds"]==list(TEST_SEEDS) and len(r["results"])==len(SELECTORS)*len(SETTINGS)
         if job["kind"]=="analysis" and job["config"].get("scope") in ("shift_domain_analysis","shift_intervention_analysis","shift_budget_analysis"):
             if job["config"]["scope"]=="shift_budget_analysis":
                 from shift_budget_campaign import ids,SETTINGS,SEEDS

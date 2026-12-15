@@ -241,7 +241,8 @@ def benchmark(seed=19031,count=64):
         for scenario in ("iid","location","covariance","parity"):
             a,_,b,_=stream(rng,scenario)
             paired.append({"test":name,"scenario":scenario,**permutation(name,a,b[-1],rng,39)})
-    return {"schema":1,"seed":seed,"paths_per_split":count,"horizon":20,"shift_onset":10,"sample_size":32,
+    from shift_evidence import synthetic as evidence
+    return {"schema":1,"evidence_calibration":evidence(seed+3),"seed":seed,"paths_per_split":count,"horizon":20,"shift_onset":10,"sample_size":32,
             "nulls":list(NULLS),"alternatives":list(ALTERNATIVES),"methods":results,"iid_permutation_examples":paired,
             "analytic_examples":examples(),"semantics":"Synthetic finite-horizon calibration under matched iid null; other stable streams stress-test transfer. Restricted run length is right-censored at H+1, not infinite-horizon ARL. No CIFAR performance or live FedCL guarantees."}
 def main():

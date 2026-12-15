@@ -60,8 +60,10 @@ def valid(job):
         if job["kind"]=="analysis" and job["config"].get("campaign")=="task_il_joint":
             receipt=json.loads(Path(job["artifacts"][0]).read_text())
             return receipt["completed"]==receipt["expected"]==job["config"]["expected_training"] and receipt["incomplete"]==0
-        if job["kind"]=="analysis" and job["config"].get("scope") in ("shift_domain_analysis","shift_intervention_analysis"):
-            if job["config"]["scope"]=="shift_intervention_analysis":
+        if job["kind"]=="analysis" and job["config"].get("scope") in ("shift_domain_analysis","shift_intervention_analysis","shift_budget_analysis"):
+            if job["config"]["scope"]=="shift_budget_analysis":
+                from shift_budget_campaign import ids,SETTINGS,SEEDS
+            elif job["config"]["scope"]=="shift_intervention_analysis":
                 from intervention_campaign import ids,SETTINGS,SEEDS
             else:
                 from shift_domain_campaign import ids,SETTINGS,SEEDS

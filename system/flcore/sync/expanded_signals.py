@@ -42,6 +42,9 @@ def native_head(model,x,y,k,batch,args,d):
 def extract(ex,c,data,t,r,version,kind):
     if kind not in KINDS:raise ValueError("unknown expanded signal")
     name=kind.removeprefix("tier_a_ext_")
+    from .layer_signals import ENHANCED,extract as layer_extract
+    from .expanded_registry import LAYER_NAMES
+    if name in (*LAYER_NAMES,*ENHANCED):return layer_extract(ex,c,data,t,r,version,kind)
     start=time.monotonic()
     cost={"observation_round":r,"forward_examples":0,"backward_examples":0,"seconds":0.,
           "replay_loss_by_task":{},"replay_loss_change_by_task":{}}

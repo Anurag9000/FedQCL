@@ -378,6 +378,7 @@ def run_research(args):
             if r==0 and len(available)!=a.num_clients:raise RuntimeError("bootstrap availability incomplete")
             datasets={i:clients[i].reveal(t,r) for i in available}
             pre_memory={c.id:{k:np.bincount(np.asarray([int(y)%a.num_classes for _,y in v],dtype=int),minlength=a.num_classes).tolist() for k,v in c.task_memories.items()} for c in clients} if a.sync_controlled_stream else {}
+            from .research_updates import CACHED_KINDS as RESEARCH_CACHED_KINDS
             reports={}; population={}; probe_cost={}; update_starts={}; utility_reports={}
             utility=getattr(a,"sync_utility","off")
             if getattr(a,"sync_utility_adaptive_precision",False):
@@ -410,7 +411,7 @@ def run_research(args):
                     reports[c.id]=replace(reports[c.id],importance=max(1.,float(importance)))
                 from .wire import quantize_report
                 reports[c.id],probe_cost[c.id]["quantization_l2"]=quantize_report(reports[c.id],a.sync_wire_format)
-                if reports[c.id] is not None and a.sync_windowed and reports[c.id].kind!="tier_a_cached_update":
+                if reports[c.id] is not None and a.sync_windowed and reports[c.id].kind not in ("tier_a_cached_update",*RESEARCH_CACHED_KINDS):
                     reports[c.id]=replace(reports[c.id],window=f"task{t}:window{r%rpt}")
             if utility!="off":
                 ctl.utility_reports=utility_reports;ctl.utility_schema=schema
@@ -468,7 +469,13 @@ def run_research(args):
                     snapshot_started=time.monotonic()
                     update_starts[i]=extractor.snapshot(c)
                     if a.sync_signal=="tier_a_cached_update":probe_cost[i]["update_cache_seconds"]=time.monotonic()-snapshot_started
+                if a.sync_signal in RESEARCH_CACHED_KINDS:
+                    from .research_updates import capture
+                    update_starts[i]=capture(extractor,c,t,a.sync_signal,probe_cost[i])
                 c.train_round(r,t,datasets[i])
+                if a.sync_signal in RESEARCH_CACHED_KINDS:
+                    from .research_updates import complete as cache_research_update
+                    cache_research_update(extractor,c,update_starts.pop(i),t,r,starts[i],a.sync_signal,probe_cost[i])
                 ctl.local[i].local_revision+=1
                 trained.append(i)
                 if a.sync_signal=="tier_a_cached_update":

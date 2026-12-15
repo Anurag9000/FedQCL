@@ -5,6 +5,7 @@ pooled estimators. Fixed public anchors are reserved training-domain probes, not
 validation/test samples. No mutation of the live training model or optimizer.
 """
 import copy, math, time
+from dataclasses import replace
 import torch
 import torch.nn.functional as F
 from .research_registry import RESEARCH_NAMES
@@ -122,7 +123,28 @@ def extract(ex,c,data,t,r,version,kind):
         put(key,group,size,"relative",v,n)
     d=max(2,min(16,ex.args.sync_sketch_dim))
     parameter_names=("weight_distribution","weight_spectrum","filter_coherence","reference_weight_displacement","weight_rank_profile")
-    if name in parameter_names:
+    from .research_updates import CACHED_NAMES,usable_cache,stage_keys
+    cache=None
+    if name in CACHED_NAMES:
+        cache=usable_cache(ex,c,t,r)
+        cost["cached_update_source_round"]=cache["round"] if cache else None
+        cost["cached_update_age"]=r-cache["round"] if cache else None
+        b=cache["blocks"] if cache else {};n=cache["samples"] if cache else 0
+        if name=="completed_update_allocation":
+            for key in stage_keys(model,t):
+                group="past" if key.startswith("heads.") and int(key.split(".")[1])<t else "current"
+                vec(key,group,2,b.get(key),n if key in b else 0)
+        elif name=="completed_update_turning":
+            vec("turning","current",2,b.get("turning"),n if "turning" in b else 0)
+        else:
+            for k in range(t+1):
+                group="current" if k==t else "past";key=str(k)
+                vec("task_"+key,group,2,b.get(key),n if key in b else 0)
+                # Separate efficiency block: zero parameter displacement leaves
+                # this statistic undefined (BN state can still change).
+                ek=key+"_efficiency"
+                vec("task_"+ek,group,1,b.get(ek),n if ek in b else 0)
+    elif name in parameter_names:
         reference=dict(ex.anchor.named_parameters()) if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) else {}
         with torch.no_grad():
             for key,p in model.named_parameters():
@@ -160,14 +182,16 @@ def extract(ex,c,data,t,r,version,kind):
                         z=a-b
                         q=torch.stack((z.norm(),z.norm()/(b.norm()+1e-12),F.cosine_similarity(a[None],b[None])[0]))
                     vec(key,group,3,q,p.numel() if q is not None else 0)
-    elif name in ("anchor_forgetting_events","anchor_retention","anchor_probabilistic_loss"):
+    elif name in ("anchor_forgetting_events","anchor_retention","anchor_probabilistic_loss","anchor_margin_erosion","anchor_learning_latency"):
         for k in range(t+1):
             group="current" if k==t else "past"; key=f"task_{k}"
             # The manifest defines ordered class-balanced anchors. An unavailable
             # public-probe configuration is an explicit missing report.
             if not (getattr(ex.args,"dataset_manifest",None) or {}).get("public_probe_per_class"):
                 size=c.classes_per_task*(getattr(ex.args,"dataset_manifest",None) or {}).get("public_probe_per_class",0)
-                vec(key,group,max(1,size) if name=="anchor_probabilistic_loss" else 3,None,0);continue
+                if name=="anchor_margin_erosion":hist(key,group,None)
+                else:vec(key,group,max(1,size) if name=="anchor_probabilistic_loss" else 4 if name=="anchor_learning_latency" else 3,None,0)
+                continue
             x=public_inputs(ex,c,k)
             C=c.classes_per_task
             y=torch.arange(C,device=x.device).repeat_interleave(len(x)//C)
@@ -176,6 +200,37 @@ def extract(ex,c,data,t,r,version,kind):
             cost["forward_examples"]+=len(x)
             if name=="anchor_probabilistic_loss":
                 vec(key,group,len(x),F.cross_entropy(p,y,reduction="none"),len(x));continue
+            if name=="anchor_margin_erosion":
+                alt=p.clone();alt.scatter_(1,y[:,None],-torch.inf)
+                m=(p.gather(1,y[:,None])[:,0]-alt.max(1).values).detach().cpu()
+                tag=f"research_margin:{k}:{ex.args.dataset_manifest['manifest_id']}"
+                prev=c.signal_history.get(tag)
+                peak=torch.maximum(m,prev["peak"]) if prev else m
+                c.signal_history[tag]={"round":r,"peak":peak}
+                hist(key,group,peak-m if prev else None)
+                continue
+            if name=="anchor_learning_latency":
+                tag=f"research_latency:{k}:{ex.args.dataset_manifest['manifest_id']}"
+                correct=(p.argmax(1)==y).detach().cpu()
+                prev=c.signal_history.get(tag)
+                st=prev if prev else {"round":r-1,"first":torch.full((len(y),),-1,dtype=torch.long),
+                                      "first_stable":torch.full((len(y),),-1,dtype=torch.long),"previous":torch.zeros(len(y),dtype=torch.bool)}
+                if r>st["round"]:
+                    st["first"][(st["first"]<0)&correct]=r
+                    if r==st["round"]+1:
+                        st["first_stable"][(st["first_stable"]<0)&st["previous"]&correct]=r
+                    st.update(round=r,previous=correct)
+                    c.signal_history[tag]=st
+                start_round=k*((ex.args.global_rounds+1)//ex.args.tasks) if hasattr(ex.args,"global_rounds") else 0
+                learned=st["first"]>=0;stable=st["first_stable"]>=0
+                # Censoring is explicit; conditional latency is a separate block
+                # in the sense of a missing whole vector if nobody learned.
+                if learned.any():
+                    q=[float(learned.float().mean()),float((st["first"][learned]-start_round).float().mean()),
+                       float(stable.float().mean()),float((~learned).float().mean())]
+                else:q=None
+                vec(key,group,4,q,len(x) if q is not None else 0)
+                continue
             st=observed_history(c,f"research_anchor:{name}:{k}:{ex.args.dataset_manifest['manifest_id']}",r,p.argmax(1)==y)
             acc=float(st["correct"].float().mean())
             if name=="anchor_forgetting_events":
@@ -214,7 +269,10 @@ def extract(ex,c,data,t,r,version,kind):
             size={"class_selectivity":d,"directional_gradient_concentration":1,"gradient_noise_ratio":3,
                   "kernel_target_alignment":1,"brightness_response":6,"selective_risk_profile":4,
                   "translation_response":6,"frequency_response":4,"residual_branch_effect":8,
-                  "joint_residual_interaction":3,"frozen_anchor_patch":3}.get(name)
+                  "joint_residual_interaction":3,"frozen_anchor_patch":3,
+                  "reference_interpolation_barrier":4,"effective_receptive_field":3,
+                  "occlusion_response":6,"contrast_response":6,"blur_response":6,
+                  "nonlinear_response_remainder":3}.get(name)
             if pair is None:
                 if name in hist_names:hist(key,group,None)
                 elif name=="activation_statistic_heterogeneity":hist(key+"_means",group,None);hist(key+"_variances",group,None)
@@ -228,13 +286,66 @@ def extract(ex,c,data,t,r,version,kind):
                     z=torch.cat([model.layer1(F.relu(model.bn1(model.conv1(xx)))) for xx in x.split(c.batch_size)])
                 q=moran(z[:,fixed_indices(z.shape[1],d,z.device)])
                 cost["forward_examples"]+=n
-            elif name in ("translation_response","frequency_response"):
+            elif name=="reference_interpolation_barrier":
+                if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False):
+                    ref=ex.anchor.state_dict();local=model.state_dict();tmp=copy.deepcopy(model).eval();losses=[]
+                    with torch.no_grad():
+                        for alpha in (0.,.25,.5,.75,1.):
+                            tmp.load_state_dict({key:(ref[key].to(v)*(1-alpha)+v*alpha) if v.is_floating_point() else v
+                                                 for key,v in local.items()})
+                            logits=torch.cat([tmp(xx,k) for xx in x.split(c.batch_size)])
+                            losses.append(F.cross_entropy(logits,y))
+                    a,b=losses[0],losses[-1]
+                    excess=torch.stack([v-((1-alpha)*a+alpha*b) for alpha,v in zip((.25,.5,.75),losses[1:-1])])
+                    q=[a,b,excess.max().clamp_min(0),excess.mean()]
+                    cost["forward_examples"]+=5*n
+            elif name=="effective_receptive_field":
+                # Center activation of eight fixed channels in stage 2.
+                u=x[:min(4,n)].detach().clone().requires_grad_(True)
+                z=model.layer2(model.layer1(F.relu(model.bn1(model.conv1(u)))))
+                v=z[:,fixed_indices(z.shape[1],8,z.device),z.shape[-2]//2,z.shape[-1]//2].mean(1)
+                grad=torch.autograd.grad(v.sum(),u)[0].square().sum(1)
+                cost["forward_examples"]+=len(u);cost["backward_examples"]+=len(u)
+                mass=grad.sum((-2,-1));keep=mass>1e-12
+                if keep.any():
+                    w=grad[keep]/mass[keep,None,None]
+                    yy,xx=torch.meshgrid(torch.linspace(-1,1,w.shape[-2],device=w.device),
+                                         torch.linspace(-1,1,w.shape[-1],device=w.device),indexing="ij")
+                    my=(w*yy).sum((-2,-1));mx=(w*xx).sum((-2,-1))
+                    dy=yy-my[:,None,None];dx=xx-mx[:,None,None]
+                    a=(w*dy.square()).sum((-2,-1));b=(w*dx.square()).sum((-2,-1));cxy=(w*dx*dy).sum((-2,-1))
+                    trace=a+b;gap=((a-b).square()+4*cxy.square()).sqrt()
+                    q=torch.stack((trace.mean(),(gap/trace.clamp_min(1e-12)).mean(),(mx.square()+my.square()).sqrt().mean()))
+                    n=int(keep.sum())
+                else:n=0
+            elif name=="nonlinear_response_remainder":
+                with torch.no_grad():
+                    def predict(z):return torch.cat([model(xx,k) for xx in z.split(c.batch_size)])
+                    p=predict(x);plus=predict(x+.01);minus=predict(x-.01);far=predict(x+.25)
+                    linear=(plus-minus)*(.25/.02);actual=far-p
+                    residual=(actual-linear).norm(dim=1)
+                    q=torch.stack((residual.mean(),actual.norm(dim=1).mean(),
+                                   (residual/(actual.norm(dim=1)+linear.norm(dim=1)+1e-12)).mean()))
+                cost["forward_examples"]+=4*n
+            elif name in ("translation_response","frequency_response","occlusion_response","contrast_response","blur_response"):
                 with torch.no_grad():
                     p0=torch.cat([model(xx,k) for xx in x.split(c.batch_size)])
                     probs=p0.softmax(-1);loss0=F.cross_entropy(p0,y);q=[]
                     if name=="translation_response":
                         # Reflection padding, no wraparound. Shift right by fixed pixels.
                         variants=[F.pad(x,(a,0,0,0),mode="reflect")[...,:x.shape[-1]] for a in (1,2,4)]
+                    elif name=="occlusion_response":
+                        variants=[]
+                        for side in (4,8,12):
+                            z=x.clone();cy,cx=x.shape[-2]//2,x.shape[-1]//2
+                            z[...,max(0,cy-side//2):min(x.shape[-2],cy+(side+1)//2),
+                              max(0,cx-side//2):min(x.shape[-1],cx+(side+1)//2)]=0.
+                            variants.append(z)
+                    elif name=="contrast_response":
+                        center=x.mean((-2,-1),keepdim=True)
+                        variants=[center+(x-center)*a for a in (.5,.75,1.25)]
+                    elif name=="blur_response":
+                        variants=[F.avg_pool2d(F.pad(x,(k//2,)*4,mode="reflect"),k,stride=1) for k in (3,5,7)]
                     else:
                         fft=torch.fft.rfft2(x)
                         fy=torch.fft.fftfreq(x.shape[-2],device=x.device)[:,None]
@@ -337,4 +448,6 @@ def extract(ex,c,data,t,r,version,kind):
             else:vec(key,group,size,q,n if q is not None else 0)
     cost["seconds"]=time.monotonic()-start
     if not total:return None,cost
-    return ex._vector(c,t,r,version,kind,make_layout(layout,f"research_v2:{name}:{ex.args.seed}:{d}"),values,total,"tier_a"),cost
+    report=ex._vector(c,t,r,version,kind,make_layout(layout,f"research_v3:{name}:{ex.args.seed}:{d}"),values,total,"tier_a")
+    if cache is not None:report=replace(report,window=f"research_update:{cache['round']}",model_version=cache["start_version"])
+    return report,cost

@@ -819,7 +819,7 @@ RESEARCH.extend([
     "name": "singular_vector_leverage",
     "view": "pilot",
     "source": "12.02",
-    "description": "Top-mode row and column leverage concentration and displacement"
+    "description": "Top-mode row and column leverage concentration"
   },
   {
     "id": "A213",

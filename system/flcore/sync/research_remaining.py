@@ -339,9 +339,11 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
         group="current" if k==t else "past";q=None;n=0;pair=groups.get(k)
         anchor=public(ex,c,k) if ref is not None else None
         gen=torch.Generator().manual_seed(seed(ex.args.seed,c.id,k,r,name))
-        if pair is not None:
+        if pair is not None and (i not in (14,17,18,19,20,21,23,24,25,26,27) or ref is not None):
             x,y=pair;n=len(x)
-            if i in (3,4):q=stage_transport(m,x,k,cost,gen,i==4);n=1
+            if i in (3,4):
+                fixed=torch.Generator().manual_seed(seed(ex.args.seed,k,"stage_jvp"))
+                q=stage_transport(m,x,k,cost,fixed,i==4);n=1
             elif i==6:q=boundary(m,x,y,k,cost);n=min(n,4)
             elif i in (7,8):q=compensation(m,x,y,k,cost,i==8,gen);n=min(n,8)
             else:
@@ -370,7 +372,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     q=torch.stack((off.mean(),off.abs().mean(),off.square().mean().sqrt()))
                 elif i==19:
                     v=mom(z,gen)
-                    if v is not None:q=summary(v)
+                    if v is not None:q=v
                 elif i==21 and n>=3:
                     C,shrink=oas(z);q=torch.stack((C.trace(),torch.linalg.eigvalsh(C).max(),C.norm(),shrink))
                 elif i==22:q=conditional_permutation(h.norm(dim=1),g,y,gen)
@@ -399,7 +401,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                             else:q=[gw(a,b),float(pairwise(a).mean()),float(pairwise(b).mean())]
                     elif i==20:
                         mu=rz.mean(0);sd=rz.std(0,unbiased=False).clamp_min(.05)
-                        q=summary(huber((z-mu)/sd))
+                        q=huber((z-mu)/sd)
                     elif i==23:
                         a,b=split(z,y,gen);u,v=split(rz,ry,gen)
                         if min(len(a),len(b),len(u),len(v))>=2:
@@ -428,4 +430,4 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     elif i==26:
                         b=project(features(encoder,x.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         cost["forward_examples"]+=n;q=cca(z,b,gen)
-        put(f"task_{k}:remaining",group,SIZES[i],"relative",q,n if q is not None else 0)
+        put(f"task_{k}:remaining",group,d if i in (19,20) else SIZES[i],"relative",q,n if q is not None else 0)

@@ -221,7 +221,7 @@ def evaluate(model,loaders,task,r,version,device,classes,concept=False):
                          "ece":sum(abs(a-b) for a,b in zip(bin_conf,bin_correct))/sum(counts),
                          "count":sum(counts),"class_counts":counts,
                          "class_correct":correct})
-            if concept:rows[-1].update(changed_rule_accuracy=changed_correct/sum(counts),changed_rule_loss=changed_loss/sum(counts))
+            if concept:rows[-1].update(changed_rule_correct=changed_correct,changed_rule_accuracy=changed_correct/sum(counts),changed_rule_loss=changed_loss/sum(counts))
     return rows
 
 def atomic_json(path,obj):

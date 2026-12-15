@@ -41,7 +41,8 @@ def flatten(job,summary,audit,truth):
     row["peer_objective"]=c.get("peer_objective","distance")
     row.update(clients=c["clients"],learning_rate=c.get("learning_rate",.005),threshold_slot=c.get("threshold_slot"),source_experiment_id=c.get("source_experiment_id"),source_selection_mode=c.get("source_selection_mode"),selection_mode=c.get("selection_mode","fixed"),threshold=c.get("threshold",.1),job_id=job["id"],ground_truth_hash=summary["ground_truth_hash"],**truth)
     for key in MEASURES:row[key]=summary.get(key)
-    for key in ("test_changed_rule_accuracy","test_changed_rule_loss"):row[key]=summary.get(key)
+    for key in ("test_changed_rule_accuracy","test_changed_rule_loss"):
+        if key in summary:row[key]=summary[key]
     for key in AUDIT:row[key]=audit["summary"].get(key)
     for key in ("label_rank_agreement","joint_rank_agreement","replay_rank_agreement","update_geometry_rank_agreement","novelty_current_marginal_rank_agreement","novelty_past_marginal_rank_agreement"):
         for field in ("n","spearman","kendall"):row[key+"_"+field]=audit["summary"][key][field]

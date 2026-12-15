@@ -26,6 +26,8 @@ def summarize(rows,clients):
     return out
 
 def analyze(ledger,out):
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
     from intervention_campaign import ids
     jobs=[json.loads(l) for l in Path(ledger).read_text().splitlines()]
     train=[j for j in jobs if j["kind"]=="train"]

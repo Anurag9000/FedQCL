@@ -78,6 +78,9 @@ def valid(job):
                 if any(v["post_onset"]!=(v["round"]%10>=5) for v in harm):return False
             r=json.loads(Path(job["artifacts"][1]).read_text())
             return r["schema"]==1 and set(r["ids"])==ids()==set(job["config"]["expected_ids"]) and r["training_runs"]==len(r["results"])==len(ids())==job["config"]["expected_training"] and {v["experiment_id"] for v in r["results"]}==ids() and r["matched_groups"]==len(SETTINGS)*len(SEEDS)
+        if job["kind"]=="analysis" and job["config"].get("scope")=="reparameterization_control":
+            from reparameterization_control import evaluate
+            return json.loads(Path(job["artifacts"][0]).read_text())==evaluate(job["config"]["checkpoint"],job["config"]["data_root"])
         if job["kind"]=="analysis" and job["config"].get("scope")=="shift_synthetic_benchmark":
             from shift_benchmark import benchmark
             return json.loads(Path(job["artifacts"][0]).read_text())==benchmark(job["config"]["seed"])
@@ -175,6 +178,10 @@ def valid(job):
             from flcore.sync.ground_truth import verify
             truth=out/"ground_truth";receipt=json.loads((truth/"validation_receipt.json").read_text());verify(truth,receipt)
             manifest=json.loads((truth/"dataset_manifest.json").read_text())
+            if manifest["controlled_stream"].get("intervention",{}).get("kind")=="concept_cycle":
+                import math
+                if any(not 0<=x["changed_rule_correct"]<=x["count"] or x["changed_rule_accuracy"]!=x["changed_rule_correct"]/x["count"] or not math.isfinite(x["changed_rule_loss"]) or x["changed_rule_loss"]<0 for x in test):return False
+                if summary["test_changed_rule_accuracy"]!=sum(x["changed_rule_accuracy"] for x in test)/len(test) or summary["test_changed_rule_loss"]!=sum(x["changed_rule_loss"] for x in test)/len(test):return False
             audit=json.loads((out/"analysis"/"ground_truth_comparison.json").read_text())
             source=Path(job["config"]["data_root"])
             source_receipt=json.loads((source/"validation_receipt.json").read_text())

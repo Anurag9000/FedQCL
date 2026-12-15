@@ -17,15 +17,15 @@ from campaign_matrix import variants,expected_ids,build
 class ComparisonAxis(unittest.TestCase):
     def test_inventory(self):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
-        self.assertEqual(len(OPERATORS),42)
+        self.assertEqual(len(OPERATORS),49)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),2913)
+        self.assertEqual(len(alts),2937)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1157)
-        self.assertEqual(len(variants(False,True)),3472)
-        self.assertEqual(len(variants(True,True)),8100)
-        self.assertEqual(len(expected_ids(True,True)),3795)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),161985)
+        self.assertEqual(cat["pairs"],1165)
+        self.assertEqual(len(variants(False,True)),3496)
+        self.assertEqual(len(variants(True,True)),8156)
+        self.assertEqual(len(expected_ids(True,True)),3819)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),163105)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -55,25 +55,25 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],3471)
-        self.assertEqual(cat["screening_runs"],3795)
+        self.assertEqual(cat["primary_selectors"],3495)
+        self.assertEqual(cat["screening_runs"],3819)
         self.assertEqual(cat["methodology_screening_runs"],322)
-        self.assertEqual(cat["hybrid_selectors"],8099)
-        self.assertEqual(cat["exhaustive_training_runs"],11662920)
+        self.assertEqual(cat["hybrid_selectors"],8155)
+        self.assertEqual(cat["exhaustive_training_runs"],11743560)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),3795)
-            self.assertEqual(len(jobs),3799)
+            self.assertEqual(len(train),3819)
+            self.assertEqual(len(jobs),3823)
             validation=next(j for j in jobs if j["config"].get("scope")=="research_synthetic_validation")
             analysis=next(j for j in jobs if j["config"].get("scope")=="controlled_comprehensive")
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2913+48)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2937+48)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),48)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
             self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))

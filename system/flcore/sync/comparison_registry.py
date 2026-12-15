@@ -17,7 +17,9 @@ COMPOSITION=("aitchison",)
 RESEARCH_COMPARATORS=("quantile_w1","quantile_w2","rank_spearman","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis")
 STANDARDIZED_IDS=(1,10,11,12,16,35,81)
 FULL_COV_IDS=(10,12,16,35,81)
-ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS
+SHIFT_COMPARATORS=("upper_tail_quantile","lower_tail_quantile","max_sliced_wasserstein","kuiper","density_power","pearson_chi2","derivative_functional")
+SHIFT_PAIRS={14:("upper_tail_quantile",),17:("max_sliced_wasserstein",),33:("derivative_functional",),103:("lower_tail_quantile",),173:("density_power",),174:("density_power",),175:("kuiper",),181:("pearson_chi2",)}
+ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
 ASYMMETRIC=("kl","reverse_kl","renyi")
@@ -57,8 +59,8 @@ def exclusion_reason(i,op):
 def native_operators(i):
     if i>=96:
         from .research_registry import research_operators
-        return tuple(x for x in OPERATORS if x in research_operators(i))
-    out=set(DIRECT)
+        return tuple(x for x in OPERATORS if x in (*research_operators(i),*SHIFT_PAIRS.get(i,())))
+    out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))
     if i==21:out.update(COMPOSITION)
     if i in STANDARDIZED_IDS:out.add("standardized_max")
     if i in FULL_COV_IDS:out.update(("standardized_rms","shrinkage_bures","shrinkage_mahalanobis"))
@@ -89,6 +91,11 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in SHIFT_COMPARATORS:
+        return ((op in ("upper_tail_quantile","lower_tail_quantile") and metric=="comparison_quantile_grid")
+                or (op=="max_sliced_wasserstein" and metric=="comparison_quantiles")
+                or (op=="derivative_functional" and metric=="comparison_path")
+                or (op in ("kuiper","density_power","pearson_chi2") and metric=="tv"))
     if i>=96:
         from .research_registry import HIST_RESEARCH_OPS
         return (metric=="comparison_hist" and op in HIST_RESEARCH_OPS) or (metric=="comparison_quantile_grid" and op in ("quantile_w1","quantile_w2")) or (metric=="relative" and op in (*DIRECT,"rank_spearman"))

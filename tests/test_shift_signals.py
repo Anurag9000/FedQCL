@@ -4,6 +4,19 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
 import torch
 from flcore.sync.shift_signals import composition,factorization,pit,texture,coverage
 class ShiftSignals(unittest.TestCase):
+    def test_native_comparisons(self):
+        import numpy as np
+        from flcore.sync.comparators import native_distance
+        cases=[("upper_tail_quantile","comparison_quantile_grid",np.arange(21.),"tier_a_ext_loss_tails"),
+               ("lower_tail_quantile","comparison_quantile_grid",np.arange(21.),"tier_a_ext_true_class_margin"),
+               ("max_sliced_wasserstein","comparison_quantiles",np.arange(20.),"tier_a_ext_sliced_wasserstein"),
+               ("derivative_functional","comparison_path",np.arange(12.),"tier_a_ext_temporal_trajectory"),
+               ("kuiper","tv",np.array([.3,.5,.2]),"tier_a_ext_edge_orientation"),
+               ("density_power","tv",np.array([.3,.5,.2]),"tier_a_ext_local_binary_texture"),
+               ("pearson_chi2","tv",np.array([.3,.5,.2]),"tier_a_ext_reference_pit")]
+        for op,metric,x,kind in cases:
+            self.assertAlmostEqual(native_distance(op,"test",metric,x,x,kind),0.)
+            self.assertGreater(native_distance(op,"test",metric,x,x[::-1],kind),0.)
     def test_composition(self):
         y=torch.tensor([0,1,1,1]);ry=torch.tensor([0,0,0,1])
         l=torch.where(y==0,.1,.5);rl=torch.where(ry==0,.1,.5)

@@ -167,9 +167,10 @@ def choose(a,ids,last,due,r,version,visits,view,used,schema):
             ranked.append({"subset":list(s),"score":score,"risk":risk,"retention_ok":ok,"features":[1.,score,risk,float(ok),len(s)/len(ids),r/max(1,a.global_rounds)]})
     model=getattr(a,"utility_model",None)
     if model and model["qualified"]:
+        from .utility_calibration import predict
         for x in ranked:
             x["analytical_score"]=x["score"]
-            x["score"]=float(np.dot(model["coef"],x["features"]))
+            x["score"]=predict(model,x["features"])
             x["risk"]+=model["calibration_error"]
     safe=[x for x in ranked if x["retention_ok"]];candidates=safe or ranked
     if not candidates:return rng.choice(pool),{"reason":"missing_evidence","candidates":ranked}
@@ -220,7 +221,8 @@ def verify_decisions(config,rounds,decisions,events):
         import hashlib
         raw=Path(config["sync_utility_model"]).read_bytes()
         if hashlib.sha256(raw).hexdigest()!=config["sync_utility_model_sha256"]:raise ValueError("utility model fingerprint")
-        a.utility_model=json.loads(raw)
+        from .utility_calibration import load_model
+        a.utility_model=load_model(config["sync_utility_model"])
     ids=tuple(range(a.num_clients));last={i:-1 for i in ids};visits={i:0 for i in ids};version=0
     # Use schema measured in model transfers; identity is not needed by feasibility.
     schema={"tensor_bytes":next(e["tensor_bytes"] for e in events if e["kind"]=="MODEL_INITIAL")}

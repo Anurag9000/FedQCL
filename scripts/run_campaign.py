@@ -68,7 +68,7 @@ def valid(job):
             from flcore.sync.utility_calibration import load_model
             from fit_utility import fit_jobs
             model=load_model(job["artifacts"][0])
-            return model==fit_jobs(job["config"]["source_jobs"])
+            return model==fit_jobs(job["config"]["source_jobs"],job["config"].get("model_kind","ridge"))
         if job["kind"]=="analysis" and job["config"].get("scope")=="utility_analysis":
             from utility_campaign import cases
             result=json.loads(Path(job["artifacts"][0]).read_text())

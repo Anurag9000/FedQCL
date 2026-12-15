@@ -8,8 +8,8 @@ from core_suite import read_core_signal_entries
 class ExpandedInventory(unittest.TestCase):
     def test_inventory(self):
         rows=read_core_signal_entries(True)
-        self.assertEqual(len(rows),385)
-        self.assertEqual(len({x["id"] for x in rows}),385)
+        self.assertEqual(len(rows),665)
+        self.assertEqual(len({x["id"] for x in rows}),665)
         for kind in KINDS:
             found=[x for x in rows if x["flags"][1]==kind]
             self.assertEqual({x["method"] for x in found},{"M1","M2","M3","M12","M13","M23","M123"})

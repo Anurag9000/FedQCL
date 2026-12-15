@@ -2332,6 +2332,13 @@
       "comparisons": [
         "default"
       ]
+    },
+    {
+      "id": "A187",
+      "signal": "reference_normalized_fusion",
+      "comparisons": [
+        "default"
+      ]
     }
   ],
   "methods": [
@@ -2339,10 +2346,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1165,
-  "primary_selectors": 3495,
-  "screening_runs": 3828,
-  "hybrid_selectors": 8155,
-  "exhaustive_training_runs": 11743560,
-  "methodology_screening_runs": 331
+  "pairs": 1166,
+  "primary_selectors": 3498,
+  "screening_runs": 3849,
+  "hybrid_selectors": 8162,
+  "exhaustive_training_runs": 11753640,
+  "methodology_screening_runs": 349
 }

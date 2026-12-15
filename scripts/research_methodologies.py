@@ -60,6 +60,11 @@ def variants():
             for j,mode in enumerate(MODES[1:],8):
                 output.append((f"U{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
                     [*x["flags"],"--sync-shift-peer",mode]))
+        if family=="A187":
+            for j,mode in enumerate(("cheap","medium","full","random"),17):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-acquisition",mode]))
+            for j,mode in enumerate(("max","top2"),21):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-fusion",mode]))
         if family=="A141":
             for j,mode in enumerate(("low","high"),7):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],

@@ -49,6 +49,10 @@ def cases():
         ("skip2",["--sync-max-skip","2"]),("skip8",["--sync-max-skip","8"]),
         ("horizon3",["--sync-counterfactual-horizon","3"]),("proxy",["--sync-utility-proxy"]),("adaptive-precision",["--sync-utility-adaptive-precision"])):
         add("ablation","S14",42,"server-"+label,"server",options=options)
+    # Shift utility objectives, prespecified on independent confirmation seed.
+    for sid in ("S04","S14"):
+        for mode in ("novelty","joint","harm_weighted","retention","delay"):
+            add("shift_utility",sid,43,"server-shift-"+mode,"server",options=["--sync-utility-shift",mode])
     # Same predefined method; confirmation is not winner-picked on test accuracy.
     for sid,seed in (("S01",43),("S08",43),("S13",43),("S18",43),("S04",43),("S14",43)):
         for mode in ("random","server"):add("confirmation",sid,seed,mode,mode)

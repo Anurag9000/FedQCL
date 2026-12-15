@@ -593,7 +593,7 @@ RESEARCH = [
     "name": "neighborhood_hubness",
     "view": "pilot",
     "source": "distribution-shift-report 9",
-    "description": "Reference kNN assignment hubness"
+    "description": "Within-window kNN assignment hubness"
   },
   {
     "id": "A181",
@@ -636,6 +636,9 @@ RESEARCH = [
     "view": "pilot",
     "source": "distribution-shift-report 13.2",
     "description": "Bidirectional calibrated nearest-neighbor coverage"
+  },
+  {
+    "id": "A187", "name": "reference_normalized_fusion", "view": "pilot", "source": "distribution-shift-report 28.2;28.4", "description": "Reference-standardized multichannel drift with held-out acquisition gate"
   }
 ]
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)

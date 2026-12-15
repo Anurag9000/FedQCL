@@ -122,7 +122,7 @@ class Utility(unittest.TestCase):
         rows=cases()
         by_key={(x["setting_id"],x["seed"],x["name"]):x for x in rows}
         self.assertEqual(len(rows),len(by_key))
-        self.assertEqual(len(rows),4323)
+        self.assertEqual(len(rows),7403)
         weak=("A02-M1","A04-M2","A08-M2")
         for sid in ("S04","S14"):
             for k in range(1,5):

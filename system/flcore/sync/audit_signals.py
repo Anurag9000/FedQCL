@@ -197,7 +197,7 @@ def extract(ex,c,data,t,r,version,kind):
             dh=(u[:,:,1:,:]-u[:,:,:-1,:]).abs().mean((0,2,3)) if u.shape[-2]>1 else u.new_zeros(3)
             dw=(u[:,:,:,1:]-u[:,:,:,:-1]).abs().mean((0,2,3)) if u.shape[-1]>1 else u.new_zeros(3)
             pix=u.permute(0,2,3,1).reshape(-1,3)
-            # Color covariance and horizontal/vertical signed local correlations;
+            # Color covariance and local texture statistics;
             # 3 fixed thresholded texture occupancies per RGB channel.
             tex=torch.stack(((u>u.mean((2,3),keepdim=True)).float().mean((0,2,3)),
                  (u.abs()>1).float().mean((0,2,3)),(u.abs()<.1).float().mean((0,2,3))))

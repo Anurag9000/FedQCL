@@ -13,6 +13,8 @@ def add_arguments(parser):
     p.add_argument("--sync-observation-size",type=int,default=128)
     p.add_argument("--sync-min-observation",type=int,default=32)
     p.add_argument("--sync-history",type=int,default=5)
+    from .shift_references import MODES as SHIFT_REFERENCE_MODES
+    p.add_argument("--sync-shift-reference",choices=SHIFT_REFERENCE_MODES,default="last_sync")
     p.add_argument("--sync-local-reference",choices=["last_sync","previous","window"],default="last_sync")
     p.add_argument("--sync-research-center",choices=("arithmetic","aitchison"),default="arithmetic")
     p.add_argument("--sync-bank-reference",choices=["latest","prior","mean","weighted_mean","envelope","history","aggregate"],default="latest")
@@ -32,7 +34,7 @@ def add_arguments(parser):
     p.add_argument("--sync-coverage-weight",choices=["equal","samples","replay","aggregation"],default="equal")
     p.add_argument("--sync-update-weighted",action="store_true")
     p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match","minimax","rms","centroid_match","worst_task","ensemble_balanced","ensemble_retention"],default="distance")
-    p.add_argument("--sync-score-filter",choices=["instant","ewma","cusum","velocity","bocpd","eprocess"],default="instant")
+    p.add_argument("--sync-score-filter",choices=["instant","ewma","cusum","velocity","bocpd","eprocess","page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector"],default="instant")
     p.add_argument("--sync-score-alpha",type=float,default=.35)
     p.add_argument("--sync-score-baseline",type=float,default=.1)
     p.add_argument("--sync-score-allowance",type=float,default=.05)
@@ -144,6 +146,8 @@ def validate(a):
     if min(a.sync_max_skip,a.sync_bank_age)<0:
         raise ValueError("invalid age")
     if a.sync_block_length<1 or a.sync_novelty_weight<0:raise ValueError("invalid scheduling setting")
+    if getattr(a,"sync_shift_reference","last_sync")!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or a.sync_mode!="fixed" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or getattr(a,"sync_score_filter","instant")!="instant"):
+        raise ValueError("shift reference variant requires standalone fixed-budget typed M1 without sequential filter")
     if getattr(a,"sync_score_filter","instant")!="instant":
         if a.sync_policy not in ("own","server") or a.sync_dynamic_threshold or utility!="off" or a.sync_posttrain:
             raise ValueError("sequential novelty requires standalone causal M1/M2")

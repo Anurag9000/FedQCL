@@ -65,6 +65,7 @@ def verify_decisions(config,rounds,decisions,events):
     ids=tuple(range(config["num_clients"]));last={i:-1 for i in ids};references={i:None for i in ids}
     bank={i:() for i in ids};versions={i:0 for i in ids};model_version=0
     sequential_state={}
+    shift_reference_state={}
     center_history={}
     by_round={}
     for e in events:
@@ -94,7 +95,13 @@ def verify_decisions(config,rounds,decisions,events):
         scores={};refs={}
         if policy=="own":
             for i in ids:
-                x=observed[i];ref=references[i] if x is not None else None
+                x=observed[i]
+                shift_mode=config.get("sync_shift_reference","last_sync")
+                if shift_mode!="last_sync":
+                    from .shift_references import update
+                    scores[i],refs[i]=update(shift_reference_state.setdefault(i,{}),x,r,shift_mode,float(tau))
+                    continue
+                ref=references[i] if x is not None else None
                 scores[i]=distance(x,ref);refs[i]=ref.id if ref else None
         elif policy=="server":
             for i in ids:

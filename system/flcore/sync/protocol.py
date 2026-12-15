@@ -103,6 +103,7 @@ class Controller:
         self.decisions = []
         self.score_history=[]
         self.sequential_scores={}
+        self.shift_reference_state={}
         self.delivered_history=[]
         self.impact_model=None
         if getattr(args,"sync_policy",None)=="adaptive":
@@ -254,6 +255,11 @@ class Controller:
         if own:
             for i in ids:
                 cur = reports[i]
+                shift_mode=getattr(a,"sync_shift_reference","last_sync")
+                if shift_mode!="last_sync":
+                    from .shift_references import update
+                    scores[i],refs[i]=update(self.shift_reference_state.setdefault(i,{}),cur,r,shift_mode,float(threshold))
+                    continue
                 ref = local_reference(cur,self.local[i].last_report,self.local[i].history,
                                       a.sync_local_reference,a.sync_history) if cur is not None else None
                 scores[i] = distance(cur,ref)

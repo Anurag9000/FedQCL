@@ -45,6 +45,16 @@ def variants():
         if x["method"]=="M2" and family in ("A06","A21"):
             output.append(("U07-"+x["id"],x["signal"],x["method"],x["policy"],
                 [*x["flags"],"--sync-research-center","aitchison"]))
+        # Targeted scalar sequential ranking filters, not significance claims.
+        if x["method"] in ("M1","M2") and family in ("A01","A03","A06","A103"):
+            for j,mode in enumerate(["page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector"],6):
+                output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-score-filter",mode]))
+        if x["method"]=="M1" and family in ("A06","A103","A164"):
+            from flcore.sync.shift_references import MODES
+            for j,mode in enumerate(MODES[1:],9):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-shift-reference",mode]))
         if family=="A141":
             for j,mode in enumerate(("low","high"),7):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],

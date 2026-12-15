@@ -17,15 +17,15 @@ from campaign_matrix import variants,expected_ids,build
 class ComparisonAxis(unittest.TestCase):
     def test_inventory(self):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
-        self.assertEqual(len(OPERATORS),69)
+        self.assertEqual(len(OPERATORS),80)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),3477)
+        self.assertEqual(len(alts),4176)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1416)
-        self.assertEqual(len(variants(False,True)),4249)
-        self.assertEqual(len(variants(True,True)),9913)
-        self.assertEqual(len(expected_ids(True,True)),17869)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),198245)
+        self.assertEqual(cat["pairs"],1649)
+        self.assertEqual(len(variants(False,True)),4948)
+        self.assertEqual(len(variants(True,True)),11544)
+        self.assertEqual(len(expected_ids(True,True)),20822)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),230865)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -55,19 +55,19 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],4248)
-        self.assertEqual(cat["screening_runs"],17869)
-        self.assertEqual(cat["methodology_screening_runs"],13619)
-        self.assertEqual(cat["hybrid_selectors"],9912)
-        self.assertEqual(cat["exhaustive_training_runs"],14273640)
+        self.assertEqual(cat["primary_selectors"],4947)
+        self.assertEqual(cat["screening_runs"],20822)
+        self.assertEqual(cat["methodology_screening_runs"],15873)
+        self.assertEqual(cat["hybrid_selectors"],11543)
+        self.assertEqual(cat["exhaustive_training_runs"],16622280)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),17869)
-            self.assertEqual(len(jobs),17876)
+            self.assertEqual(len(train),20822)
+            self.assertEqual(len(jobs),20829)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -79,7 +79,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),3477+48+18+10998+109)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),17603)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),144)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),18)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
@@ -159,7 +159,7 @@ class ComparisonAxis(unittest.TestCase):
             if row["method"]!="M1":continue
             i=int(row["id"][1:3]);groups=[]
             if i in HIST_IDS:
-                ops=[op for op in HIST_OPS if i!=1 or op not in ("gaussian_ot","mahalanobis")]
+                ops=[op for op in HIST_OPS if i!=1 or op not in ("gaussian_ot","mahalanobis",*GAUSSIAN_DIVERGENCES)]
                 groups.append(("ks",ops))
             if i in PROB_IDS:groups.append(("kl",PROBABILITY))
             if i==74:groups.append(("copula_mmd",("copula_mmd","copula_w1")))
@@ -167,7 +167,7 @@ class ComparisonAxis(unittest.TestCase):
             if i==85:groups.append(("quantile_w1",("quantile_w1","quantile_w2")))
             if i==86:groups.append(("bures",MATRIX))
             if i==92:groups.extend((op,(op,)) for op in ("graph_diffusion","graph_heat_trace"))
-            if i in COV_IDS:groups.append(("bures",MATRIX+("gaussian_ot","mahalanobis")))
+            if i in COV_IDS:groups.append(("bures",MATRIX+("gaussian_ot","mahalanobis",*GAUSSIAN_DIVERGENCES)))
             if i in STANDARDIZED_IDS:groups.append(("standardized_max",("standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis")))
             if i==21:groups.append(("aitchison",("aitchison",)))
             if i in PSD_IDS:groups.append(("bures",MATRIX))

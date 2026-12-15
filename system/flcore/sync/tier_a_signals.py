@@ -165,7 +165,7 @@ def extract(ex,c,data,t,r,version,kind):
     if ex.anchor is None or not getattr(ex,"tier_a_anchor_ready",False):
         return finish("bootstrap_pending")
     from .comparators import histogram_rows,use_hist
-    native_hist=use_hist(ex.args,"features" if kind=="tier_a_features" else "prototypes",("features",)) and ex.args.sync_comparison not in ("gaussian_ot","mahalanobis")
+    native_hist=use_hist(ex.args,"features" if kind=="tier_a_features" else "prototypes",("features",)) and ex.args.sync_comparison not in ("gaussian_ot","mahalanobis","gaussian_kl","gaussian_jeffreys")
     dim=min(32,ex.args.sync_sketch_dim)
     for k in range(t+1):
         samples=(x,y) if k==t else groups.get(k)

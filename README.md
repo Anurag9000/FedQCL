@@ -1,3 +1,5 @@
+> **Active A01–A55 matrix:** 165 statistical selectors (55 × M1/M2/M3), one shared random baseline, one shared full-participation baseline: 167 screening runs. The staged compact campaign expands to 240 five-client and 22 ten-client trajectories (262 total, 318 jobs). Older counts and artifacts are historical; see [expanded signal specification](docs/EXPANDED_STATISTICAL_SIGNALS.md).
+
 > **M3 protocol migration:** New M3 runs use one client report to the server and one server-side coalition election; see [central M3 specification](docs/M3_CENTRAL_PROTOCOL.md). Historical peer-fanout artifacts retain their original source commit and byte totals. Do not combine them with new M3 runs as if they used the same protocol.
 
 ## Utility-selection follow-up (opt-in)
@@ -6,7 +8,7 @@ The archived 123-trajectory compact core campaign remains unchanged. Use `SYNC_S
 
 # Active comprehensive synchronization campaign
 
-The default ledger is **101 primary five-client runs + 22 paired ten-client scale runs (123 production trajectories, 179 jobs)**, seed 42, with three 20-round validation-only LR calibration prefixes. See [the current specification](docs/CONTROLLED_CAMPAIGN.md). Staged execution expands after calibration and screening. The exhaustive suite is opt-in (`SYNC_SUITE=exhaustive`).
+The default ledger is **240 primary five-client runs + 22 paired ten-client scale runs (262 production trajectories, 318 jobs)**, seed 42, with three 20-round validation-only LR calibration prefixes. See [the current specification](docs/CONTROLLED_CAMPAIGN.md). Staged execution expands after calibration and screening. The exhaustive suite is opt-in (`SYNC_SUITE=exhaustive`).
 
 # Historical pilot: eight-signal research goal
 

@@ -2912,6 +2912,27 @@
       "comparisons": [
         "default"
       ]
+    },
+    {
+      "id": "A255",
+      "signal": "label_availability_monitor",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A256",
+      "signal": "multiscale_observation_monitor",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A257",
+      "signal": "diagnostic_escalation",
+      "comparisons": [
+        "default"
+      ]
     }
   ],
   "methods": [
@@ -2919,10 +2940,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1318,
-  "primary_selectors": 3954,
-  "screening_runs": 4434,
-  "hybrid_selectors": 9226,
-  "exhaustive_training_runs": 13285800,
-  "methodology_screening_runs": 478
+  "pairs": 1321,
+  "primary_selectors": 3963,
+  "screening_runs": 4485,
+  "hybrid_selectors": 9247,
+  "exhaustive_training_runs": 13316040,
+  "methodology_screening_runs": 520
 }

@@ -7,7 +7,11 @@ SELECTORS=("A06-M1","A13-M3","A57-M1","A103-M1","A138-M3","A164-M1","A187-M1","U
 SEEDS=(42,43,44)
 SETTINGS=tuple(f"IS{i:02d}" for i in range(27))
 EXTRA_SELECTORS=("A199-M1","A251-M1")
-def selectors(sid):return (*SELECTORS,*EXTRA_SELECTORS) if sid in SETTINGS[18:] else SELECTORS
+DELAY_SELECTORS=("A255-M1","R28-A255-M1","R29-A255-M1","R30-A255-M1","R31-A255-M1")
+DELAY_SETTINGS=("IS00","IS10","IS18","IS19")
+def selectors(sid):
+    base=(*SELECTORS,*EXTRA_SELECTORS) if sid in SETTINGS[18:] else SELECTORS
+    return (*base,*DELAY_SELECTORS) if sid in DELAY_SETTINGS else base
 def catalog():
     result=[]
     for sid in SETTINGS:

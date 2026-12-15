@@ -80,6 +80,18 @@ def variants():
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-fusion",mode]))
             for j,flag,mode in ((25,"--sync-shift-acquisition","cost_gain"),(26,"--sync-shift-fusion","redundancy"),(27,"--sync-shift-fusion","rank_mean")):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],flag,mode]))
+        if family=="A255":
+            for j,flag,mode in ((28,"--sync-monitor-mode","label_free"),(29,"--sync-monitor-mode","delayed"),(30,"--sync-label-delay","0"),(31,"--sync-label-delay","4")):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],flag,mode]))
+        if family=="A256":
+            for j,mode in ((32,"short"),(33,"long")):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-monitor-window",mode]))
+        if family=="A257":
+            for j,mode in ((34,"cheap"),(35,"full")):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-diagnostic-escalation",mode]))
+        if family in ("A96","A100","A103"):
+            for j,mode in ((36,"compact16"),(37,"compact32")):
+                output.append((f"R{j:02d}-"+x["id"]+"~quantile_w1",x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-comparison","quantile_w1","--sync-comparison-view","native","--sync-research-quantile-estimator",mode]))
         if family=="A141":
             for j,mode in enumerate(("low","high"),7):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],

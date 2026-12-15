@@ -1118,6 +1118,29 @@ RESEARCH.extend([
     "description": "Discretized activation-gradient MI conditional on loss bin and label"
   }
 ])
+RESEARCH.extend([
+  {
+    "id": "A255",
+    "name": "label_availability_monitor",
+    "view": "pilot",
+    "source": "shift 4.4;28.2",
+    "description": "Fixed-sentinel label-free and timestamped delayed supervised observations"
+  },
+  {
+    "id": "A256",
+    "name": "multiscale_observation_monitor",
+    "view": "pilot",
+    "source": "shift 24;28.5",
+    "description": "Short/long contiguous rolling feature-mean observation windows"
+  },
+  {
+    "id": "A257",
+    "name": "diagnostic_escalation",
+    "view": "pilot",
+    "source": "shift 28.2;28.5",
+    "description": "Cheap pilot gating of bounded curvature, Jacobian and topology diagnostics"
+  }
+])
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)
 RESEARCH_KINDS = tuple("tier_a_ext_"+name for name in RESEARCH_NAMES)
 # Histograms are one normalized row per block. No TV variant: default is TV.

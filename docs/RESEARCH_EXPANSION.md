@@ -275,7 +275,7 @@ IS00–IS09 counterfactual checkpoints now bracket each task's intervention onse
 | shift_domains | 384 | 435 |
 | shift_interventions | 300 | 363 |
 | shift_budgets | 156 | 171 |
-| shift_alarms | 160 | 323 |
+| shift_alarms | 400 | 563 |
 
 The expansion adds 96 main-screen entries and 616 entries in the three new panels (712 scheduled training entries, not necessarily unique across suites). No production performance results or statistically validated winning method are asserted. Concept-label changes, full multivariate dependence preservation for natural images, additional high-dimensional geometry estimators, and live alarm-controlled admission require separate implementation and verification.
 
@@ -312,3 +312,8 @@ The expansion adds 96 main-screen entries and 616 entries in the three new panel
 ## Tranche 29: joint-window geometry and native spectral comparisons
 
 A206–A208 compute exact finite-diagram bottleneck/W1/W2 matching with diagonal copies and L-infinity ground metric, on equal-size current/reference frozen-feature clouds. A209/A210 compute MST/kNN mixing and exact conditional random-label mean/variance on bounded pooled local clouds (not calibrated p-values). The transmitted objects are two-dimensional local-reference descriptors, not raw diagrams or private point clouds. M2 averages these descriptors, M3 measures descriptor coverage, not direct cross-client diagram matching. A74 gains JS/Hellinger, rank-grid multiscale MMD and exact discrete rank-grid transport, with descriptive low-support caveat. A84 uses two Rademacher four-step stochastic Lanczos quadrature probes for signed spectral bin masses (one image, not exact full Hessian). A85 preserves actual input-Jacobian singular-value histogram/quantile views on two images. A86 compares projected output-space GGN factor matrices, and A87 compares ordered four-anchor projected NTK Gram matrices. These are opt-in native views; existing default IDs retain semantics. Added 5 families, 25 alternative pairs, 90 trajectories. Current inventory 210 families / 61 operators / 1266 pairs / 3798 selectors / 461 methodology variants / 4261 screening trajectories / 4266 jobs. Real-data estimator reliability and cost remain to be established.
+
+
+### Follow-up: graph, rank-power and acquisition methodology
+
+D27 adds an adjacent-window MST edge-deficit ranking on four fixed-reference signals, D28 adds a randomized insertion-rank power mixture with reproducible seed/client/task/round randomization on the same four. These are descriptive admission scores, not anytime-valid guarantees for adaptive training data. R25–R27 on A187 add a prespecified pilot gain-per-forward-cost proxy, inverse-correlation redundancy weighting, and channelwise empirical rank averaging; fusion fit resamples are distinct draws from score-calibration resamples, but overlapping reference observations preclude independent-sample significance claims. Acquisition uses disjoint local pilot/evaluation data and counts extra pilot inference. The alarm panel now contains five selectors and 400 trajectories / 563 jobs, with independent calibration and evaluation seeds; thresholds and actual alarm rates remain unmeasured until the panel runs. Current comparison inventory: 210 families, 61 operators, 1266 pairs, 3798 primary selectors, 478 methodology variants, 4278 planned training trajectories / 4283 jobs. No production outcomes are supplied.

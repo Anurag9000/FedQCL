@@ -152,6 +152,12 @@ class ResearchSignals(unittest.TestCase):
                             for r in range(2 if entry["name"] in ("anchor_forgetting_events","anchor_margin_erosion","anchor_learning_latency","temporal_activation_turnover") else 1):a,cost=ex.before(c,data,None,1,r,0)
                     self.assertIsNotNone(a);self.assertTrue(a.valid())
                     self.assertGreaterEqual(cost["seconds"],0)
+                    if i==187 and op=="default":
+                        for ac,fm in (("cost_gain","mean"),("full","redundancy"),("full","rank_mean")):
+                            args.sync_shift_acquisition=ac;args.sync_shift_fusion=fm
+                            new,_=ex.before(c,data,None,1,0,0)
+                            self.assertIsNotNone(new);self.assertTrue(new.valid())
+                        args.sync_shift_acquisition="adaptive";args.sync_shift_fusion="mean"
                     for alt in group:
                         args.sync_comparison=alt
                         v=wrap(a,c,args)

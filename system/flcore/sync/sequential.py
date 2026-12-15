@@ -1,9 +1,9 @@
 """Causal descriptive novelty filters, not calibrated significance tests."""
 import math
 
-MODES=("instant","ewma","cusum","velocity","bocpd","eprocess","page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector")
+MODES=("instant","ewma","cusum","velocity","bocpd","eprocess","page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector","conformal_power")
 
-EXTRA_MODES=MODES[6:]
+EXTRA_MODES=MODES[6:-1]
 
 def extra_step(mode,previous,score,baseline,allowance):
     """Causal bounded-score variants. Output is a ranking score, not a
@@ -102,7 +102,19 @@ def betting_step(previous,score,mu):
     return logs,log_e
 
 
-def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,allowance=.05):
+def conformal_step(previous,score,tie,jitter):
+    """Randomized insertion-rank power mixture; exchangeability is required
+    for inferential validity, not assumed for adaptive training scores."""
+    history=list((previous or {}).get("history",[]))
+    prior=(score,tie)
+    p=(sum(tuple(v)>prior for v in history)+jitter)/(len(history)+1)
+    p=max(1e-300,min(1.,p))
+    eps=(.25,.5,.75)
+    logs=[v+math.log(e)+(e-1)*math.log(p) for v,e in zip((previous or {}).get("logs",[0.]*3),eps)]
+    peak=max(logs);z=peak+math.log(sum(math.exp(v-peak) for v in logs)/len(logs))
+    return {"history":[*history,list(prior)],"logs":logs},1/(1+math.exp(-max(-700.,min(700.,z))))
+
+def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,allowance=.05,random_seed=0):
     """Update using only observed pre-decision scores.
 
     A new task, gap, missing observation or (M1) new reference resets history.
@@ -123,6 +135,10 @@ def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,all
         valid=prev is not None and (prev["round"],prev["task"],prev["ref"])==(r-1,task,ref)
         if mode in EXTRA_MODES:
             z,val=extra_step(mode,prev["value"] if valid else None,s,baseline,allowance)
+        elif mode=="conformal_power":
+            import random
+            rng=random.Random(f"{random_seed}:conformal:{i}:{task}:{r}")
+            z,val=conformal_step(prev["value"] if valid else None,s,rng.random(),rng.random())
         elif mode=="ewma":
             z=alpha*s+(1-alpha)*prev["value"] if valid else s
             val=z

@@ -289,7 +289,7 @@ class Controller:
             from .sequential import update_scores
             if not hasattr(self,"sequential_scores"):self.sequential_scores={}
             scores=update_scores(self.sequential_scores,scores,refs,r,expected_task,("server" if getattr(a,"sync_shift_reference","last_sync")=="dual" else policy),filter_mode,
-                a.sync_score_alpha,a.sync_score_baseline,a.sync_score_allowance)
+                a.sync_score_alpha,a.sync_score_baseline,a.sync_score_allowance,getattr(a,"seed",0))
         if peer:
             if r==0:
                 selected=ids

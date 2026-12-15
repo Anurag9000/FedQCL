@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from shift_evidence import path_threshold,alpha_spending,alarm_metrics
 ROOT=Path(__file__).resolve().parents[1]
-SELECTORS=("R11-A103-M1","D20-A164-M1")
+SELECTORS=("R11-A103-M1","D20-A164-M1","D28-A103-M1","R26-A187-M1","R27-A187-M1")
 SETTINGS=("IS00","IS01","IS09")
 CAL_SEEDS=tuple(range(100,120))
 TEST_SEEDS=tuple(range(200,220))

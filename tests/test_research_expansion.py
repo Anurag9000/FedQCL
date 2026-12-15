@@ -108,10 +108,10 @@ class ResearchSignals(unittest.TestCase):
         from flcore.sync.research_updates import CACHED_KINDS,capture,complete
         for entry,kind in zip(RESEARCH,RESEARCH_KINDS):
             i=int(entry["id"][1:]);ops=native_operators(i)
-            ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2","lower_tail_quantile"))
+            ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2","lower_tail_quantile","upper_tail_quantile"))
             grid=tuple(o for o in ops if o in ("quantile_w1","quantile_w2","lower_tail_quantile"))
             groups=[("default",)]
-            if i in (102,136,199):groups.extend((op,) for op in ordinary)
+            if i in (102,136,138,159,177,178,188,199,200,209,210,218,232,237):groups.extend((op,) for op in ordinary)
             elif ordinary:groups.append(ordinary)
             if grid:groups.append(grid)
             for group in groups:

@@ -278,6 +278,10 @@ def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",obj
     Threshold mode preserves the historical age-ordered direct-cover procedure.
     Explicit greedy remains a computation-only scalability ablation.
     """
+    from .research_coalition import OBJECTIVES,select
+    if objective in OBJECTIVES:
+        if k is None or solver!="exact":raise ValueError("research coalition requires exact fixed count")
+        return select(ids,last,due,reports,k,objective)
     if objective in ("minimax","rms") and (k is None or solver!="exact" or weighted):
         raise ValueError("tail-risk objectives require exact unweighted fixed count")
     if objective in ("gradient_match","gradient_cancellation_match"):

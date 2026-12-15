@@ -65,6 +65,7 @@ def verify_decisions(config,rounds,decisions,events):
     ids=tuple(range(config["num_clients"]));last={i:-1 for i in ids};references={i:None for i in ids}
     bank={i:() for i in ids};versions={i:0 for i in ids};model_version=0
     sequential_state={}
+    center_history={}
     by_round={}
     for e in events:
         if e["kind"] in ("BANK_AGGREGATE","PEER_STAT_REPORT"):
@@ -117,6 +118,16 @@ def verify_decisions(config,rounds,decisions,events):
         if list(chosen)!=list(row["selected"]) or list(chosen)!=list(d["selected"]):raise ValueError("causal selection mismatch")
         if [i for i in due if i not in chosen]!=list(d["deadline_cap_violations"]):raise ValueError("deadline record")
         if policy=="peer" and normal(coverage(ids,chosen,observed,tau))!=normal(d["coverage"]):raise ValueError("representative coverage mismatch")
+        # Rebuild the accepted native categorical bank from delivered STAT_REPORT
+        # payloads, not local observations that never reached the server.
+        if config.get("sync_research_center","arithmetic")=="aitchison":
+            for e in events:
+                if e["round"]==r and e["kind"]=="STAT_REPORT" and e["delivered"] and e["sender"] in row["accepted"]:
+                    x=report(unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"])
+                    if x is not None and x.valid():center_history[x.client,x.task]=x
+            from .research_coalition import aitchison_center
+            from .policies import evidence_round
+            from dataclasses import replace
         for e in by_round.get(r,[]):
             payload=unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"]
             if e["kind"]=="PEER_STAT_REPORT":
@@ -124,6 +135,14 @@ def verify_decisions(config,rounds,decisions,events):
                 if x!=observed[e["sender"]]:raise ValueError("peer delivery differs from observation")
             else:
                 i=e["receiver"];bank[i]=tuple(report(x) for x in payload["records"]);versions[i]=payload["version"]
+                if config.get("sync_research_center","arithmetic")=="aitchison":
+                    groups={}
+                    for x in sorted(center_history.values(),key=lambda x:(x.client,x.task,x.round)):
+                        if (not config["sync_include_self"] and x.client==i) or not 0<=r-evidence_round(x)<=config["sync_bank_age"]:continue
+                        key=(x.task,x.labels,x.schema,x.kind,x.space,x.metric,x.histogram_distance)
+                        groups.setdefault(key,[]).append(x)
+                    expected=tuple(replace(aitchison_center(v,v[0]),round=min(evidence_round(x) for x in v)) for v in groups.values())
+                    if bank[i]!=expected:raise ValueError("Aitchison reference differs from accepted bank reconstruction")
         if list(row["accepted"])!=list(d["complete"]):raise ValueError("completion mismatch")
         if row["accepted"]:model_version+=1
         if row["version"]!=model_version or d["model_version"]!=model_version:raise ValueError("aggregate version")

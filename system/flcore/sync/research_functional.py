@@ -113,7 +113,7 @@ def folded_blocks(m):
         yield key,torch.cat((w[choose(len(w),128,w.device)],b[choose(len(b),16,b.device)]))
 
 def cache_download(c):
-    if getattr(c.research_args,"sync_signal",None)=="tier_a_ext_last_download_interpolation":
+    if getattr(getattr(c,"research_args",None),"sync_signal",None)=="tier_a_ext_last_download_interpolation":
         c.signal_history["last_download_state"]={k:v.detach().cpu().clone() for k,v in c.model.state_dict().items()}
 
 def cache_influence(ex,c,start,t,r):

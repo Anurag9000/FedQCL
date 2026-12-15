@@ -158,7 +158,10 @@ class Controller:
                 aggregates=[];audit_sources={}
                 for group in groups.values():
                     members=list(group.values())
-                    aggregate=pooled(members,members[0],weighted=True)
+                    if getattr(self.args,"sync_research_center","arithmetic")=="aitchison":
+                        from .research_coalition import aitchison_center
+                        aggregate=aitchison_center(members,members[0])
+                    else:aggregate=pooled(members,members[0],weighted=True)
                     aggregate=replace(aggregate,round=min(evidence_round(x) for x in members))
                     aggregates.append(aggregate)
                     if getattr(self.args,"sync_audit_references",False):

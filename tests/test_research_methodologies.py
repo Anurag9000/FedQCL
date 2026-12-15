@@ -16,6 +16,12 @@ class Methodologies(unittest.TestCase):
         self.assertEqual(len(v),520)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
+    def test_observation_minimum(self):
+        for ident,_,_,_,flags in variants():
+            if "--sync-observation-size" in flags:
+                n=int(flags[flags.index("--sync-observation-size")+1])
+                m=int(flags[flags.index("--sync-min-observation")+1]) if "--sync-min-observation" in flags else 32
+                self.assertLessEqual(m,n,ident)
     def test_every_selector_resolves(self):
         from campaign_matrix import variants as signal_variants
         from research_methodologies import resolve_selector

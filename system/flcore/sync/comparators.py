@@ -271,7 +271,7 @@ def finite_mass_transport(p,q,mode):
 def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
-    if np.array_equal(x,y) and op not in SUBSPACE:return 0.
+    if np.array_equal(x,y) and op not in (*SUBSPACE,"rank_spearman"):return 0.
     if op in ("hellinger_kantorovich","unbalanced_w1"):
         return bounded(finite_mass_transport(x,y,op))
     if op=="sobolev_path":
@@ -285,7 +285,7 @@ def native_distance(op,name,metric,x,y,kind):
     if op in ("persistence_silhouette","resistance_matrix"):
         return bounded(np.sqrt(np.mean((x-y)**2)))
     if op=="uncertainty_lcb":
-        delta=max(0.,abs(x[0]-y[0])-np.hypot(x[1],y[1]))
+        delta=max(0.,abs(x[0]-y[0])-x[1]-y[1]) # conservative descriptive margin
         return bounded(delta)
     if op=="conditional_energy":
         centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
@@ -412,7 +412,8 @@ def compare_reports(a,b,layout):
         else:v=native_distance(op,name,metric,x,y,a.kind)
         if v is not None:groups.setdefault(group,[]).append(float(np.clip(v,0,1)))
     if not groups:return None
-    if op=="conditional_mmd":
+    if op in ("conditional_mmd","conditional_energy"):
+        # Conditional RMS emphasizes large conditional effects.
         def rms(v):
             if any(x>=1 for x in v):return 1.
             return bounded(np.sqrt(np.mean([(x/(1-x))**2 for x in v])))

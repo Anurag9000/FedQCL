@@ -101,10 +101,24 @@ def pooled_report(records,template,weighted):
     if any(not r.valid() or (r.space,r.kind,r.task,r.labels,r.metric)!=(template.space,template.kind,template.task,template.labels,template.metric) for r in records):
         raise ValueError("incompatible Tier-A reports")
     result=[]
+    op=json.loads(template.space.split(":",1)[1]).get("comparison")
     for group in zip(*(blocks(r) for r in records)):
         n=group[0][2]
         active=[(b[-2] if weighted else 1.,b[-1]) for b in group if b[-2]>0]
         count=sum(w for w,_ in active)
-        result.extend([float(count),*([sum(w*v[j] for w,v in active)/count for j in range(n)] if count else [0.]*n)])
+        if count and op=="orthogonal_procrustes" and group[0][3]=="comparison_anchor_matrix":
+            import numpy as np
+            target=np.asarray(active[0][1]).reshape(4,-1)
+            aligned=[]
+            for w,v in active:
+                a=np.asarray(v).reshape(4,-1)
+                u,_,vt=np.linalg.svd(a.T@target,full_matrices=False)
+                aligned.append(w*(a@u@vt))
+            pooled=(sum(aligned)/count).ravel().tolist()
+        else:
+            pooled=[sum(w*v[j] for w,v in active)/count for j in range(n)] if count else [0.]*n
+        # A235: mean of bootstrap SDs bounds the SD of a weighted mean
+        # under arbitrary dependence (Minkowski), not an estimated pooled SE.
+        result.extend([float(count),*pooled])
     return replace(template,client=-1,round=max(r.round for r in records),window="pooled",
                    counts=tuple(result),sample_count=sum(r.sample_count for r in records))

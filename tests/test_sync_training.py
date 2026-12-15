@@ -67,6 +67,8 @@ class Training(unittest.TestCase):
                 self.assertEqual((full/file).read_text(),(resumed/file).read_text(),file)
             for key,value in torch.load(full/"server.pt",map_location="cpu",weights_only=True).items():
                 self.assertTrue(torch.equal(value,torch.load(resumed/"server.pt",map_location="cpu",weights_only=True)[key]),key)
+            for out in (full,resumed):
+                for artifact in ("checkpoint.pt","server.pt"):(out/artifact).unlink(missing_ok=True)
             cases=[(policy,policy,()) for policy in ("server","peer","cached","combined123")]
             cases.extend([("aggregate_cka","server",("--sync-bank-reference","aggregate","--sync-signal","cka")),
                           ("local_replay","own",("--sync-local-reference","previous","--sync-signal","replay_composition")),
@@ -162,6 +164,10 @@ class Training(unittest.TestCase):
                 self.assertEqual(summary["rounds"],4)
                 self.assertEqual(summary["backbone"],"fedavg_uniform_er_v1")
                 self.assertEqual(summary["total_bytes"],sum(json.loads(l)["serialized_bytes"] for l in (out/"communication_events.jsonl").read_text().splitlines()))
+                # Only A01-M1 needs its checkpoint/server state for the later isolation check.
+                if name!="A01-M1":
+                    for artifact in ("checkpoint.pt","server.pt"):
+                        (out/artifact).unlink(missing_ok=True)
 
             # Fresh protocol and every new utility information architecture.
             for mode,policy in (("random","random"),("balanced","random"),("loss","own"),("local","own"),("server","server"),("peer","peer")):
@@ -169,6 +175,7 @@ class Training(unittest.TestCase):
                 rr=[json.loads(l) for l in (u/"rounds.jsonl").read_text().splitlines()]
                 self.assertTrue(all(x["fresh_start"] and all(v==x["version"]-bool(x["accepted"]) for v in x["start_versions"].values()) for x in rr))
                 self.assertEqual(json.loads((u/"status.json").read_text())["status"],"completed")
+                for artifact in ("checkpoint.pt","server.pt"):(u/artifact).unlink(missing_ok=True)
             for name,policy,extra in (("B-fresh-budget","server",["--sync-utility","server","--sync-bank-reference","aggregate","--sync-utility-budget",".6"]),("B-fresh-compressed","peer",["--sync-utility","peer","--sync-utility-adaptive-precision","--sync-utility-proxy"]),("B-delta","random",["--sync-delta-aggregation"])):
                 flags=["--sync-windowed","--sync-controlled-stream","--sync-audit-references","--sync-counterfactual","--sync-eval-split","validation","--sync-charge-control","--sync-bandwidth-audit","--sync-sketch-dim","16"]
                 if name!="B-delta":flags+=["--sync-fresh-start"]

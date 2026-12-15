@@ -806,6 +806,211 @@ RESEARCH.extend([
     "description": "Directed kNN graph edge mixing and exact conditional permutation variance"
   }
 ])
+RESEARCH.extend([
+  {
+    "id": "A211",
+    "name": "gauge_canonicalized_drift",
+    "view": "pilot",
+    "source": "12.08",
+    "description": "Folded internal Conv-BN-ReLU positive-scale canonicalization and reference displacement"
+  },
+  {
+    "id": "A212",
+    "name": "singular_vector_leverage",
+    "view": "pilot",
+    "source": "12.02",
+    "description": "Top-mode row and column leverage concentration and displacement"
+  },
+  {
+    "id": "A213",
+    "name": "weight_orthogonality_defect",
+    "view": "pilot",
+    "source": "12.04",
+    "description": "Normalized sampled filter-row Gram orthogonality defect"
+  },
+  {
+    "id": "A214",
+    "name": "layer_jacobian_transport",
+    "view": "pilot",
+    "source": "06.02",
+    "description": "Restricted stage Jacobian directional energy and cross-stage transport"
+  },
+  {
+    "id": "A215",
+    "name": "restricted_dynamical_isometry",
+    "view": "pilot",
+    "source": "06.03",
+    "description": "Restricted end-to-end feature Jacobian singular values and log-isometry deviation"
+  },
+  {
+    "id": "A216",
+    "name": "head_parameter_sharpness",
+    "view": "pilot",
+    "source": "05.07",
+    "description": "Projected gradient ascent in bounded task-head parameter ball"
+  },
+  {
+    "id": "A217",
+    "name": "searched_decision_boundary",
+    "view": "pilot",
+    "source": "06;10",
+    "description": "Bounded input-gradient boundary search with explicit censoring"
+  },
+  {
+    "id": "A218",
+    "name": "downstream_compensation",
+    "view": "pilot",
+    "source": "32",
+    "description": "Paired early feature disruption and later relative response attenuation"
+  },
+  {
+    "id": "A219",
+    "name": "pathway_restoration",
+    "view": "pilot",
+    "source": "32",
+    "description": "Held-out ranked versus random downstream channel restoration"
+  },
+  {
+    "id": "A220",
+    "name": "stimulus_noise_correlation",
+    "view": "pilot",
+    "source": "13;20",
+    "description": "Within-image repeated-view versus between-image covariance"
+  },
+  {
+    "id": "A221",
+    "name": "discrete_pid_imin",
+    "view": "pilot",
+    "source": "85;shift 11",
+    "description": "Two-source discrete I_min partial information decomposition"
+  },
+  {
+    "id": "A222",
+    "name": "local_tangent_geometry",
+    "view": "pilot",
+    "source": "07;105",
+    "description": "Local feature-neighbor tangent spectra and principal subspace overlap"
+  },
+  {
+    "id": "A223",
+    "name": "geodesic_distortion",
+    "view": "pilot",
+    "source": "07;105",
+    "description": "Connected-pair geodesic to Euclidean distortion in local kNN graph"
+  },
+  {
+    "id": "A224",
+    "name": "activation_effective_resistance",
+    "view": "pilot",
+    "source": "105;shift 16",
+    "description": "Effective resistance on connected fixed-coordinate activation graph"
+  },
+  {
+    "id": "A225",
+    "name": "conditional_domain_classifier",
+    "view": "pilot",
+    "source": "shift 23",
+    "description": "Class-balanced held-out within-class domain classification"
+  },
+  {
+    "id": "A226",
+    "name": "weight_sign_magnitude_coupling",
+    "view": "pilot",
+    "source": "12.10",
+    "description": "Positive/negative magnitude quantile and sign fraction profiles"
+  },
+  {
+    "id": "A227",
+    "name": "rate_matched_synchrony",
+    "view": "pilot",
+    "source": "13;20",
+    "description": "Coactivation excess relative to independent fixed-marginal Bernoulli rates"
+  },
+  {
+    "id": "A228",
+    "name": "reference_partial_transport",
+    "view": "pilot",
+    "source": "shift 20",
+    "description": "Matched mass partial optimal transport on bounded frozen-feature clouds"
+  },
+  {
+    "id": "A229",
+    "name": "reference_gromov_wasserstein",
+    "view": "pilot",
+    "source": "shift 20",
+    "description": "Approximate squared Gromov-Wasserstein geometry on equal-weight reference clouds"
+  },
+  {
+    "id": "A230",
+    "name": "median_of_means_location",
+    "view": "pilot",
+    "source": "shift 12",
+    "description": "Deterministic randomized-block median-of-means projected location"
+  },
+  {
+    "id": "A231",
+    "name": "huber_reference_location",
+    "view": "pilot",
+    "source": "shift 12",
+    "description": "Reference-scaled Huber M-location of projected activations"
+  },
+  {
+    "id": "A232",
+    "name": "adaptive_covariance_shrinkage",
+    "view": "pilot",
+    "source": "shift 15",
+    "description": "OAS shrinkage covariance with estimated shrinkage intensity"
+  },
+  {
+    "id": "A233",
+    "name": "conditional_permutation_dependence",
+    "view": "pilot",
+    "source": "shift 23",
+    "description": "Within-label permutation-adjusted rank dependence"
+  },
+  {
+    "id": "A234",
+    "name": "heldout_projection_drift",
+    "view": "pilot",
+    "source": "shift 20;23",
+    "description": "Discovery-fit sparse direction evaluated on disjoint local/reference samples"
+  },
+  {
+    "id": "A235",
+    "name": "bootstrap_descriptor_uncertainty",
+    "view": "pilot",
+    "source": "shift 28",
+    "description": "Reference-relative projected mean discrepancy and bootstrap width"
+  },
+  {
+    "id": "A236",
+    "name": "temporal_extreme_clustering",
+    "view": "pilot",
+    "source": "shift 12;17",
+    "description": "Consecutive observed-window gradient-tail events relative to frozen reference"
+  },
+  {
+    "id": "A237",
+    "name": "heldout_regularized_cca",
+    "view": "pilot",
+    "source": "quantitative 07;88",
+    "description": "Reference-fit paired ridge CCA evaluated on disjoint paired views"
+  },
+  {
+    "id": "A238",
+    "name": "conditional_residual_dependence",
+    "view": "pilot",
+    "source": "shift 11;23",
+    "description": "Cross-fit nonlinear feature dependence after conditioning on label"
+  },
+  {
+    "id": "A239",
+    "name": "persistence_image_profile",
+    "view": "pilot",
+    "source": "shift 16;22",
+    "description": "Fixed-grid lifetime-weighted finite persistence image"
+  }
+])
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)
 RESEARCH_KINDS = tuple("tier_a_ext_"+name for name in RESEARCH_NAMES)
 # Histograms are one normalized row per block. No TV variant: default is TV.

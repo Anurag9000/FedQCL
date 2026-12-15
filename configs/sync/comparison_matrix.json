@@ -2589,6 +2589,209 @@
       "comparisons": [
         "default"
       ]
+    },
+    {
+      "id": "A211",
+      "signal": "gauge_canonicalized_drift",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A212",
+      "signal": "singular_vector_leverage",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A213",
+      "signal": "weight_orthogonality_defect",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A214",
+      "signal": "layer_jacobian_transport",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A215",
+      "signal": "restricted_dynamical_isometry",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A216",
+      "signal": "head_parameter_sharpness",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A217",
+      "signal": "searched_decision_boundary",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A218",
+      "signal": "downstream_compensation",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A219",
+      "signal": "pathway_restoration",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A220",
+      "signal": "stimulus_noise_correlation",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A221",
+      "signal": "discrete_pid_imin",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A222",
+      "signal": "local_tangent_geometry",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A223",
+      "signal": "geodesic_distortion",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A224",
+      "signal": "activation_effective_resistance",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A225",
+      "signal": "conditional_domain_classifier",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A226",
+      "signal": "weight_sign_magnitude_coupling",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A227",
+      "signal": "rate_matched_synchrony",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A228",
+      "signal": "reference_partial_transport",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A229",
+      "signal": "reference_gromov_wasserstein",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A230",
+      "signal": "median_of_means_location",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A231",
+      "signal": "huber_reference_location",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A232",
+      "signal": "adaptive_covariance_shrinkage",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A233",
+      "signal": "conditional_permutation_dependence",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A234",
+      "signal": "heldout_projection_drift",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A235",
+      "signal": "bootstrap_descriptor_uncertainty",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A236",
+      "signal": "temporal_extreme_clustering",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A237",
+      "signal": "heldout_regularized_cca",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A238",
+      "signal": "conditional_residual_dependence",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A239",
+      "signal": "persistence_image_profile",
+      "comparisons": [
+        "default"
+      ]
     }
   ],
   "methods": [
@@ -2596,10 +2799,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1266,
-  "primary_selectors": 3798,
-  "screening_runs": 4278,
-  "hybrid_selectors": 8862,
-  "exhaustive_training_runs": 12761640,
+  "pairs": 1295,
+  "primary_selectors": 3885,
+  "screening_runs": 4365,
+  "hybrid_selectors": 9065,
+  "exhaustive_training_runs": 13053960,
   "methodology_screening_runs": 478
 }

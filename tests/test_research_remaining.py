@@ -1,0 +1,34 @@
+import sys,unittest
+from pathlib import Path
+import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
+try:import torch
+except ImportError:torch=None
+@unittest.skipIf(torch is None,"requires torch")
+class RemainingMath(unittest.TestCase):
+    def test_gauge(self):
+        from flcore.trainmodel.resnet import BasicBlock
+        from flcore.sync.research_remaining import canonical
+        b=BasicBlock(4,4).eval();x=torch.randn(2,4,8,8)
+        with torch.no_grad():
+            a,c=canonical(b);p=b(x);scale=torch.tensor([.5,2.,3.,4.])
+            b.bn1.weight.mul_(scale);b.bn1.bias.mul_(scale);b.conv2.weight.div_(scale[None,:,None,None])
+            u,v=canonical(b)
+            self.assertTrue(torch.allclose(a,u,atol=1e-6));self.assertTrue(torch.allclose(c,v,atol=1e-6))
+            self.assertTrue(torch.allclose(p,b(x),atol=1e-6))
+    def test_pid_xor(self):
+        from flcore.sync.research_remaining import pid
+        a=torch.tensor([0,0,1,1]);b=torch.tensor([0,1,0,1])
+        np.testing.assert_allclose(pid(a,b,a^b),[0,0,0,np.log(2)],atol=1e-7)
+    def test_transport(self):
+        from flcore.sync.research_remaining import partial_transport,gw
+        a=np.array([[0.],[1.],[2.]])
+        self.assertAlmostEqual(partial_transport(a,a,1.),0.)
+        self.assertAlmostEqual(gw(a,a[::-1]),0.,places=6)
+        self.assertLessEqual(partial_transport(a,a+1,.5),partial_transport(a,a+1,1.))
+    def test_robust(self):
+        from flcore.sync.research_remaining import huber,oas,orthogonality
+        self.assertLess(float(huber(torch.tensor([[0.],[0.],[100.]]))),1.)
+        C,s=oas(torch.randn(12,4));self.assertGreaterEqual(float(torch.linalg.eigvalsh(C).min()),-1e-10)
+        self.assertTrue(0<=s<=1);self.assertEqual(float(orthogonality(torch.eye(4))[0]),0.)
+if __name__=="__main__":unittest.main()

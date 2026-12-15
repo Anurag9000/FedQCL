@@ -1,0 +1,157 @@
+"""Prespecified fixed-budget methodology screen with typed discrepancy interactions."""
+from functools import lru_cache
+SELECTED_SIGNALS=["A01","A03","A06","A08","A22","A56","A103","A112"]
+FILTERS=("ewma","cusum","velocity","bocpd","eprocess")
+OBJECTIVES=("minimax","rms")
+@lru_cache(maxsize=1)
+def variants():
+    from core_suite import read_core_signal_entries
+    rows=read_core_signal_entries(include_research=True)
+    output=[]
+    for x in rows:
+        if x["id"].split("-")[0] not in SELECTED_SIGNALS:continue
+        if x["method"] in ("M1","M2"):
+            for j,method in enumerate(FILTERS,1):
+                output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-score-filter",method]))
+        elif x["method"]=="M3":
+            for j,method in enumerate(OBJECTIVES,1):
+                output.append((f"U{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-peer-objective",method]))
+    if len(output)!=len(SELECTED_SIGNALS)*(2*len(FILTERS)+len(OBJECTIVES)):
+        raise ValueError("methodology inventory mismatch")
+    # Resolution changes are applied only to actual quantile views. Probe
+    # count variants use observed local examples; the minimum is <= the cap.
+    for x in rows:
+        family=x["id"].split("-")[0]
+        if family in ("A96","A97","A100","A103","A108","A109","A115","A117"):
+            for j,n in enumerate((11,41),1):
+                output.append((f"R{j:02d}-"+x["id"]+"~quantile_w1",x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-comparison","quantile_w1","--sync-comparison-view","native","--sync-research-quantiles",str(n)]))
+        if family in ("A100","A101","A103","A106","A107","A109","A118","A133"):
+            for j,n in enumerate((32,64),3):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-observation-size",str(n)]))
+        if family in ("A101","A102","A104","A105"):
+            for j,n in enumerate((4,8),5):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-sketch-dim",str(n)]))
+        if x["method"]=="M3":
+            objectives=[]
+            if family in ("A02","A06","A10","A21"):objectives.append(("U03","centroid_match"))
+            if family in ("A03","A05","A64","A112"):objectives.append(("U04","worst_task"))
+            if family=="A02":objectives.extend((("U05","ensemble_balanced"),("U06","ensemble_retention")))
+            for ident,method in objectives:
+                output.append((ident+"-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-peer-objective",method]))
+        if x["method"]=="M2" and family in ("A06","A21"):
+            output.append(("U07-"+x["id"],x["signal"],x["method"],x["policy"],
+                [*x["flags"],"--sync-research-center","aitchison"]))
+        # Targeted scalar sequential ranking filters, not significance claims.
+        if x["method"] in ("M1","M2") and family in ("A01","A03","A06","A103"):
+            for j,mode in enumerate(["page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector"],6):
+                output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-score-filter",mode]))
+        if x["method"]=="M1" and family in ("A06","A103","A164"):
+            from flcore.sync.shift_references import MODES
+            for j,mode in enumerate(MODES[1:],9):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-shift-reference",mode]))
+        if x["method"]=="M3" and family in ("A06","A103","A164"):
+            from flcore.sync.shift_peer import MODES
+            for j,mode in enumerate(MODES[1:],8):
+                output.append((f"U{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-shift-peer",mode]))
+        if x["method"]=="M1" and family in ("A06","A103","A164","A165"):
+            for j,(ref,mode) in enumerate(((ref,mode) for ref in ("fixed","dual") for mode in ("ewma","cusum","bocpd")),14):
+                output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference",ref,"--sync-score-filter",mode]))
+        if x["method"]=="M1" and family in ("A06","A103","A164","A165"):
+            for j,mode in enumerate(("mewma","mcusum","kernel_scan"),20):
+                output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference","fixed","--sync-shift-multivariate",mode]))
+        if x["method"]=="M1" and family in ("A06","A103","A164","A165"):
+            for j,mode in enumerate(("hotelling","covariance_scan","multiscale_kernel_scan","innovation","graph_scan"),23):
+                output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference","fixed","--sync-shift-multivariate",mode]))
+            output.append(("D28-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference","fixed","--sync-score-filter","conformal_power"]))
+        if family in ("A164","A165","A166","A176","A178","A181","A183","A184","A186","A187"):
+            for j,n in enumerate((16,64),23):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-observation-size",str(n),"--sync-min-observation",str(min(32,n))]))
+        if family=="A187":
+            for j,mode in enumerate(("cheap","medium","full","random"),17):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-acquisition",mode]))
+            for j,mode in enumerate(("max","top2"),21):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-fusion",mode]))
+            for j,flag,mode in ((25,"--sync-shift-acquisition","cost_gain"),(26,"--sync-shift-fusion","redundancy"),(27,"--sync-shift-fusion","rank_mean")):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],flag,mode]))
+        if family=="A255":
+            for j,flag,mode in ((28,"--sync-monitor-mode","label_free"),(29,"--sync-monitor-mode","delayed"),(30,"--sync-label-delay","0"),(31,"--sync-label-delay","4")):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],flag,mode]))
+        if family=="A256":
+            for j,mode in ((32,"short"),(33,"long")):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-monitor-window",mode]))
+        if family=="A257":
+            for j,mode in ((34,"cheap"),(35,"full")):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-diagnostic-escalation",mode]))
+        if family in ("A96","A100","A103"):
+            for j,mode in ((36,"compact16"),(37,"compact32")):
+                output.append((f"R{j:02d}-"+x["id"]+"~quantile_w1",x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-comparison","quantile_w1","--sync-comparison-view","native","--sync-research-quantile-estimator",mode]))
+        if family=="A141":
+            for j,mode in enumerate(("low","high"),7):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-research-acquisition",mode]))
+    # Rank/coverage objectives accept every bounded typed comparator. More
+    # assumption-sensitive sequential filters retain their declared signal
+    # pilots but now cross their compatible explicit discrepancies.
+    from flcore.sync.comparison_registry import comparison_entries
+    seen={v[0] for v in output}
+    def add(ident,x,flags):
+        key=ident+"-"+x["id"]
+        if key not in seen:
+            output.append((key,x["signal"],x["method"],x["policy"],[*x["flags"],*flags]));seen.add(key)
+    for x in [*rows,*comparison_entries(rows)]:
+        family=x["id"].split("-")[0];method=x["method"];op=x.get("comparison","default")
+        if method in ("M1","M2"):
+            for j,mode in enumerate(FILTERS[:3],1):
+                add(f"D{j:02d}",x,["--sync-score-filter",mode])
+            if family in SELECTED_SIGNALS:
+                for j,mode in enumerate(FILTERS[3:],4):
+                    add(f"D{j:02d}",x,["--sync-score-filter",mode])
+            if family in ("A01","A03","A06","A103"):
+                for j,mode in enumerate(("page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector"),6):
+                    add(f"D{j:02d}",x,["--sync-score-filter",mode])
+        else:
+            for j,mode in enumerate(OBJECTIVES,1):
+                add(f"U{j:02d}",x,["--sync-peer-objective",mode])
+        if method=="M1" and family in ("A06","A103","A164","A165"):
+            for j,(ref,mode) in enumerate(((ref,mode) for ref in ("fixed","dual") for mode in ("ewma","cusum","bocpd")),14):
+                add(f"D{j:02d}",x,["--sync-shift-reference",ref,"--sync-score-filter",mode])
+            add("D28",x,["--sync-shift-reference","fixed","--sync-score-filter","conformal_power"])
+        if method=="M1" and family in ("A06","A103","A164"):
+            from flcore.sync.shift_references import MODES
+            for j,mode in enumerate(MODES[1:],9):
+                add(f"R{j:02d}",x,["--sync-shift-reference",mode])
+        if method=="M2":
+            from flcore.sync.geometry_reference import GEOMETRY_OPERATORS
+            if op in GEOMETRY_OPERATORS:add("U11",x,["--sync-research-center","geometry"])
+        if family not in ("A84","A85") and op in ("quantile_w1","quantile_w2"):
+            for j,n in enumerate((11,41),1):
+                add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])
+    return output
+
+@lru_cache(maxsize=1)
+def _base_index():
+    from core_suite import read_core_signal_entries
+    return {r["id"]:r for r in read_core_signal_entries(True,include_research=True)}
+
+@lru_cache(maxsize=1)
+def _method_index():
+    return {ident:{"id":ident,"signal":signal,"method":method,"policy":policy,"flags":flags} for ident,signal,method,policy,flags in variants()}
+
+def resolve_selector(selector):
+    """Resolve real executable selectors, including legacy hybrid variants."""
+    from flcore.sync.comparison_registry import lookup_comparison_entry
+    rows=_base_index()
+    if selector in rows:return rows[selector]
+    if "~" in selector and selector.startswith("A"):
+        base=rows.get(selector.partition("~")[0])
+        return lookup_comparison_entry(selector,[base]) if base else None
+    return _method_index().get(selector)

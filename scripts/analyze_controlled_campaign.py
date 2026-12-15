@@ -37,8 +37,12 @@ def flatten(job,summary,audit,truth):
     c=job["config"]
     row={k:c[k] for k in ("experiment_id","selector_id","setting_id","setting_name","partition_seed","training_seed","k","signal","mechanism","policy","stream_spec_sha256")}
     row["comparison"]=c.get("comparison","default")
+    row["score_filter"]=c.get("score_filter","instant")
+    row["peer_objective"]=c.get("peer_objective","distance")
     row.update(clients=c["clients"],learning_rate=c.get("learning_rate",.005),threshold_slot=c.get("threshold_slot"),source_experiment_id=c.get("source_experiment_id"),source_selection_mode=c.get("source_selection_mode"),selection_mode=c.get("selection_mode","fixed"),threshold=c.get("threshold",.1),job_id=job["id"],ground_truth_hash=summary["ground_truth_hash"],**truth)
     for key in MEASURES:row[key]=summary.get(key)
+    for key in ("test_changed_rule_accuracy","test_changed_rule_loss"):
+        if key in summary:row[key]=summary[key]
     for key in AUDIT:row[key]=audit["summary"].get(key)
     for key in ("label_rank_agreement","joint_rank_agreement","replay_rank_agreement","update_geometry_rank_agreement","novelty_current_marginal_rank_agreement","novelty_past_marginal_rank_agreement"):
         for field in ("n","spearman","kendall"):row[key+"_"+field]=audit["summary"][key][field]
@@ -112,8 +116,8 @@ def plot(out,summary):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    settings=[x["id"] for x in read_catalog()["settings"]];selectors=sorted({r["selector_id"] for r in summary if r["selector_id"].startswith("A")})
-    idx={(r["setting_id"],r["k"],r["selector_id"]):r["final_accuracy_delta_vs_random_mean"] for r in summary if r["selector_id"].startswith("A") and r["selection_mode"]=="fixed"}
+    settings=sorted({r["setting_id"] for r in summary});selectors=sorted({r["selector_id"] for r in summary if r["selector_id"].startswith(("A","D","U","R"))})
+    idx={(r["setting_id"],r["k"],r["selector_id"]):r["final_accuracy_delta_vs_random_mean"] for r in summary if r["selector_id"].startswith(("A","D","U","R")) and r["selection_mode"]=="fixed"}
     values=[np.array([[idx.get((s,k,a),np.nan) for s in settings] for a in selectors]) for k in (1,2,3,4)]
     scale=max(1e-9,max(float(np.nanmax(np.abs(x))) if np.isfinite(x).any() else 0. for x in values))
     # Unobserved factorial cells must never look like measured zero effects.
@@ -203,8 +207,21 @@ def analyze(ledger,out):
             for field,handle in zip(fields,files):
                 values=[{"regime":k,**v} for k,v in audit[field].items()] if field=="regimes" else audit[field]
                 for value in values:handle.write(json.dumps({**common,**value},allow_nan=False)+"\n")
-    if len(hashes)!=(7 if compact else 72):raise ValueError("missing matched stream groups")
-    deltas=baseline_deltas(rows);summary=seed_summary(rows,deltas,(42,) if compact else (42,43,44))
+    required_groups={(j["config"]["setting_id"],j["config"]["partition_seed"]) for j in train}
+    expected_groups=7 if compact else 1 if cfg.get("comparison_screen") or cfg.get("comparison_shard") else 72
+    if set(hashes)!=required_groups or len(required_groups)!=expected_groups:
+        raise ValueError("missing matched stream groups")
+    if not compact and cfg.get("comparison_screen"):
+        from research_diagnostics import diagnostics
+        diagnostics(train,out/"research_decision_diagnostics.jsonl")
+        from research_rate_distortion import diagnostics as rate_distortion
+        rate_distortion(train,out/"research_rate_distortion.jsonl")
+        from research_outcome_analysis import diagnostics as outcome_diagnostics
+        outcome_diagnostics(train,out)
+        from research_panel import eligibility
+        (out/"research_panel_eligibility.json").write_text(json.dumps(eligibility(train),indent=2,allow_nan=False))
+    seed_panel=tuple(sorted({seed for _,seed in required_groups}))
+    deltas=baseline_deltas(rows);summary=seed_summary(rows,deltas,seed_panel)
     csv_rows(out/"matrix.csv",rows);csv_rows(out/"matched_baseline_deltas.csv",deltas);csv_rows(out/"seed_summary.csv",summary);csv_rows(out/"ground_truth_settings.csv",truths.values());plot(out,summary)
     csv_rows(out/"pareto_front.csv",pareto_front(summary))
     if compact:
@@ -212,7 +229,7 @@ def analyze(ledger,out):
         csv_rows(out/"scale_comparisons.csv",scale_comparisons(rows,deltas))
     threshold_rows=[x for x in summary if x["selection_mode"]=="threshold"]
     csv_rows(out/"threshold_tradeoff.csv",threshold_rows);plot_threshold(out,[x for x in threshold_rows if x.get("clients",5)==5])
-    (out/"matrix.json").write_text(json.dumps({"training_runs":len(rows),"matched_groups":len(hashes),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"dataset_groups":len(truths),"design":"single seed 42; fixed k=3; comparator screening; descriptive only" if not compact and cfg.get("comparison_screen") else "single seed 42; descriptive only; selected finalists; one-round counterfactuals" if compact else "fixed budget and threshold selection, three paired seeds; seed-level descriptive means/SD; one-round counterfactuals","results":rows},indent=2,allow_nan=False))
+    (out/"matrix.json").write_text(json.dumps({"training_runs":len(rows),"matched_groups":len(hashes),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"dataset_groups":len(truths),"design":"single seed 42; fixed k=3; comparator screening; descriptive only" if not compact and cfg.get("comparison_screen") else "single seed 42; descriptive only; selected finalists; one-round counterfactuals" if compact else "single setting/seed shard; descriptive only" if cfg.get("comparison_shard") else "fixed budget and threshold selection, three paired seeds; seed-level descriptive means/SD; one-round counterfactuals","results":rows},indent=2,allow_nan=False))
 
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--ledger",type=Path,required=True);p.add_argument("--output",type=Path,required=True);a=p.parse_args();analyze(a.ledger,a.output)

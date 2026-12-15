@@ -1,0 +1,128 @@
+"""Causal exact coalition objectives on already transmitted typed reports.
+
+Population matching uses declared aggregation weights for the report centroid;
+it does not assert that nonlinear report summaries equal FedAvg predictions.
+Worst-task coverage uses exact blockwise task grouping, and the ensemble is
+a public-anchor prediction proxy, not a parameter aggregation counterfactual.
+"""
+from dataclasses import replace
+from itertools import combinations
+import math,re,json
+import numpy as np
+from .tier_a_reports import blocks,pooled_report,make_layout
+
+CENTROID_KINDS=("tier_a_functional","tier_a_distributions","tier_a_ext_gradient_covariance","tier_a_ext_confusion")
+WORST_TASK_KINDS=("tier_a_replay_loss","tier_a_prototypes","tier_a_ext_bidirectional_transfer","tier_a_ext_anchor_retention")
+ENSEMBLE_KINDS=("tier_a_functional",)
+OBJECTIVES=("centroid_match","worst_task","ensemble_balanced","ensemble_retention")
+BARYCENTER_KINDS=("tier_a_distributions","tier_a_ext_confusion")
+
+def weighted_centroid(records,template):
+    # Every descriptor block is supported only by reports with observations.
+    # Weights reflect the model aggregation contract, not probe sample counts.
+    result=[]
+    for group in zip(*(blocks(r) for r in records)):
+        n=group[0][2]
+        active=[(r.aggregation_weight,b[-2],np.asarray(b[-1],dtype=float)) for r,b in zip(records,group) if b[-2]>0]
+        count=sum(s for _,s,_ in active)
+        if active:
+            q=np.average([v for _,_,v in active],axis=0,weights=[w for w,_,_ in active])
+            result.extend([float(count),*q.tolist()])
+        else:result.extend([0.]*(n+1))
+    return replace(template,client=-1,round=max(r.round for r in records),window="pooled",
+                   counts=tuple(result),sample_count=sum(r.sample_count for r in records))
+
+def aitchison_center(records,template):
+    """Weighted geometric mean on union of observed positive coordinates.
+
+    A coordinate zero in all contributing reports stays exactly zero. Other
+    zeros receive a fixed 1e-6 additive replacement before closure.
+    Missing whole blocks are not treated as observations of zeros.
+    """
+    if template.kind not in BARYCENTER_KINDS:raise ValueError("not a categorical composition")
+    out=pooled_report(records,template,True)
+    counts=[]
+    for group in zip(*(blocks(r) for r in records)):
+        n=group[0][2];metric=group[0][3]
+        if metric!="js":raise ValueError("noncategorical barycenter block")
+        valid=[(b[-2],np.asarray(b[-1],float)) for b in group if b[-2]>0]
+        if not valid:counts.extend([0.]*(n+1));continue
+        weights=[w for w,_ in valid];p=np.stack([v/v.sum() for _,v in valid]);active=(p>0).any(0)
+        z=np.average(np.log(p[:,active]+1e-6),axis=0,weights=weights)
+        q=np.zeros(n);q[active]=np.exp(z-z.max());q/=q.sum()
+        counts.extend([float(sum(weights)),*q.tolist()])
+    return replace(out,counts=tuple(counts))
+
+def task_reports(r):
+    if r is None or not r.valid():return {}
+    groups={}
+    for b in blocks(r):
+        match=re.match(r"(?:task_|past_loss_)(\d+)(?:_|:|$)",b[0])
+        if match is None:raise ValueError("block without explicit task")
+        groups.setdefault(int(match.group(1)),[]).append(b)
+    out={}
+    for k,bb in groups.items():
+        v=tuple(z for b in bb for z in (b[-2],*b[-1]))
+        q=replace(r,labels=tuple(range(len(v))),counts=v,space=make_layout([b[:4] for b in bb],f"task:{k}:{r.space}"))
+        if q.valid():out[k]=q
+    return out
+
+def ensemble_score(records,retention):
+    # Public rows ordered class-major, equal number per class; support equals
+    # the number of images in each task. Derive labels from the report schema.
+    grouped={}
+    for r in records:
+        for name,group,n,metric,s,v in blocks(r):
+            if not s:continue
+            rows=int(s);classes=n//rows
+            if metric!="js" or rows<1 or n%rows or rows%classes:raise ValueError("unaligned public probabilities")
+            p=np.asarray(v).reshape(rows,classes)
+            if not np.allclose(p.sum(1),1,atol=1e-6):raise ValueError("unnormalized public rows")
+            grouped.setdefault(name,[]).append((r.aggregation_weight,group,p))
+    losses={"current":[],"past":[]}
+    for items in grouped.values():
+        # All selected reports must represent the same task block.
+        if len(items)!=len(records):return None
+        p=np.average([v for _,_,v in items],axis=0,weights=[w for w,_,_ in items])
+        labels=np.repeat(np.arange(p.shape[1]),p.shape[0]//p.shape[1])
+        losses[items[0][1]].append(float(-np.log(np.clip(p[np.arange(len(p)),labels],1e-12,1)).mean()))
+    if not losses["current"]:return None
+    cur=float(np.mean(losses["current"]))
+    if not losses["past"]:return cur
+    past=max(losses["past"]) if retention else float(np.mean(losses["past"]))
+    return (cur+past)/2
+
+def select(ids,last,due,reports,k,objective):
+    from .policies import distance,priority
+    ids=tuple(sorted(ids));k=min(k,len(ids));mandatory=tuple(due[:k])
+    valid={i:r for i in ids if (r:=reports.get(i)) is not None and r.valid()}
+    allowed=CENTROID_KINDS if objective=="centroid_match" else WORST_TASK_KINDS if objective=="worst_task" else ENSEMBLE_KINDS
+    if any(r.kind not in allowed for r in valid.values()):raise ValueError("incompatible research objective")
+    template=next(iter(valid.values()),None)
+    if template is not None and any((r.kind,r.space,r.labels,r.task)!=(template.kind,template.space,template.labels,template.task) for r in valid.values()):
+        raise ValueError("unaligned coalition reports")
+    target=weighted_centroid(list(valid.values()),template) if objective=="centroid_match" and valid else None
+    tasks={i:task_reports(r) for i,r in valid.items()} if objective=="worst_task" else {}
+    task_ids=sorted(set().union(*(set(v) for v in tasks.values())))
+    def cost(s):
+        unknown=sum(i not in s and i not in valid for i in ids)
+        selected=[valid[i] for i in s if i in valid]
+        tie=tuple(sorted(priority(i,last) for i in s))
+        if not selected:return unknown,math.inf,math.inf,tie
+        if objective=="centroid_match":
+            q=distance(target,weighted_centroid(selected,template));v=1. if q is None else q
+            return unknown,v,v,tie
+        if objective=="worst_task":
+            errors=[]
+            for t in task_ids:
+                ds=[]
+                for i in ids:
+                    if i in s or t not in tasks.get(i,{}):continue
+                    opts=[distance(tasks[i][t],tasks[j][t]) for j in s if t in tasks.get(j,{})]
+                    ds.append(min((v for v in opts if v is not None),default=1.))
+                errors.append(sum(ds)/len(ds) if ds else 0.)
+            return unknown,max(errors,default=0.),sum(errors),tie
+        q=ensemble_score(selected,objective=="ensemble_retention")
+        return unknown,math.inf if q is None else q,0.,tie
+    rest=[i for i in ids if i not in mandatory]
+    return tuple(sorted(min((mandatory+s for s in combinations(rest,k-len(mandatory))),key=cost)))

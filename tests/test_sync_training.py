@@ -67,6 +67,8 @@ class Training(unittest.TestCase):
                 self.assertEqual((full/file).read_text(),(resumed/file).read_text(),file)
             for key,value in torch.load(full/"server.pt",map_location="cpu",weights_only=True).items():
                 self.assertTrue(torch.equal(value,torch.load(resumed/"server.pt",map_location="cpu",weights_only=True)[key]),key)
+            for out in (full,resumed):
+                for artifact in ("checkpoint.pt","server.pt"):(out/artifact).unlink(missing_ok=True)
             cases=[(policy,policy,()) for policy in ("server","peer","cached","combined123")]
             cases.extend([("aggregate_cka","server",("--sync-bank-reference","aggregate","--sync-signal","cka")),
                           ("local_replay","own",("--sync-local-reference","previous","--sync-signal","replay_composition")),
@@ -78,6 +80,14 @@ class Training(unittest.TestCase):
             sys.path.insert(0,str(root/"scripts"))
             from core_suite import read_core_signal_entries
             cases.extend((entry["id"],entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]+ (["--sync-verify-branches","--sync-all-subsets"] if entry["id"]=="A01-M1" else [])) for entry in read_core_signal_entries())
+            # Actual training smoke coverage for new extraction, cache provenance,
+            # sequential state and tail-risk selection (not only analytic fixtures).
+            sys.path.insert(0,str(root/"system"))
+            from research_methodologies import resolve_selector
+            research_smoke=("A96-M2","A103-M3","A125-M1","A127-M2","D01-A103-M1","D02-A103-M2","U01-A103-M3","A148-M2","A158-M1","A163-M1","U03-A06-M3","U04-A112-M3","U05-A02-M3","U07-A06-M2","A164-M1","A169-M2","A175-M3~kuiper","D06-A06-M1","R11-A06-M1","U09-A06-M3")
+            for ident in research_smoke:
+                entry=resolve_selector(ident)
+                cases.append(("A-research-"+ident,entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]))
             for entry in read_core_signal_entries(True):
                 if entry["id"].startswith("A13-") and entry["method"] in ("M12","M13","M23","M123"):
                     cases.append((entry["id"],entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]))
@@ -125,6 +135,19 @@ class Training(unittest.TestCase):
                     verified=verify_artifacts(out,events,rounds,2,json.loads((out/"final_summary.json").read_text()),policy)
                     self.assertEqual(verified["initial_downloads"],2)
                     if name=="A06-M1-threshold":self.assertTrue(any(not row["selected"] for row in rounds))
+                    if name.startswith("A-research-"):
+                        from flcore.sync.decision_audit import verify_decisions
+                        decisions=[json.loads(l) for l in (out/"decisions.jsonl").read_text().splitlines()]
+                        verify_decisions(json.loads((out/"config.json").read_text()),rounds,decisions,events)
+                        if name.endswith(("A125-M1","A127-M2")):
+                            for row in rounds:
+                                for i,report in row["sampled_reports"].items():
+                                    if report is None:continue
+                                    source=row["probe_cost"][i]["cached_update_source_round"]
+                                    self.assertLess(source,row["round"])
+                                    self.assertEqual(rounds[source]["task"],row["task"])
+                                    self.assertIn(int(i),rounds[source]["trained"])
+                                    self.assertEqual(report["window"],f"research_update:{source}")
                 if name.startswith("B-"):
                     self.assertTrue(all(v is None for row in rounds for v in row["sampled_reports"].values()))
                     self.assertEqual(len(json.loads((out/"analysis"/"ground_truth_comparison.json").read_text())["counterfactuals"]),2)
@@ -141,6 +164,10 @@ class Training(unittest.TestCase):
                 self.assertEqual(summary["rounds"],4)
                 self.assertEqual(summary["backbone"],"fedavg_uniform_er_v1")
                 self.assertEqual(summary["total_bytes"],sum(json.loads(l)["serialized_bytes"] for l in (out/"communication_events.jsonl").read_text().splitlines()))
+                # Only A01-M1 needs its checkpoint/server state for the later isolation check.
+                if name!="A01-M1":
+                    for artifact in ("checkpoint.pt","server.pt"):
+                        (out/artifact).unlink(missing_ok=True)
 
             # Fresh protocol and every new utility information architecture.
             for mode,policy in (("random","random"),("balanced","random"),("loss","own"),("local","own"),("server","server"),("peer","peer")):
@@ -148,11 +175,13 @@ class Training(unittest.TestCase):
                 rr=[json.loads(l) for l in (u/"rounds.jsonl").read_text().splitlines()]
                 self.assertTrue(all(x["fresh_start"] and all(v==x["version"]-bool(x["accepted"]) for v in x["start_versions"].values()) for x in rr))
                 self.assertEqual(json.loads((u/"status.json").read_text())["status"],"completed")
+                for artifact in ("checkpoint.pt","server.pt"):(u/artifact).unlink(missing_ok=True)
             for name,policy,extra in (("B-fresh-budget","server",["--sync-utility","server","--sync-bank-reference","aggregate","--sync-utility-budget",".6"]),("B-fresh-compressed","peer",["--sync-utility","peer","--sync-utility-adaptive-precision","--sync-utility-proxy"]),("B-delta","random",["--sync-delta-aggregation"])):
                 flags=["--sync-windowed","--sync-controlled-stream","--sync-audit-references","--sync-counterfactual","--sync-eval-split","validation","--sync-charge-control","--sync-bandwidth-audit","--sync-sketch-dim","16"]
                 if name!="B-delta":flags+=["--sync-fresh-start"]
                 u=run(name,policy,flags+extra)
                 self.assertEqual(json.loads((u/"status.json").read_text())["status"],"completed")
+                for artifact in ("checkpoint.pt","server.pt"):(u/artifact).unlink(missing_ok=True)
             # Both controls consume the source schedule without looking at reports.
             source=tmp/"A06-M1-threshold"
             from flcore.sync.matched_budget import verify_match

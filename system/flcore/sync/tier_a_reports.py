@@ -24,15 +24,25 @@ def valid_layout(report):
         for name,group,n,metric,support,v in blocks(report):
             if name in names or group not in ("current","past") or type(n)!=int or n<1 or len(v)!=n or support<0 or not math.isfinite(support):return False
             names.add(name)
-            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff") or (metric=="moments" and n%2):return False
+            if metric not in ("relative","moments","js","unit_l1","optional_unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff","comparison_quantile_grid","uncertain_mean","comparison_persistence_landscape","comparison_betti","comparison_graph_diffusion","comparison_heat_trace","comparison_submass","comparison_anchor_matrix","comparison_silhouette","comparison_resistance") or (metric=="moments" and n%2):return False
             if metric=="covmom" and (math.isqrt(1+4*n)**2!=1+4*n or (math.isqrt(1+4*n)-1)%2):return False
             if metric=="comparison_hist" and (n%8 or (support and (min(v)<0 or any(abs(sum(v[j:j+8])-1)>1e-6 for j in range(0,n,8))))):return False
             if metric=="comparison_psd" and math.isqrt(n)**2!=n:return False
             if metric=="comparison_path" and n%6:return False
             if metric=="comparison_quantiles" and n%5:return False
+            if metric=="uncertain_mean" and (n!=2 or (support and (support<2 or abs(v[0])>1+1e-8 or v[1]<v[0]**2-1e-7 or v[1]>1+1e-8))):return False
+            if metric=="comparison_quantile_grid" and (n not in (11,21,41) or (support and any(a>b for a,b in zip(v,v[1:])))):return False
             if metric=="comparison_probability_rows" and (n%4 or (support and (min(v)<0 or any(abs(sum(v[j:j+4])-1)>1e-6 for j in range(0,n,4))))):return False
+            if metric=="comparison_persistence_landscape" and (n!=132 or (support and min(v)<0)):return False
+            if metric=="comparison_betti" and (n!=66 or (support and min(v)<0)):return False
+            if metric=="comparison_graph_diffusion" and math.isqrt(n)**2!=n:return False
+            if metric=="comparison_submass" and (n!=8 or (support and (min(v)<0 or sum(v)>1+1e-6))):return False
+            if metric=="comparison_anchor_matrix" and n%4:return False
+            if metric=="comparison_silhouette" and (n!=66 or (support and min(v)<0)):return False
+            if metric=="comparison_resistance" and (math.isqrt(n)**2!=n or (support and min(v)<-1e-8)):return False
+            if metric=="comparison_heat_trace" and (n!=5 or (support and any(x<0 or x>1+1e-7 for x in v))):return False
             if support==0 and any(v):return False
-            if support and metric=="unit_l1" and any(x<0 or x>1 for x in v):return False
+            if support and metric in ("unit_l1","optional_unit_l1") and any(x<0 or x>1 for x in v):return False
             if support and metric in ("js","tv") and (min(v)<0 or sum(v)<=0):return False
             available|=support>0 and (op is None or compatible_block(op,metric,report.kind))
         return available
@@ -42,6 +52,13 @@ def relative(x,y):
     norm=lambda v:math.sqrt(sum(a*a for a in v))
     den=norm(x)+norm(y)
     return norm([a-b for a,b in zip(x,y)])/den if den else 0.
+
+def structural_absence(report):
+    # A06 contains exact source/replay class counts: zero support means
+    # known absence of that population. For sample-estimated neural
+    # descriptors, zero support means no comparable measurement, not
+    # maximal statistical discrepancy.
+    return report.kind=="tier_a_distributions"
 
 def report_distance(a,b):
     layout=json.loads(a.space.split(":",1)[1])
@@ -53,14 +70,22 @@ def report_distance(a,b):
         _,group,n,metric,sa,x=aa
         sb,y=bb[-2:]
         if not sa and not sb:continue
-        if not sa or not sb:d=1.
+        if not sa or not sb:
+            if not structural_absence(a) or metric=="optional_unit_l1":continue
+            d=1.
         elif metric=="covmom":
             p=(math.isqrt(1+4*n)-1)//2
             cx=[x[p+i*p+j]-x[i]*x[j] for i in range(p) for j in range(p)]
             cy=[y[p+i*p+j]-y[i]*y[j] for i in range(p) for j in range(p)]
             d=(relative(x[:p],y[:p])+relative(cx,cy))/2
+        elif metric=="uncertain_mean":
+            # Independent-example plug-in SE with prespecified variance floor;
+            # a descriptive uncertainty-adjusted score, not a p-value.
+            vx=max(0.,x[1]-x[0]**2);vy=max(0.,y[1]-y[0]**2)
+            z=abs(x[0]-y[0])/math.sqrt(vx/sa+vy/sb+.01)
+            d=z/(1+z)
         elif metric=="relative":d=relative(x,y)
-        elif metric=="unit_l1":d=sum(abs(u-v) for u,v in zip(x,y))/n
+        elif metric in ("unit_l1","optional_unit_l1"):d=sum(abs(u-v) for u,v in zip(x,y))/n
         elif metric=="bounded_l2":
             z=math.sqrt(sum((u-v)**2 for u,v in zip(x,y)));d=z/(1+z)
         elif metric=="bounded_l1":
@@ -85,10 +110,24 @@ def pooled_report(records,template,weighted):
     if any(not r.valid() or (r.space,r.kind,r.task,r.labels,r.metric)!=(template.space,template.kind,template.task,template.labels,template.metric) for r in records):
         raise ValueError("incompatible Tier-A reports")
     result=[]
+    op=json.loads(template.space.split(":",1)[1]).get("comparison")
     for group in zip(*(blocks(r) for r in records)):
         n=group[0][2]
         active=[(b[-2] if weighted else 1.,b[-1]) for b in group if b[-2]>0]
         count=sum(w for w,_ in active)
-        result.extend([float(count),*([sum(w*v[j] for w,v in active)/count for j in range(n)] if count else [0.]*n)])
+        if count and op=="orthogonal_procrustes" and group[0][3]=="comparison_anchor_matrix":
+            import numpy as np
+            target=np.asarray(active[0][1]).reshape(4,-1)
+            aligned=[]
+            for w,v in active:
+                a=np.asarray(v).reshape(4,-1)
+                u,_,vt=np.linalg.svd(a.T@target,full_matrices=False)
+                aligned.append(w*(a@u@vt))
+            pooled=(sum(aligned)/count).ravel().tolist()
+        else:
+            pooled=[sum(w*v[j] for w,v in active)/count for j in range(n)] if count else [0.]*n
+        # A235: mean of bootstrap SDs bounds the SD of a weighted mean
+        # under arbitrary dependence (Minkowski), not an estimated pooled SE.
+        result.extend([float(count),*pooled])
     return replace(template,client=-1,round=max(r.round for r in records),window="pooled",
                    counts=tuple(result),sample_count=sum(r.sample_count for r in records))

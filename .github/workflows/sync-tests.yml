@@ -1,7 +1,7 @@
 name: Selective synchronization tests
 on:
   push:
-    branches: [main, utility-representative-matched-off]
+    branches: [main, utility-representative-matched-off, resnet18-cifar100-research-expansion]
     paths:
       - 'system/**'
       - 'scripts/**'
@@ -22,6 +22,18 @@ jobs:
       - run: pip install numpy scipy
       - run: python -m compileall -q system scripts tests
       - run: python -m unittest discover -s tests -v
+      - run: python scripts/build_job_ledger.py --suite comparisons --output /tmp/fedqcl-ci/job_ledger_comparisons.jsonl
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage research-validation --device cpu
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage shift-validation --device cpu
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_comparisons.jsonl --stage final-validation --device cpu
+      - run: python scripts/build_job_ledger.py --suite shift_alarms --output /tmp/fedqcl-ci/job_ledger_shift_alarms.jsonl
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_shift_alarms.jsonl --estimate-only
+      - run: python scripts/build_job_ledger.py --suite shift_budgets --output /tmp/fedqcl-ci/job_ledger_shift_budgets.jsonl
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_shift_budgets.jsonl --estimate-only
+      - run: python scripts/build_job_ledger.py --suite shift_interventions --output /tmp/fedqcl-ci/job_ledger_shift_interventions.jsonl
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_shift_interventions.jsonl --estimate-only
+      - run: python scripts/build_job_ledger.py --suite shift_domains --output /tmp/fedqcl-ci/job_ledger_shift_domains.jsonl
+      - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger_shift_domains.jsonl --estimate-only
       - run: python scripts/build_job_ledger.py --output /tmp/fedqcl-ci/job_ledger.jsonl
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger.jsonl --estimate-only
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/job_ledger.jsonl --dry-run --stage calibration
@@ -51,6 +63,10 @@ jobs:
       - run: python scripts/build_job_ledger.py
       - run: python scripts/run_campaign.py --stage data --setting S14 --setting S14N10 --seed 42 --device cpu --resume
       - run: python scripts/preflight_sync.py --setting S14 --setting S14N10 --seed 42 --output preflight_summary.json
+      - run: python scripts/build_job_ledger.py --suite shift_domains
+      - run: python scripts/run_campaign.py --ledger experiments/job_ledger_shift_domains.jsonl --stage data --setting DS01 --seed 42 --device cpu --resume
+      - run: python scripts/build_job_ledger.py --suite shift_interventions
+      - run: python scripts/run_campaign.py --ledger experiments/job_ledger_shift_interventions.jsonl --stage data --setting IS09 --seed 42 --device cpu --resume
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -70,6 +86,12 @@ jobs:
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install numpy scikit-learn scipy
       - run: FEDQCL_COMPARISON_TRAINING_TEST=1 python -m unittest discover -s tests -p test_comparison_axis.py -v
+      - run: python -m unittest discover -s tests -p test_research_expansion.py -v
+      - run: python -m unittest discover -s tests -p test_research_followup.py -v
+      - run: python -m unittest discover -s tests -p test_research_remaining.py -v
+      - run: python -m unittest discover -s tests -p test_research_final.py -v
+      - run: python -m unittest discover -s tests -p test_research_monitoring.py -v
+      - run: python -m unittest discover -s tests -p test_shift_signals.py -v
       - run: python -m unittest discover -s tests -p test_statistical_audit.py -v
       - run: python -m unittest discover -s tests -p test_expanded_signals.py -v
       - run: FEDQCL_TRAINING_TEST=1 python -m unittest discover -s tests -p test_sync_training.py -v

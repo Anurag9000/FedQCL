@@ -64,6 +64,9 @@ def verify_decisions(config,rounds,decisions,events):
         return verify_hybrid(config,rounds,decisions,events)
     ids=tuple(range(config["num_clients"]));last={i:-1 for i in ids};references={i:None for i in ids}
     bank={i:() for i in ids};versions={i:0 for i in ids};model_version=0
+    sequential_state={}
+    shift_reference_state={}
+    center_history={}
     by_round={}
     for e in events:
         if e["kind"] in ("BANK_AGGREGATE","PEER_STAT_REPORT"):
@@ -92,22 +95,59 @@ def verify_decisions(config,rounds,decisions,events):
         scores={};refs={}
         if policy=="own":
             for i in ids:
-                x=observed[i];ref=references[i] if x is not None else None
+                x=observed[i]
+                shift_mode=config.get("sync_shift_reference","last_sync")
+                multi=config.get("sync_shift_multivariate","off")
+                if multi!="off":
+                    from .shift_multivariate import observe
+                    scores[i],refs[i]=observe(shift_reference_state.setdefault(i,{}),x,r,float(tau),multi)
+                    continue
+                if shift_mode!="last_sync":
+                    from .shift_references import update
+                    scores[i],refs[i]=update(shift_reference_state.setdefault(i,{}),x,r,shift_mode,float(tau))
+                    continue
+                ref=references[i] if x is not None else None
                 scores[i]=distance(x,ref);refs[i]=ref.id if ref else None
         elif policy=="server":
             for i in ids:
                 x=observed[i];scores[i],refs[i]=bank_score(x,bank[i],r,config["sync_bank_age"],config["sync_include_self"],"aggregate") if x else (None,None)
+        shift_peer_mode=config.get("sync_shift_peer","relative");shift_diagnostics=None
+        if shift_peer_mode!="relative":
+            from .shift_peer import observe
+            scores,refs,shift_diagnostics=observe(shift_reference_state,ids,observed,r,float(tau))
+            if normal(shift_diagnostics)!=normal(d["shift_peer_diagnostics"]):raise ValueError("global shift diagnostics mismatch")
         if normal(refs)!=normal(d["references"]) or normal(versions)!=normal(d["bank_versions"]):raise ValueError("reference identity/version")
+        filter_mode=config.get("sync_score_filter","instant")
+        if filter_mode!="instant":
+            from .sequential import update_scores
+            raw={str(i):None if v is None else float(v) for i,v in scores.items()}
+            if raw!=normal(d["raw_scores"]) or d["score_filter"]!=filter_mode:
+                raise ValueError("recorded raw novelty differs from causal recomputation")
+            scores=update_scores(sequential_state,scores,refs,r,row["task"],("server" if config.get("sync_shift_reference","last_sync")=="dual" else policy),filter_mode,
+                config["sync_score_alpha"],config["sync_score_baseline"],config["sync_score_allowance"],config.get("seed",0))
         scorelog={str(i):None if v is None else float(v) for i,v in scores.items()}
         if scorelog!=normal(d["scores"]):raise ValueError("recorded novelty differs from causal recomputation")
         if list(due)!=list(d["due"]) or float(tau)!=d["threshold"]:raise ValueError("due/threshold mismatch")
         if r==0:chosen=ids
         elif policy in ("own","server"):chosen=novelty_admit(ids,last,due,scores,tau,k)
+        elif policy=="peer" and shift_peer_mode!="relative":
+            from .shift_peer import choose
+            chosen=choose(ids,last,due,observed,scores,shift_diagnostics,tau,k,shift_peer_mode)
         elif policy=="peer":chosen=(central_peer_select if central else peer_select)(ids,last,due,observed,tau,k,config["sync_peer_solver"],config["sync_peer_objective"],config["sync_coverage_weight"]!="equal")
         else:chosen=baseline_select(policy,ids,due,last,k,config["seed"],r)
         if list(chosen)!=list(row["selected"]) or list(chosen)!=list(d["selected"]):raise ValueError("causal selection mismatch")
         if [i for i in due if i not in chosen]!=list(d["deadline_cap_violations"]):raise ValueError("deadline record")
         if policy=="peer" and normal(coverage(ids,chosen,observed,tau))!=normal(d["coverage"]):raise ValueError("representative coverage mismatch")
+        # Rebuild the accepted native categorical bank from delivered STAT_REPORT
+        # payloads, not local observations that never reached the server.
+        if config.get("sync_research_center","arithmetic")=="aitchison":
+            for e in events:
+                if e["round"]==r and e["kind"]=="STAT_REPORT" and e["delivered"] and e["sender"] in row["accepted"]:
+                    x=report(unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"])
+                    if x is not None and x.valid():center_history[x.client,x.task]=x
+            from .research_coalition import aitchison_center
+            from .policies import evidence_round
+            from dataclasses import replace
         for e in by_round.get(r,[]):
             payload=unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"]
             if e["kind"]=="PEER_STAT_REPORT":
@@ -115,6 +155,14 @@ def verify_decisions(config,rounds,decisions,events):
                 if x!=observed[e["sender"]]:raise ValueError("peer delivery differs from observation")
             else:
                 i=e["receiver"];bank[i]=tuple(report(x) for x in payload["records"]);versions[i]=payload["version"]
+                if config.get("sync_research_center","arithmetic")=="aitchison":
+                    groups={}
+                    for x in sorted(center_history.values(),key=lambda x:(x.client,x.task,x.round)):
+                        if (not config["sync_include_self"] and x.client==i) or not 0<=r-evidence_round(x)<=config["sync_bank_age"]:continue
+                        key=(x.task,x.labels,x.schema,x.kind,x.space,x.metric,x.histogram_distance)
+                        groups.setdefault(key,[]).append(x)
+                    expected=tuple(replace(aitchison_center(v,v[0]),round=min(evidence_round(x) for x in v)) for v in groups.values())
+                    if bank[i]!=expected:raise ValueError("Aitchison reference differs from accepted bank reconstruction")
         if list(row["accepted"])!=list(d["complete"]):raise ValueError("completion mismatch")
         if row["accepted"]:model_version+=1
         if row["version"]!=model_version or d["model_version"]!=model_version:raise ValueError("aggregate version")

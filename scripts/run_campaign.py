@@ -60,6 +60,39 @@ def valid(job):
         if job["kind"]=="analysis" and job["config"].get("campaign")=="task_il_joint":
             receipt=json.loads(Path(job["artifacts"][0]).read_text())
             return receipt["completed"]==receipt["expected"]==job["config"]["expected_training"] and receipt["incomplete"]==0
+        if job["kind"]=="analysis" and job["config"].get("scope")=="shift_alarm_analysis":
+            from shift_alarm_campaign import ids,SELECTORS,SETTINGS,CAL_SEEDS,TEST_SEEDS
+            r=json.loads(Path(job["artifacts"][0]).read_text())
+            return r["schema"]==1 and set(r["ids"])==ids()==set(job["config"]["expected_ids"]) and r["training_runs"]==len(ids())==job["config"]["expected_training"] and r["calibration_seeds"]==list(CAL_SEEDS) and r["evaluation_seeds"]==list(TEST_SEEDS) and len(r["results"])==len(SELECTORS)*len(SETTINGS)
+        if job["kind"]=="analysis" and job["config"].get("scope") in ("shift_domain_analysis","shift_intervention_analysis","shift_budget_analysis"):
+            if job["config"]["scope"]=="shift_budget_analysis":
+                from shift_budget_campaign import ids,SETTINGS,SEEDS
+            elif job["config"]["scope"]=="shift_intervention_analysis":
+                from intervention_campaign import ids,SETTINGS,SEEDS
+            else:
+                from shift_domain_campaign import ids,SETTINGS,SEEDS
+            if job["config"]["scope"]=="shift_intervention_analysis":
+                harm=[json.loads(l) for l in Path(job["artifacts"][4]).read_text().splitlines()]
+                expected={(eid,10*t+w) for eid in ids() for t in range(5) for w in (3,6)}
+                if len(harm)!=len(expected) or {(v["experiment"],v["round"]) for v in harm}!=expected:return False
+                if any(v["post_onset"]!=(v["round"]%10>=5) for v in harm):return False
+                extra=json.loads(Path(job["artifacts"][5]).read_text())
+                if extra["schema"]!=1 or extra["training_runs"]!=len(ids()) or set(extra["ids"])!=ids():return False
+                if not extra["functional_pca"] or not extra["variance"] or not extra["forward_transfer"] or not extra["complementarity"] or not extra["intervention_support_audit"]:return False
+            r=json.loads(Path(job["artifacts"][1]).read_text())
+            return r["schema"]==1 and set(r["ids"])==ids()==set(job["config"]["expected_ids"]) and r["training_runs"]==len(r["results"])==len(ids())==job["config"]["expected_training"] and {v["experiment_id"] for v in r["results"]}==ids() and r["matched_groups"]==len(SETTINGS)*len(SEEDS)
+        if job["kind"]=="analysis" and job["config"].get("scope")=="final_research_validation":
+            from final_research_analysis import synthetic
+            return json.loads(Path(job["artifacts"][0]).read_text())==synthetic(job["config"]["seed"])
+        if job["kind"]=="analysis" and job["config"].get("scope")=="reparameterization_control":
+            from reparameterization_control import evaluate
+            return json.loads(Path(job["artifacts"][0]).read_text())==evaluate(job["config"]["checkpoint"],job["config"]["data_root"])
+        if job["kind"]=="analysis" and job["config"].get("scope")=="shift_synthetic_benchmark":
+            from shift_benchmark import benchmark
+            return json.loads(Path(job["artifacts"][0]).read_text())==benchmark(job["config"]["seed"])
+        if job["kind"]=="analysis" and job["config"].get("scope")=="research_synthetic_validation":
+            from research_validation import synthetic
+            return json.loads(Path(job["artifacts"][0]).read_text())==synthetic(job["config"]["seed"])
         if job["kind"]=="analysis" and job["config"].get("scope")=="utility_archive":
             from archive_utility_audit import valid as archive_valid
             return archive_valid(job)
@@ -68,7 +101,7 @@ def valid(job):
             from flcore.sync.utility_calibration import load_model
             from fit_utility import fit_jobs
             model=load_model(job["artifacts"][0])
-            return model==fit_jobs(job["config"]["source_jobs"])
+            return model==fit_jobs(job["config"]["source_jobs"],job["config"].get("model_kind","ridge"))
         if job["kind"]=="analysis" and job["config"].get("scope")=="utility_analysis":
             from utility_campaign import cases
             result=json.loads(Path(job["artifacts"][0]).read_text())
@@ -115,10 +148,8 @@ def valid(job):
             from core_suite import read_core_signal_entries,CORE_RUNTIME_FLAGS
             selector=cfg.get("selector_id",cfg["experiment_id"])
             baseline=cfg["mechanism"]=="baseline"
-            entry=next((x for x in read_core_signal_entries(True) if x["id"]==selector),None)
-            if entry is None and "~" in selector and not baseline:
-                from flcore.sync.comparison_registry import lookup_comparison_entry
-                entry=lookup_comparison_entry(selector,read_core_signal_entries(True))
+            from research_methodologies import resolve_selector
+            entry=resolve_selector(selector) if not baseline else None
             if baseline:
                 from campaign_matrix import BASELINES
                 matched=cfg.get("selection_mode") in ("matched_count","matched_bytes")
@@ -133,12 +164,21 @@ def valid(job):
                 "memory_size":cfg["memory"],"memory_batch_size":13,"local_learning_rate":cfg.get("learning_rate",.005),"sync_eval_split":"validation"}
             for pos,flag in enumerate(flags):
                 if flag=="--sync-native-space":expected["sync_native_space"]=True
+                elif flag in ("--sync-observation-size","--sync-min-observation","--sync-sketch-dim","--sync-research-quantiles","--sync-label-delay"):expected[flag[2:].replace("-","_")]=int(flags[pos+1])
                 elif flag.startswith("--"):expected[flag[2:].replace("-","_")]=flags[pos+1]
             expected.update({flag[2:].replace("-","_"):True for flag in CORE_RUNTIME_FLAGS})
             if cfg.get("all_subsets"):expected["sync_all_subsets"]=True
+            if cfg.get("forward_transfer_audit"):expected["sync_forward_transfer_audit"]=True
+            if cfg.get("complementarity_audit"):expected["sync_complementarity_audit"]=True
             if entry["method"]=="M3" and not resolved_config.get("sync_m3_protocol"):
                 expected["sync_peer_transport"]="direct"  # historical source-bound runs
             if any(resolved_config.get(k)!=v for k,v in expected.items()):return False
+            if cfg.get("forward_transfer_audit"):
+                from flcore.sync.research_control_receipts import verify_forward
+                verify_forward(rounds,cfg["tasks"],cfg["rounds"]//cfg["tasks"])
+            if cfg.get("complementarity_audit"):
+                from flcore.sync.research_control_receipts import verify_complementarity
+                verify_complementarity(rounds,cfg["counterfactual_rounds"],cfg["clients"])
             from flcore.sync.bandwidth import verify_artifacts
             verify_artifacts(out,events,rounds,cfg["clients"],summary,cfg["policy"])
             from flcore.sync.matched_budget import verify_match,verify_source_plan
@@ -152,6 +192,10 @@ def valid(job):
             from flcore.sync.ground_truth import verify
             truth=out/"ground_truth";receipt=json.loads((truth/"validation_receipt.json").read_text());verify(truth,receipt)
             manifest=json.loads((truth/"dataset_manifest.json").read_text())
+            if manifest["controlled_stream"].get("intervention",{}).get("kind")=="concept_cycle":
+                import math
+                if any(not 0<=x["changed_rule_correct"]<=x["count"] or x["changed_rule_accuracy"]!=x["changed_rule_correct"]/x["count"] or not math.isfinite(x["changed_rule_loss"]) or x["changed_rule_loss"]<0 for x in test):return False
+                if summary["test_changed_rule_accuracy"]!=sum(x["changed_rule_accuracy"] for x in test)/len(test) or summary["test_changed_rule_loss"]!=sum(x["changed_rule_loss"] for x in test)/len(test):return False
             audit=json.loads((out/"analysis"/"ground_truth_comparison.json").read_text())
             source=Path(job["config"]["data_root"])
             source_receipt=json.loads((source/"validation_receipt.json").read_text())
@@ -159,6 +203,12 @@ def valid(job):
             if receipt!=source_receipt or manifest["manifest_id"]!=receipt["manifest_id"] or manifest!=json.loads((source/"manifest.json").read_text()):return False
             if not receipt["valid"] or resolved_config["dataset_manifest_id"]!=manifest["manifest_id"] or manifest["controlled_stream_sha256"]!=job["config"]["stream_spec_sha256"]:return False
             if not (receipt["ground_truth_hash"]==summary["ground_truth_hash"]==resolved_config["ground_truth_hash"]==audit["ground_truth_hash"]==provenance["ground_truth_hash"]):return False
+            if manifest["controlled_stream"].get("intervention"):
+                oracle=json.loads((truth/"specification.json").read_text())["intervention_records"]
+                expected_interventions={(v["task"],v["client"],v["window"]):v for v in oracle}
+                for row in rounds:
+                    expected={str(i):expected_interventions[row["task"],i,row["observation_window"]] for i in row["available"]}
+                    if row.get("window_interventions")!=expected:return False
             if len(audit["rounds"])!=job["config"]["rounds"] or set(x["round"] for x in audit["counterfactuals"])!=set(job["config"]["counterfactual_rounds"]):return False
             if summary["counterfactual_checkpoints"]!=len(job["config"]["counterfactual_rounds"]):return False
             if cfg.get("all_subsets"):
@@ -186,6 +236,28 @@ def valid(job):
                         src=row["probe_cost"][i]["cached_update_source_round"]
                         if not 0<=src<row["round"] or not report["window"].startswith("cached_update:") or int(report["window"].split(":")[1])!=src:return False
                         if i not in [str(c) for c in rounds[src]["trained"]] or rounds[src]["task"]!=row["task"]:return False
+            if entry["signal"] in ("completed_update_allocation","completed_update_turning","completed_update_function"):
+                for row in rounds:
+                    for i,rep in row["sampled_reports"].items():
+                        if rep is None:continue
+                        src=row["probe_cost"][i]["cached_update_source_round"]
+                        if not 0<=src<row["round"] or rep["window"]!=f"research_update:{src}":return False
+                        if i not in [str(c) for c in rounds[src]["trained"]] or rounds[src]["task"]!=row["task"]:return False
+            if entry["signal"] in ("historical_update_influence","last_download_interpolation"):
+                for row in rounds:
+                    for i,report in row["sampled_reports"].items():
+                        if report is None:continue
+                        cost=row["probe_cost"][i]
+                        if entry["signal"]=="historical_update_influence":
+                            sources=cost["influence_source_rounds"]
+                            if not sources or sources!=sorted(set(sources)) or any(not 0<=r<row["round"] or int(i) not in rounds[r]["trained"] for r in sources):return False
+                        else:
+                            src=cost["last_download_round"]
+                            if not 0<=src<row["round"] or int(i) not in rounds[src]["downloaded"] or cost["last_download_version"]!=rounds[src]["version"] or cost["cached_reference_bytes"]<=0:return False
+            if resolved_config.get("sync_peer_objective") in ("centroid_match","ensemble_balanced","ensemble_retention"):
+                for row in rounds:
+                    for i,report in row["sampled_reports"].items():
+                        if report is not None and report["aggregation_weight"]!=row["supplied_samples"][i]:return False
             if not baseline and any("replay_loss_by_task" not in cost for row in rounds for cost in row["probe_cost"].values()):return False
         n=job["config"].get("rounds",50);tasks=job["config"].get("tasks",5)
         if job["config"].get("campaign") in ("task_il_48","task_il_joint"):

@@ -31,14 +31,26 @@ def reconstruct(root,manifest):
     n,t,c,w,d=manifest["clients"],manifest["tasks"],manifest["classes_per_task"],manifest["windows"],spec["domain_bins"]
     joint=np.zeros((t*w,n,t*c,d),dtype=np.int64);requested=np.zeros_like(joint,dtype=float)
     schedule=[];allocation=[];tol=spec["tolerances"]
+    from stream_design import domain_scores
+    rank_axis=spec["domain"]+"_rank_bin"
+    intervention=spec.get("intervention");intervention_records=[]
+    if intervention:
+        import sys
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
+        from flcore.sync.interventions import apply
     for task in range(t):
         chunks=[]
         for i in range(n):
             with np.load(root/f"task_{task}/train/{i}.npz",allow_pickle=True) as z:data=z["data"].item()
+            if intervention:
+                for window in range(w):
+                    mask=data["window"]==window
+                    _,record=apply(data["x"][mask],data["y"][mask],data["ids"][mask],manifest["normalization"],intervention,manifest["seed"],task,i,window,c)
+                    intervention_records.append(record)
             # Recover exact uint8 pixels from normalized values; rank independently.
             x=np.rint((data["x"]*np.asarray(manifest["normalization"]["std"])[None,:,None,None]+np.asarray(manifest["normalization"]["mean"])[None,:,None,None])*255)
             require(np.all((x>=0)&(x<=255)),"pixel range")
-            chunks.extend(zip(data["ids"],data["y"],data["window"],np.full(len(x),i),x.astype(np.int64).sum((1,2,3))))
+            chunks.extend(zip(data["ids"],data["y"],data["window"],np.full(len(x),i),domain_scores(x.transpose(0,2,3,1),spec["domain"])))
         arr=np.asarray(chunks,dtype=np.int64)
         for label in range(task*c,(task+1)*c):
             a=arr[arr[:,1]==label];order=np.lexsort((a[:,0],a[:,4]))
@@ -49,7 +61,8 @@ def reconstruct(root,manifest):
         m=manifest["tasks_data"][task];sl=slice(task*w,(task+1)*w);cs=slice(task*c,(task+1)*c)
         require(np.array_equal(joint[sl,:,cs,:],m["joint_counts"]),"joint count mismatch")
         from stream_design import target_profiles
-        expected,expected_schedule=target_profiles(spec,task,c,np.random.default_rng(np.random.SeedSequence([manifest["seed"],task,3])))
+        source_task=spec.get("task_order",list(range(t)))[task]
+        expected,expected_schedule=target_profiles(spec,source_task,c,np.random.default_rng(np.random.SeedSequence([manifest["seed"],source_task,3])))
         require(np.allclose(expected,m["requested_joint"]) and expected_schedule==m["schedule"],"requested profile/schedule differs from prespecified design")
         requested[sl,:,cs,:]=expected
         for entry in m["schedule"]:schedule.append(dict(entry,round=task*w+entry["window"],task=task))
@@ -95,12 +108,28 @@ def reconstruct(root,manifest):
         temporal_joint=np.asarray([1-pairwise(q[:,i]) for i in range(n)]),
         temporal_change=tv(p[1:],p[:-1]),joint_temporal_change=tv(q[1:],q[:-1]),label_error=label_error,joint_error=joint_error)
     meta={"schema":1,"manifest_id":manifest["manifest_id"],"specification":spec,"schedule":schedule,
-          "allocation_index_columns":["source_sample_id","round","client","global_class","brightness_rank_bin"],
+          "allocation_index_columns":["source_sample_id","round","client","global_class",rank_axis],
           "stream_spec_sha256":manifest["controlled_stream_sha256"],
-          "axes":{"counts":["round","client","global_class"],"joint_counts":["round","client","global_class","brightness_rank_bin"],"spatiotemporal":"round-major, client-minor"},
+          "axes":{"counts":["round","client","global_class"],"joint_counts":["round","client","global_class",rank_axis],"spatiotemporal":"round-major, client-minor"},
           "metrics":{"similarity":"1-total variation","spatial_js":"base-2 JS divergence (distance)","conditional":"overlap-weighted within-class TV; NaN if no shared classes"},
           "setting_id":spec.get("setting_id","S14"),"max_pairwise_label_error":float(np.max(np.abs(target_dist-realized_dist))),
           "max_label_tv":float(label_error.max()),"max_joint_tv":float(joint_error.max())}
+    if intervention:
+        meta["intervention_records"]=intervention_records
+        meta["allocation_semantics"]="source-image rank and original labels, not transformed image distance"
+        if intervention["kind"]=="concept_cycle":
+            # Preserve source allocation and requested-profile arrays verbatim.
+            # Independently permute the verified source joint counts, then
+            # check them against the per-window observed-label receipts.
+            obs=joint.copy()
+            for task in range(t):
+                sl=slice(task*w+intervention["onset"],(task+1)*w);cs=slice(task*c,(task+1)*c)
+                obs[sl,:,cs,:]=np.roll(joint[sl,:,cs,:],1,axis=2)
+            for record in intervention_records:
+                task=record["task"];r=task*w+record["window"];i=record["client"]
+                require(np.array_equal(obs[r,i,task*c:(task+1)*c].sum(-1),record["observed_label_counts"]),"observed label receipt mismatch")
+            arrays["observed_joint_counts"]=obs;arrays["observed_counts"]=obs.sum(-1)
+            meta["observed_label_semantics"]="cyclic permutation within task after onset; source ranks unchanged"
     return arrays,meta,np.asarray(sorted(allocation),dtype=np.int64)
 
 def build(root,manifest):

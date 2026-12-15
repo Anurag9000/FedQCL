@@ -69,8 +69,20 @@ class ResearchClient:
             data=z["data"].item()
         if "window" not in data:raise ValueError("missing window IDs")
         mask=np.isin(data["window"],sorted(windows))
-        x=torch.from_numpy(data["x"][mask]).float()
-        y=torch.from_numpy(data["y"][mask]).long()
+        xdata=data["x"][mask];labels=data["y"][mask]
+        manifest=getattr(self.research_args,"dataset_manifest",None) or {}
+        intervention=manifest.get("intervention")
+        if intervention:
+            from .interventions import apply,observed_labels
+            xdata=xdata.copy();labels=labels.copy();records={}
+            for w in sorted(windows):
+                idx=data["window"][mask]==w
+                xdata[idx],record=apply(xdata[idx],labels[idx],data["ids"][mask][idx],manifest["normalization"],intervention,self.research_seed,task,self.id,w,self.classes_per_task)
+                labels[idx]=observed_labels(labels[idx],intervention,task,w,self.classes_per_task)
+                records[w]=record
+            self.window_intervention_records=records
+        x=torch.from_numpy(xdata).float()
+        y=torch.from_numpy(labels).long()
         return list(zip(x,y))
 
     def reveal(self,task,r):
@@ -168,11 +180,13 @@ def aggregate(global_model,clients,weights,complete):
         return aggregate_delta(global_model,clients,weights)
     return fedavg(copy.deepcopy(global_model),clients,weights) if clients else global_model
 
-def download(client,model,complete):
+def download(client,model,complete,round_id=None,version=None):
     if not complete:raise ValueError("research requires complete-state FedAvg")
     client.model.load_state_dict(model.state_dict())
+    from .research_functional import cache_download
+    cache_download(client,round_id,version)
 
-def evaluate(model,loaders,task,r,version,device,classes):
+def evaluate(model,loaders,task,r,version,device,classes,concept=False):
     model.eval()
     rows=[]
     with torch.no_grad():
@@ -180,10 +194,15 @@ def evaluate(model,loaders,task,r,version,device,classes):
             counts=[0]*classes
             correct=[0]*classes
             loss=0.;brier=0.;bin_n=[0]*15;bin_conf=[0.]*15;bin_correct=[0]*15
+            changed_loss=0.;changed_correct=0
             for loader in loaders[t]:
                 for x,y in loader:
                     x,y=x.to(device),y.to(device)%classes
                     logits=model(x,t)
+                    if concept:
+                        changed=(y+1)%classes
+                        changed_loss+=torch.nn.functional.cross_entropy(logits,changed,reduction="sum").item()
+                        changed_correct+=int((logits.argmax(1)==changed).sum())
                     loss+=torch.nn.functional.cross_entropy(logits,y,reduction="sum").item()
                     prob=logits.softmax(-1);conf,pred=prob.max(-1)
                     target=torch.nn.functional.one_hot(y,num_classes=classes)
@@ -202,6 +221,7 @@ def evaluate(model,loaders,task,r,version,device,classes):
                          "ece":sum(abs(a-b) for a,b in zip(bin_conf,bin_correct))/sum(counts),
                          "count":sum(counts),"class_counts":counts,
                          "class_correct":correct})
+            if concept:rows[-1].update(changed_rule_correct=changed_correct,changed_rule_accuracy=changed_correct/sum(counts),changed_rule_loss=changed_loss/sum(counts))
     return rows
 
 def atomic_json(path,obj):
@@ -267,7 +287,11 @@ def run_research(args):
         receipt=install_bundle(dataset_root,out,manifest)
         config["ground_truth_hash"]=receipt["ground_truth_hash"]
         counterfactual_schedule=set(manifest["controlled_stream"]["counterfactual_rounds"])
-    integrity_manifest={k:manifest[k] for k in ("schema","manifest_id","public_probe_per_class","shards") if k in manifest} if manifest else None
+    integrity_manifest={k:manifest[k] for k in ("schema","manifest_id","public_probe_per_class","shards","normalization") if k in manifest} if manifest else None
+    intervention=(manifest.get("controlled_stream",{}).get("intervention") if manifest else None)
+    if intervention:
+        if not a.sync_windowed or not a.sync_controlled_stream:raise ValueError("intervention requires windowed controlled stream")
+        integrity_manifest["intervention"]=intervention
     for field in ('sync_impact_model','sync_count_schedule','sync_failures','sync_byte_schedule','sync_utility_model'):
         path=getattr(a,field,None)
         if path:config[field+'_sha256']=hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -377,7 +401,16 @@ def run_research(args):
             available=tuple(c.id for c in clients if not fails(r,"unavailable",c.id))
             if r==0 and len(available)!=a.num_clients:raise RuntimeError("bootstrap availability incomplete")
             datasets={i:clients[i].reveal(t,r) for i in available}
+            forward_transfer=None;complementarity=None
+            if getattr(a,"sync_forward_transfer_audit",False) and r%rpt==0:
+                from .research_controls import forward_transfer_audit
+                forward_transfer=forward_transfer_audit(model,a.model,extractor,clients,datasets,t,r,a.local_learning_rate)
+            if getattr(a,"sync_complementarity_audit",False) and r in counterfactual_schedule:
+                from .research_controls import co_measure
+                complementarity=co_measure(a.model,extractor,clients,datasets,t,r)
+            intervention_records={i:clients[i].window_intervention_records[r%rpt] for i in available} if intervention else None
             pre_memory={c.id:{k:np.bincount(np.asarray([int(y)%a.num_classes for _,y in v],dtype=int),minlength=a.num_classes).tolist() for k,v in c.task_memories.items()} for c in clients} if a.sync_controlled_stream else {}
+            from .research_updates import CACHED_KINDS as RESEARCH_CACHED_KINDS
             reports={}; population={}; probe_cost={}; update_starts={}; utility_reports={}
             utility=getattr(a,"sync_utility","off")
             if getattr(a,"sync_utility_adaptive_precision",False):
@@ -408,9 +441,11 @@ def run_research(args):
                         1+sum(len(v) for v in c.task_memories.values()) if mode=="replay" else
                         aggregation_weights(a,clients,datasets,[c.id],complete_state)[0] if mode=="aggregation" and a.sync_weighting!="processed" else 1.)
                     reports[c.id]=replace(reports[c.id],importance=max(1.,float(importance)))
+                    if a.sync_peer_objective in ("centroid_match","ensemble_balanced","ensemble_retention"):
+                        reports[c.id]=replace(reports[c.id],aggregation_weight=float(aggregation_weights(a,clients,datasets,[c.id],complete_state)[0]))
                 from .wire import quantize_report
                 reports[c.id],probe_cost[c.id]["quantization_l2"]=quantize_report(reports[c.id],a.sync_wire_format)
-                if reports[c.id] is not None and a.sync_windowed and reports[c.id].kind!="tier_a_cached_update":
+                if reports[c.id] is not None and a.sync_windowed and reports[c.id].kind not in ("tier_a_cached_update",*RESEARCH_CACHED_KINDS):
                     reports[c.id]=replace(reports[c.id],window=f"task{t}:window{r%rpt}")
             if utility!="off":
                 ctl.utility_reports=utility_reports;ctl.utility_schema=schema
@@ -452,13 +487,13 @@ def run_research(args):
                 starts[i]=ctl.local[i].model_version
                 if fresh:
                     ctl.transport.send(r,"pretrain","server",i,"MODEL_DOWNLOAD",{"version":ctl.model_version,"schema":schema["id"]},payload)
-                    download(c,model,complete_state)
+                    download(c,model,complete_state,r,ctl.model_version)
                     ctl.transport.send(r,"pretrain",i,"server","MODEL_ACK",{"version":ctl.model_version})
                     ctl.local[i].model_version=ctl.model_version;ctl.local[i].local_revision=0
                     starts[i]=ctl.model_version;pre_downloaded.append(i)
                 if a.sync_refresh and ctl.local[i].model_version!=ctl.model_version:
                     ctl.transport.send(r,"refresh","server",i,"MODEL_REFRESH",{"version":ctl.model_version,**({"schema":schema["id"]} if a.sync_bandwidth_audit else {})},payload)
-                    download(c,model,complete_state)
+                    download(c,model,complete_state,r,ctl.model_version)
                     if a.sync_bandwidth_audit:ctl.transport.send(r,"refresh",i,"server","MODEL_ACK",{"version":ctl.model_version})
                     ctl.local[i].model_version=ctl.model_version
                     ctl.local[i].local_revision=0
@@ -468,7 +503,24 @@ def run_research(args):
                     snapshot_started=time.monotonic()
                     update_starts[i]=extractor.snapshot(c)
                     if a.sync_signal=="tier_a_cached_update":probe_cost[i]["update_cache_seconds"]=time.monotonic()-snapshot_started
+                if a.sync_signal in RESEARCH_CACHED_KINDS:
+                    from .research_updates import capture
+                    update_starts[i]=capture(extractor,c,t,a.sync_signal,probe_cost[i])
+                if a.sync_signal=="tier_a_ext_historical_update_influence":
+                    begin_cache=time.monotonic();update_starts[i]=extractor.snapshot(c)
+                    probe_cost[i]["influence_cache_seconds"]=time.monotonic()-begin_cache
                 c.train_round(r,t,datasets[i])
+                if a.sync_signal=="tier_a_ext_checkpoint_tracin":
+                    from .research_final import tracin_capture
+                    tracin_capture(extractor,c,t,r,probe_cost[i])
+                if a.sync_signal=="tier_a_ext_historical_update_influence":
+                    from .research_functional import cache_influence
+                    begin_cache=time.monotonic();cache_influence(extractor,c,update_starts.pop(i),t,r)
+                    probe_cost[i]["influence_cache_seconds"]+=time.monotonic()-begin_cache
+                    probe_cost[i]["seconds"]+=probe_cost[i]["influence_cache_seconds"]
+                if a.sync_signal in RESEARCH_CACHED_KINDS:
+                    from .research_updates import complete as cache_research_update
+                    cache_research_update(extractor,c,update_starts.pop(i),t,r,starts[i],a.sync_signal,probe_cost[i])
                 ctl.local[i].local_revision+=1
                 trained.append(i)
                 if a.sync_signal=="tier_a_cached_update":
@@ -535,7 +587,7 @@ def run_research(args):
                 delivered=not fails(r,"download",i)
                 ctl.transport.send(r,"download","server",i,"MODEL_DOWNLOAD",{"version":ctl.model_version,**({"schema":schema["id"]} if a.sync_bandwidth_audit else {})},payload,delivered)
                 if delivered:
-                    download(clients[i],model,complete_state)
+                    download(clients[i],model,complete_state,r,ctl.model_version)
                     downloaded.append(i)
                     if a.sync_bandwidth_audit:ctl.transport.send(r,"download",i,"server","MODEL_ACK",{"version":ctl.model_version})
             ctl.complete(r,reports,accepted,downloaded,uploaded,ingested=True)
@@ -568,7 +620,7 @@ def run_research(args):
                         for i in range(a.num_clients):verify_shard(a,u,"test",i)
                         loaders[u]=[DataLoader(read_client_data(os.path.join(a.dataset,f"task_{u}"),i,False),
                                                batch_size=a.batch_size,shuffle=False) for i in range(a.num_clients)]
-            metrics.extend(evaluate(model,loaders,t,r,ctl.model_version,device,a.num_classes))
+            metrics.extend(evaluate(model,loaders,t,r,ctl.model_version,device,a.num_classes,concept=bool(intervention and intervention["kind"]=="concept_cycle")))
             rounds.append({"round":r,"task":t,"available":list(available),"selected":list(selected),"trained":trained,"fallback":fallback_ids,
                            "uploaded":uploaded,"accepted":list(accepted),"downloaded":downloaded,
                            "start_versions":starts,"aggregation_weights":dict(zip(accepted,weights)),"version":ctl.model_version,"outcomes":outcomes,
@@ -576,7 +628,10 @@ def run_research(args):
                            "sampled_reports":{i:None if report is None else {"id":report.id,"values":report.counts,"space":report.space,"window":report.window,**(asdict(report) if a.sync_audit_references else {})} for i,report in reports.items()},
                            "fresh_start":fresh,"delta_aggregation":getattr(a,"sync_delta_aggregation",False),"utility_reports":utility_reports,**({"m3_protocol":a.sync_m3_protocol} if hasattr(a,"sync_m3_protocol") else {}),
                            "observation_window":r%rpt if a.sync_windowed else None,
+                           **({"window_interventions":intervention_records} if intervention_records is not None else {}),
                            "counterfactual_seconds":counterfactual_seconds,
+                           **({"forward_transfer_audit":forward_transfer} if forward_transfer is not None else {}),
+                           **({"complementarity_audit":complementarity} if complementarity is not None else {}),
                            "pre_memory_class_counts":pre_memory,
                            "supplied_samples":{i:len(datasets[i]) for i in available},
                            "last_complete_sync":{i:s.last_sync for i,s in ctl.local.items()},
@@ -646,7 +701,9 @@ def run_research(args):
             for u in range(a.tasks):
                 for i in range(a.num_clients):verify_shard(a,u,"test",i)
                 test_loaders[u]=[DataLoader(read_client_data(os.path.join(a.dataset,f"task_{u}"),i,False),batch_size=a.batch_size,shuffle=False) for i in range(a.num_clients)]
-            held=evaluate(model,test_loaders,a.tasks-1,a.global_rounds,ctl.model_version,device,a.num_classes)
+            held=evaluate(model,test_loaders,a.tasks-1,a.global_rounds,ctl.model_version,device,a.num_classes,concept=bool(intervention and intervention["kind"]=="concept_cycle"))
+            if intervention and intervention["kind"]=="concept_cycle":
+                summary.update(test_changed_rule_accuracy=sum(x["changed_rule_accuracy"] for x in held)/len(held),test_changed_rule_loss=sum(x["changed_rule_loss"] for x in held)/len(held))
             atomic_json(out/"heldout_test_metrics.json",{"evaluation_split":"test","ground_truth_hash":config["ground_truth_hash"],"rows":held})
             summary.update(test_final_accuracy=sum(x["accuracy"] for x in held)/len(held),test_worst_task_accuracy=min(x["accuracy"] for x in held),test_worst_class_accuracy=min(c/n for x in held for c,n in zip(x["class_correct"],x["class_counts"]) if n))
         atomic_json(out/"final_summary.json",summary)

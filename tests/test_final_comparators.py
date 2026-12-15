@@ -1,0 +1,55 @@
+import sys,unittest
+from pathlib import Path
+import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
+from flcore.sync.comparators import finite_mass_transport,native_distance
+class FinalComparators(unittest.TestCase):
+    def test_mass(self):
+        a=np.zeros(8);b=a.copy();a[2]=.25;b[2]=1.
+        self.assertAlmostEqual(finite_mass_transport(a,b,"hellinger_kantorovich"),.5,places=5)
+        self.assertAlmostEqual(finite_mass_transport(a,b,"unbalanced_w1"),.75)
+        self.assertAlmostEqual(finite_mass_transport(a,np.zeros(8),"hellinger_kantorovich"),.5)
+        b[2]=0;b[3]=.25
+        self.assertGreater(finite_mass_transport(a,b,"hellinger_kantorovich"),0)
+        self.assertAlmostEqual(finite_mass_transport(a,b,"hellinger_kantorovich"),finite_mass_transport(b,a,"hellinger_kantorovich"),places=5)
+    def test_procrustes(self):
+        a=np.arange(12,dtype=float).reshape(4,3);b=a[:,::-1]
+        self.assertLess(native_distance("orthogonal_procrustes","a","comparison_anchor_matrix",a.ravel(),b.ravel(),"tier_a_ext_anchor_procrustes_geometry"),1e-6)
+    def test_sobolev(self):
+        a=np.arange(6.);b=a+1
+        self.assertAlmostEqual(native_distance("sobolev_path","a","comparison_path",a,b,"tier_a_ext_temporal_trajectory"),.5)
+    def test_missing_not_maximal(self):
+        from flcore.sync.policies import Report,distance
+        from flcore.sync.tier_a_reports import make_layout
+        from dataclasses import replace
+        a=Report(0,0,0,tuple(range(4)),(4.,.2,0.,0.),kind="tier_a_ext_class_selectivity",metric="tier_a",space=make_layout([("observed","current",1,"relative"),("missing","current",1,"relative")],"test"),sample_count=4)
+        b=replace(a,client=1,counts=(4.,.2,4.,.8))
+        self.assertEqual(distance(a,b),0.)
+        c=replace(a,client=2,counts=(0.,0.,4.,.8))
+        self.assertIsNone(distance(a,c))
+    def test_optional_channels(self):
+        from flcore.sync.policies import Report,distance
+        from flcore.sync.tier_a_reports import make_layout
+        from dataclasses import replace
+        r=Report(0,0,0,tuple(range(4)),(4.,.2,0.,0.),kind="tier_a_ext_diagnostic_escalation",metric="tier_a",space=make_layout([("cheap","current",1,"unit_l1"),("extra","current",1,"optional_unit_l1")],"fixed"),sample_count=4)
+        s=replace(r,client=1,counts=(4.,.3,4.,.9))
+        self.assertTrue(r.valid() and s.valid())
+        self.assertAlmostEqual(distance(r,s),.1)
+    def test_rank_constant(self):
+        a=np.ones(4)
+        self.assertIsNone(native_distance("rank_spearman","a","relative",a,a,"tier_a_ext_class_selectivity"))
+        self.assertIsNone(native_distance("rank_spearman","a","relative",a,np.arange(4),"tier_a_ext_class_selectivity"))
+    def test_procrustes_pool(self):
+        from flcore.sync.policies import Report,distance,pooled
+        from flcore.sync.tier_a_reports import make_layout
+        from flcore.sync.comparators import wrap
+        from types import SimpleNamespace
+        from dataclasses import replace
+        a=np.arange(12,dtype=float).reshape(4,3);a-=a.mean(0)
+        r=Report(0,0,0,tuple(range(13)),(4.,*a.ravel()),kind="tier_a_ext_anchor_procrustes_geometry",metric="tier_a",space=make_layout([("a","current",12,"comparison_anchor_matrix")],"fixed"),sample_count=4)
+        r=wrap(r,None,SimpleNamespace(sync_comparison="orthogonal_procrustes",sync_comparison_view="native"))
+        s=replace(r,client=1,counts=(8.,*(-a).ravel()))
+        p=pooled([r,s],r)
+        self.assertTrue(p.valid())
+        self.assertLess(distance(r,p),1e-6)
+if __name__=="__main__":unittest.main()

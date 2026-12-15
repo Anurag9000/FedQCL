@@ -1,29 +1,29 @@
-> **Active A01–A55 matrix:** 165 statistical selectors (55 × M1/M2/M3), one shared random baseline, one shared full-participation baseline: 167 screening runs. The staged compact campaign expands to 240 five-client and 22 ten-client trajectories (262 total, 318 jobs). Older counts and artifacts are historical; see [expanded signal specification](EXPANDED_STATISTICAL_SIGNALS.md).
+> **Active A01–A95 matrix:** 285 statistical selectors (95 × M1/M2/M3), one shared random baseline, one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](STATISTICAL_AUDIT_V2.md).
 
 > **Current M3 protocol:** For new runs, [central M3](M3_CENTRAL_PROTOCOL.md) replaces peer fanout and client-side election with one report per available client and one server-side selection. Historical descriptions of direct/relay/gossip traffic below apply only to older source-bound runs. Existing experiment results and counts are not retroactively changed.
 
-# Active campaign: 240 primary + 22 targeted ten-client trajectories, seed 42
+# Active campaign: 360 primary + 22 targeted ten-client trajectories, seed 42
 
-The 240-run five-client research matrix uses all 165 statistical selectors and two shared screening controls. A targeted ten-client extension directly tests absolute versus fractional omission. Three validation-only learning-rate prefixes (20 rounds each, no held-out evaluation) precede screening. The complete default ledger has 318 jobs: 50 generation/validation jobs (25 streams), three calibration prefixes + one calibration selection, 262 production trajectories, one shortlist, and one consolidated analysis. Materialized phases: 54 jobs before calibration, 222 after calibration, 318 after shortlist. Only seed 42 is used.
+The 360-run five-client research matrix uses all 285 statistical selectors and two shared screening controls. A targeted ten-client extension directly tests absolute versus fractional omission. Three validation-only learning-rate prefixes (20 rounds each, no held-out evaluation) precede screening. The complete default ledger has 438 jobs: 50 generation/validation jobs (25 streams), three calibration prefixes + one calibration selection, 382 production trajectories, one shortlist, and one consolidated analysis. Materialized phases: 54 jobs before calibration, 342 after calibration, 438 after shortlist. Only seed 42 is used.
 
 ## Calibration
 
 Three common-backbone full-participation prefixes test LR .005, .01, .02 for the first two tasks. Select maximal equal-weight mean validation current-task and past-task accuracy over the prefix, then lower forgetting, then smaller LR. Freeze that LR for every statistical method and baseline, including the ten-client extension. Keep SGD, 5 local epochs, batch 13, replay batch 13, unit replay coefficient, full model state FedAvg. The actual best LR is unknown until execution. No held-out test selection. The prefix calibration does not establish global optimality over all five tasks.
 
-After the 167 five-client screening runs, select one finalist per M1/M2/M3 using the existing validation rank-sum rule. For each finalist, retain nominal thresholds .05/.10/.20/.35 if the four fixed-state predicted mean participation counts differ by at least .25 between adjacent levels; otherwise select four increasing grid points from 0 to 1 targeting mean counts 4,3,2,1 with greedy separation where possible. Store all grid points, predicted means, actual thresholds and nominal slot mapping. No guarantee of four distinct participation schedules; actual adaptive trajectories are required. The ten-client adaptive run reuses the exact threshold from the five-client nominal .20 slot (no retuning by fleet size).
+After the 287 five-client screening runs, select one finalist per M1/M2/M3 using the existing validation rank-sum rule. For each finalist, retain nominal thresholds .05/.10/.20/.35 if the four fixed-state predicted mean participation counts differ by at least .25 between adjacent levels; otherwise select four increasing grid points from 0 to 1 targeting mean counts 4,3,2,1 with greedy separation where possible. Store all grid points, predicted means, actual thresholds and nominal slot mapping. No guarantee of four distinct participation schedules; actual adaptive trajectories are required. The ten-client adaptive run reuses the exact threshold from the five-client nominal .20 slot (no retuning by fleet size).
 
 ## Training suite
 
 | Phase | Five clients | Ten clients |
 |---|---:|---:|
-| Screening all 165 selectors + full/random | 167 | 0 |
+| Screening all 285 selectors + full/random | 287 | 0 |
 | Independent distribution anchors S01/S03/S04/S10/S13 | 25 | 0 |
 | Fixed count finalists + random, k=1/2/4 (five), 6/8/9 (ten) | 12 | 12 |
 | Full ten-client baseline | 0 | 1 |
 | Threshold finalists | 12 | 3 |
 | Matched-count random | 12 | 3 |
 | Matched cumulative-byte random | 12 | 3 |
-| Total | 240 | 22 |
+| Total | 360 | 22 |
 
 Five clients: 500 replay examples/client. Ten clients: 250/client to hold total capacity at 2,500. The S14N10 dataset is a disjoint integer-balanced split of every S14 client/window/class/brightness cell into two children. Allocation RNG is task-specific and independent of shard shuffle. Consolidated analysis verifies exact nested private sample IDs and windows. Total private data remains 44,600, validation 5,000, public 400, test 10,000. Workload per client approximately halves. Thus same total data and replay capacity, not same local data volume or optimizer steps; measure actual steps, samples and communication. Conditional brightness is a limited domain shift, not arbitrary concept drift.
 

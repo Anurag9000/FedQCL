@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Core: 240 primary + 22 paired ten-client runs, seed 42; three LR prefixes.
-# Pilot: 165 primary signal-mechanism trajectories (diagnostic only).
+# Core: 360 primary + 22 paired ten-client runs, seed 42; three LR prefixes.
+# Pilot: 285 primary signal-mechanism trajectories (diagnostic only).
 # Generation, ground truth, ten counterfactual checkpoints per run, analysis.
 # Historical combinatorial suite requires explicit opt-in.
 set -euo pipefail

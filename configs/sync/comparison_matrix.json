@@ -2339,6 +2339,132 @@
       "comparisons": [
         "default"
       ]
+    },
+    {
+      "id": "A188",
+      "signal": "conditional_neural_dependence",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A189",
+      "signal": "nonlinear_predictive_moments",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A190",
+      "signal": "curvature_adjusted_task_influence",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A191",
+      "signal": "task_gradient_subspace_interference",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A192",
+      "signal": "feature_task_specialization",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A193",
+      "signal": "feature_birth_death",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A194",
+      "signal": "subnetwork_sufficiency_frontier",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A195",
+      "signal": "sparse_reference_dictionary",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A196",
+      "signal": "conditional_residual_utilization",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A197",
+      "signal": "reference_kernel_stein",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A198",
+      "signal": "conformal_set_behavior",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A199",
+      "signal": "characteristic_function_features",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A200",
+      "signal": "regional_channel_covariance",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A201",
+      "signal": "haar_multiscale_energy",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A202",
+      "signal": "orientation_frequency_response",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A203",
+      "signal": "downsampling_phase_sensitivity",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A204",
+      "signal": "cross_stage_gain_curvature",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A205",
+      "signal": "fake_quantization_response",
+      "comparisons": [
+        "default"
+      ]
     }
   ],
   "methods": [
@@ -2346,10 +2472,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1166,
-  "primary_selectors": 3498,
-  "screening_runs": 3945,
-  "hybrid_selectors": 8162,
-  "exhaustive_training_runs": 11753640,
+  "pairs": 1184,
+  "primary_selectors": 3552,
+  "screening_runs": 3999,
+  "hybrid_selectors": 8288,
+  "exhaustive_training_runs": 11935080,
   "methodology_screening_runs": 445
 }

@@ -641,6 +641,134 @@ RESEARCH = [
     "id": "A187", "name": "reference_normalized_fusion", "view": "pilot", "source": "distribution-shift-report 28.2;28.4", "description": "Reference-standardized multichannel drift with held-out acquisition gate"
   }
 ]
+RESEARCH.extend([
+  {
+    "id": "A188",
+    "name": "conditional_neural_dependence",
+    "view": "pilot",
+    "source": "distribution-shift 11.2; quantitative 55",
+    "description": "Class-stratified binary-rank conditional activation/gradient/loss mutual information"
+  },
+  {
+    "id": "A189",
+    "name": "nonlinear_predictive_moments",
+    "view": "pilot",
+    "source": "distribution-shift 11.2",
+    "description": "Class-balanced nonlinear residual-feature cross-moment discrepancy"
+  },
+  {
+    "id": "A190",
+    "name": "curvature_adjusted_task_influence",
+    "view": "pilot",
+    "source": "quantitative 10.08;33.10",
+    "description": "Damped exact softmax curvature in shared feature gain coordinates and cross-task influence"
+  },
+  {
+    "id": "A191",
+    "name": "task_gradient_subspace_interference",
+    "view": "pilot",
+    "source": "quantitative 15.07;33.10",
+    "description": "Current/replay gradient covariance subspace overlap in shared gain coordinates"
+  },
+  {
+    "id": "A192",
+    "name": "feature_task_specialization",
+    "view": "pilot",
+    "source": "quantitative 33.04",
+    "description": "Task-share and entropy of fixed-channel activity on balanced public anchors"
+  },
+  {
+    "id": "A193",
+    "name": "feature_birth_death",
+    "view": "pilot",
+    "source": "quantitative 33.01–33.03",
+    "description": "Consecutive observed-round channel threshold events on aligned anchors"
+  },
+  {
+    "id": "A194",
+    "name": "subnetwork_sufficiency_frontier",
+    "view": "pilot",
+    "source": "quantitative 29.02;29.03",
+    "description": "Head-ranked final feature retention versus deterministic random controls"
+  },
+  {
+    "id": "A195",
+    "name": "sparse_reference_dictionary",
+    "view": "pilot",
+    "source": "quantitative 27.06;28.08",
+    "description": "Reference-fit sparse nonnegative dictionary coding and reconstruction residual"
+  },
+  {
+    "id": "A196",
+    "name": "conditional_residual_utilization",
+    "view": "pilot",
+    "source": "quantitative 32.09",
+    "description": "Class-balanced residual block identity substitution effects"
+  },
+  {
+    "id": "A197",
+    "name": "reference_kernel_stein",
+    "view": "pilot",
+    "source": "distribution-shift 13.2;19.2",
+    "description": "IMQ kernel Stein U-statistic with fitted Gaussian reference score"
+  },
+  {
+    "id": "A198",
+    "name": "conformal_set_behavior",
+    "view": "pilot",
+    "source": "quantitative 08.10",
+    "description": "Reference-calibrated prediction set size, observed coverage and nonconformity"
+  },
+  {
+    "id": "A199",
+    "name": "characteristic_function_features",
+    "view": "pilot",
+    "source": "distribution-shift 13.1;21.1",
+    "description": "Fixed-frequency empirical characteristic function residual in frozen feature coordinates"
+  },
+  {
+    "id": "A200",
+    "name": "regional_channel_covariance",
+    "view": "pilot",
+    "source": "quantitative 42.08",
+    "description": "Image-level channel covariance within fixed spatial quadrants"
+  },
+  {
+    "id": "A201",
+    "name": "haar_multiscale_energy",
+    "view": "pilot",
+    "source": "distribution-shift 17.2;quantitative 42.07",
+    "description": "Two-level orthonormal Haar detail energy per color channel"
+  },
+  {
+    "id": "A202",
+    "name": "orientation_frequency_response",
+    "view": "pilot",
+    "source": "quantitative 42.01–42.04",
+    "description": "Matched sinusoidal perturbations over orientations frequencies and phases"
+  },
+  {
+    "id": "A203",
+    "name": "downsampling_phase_sensitivity",
+    "view": "pilot",
+    "source": "quantitative 36.10;42.09",
+    "description": "One-pixel phase shift response with and without fixed low-pass filtering"
+  },
+  {
+    "id": "A204",
+    "name": "cross_stage_gain_curvature",
+    "view": "pilot",
+    "source": "quantitative 16.09",
+    "description": "Mixed central finite differences of CE in three stage gain coordinates"
+  },
+  {
+    "id": "A205",
+    "name": "fake_quantization_response",
+    "view": "pilot",
+    "source": "quantitative 11.06;22.10",
+    "description": "Separate activation and head-weight symmetric fake quantization response at 4/8 bits"
+  }
+])
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)
 RESEARCH_KINDS = tuple("tier_a_ext_"+name for name in RESEARCH_NAMES)
 # Histograms are one normalized row per block. No TV variant: default is TV.

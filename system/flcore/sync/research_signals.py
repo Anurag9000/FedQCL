@@ -128,7 +128,10 @@ def extract(ex,c,data,t,r,version,kind):
     cache=None
     from . import research_functional
     from . import shift_signals
-    if name=="reference_normalized_fusion":
+    from . import research_followup
+    if name in research_followup.NAMES:
+        research_followup.extract(name,ex,c,model,groups,t,r,cost,put,d)
+    elif name=="reference_normalized_fusion":
         from .shift_fusion import extract as fusion_extract
         fusion_extract(ex,c,groups,t,r,cost,put)
     elif name in shift_signals.NAMES:

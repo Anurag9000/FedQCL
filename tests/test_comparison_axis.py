@@ -24,7 +24,7 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(cat["pairs"],1040)
         self.assertEqual(len(variants(False,True)),3121)
         self.assertEqual(len(variants(True,True)),7281)
-        self.assertEqual(len(expected_ids(True,True)),3122)
+        self.assertEqual(len(expected_ids(True,True)),3186)
         self.assertEqual(len(expected_ids(True,False,("S14",42))),145605)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
@@ -56,7 +56,8 @@ class ComparisonAxis(unittest.TestCase):
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
         self.assertEqual(cat["primary_selectors"],3120)
-        self.assertEqual(cat["screening_runs"],3122)
+        self.assertEqual(cat["screening_runs"],3186)
+        self.assertEqual(cat["methodology_screening_runs"],64)
         self.assertEqual(cat["hybrid_selectors"],7280)
         self.assertEqual(cat["exhaustive_training_runs"],10483560)
 
@@ -65,8 +66,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),3122)
-            self.assertEqual(len(jobs),3125)
+            self.assertEqual(len(train),3186)
+            self.assertEqual(len(jobs),3189)
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
             self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2748)

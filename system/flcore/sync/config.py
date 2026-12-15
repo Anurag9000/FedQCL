@@ -30,7 +30,11 @@ def add_arguments(parser):
     p.add_argument("--sync-peer-solver",choices=["exact","greedy"],default="exact")
     p.add_argument("--sync-coverage-weight",choices=["equal","samples","replay","aggregation"],default="equal")
     p.add_argument("--sync-update-weighted",action="store_true")
-    p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match"],default="distance")
+    p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match","minimax","rms"],default="distance")
+    p.add_argument("--sync-score-filter",choices=["instant","ewma","cusum","velocity"],default="instant")
+    p.add_argument("--sync-score-alpha",type=float,default=.35)
+    p.add_argument("--sync-score-baseline",type=float,default=.1)
+    p.add_argument("--sync-score-allowance",type=float,default=.05)
     p.add_argument("--sync-eval-split",choices=["validation","test"],default="test")
     p.add_argument("--sync-output",default="research_results")
     p.add_argument("--sync-refresh",action="store_true")
@@ -137,6 +141,13 @@ def validate(a):
     if min(a.sync_max_skip,a.sync_bank_age)<0:
         raise ValueError("invalid age")
     if a.sync_block_length<1 or a.sync_novelty_weight<0:raise ValueError("invalid scheduling setting")
+    if getattr(a,"sync_score_filter","instant")!="instant":
+        if a.sync_policy not in ("own","server") or a.sync_dynamic_threshold or utility!="off" or a.sync_posttrain:
+            raise ValueError("sequential novelty requires standalone causal M1/M2")
+        if not 0<a.sync_score_alpha<=1 or not 0<=a.sync_score_baseline<=1 or not 0<=a.sync_score_allowance<=1:
+            raise ValueError("invalid sequential filter coefficients")
+    if a.sync_peer_objective in ("minimax","rms") and (a.sync_policy!="peer" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact" or a.sync_coverage_weight!="equal" or utility!="off"):
+        raise ValueError("tail-risk objectives require exact equal-weight fixed-count central M3")
     if a.sync_dynamic_threshold and (a.sync_policy not in ("own","server","combined12") or a.sync_mode!="threshold"):
         raise ValueError("dynamic threshold requires threshold novelty policy")
     if a.sync_peer_objective in ("gradient_match","gradient_cancellation_match") and (a.sync_policy!="peer" or a.sync_signal!="tier_a_gradients" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact"):
@@ -206,7 +217,7 @@ def validate(a):
     if getattr(a,"sync_comparison","default")!="default":
         if not a.sync_signal.startswith("tier_a_") or getattr(a,"sync_utility","off")!="off" or a.sync_posttrain:
             raise ValueError("comparison axis requires pre-training A-series statistical selection")
-        if a.sync_peer_objective not in ("distance","coverage"):
+        if a.sync_peer_objective not in ("distance","coverage","minimax","rms"):
             raise ValueError("comparison axis is separate from coalition gradient objectives")
         if a.sync_policy not in ("own","server","peer","combined12","combined13","combined23","combined123"):
             raise ValueError("comparison requires statistical selection")

@@ -29,7 +29,10 @@ def variants(include_hybrids=False,comparison_axis=False):
         base=[{"id":r["id"].split("-")[0],"signal":r["signal"],"comparisons":["default",*native_operators(int(r["id"].split("-")[0][1:]))]} for r in rows if r["method"]=="M1"]
         if spec["signal_families"]!=base or spec["operators"]!=list(OPERATORS):raise ValueError("comparison matrix differs from typed registry")
         pairs=sum(len(x["comparisons"]) for x in base)
-        expected={"pairs":pairs,"primary_selectors":3*pairs,"screening_runs":3*pairs+2,
+        from research_methodologies import variants as methodology_variants
+        additional=len(methodology_variants())
+        expected={"pairs":pairs,"primary_selectors":3*pairs,"methodology_screening_runs":additional,
+                  "screening_runs":3*pairs+2+additional,
                   "hybrid_selectors":7*pairs,"exhaustive_training_runs":72*(140*pairs+5)}
         if any(spec.get(k)!=v for k,v in expected.items()):
             raise ValueError("comparison matrix count metadata differs from retained registry")
@@ -45,7 +48,9 @@ def threshold_id(setting,seed,tau,selector):
 
 def primary_ids(comparison_axis=False,comparison_screen=False,comparison_shard=None):
     c=read_catalog()
-    if comparison_screen:return {experiment_id("S14",42,3,x[0]) for x in variants(False,True)}|{experiment_id("S14",42,5,"B-FULL")}
+    if comparison_screen:
+        from research_methodologies import variants as methodology_variants
+        return {experiment_id("S14",42,3,x[0]) for x in [*variants(False,True),*methodology_variants()]}|{experiment_id("S14",42,5,"B-FULL")}
     settings,seeds=comparison_scope(c,comparison_shard)
     return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(settings,seeds,c["budgets"],variants(True,comparison_axis))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(settings,seeds)}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(settings,seeds,c["thresholds"],variants(True,comparison_axis)[:-1])}
 
@@ -109,6 +114,8 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
                  "tasks":5,"rounds":50,"flags":flags,"selection_timing":"pretrain","public_probe_per_class":PUBLIC_PROBE_PER_CLASS,
                  "counterfactual_rounds":spec["counterfactual_rounds"]}
             if "~" in selector:cfg["comparison"]=selector.split("~",1)[1]
+            for option,key in (("--sync-score-filter","score_filter"),("--sync-peer-objective","peer_objective")):
+                if option in options:cfg[key]=options[options.index(option)+1]
             if compact:cfg.update(compact=True,all_subsets="--sync-all-subsets" in flags,threshold_slot=slot)
             out=result_root/ident
             cmd=[sys.executable,"main.py","-data",str(folder),"-m","resnet18","-algo","FedAvg","-tasks","5","-nb","20","-nc",str(n),"-gr","49","-lbs","13","-lr",str(cfg["learning_rate"]),"-ls","5","-memory_size",str(memory),"-memory_batch_size","13","-seed",str(seed),"--sync-er","--sync-memory-profile","uniform","--sync-aggregation","complete","--sync-weighting","current","--sync-local-capture","--sync-policy",policy,"--sync-k",str(k),"--sync-mode",mode,"--sync-threshold",str(tau),"--sync-max-skip","4","--sync-output",str(out),"--sync-checkpoint","--sync-eval-split","validation",*flags]
@@ -147,7 +154,8 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
         elif require_shortlist:
             raise ValueError("complete and verify the screening jobs before expanding the compact ledger")
     elif comparison_screen:
-        for x in variants(False,True):add_case("S14",42,"fixed",3,.1,*x)
+        from research_methodologies import variants as methodology_variants
+        for x in [*variants(False,True),*methodology_variants()]:add_case("S14",42,"fixed",3,.1,*x)
         add_case("S14",42,"fixed",5,.1,"B-FULL","none","baseline","full",[])
     elif not compact:
         for setting,seed in product(settings,seeds):

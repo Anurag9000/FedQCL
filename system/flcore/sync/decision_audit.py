@@ -64,6 +64,7 @@ def verify_decisions(config,rounds,decisions,events):
         return verify_hybrid(config,rounds,decisions,events)
     ids=tuple(range(config["num_clients"]));last={i:-1 for i in ids};references={i:None for i in ids}
     bank={i:() for i in ids};versions={i:0 for i in ids};model_version=0
+    sequential_state={}
     by_round={}
     for e in events:
         if e["kind"] in ("BANK_AGGREGATE","PEER_STAT_REPORT"):
@@ -98,6 +99,14 @@ def verify_decisions(config,rounds,decisions,events):
             for i in ids:
                 x=observed[i];scores[i],refs[i]=bank_score(x,bank[i],r,config["sync_bank_age"],config["sync_include_self"],"aggregate") if x else (None,None)
         if normal(refs)!=normal(d["references"]) or normal(versions)!=normal(d["bank_versions"]):raise ValueError("reference identity/version")
+        filter_mode=config.get("sync_score_filter","instant")
+        if filter_mode!="instant":
+            from .sequential import update_scores
+            raw={str(i):None if v is None else float(v) for i,v in scores.items()}
+            if raw!=normal(d["raw_scores"]) or d["score_filter"]!=filter_mode:
+                raise ValueError("recorded raw novelty differs from causal recomputation")
+            scores=update_scores(sequential_state,scores,refs,r,row["task"],policy,filter_mode,
+                config["sync_score_alpha"],config["sync_score_baseline"],config["sync_score_allowance"])
         scorelog={str(i):None if v is None else float(v) for i,v in scores.items()}
         if scorelog!=normal(d["scores"]):raise ValueError("recorded novelty differs from causal recomputation")
         if list(due)!=list(d["due"]) or float(tau)!=d["threshold"]:raise ValueError("due/threshold mismatch")

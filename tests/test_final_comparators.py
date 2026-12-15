@@ -18,4 +18,21 @@ class FinalComparators(unittest.TestCase):
     def test_sobolev(self):
         a=np.arange(6.);b=a+1
         self.assertAlmostEqual(native_distance("sobolev_path","a","comparison_path",a,b,"tier_a_ext_temporal_trajectory"),.5)
+    def test_rank_constant(self):
+        a=np.ones(4)
+        self.assertIsNone(native_distance("rank_spearman","a","relative",a,a,"tier_a_ext_class_selectivity"))
+        self.assertIsNone(native_distance("rank_spearman","a","relative",a,np.arange(4),"tier_a_ext_class_selectivity"))
+    def test_procrustes_pool(self):
+        from flcore.sync.policies import Report,distance,pooled
+        from flcore.sync.tier_a_reports import make_layout
+        from flcore.sync.comparators import wrap
+        from types import SimpleNamespace
+        from dataclasses import replace
+        a=np.arange(12,dtype=float).reshape(4,3);a-=a.mean(0)
+        r=Report(0,0,0,tuple(range(13)),(4.,*a.ravel()),kind="tier_a_ext_anchor_procrustes_geometry",metric="tier_a",space=make_layout([("a","current",12,"comparison_anchor_matrix")],"fixed"),sample_count=4)
+        r=wrap(r,None,SimpleNamespace(sync_comparison="orthogonal_procrustes",sync_comparison_view="native"))
+        s=replace(r,client=1,counts=(8.,*(-a).ravel()))
+        p=pooled([r,s],r)
+        self.assertTrue(p.valid())
+        self.assertLess(distance(r,p),1e-6)
 if __name__=="__main__":unittest.main()

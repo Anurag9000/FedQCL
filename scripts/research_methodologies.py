@@ -72,7 +72,7 @@ def variants():
             output.append(("D28-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-reference","fixed","--sync-score-filter","conformal_power"]))
         if family in ("A164","A165","A166","A176","A178","A181","A183","A184","A186","A187"):
             for j,n in enumerate((16,64),23):
-                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-observation-size",str(n)]))
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-observation-size",str(n),"--sync-min-observation",str(min(32,n))]))
         if family=="A187":
             for j,mode in enumerate(("cheap","medium","full","random"),17):
                 output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],[*x["flags"],"--sync-shift-acquisition",mode]))

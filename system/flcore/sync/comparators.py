@@ -239,6 +239,22 @@ def native_distance(op,name,metric,x,y,kind):
         p=(math.isqrt(1+4*len(x))-1)//2
         a=x[p:].reshape(p,p)-np.outer(x[:p],x[:p]);b=y[p:].reshape(p,p)-np.outer(y[:p],y[:p])
         return matrix_distance(op,x[:p],a,y[:p],b)
+    if op in ("copula_mmd","copula_w1"):
+        # Flattened rank cells use code i+4*j+16*k, not ordinal code geometry.
+        z=np.array([(i%4,(i//4)%4,i//16) for i in range(64)],float)/4+.125
+        p,q=probability(x),probability(y);delta=p-q
+        if op=="copula_mmd":
+            C=squared_dist(z,z);K=(np.exp(-C/(2*.25**2))+np.exp(-C/(2*.5**2)))/2
+            return bounded(np.sqrt(max(0.,delta@K@delta)))
+        # Exact finite-grid earth mover LP; remove zero support first.
+        from scipy.optimize import linprog
+        a,b=p>0,q>0;u,v=p[a],q[b];C=np.sqrt(squared_dist(z[a],z[b]))
+        m,n=C.shape;A=np.zeros((m+n,m*n))
+        for i in range(m):A[i,i*n:(i+1)*n]=1.
+        for j in range(n):A[m+j,j::n]=1.
+        res=linprog(C.ravel(),A_eq=A,b_eq=np.r_[u,v],bounds=(0,None),method="highs")
+        if not res.success:raise ArithmeticError("copula transport failed")
+        return bounded(res.fun)
     if op=="neyman_chi2":
         p,q=probability(x),probability(y)
         return bounded(np.sum((p-q)**2/(p+EPS)))

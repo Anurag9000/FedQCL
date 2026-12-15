@@ -156,11 +156,13 @@ def extract(ex,c,data,t,r,version,kind):
     labels=range(C) if name=="conditional_raw_input" else range(3) if name in ("loss_conditioned_gradient","density_conditioned_loss") else range(5) if name=="internal_intervention" else (None,*range(C)) if name=="calibration_errors" else (None,)
     metric={"joint_mmd":"bounded_l2","paired_error_disagreement":"unit_l1","model_fisher":"covmom",
             "output_covariance":"covmom","copula":"tv","mixture_occupancy":"tv"}.get(name,"relative")
-    from .comparators import histogram_rows,use_hist,use_time,path_values,WINDOW
+    from .comparators import histogram_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
     native_hist=use_hist(args,name,("raw_input","conditional_raw_input","pca_residual","reference_knn","robust_shape","reference_density","boundary_sensitivity"))
     if native_hist:
         sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input") else d if name=="robust_shape" else 1);metric="comparison_hist"
     if use_time(args):sizes[name]=3*WINDOW;metric="comparison_path"
+    multi=name=="joint_mmd" and getattr(args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
+    if multi:sizes[name]=12*d;metric="comparison_rff"
     # Model Fisher uses a zero-mean + second-moment layout: covariance == Fisher.
     layout=[];values=[];total=0;observations=0
     def put(k,label,v,n):
@@ -317,7 +319,7 @@ def extract(ex,c,data,t,r,version,kind):
                 gen=torch.Generator().manual_seed(seed(args.seed,"joint_rff",d))
                 w=torch.randn((joint.shape[1],4*d),generator=gen).to(joint)
                 b=torch.rand(4*d,generator=gen).to(joint)*2*math.pi
-                result[None]=(math.sqrt(2/(4*d))*torch.cos(joint@w+b).mean(0),n)
+                result[None]=(multiscale_embedding(joint,seed(args.seed,"multi_joint",d),"joint",4*d) if multi else math.sqrt(2/(4*d))*torch.cos(joint@w+b).mean(0),n)
             elif name=="loss_conditioned_gradient":
                 b=torch.bucketize(loss.contiguous(),loss.new_tensor([.5,1.5]))
                 for label in labels:

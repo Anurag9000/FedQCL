@@ -36,6 +36,7 @@ def truth_stats(root):
 def flatten(job,summary,audit,truth):
     c=job["config"]
     row={k:c[k] for k in ("experiment_id","selector_id","setting_id","setting_name","partition_seed","training_seed","k","signal","mechanism","policy","stream_spec_sha256")}
+    row["comparison"]=c.get("comparison","default")
     row.update(clients=c["clients"],learning_rate=c.get("learning_rate",.005),threshold_slot=c.get("threshold_slot"),source_experiment_id=c.get("source_experiment_id"),source_selection_mode=c.get("source_selection_mode"),selection_mode=c.get("selection_mode","fixed"),threshold=c.get("threshold",.1),job_id=job["id"],ground_truth_hash=summary["ground_truth_hash"],**truth)
     for key in MEASURES:row[key]=summary.get(key)
     for key in AUDIT:row[key]=audit["summary"].get(key)
@@ -120,19 +121,19 @@ def plot(out,summary):
     fig,axes=plt.subplots(2,2,figsize=(19,16),layout="constrained")
     for k,ax,m in zip((1,2,3,4),axes.ravel(),values):
         im=ax.imshow(m,vmin=-scale,vmax=scale,cmap="RdBu",aspect="auto");ax.set(title=f"k={k}/5: mean accuracy difference vs matched random")
-        ax.set_xticks(range(len(settings)),settings,rotation=90);ax.set_yticks(range(len(selectors)),selectors)
+        ax.set_xticks(range(len(settings)),settings,rotation=90);ax.set_yticks(range(len(selectors))[::max(1,len(selectors)//60)],selectors[::max(1,len(selectors)//60)])
     fig.colorbar(im,ax=axes.ravel().tolist(),shrink=.7);fig.savefig(out/"effectiveness.png",dpi=150);plt.close(fig)
 
 def plot_threshold(out,rows):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    methods=[m for m in ("M1","M2","M3","M12","M13","M23","M123") if any(x["selector_id"].endswith("-"+m) for x in rows)]
+    methods=[m for m in ("M1","M2","M3","M12","M13","M23","M123") if any(x["selector_id"].split("~")[0].endswith("-"+m) for x in rows)]
     if not methods:methods=["M1","M2","M3"]
     fig,axes=plt.subplots(1,len(methods),figsize=(4*len(methods),4),layout="constrained",squeeze=False)
     for ax,method in zip(axes[0],methods):
         for tau in (.05,.1,.2,.35):
-            points=[x for x in rows if (x.get("threshold_slot") if x.get("threshold_slot") is not None else x["threshold"])==tau and x["selector_id"].endswith("-"+method)]
+            points=[x for x in rows if (x.get("threshold_slot") if x.get("threshold_slot") is not None else x["threshold"])==tau and x["selector_id"].split("~")[0].endswith("-"+method)]
             ax.scatter([x["byte_savings_fraction_vs_full_mean"] for x in points],[x["final_accuracy_delta_vs_full_mean"] for x in points],s=9,alpha=.4,label=str(tau))
         ax.set(title=method,xlabel="Fraction of full-baseline bytes saved",ylabel="Accuracy difference vs full");ax.legend(title="Threshold")
     fig.savefig(out/"threshold_tradeoff.png",dpi=150);plt.close(fig)
@@ -147,7 +148,9 @@ def analyze(ledger,out):
         if not shortlist_valid(shortlist):raise ValueError("unverified shortlist")
         receipt=json.loads(Path(shortlist["artifacts"][0]).read_text());expected=compact_ids(receipt["finalists"],include_scale=True)
         if expected!=set(compact["config"]["expected_ids"]):raise ValueError("compact ledger differs from shortlist")
-    else:expected=expected_ids()
+    else:
+        cfg=next(j["config"] for j in jobs if j["config"].get("scope")=="controlled_comprehensive")
+        expected=expected_ids(cfg.get("comparison_axis",False),cfg.get("comparison_screen",False))
     if len(train)!=len(expected) or {j["config"]["experiment_id"] for j in train}!=expected:raise ValueError("incomplete campaign ledger")
     out.mkdir(parents=True,exist_ok=True)
     fields=("regimes","rounds","comparisons","counterfactuals","transitions","geometry_comparisons","omission_comparisons")

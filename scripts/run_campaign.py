@@ -85,7 +85,7 @@ def valid(job):
         if job["kind"]=="analysis" and job["config"].get("scope")=="controlled_comprehensive":
             from campaign_matrix import expected_ids,CATALOG
             result=json.loads(Path(job["artifacts"][1]).read_text());rows=result["results"]
-            return (sha_file(CATALOG)==job["config"]["catalog_sha256"] and len(rows)==result["training_runs"]==job["config"]["expected_training"] and {x["experiment_id"] for x in rows}==expected_ids() and result["matched_groups"]==72)
+            return (sha_file(CATALOG)==job["config"]["catalog_sha256"] and len(rows)==result["training_runs"]==job["config"]["expected_training"] and {x["experiment_id"] for x in rows}==expected_ids(job["config"].get("comparison_axis",False),job["config"].get("comparison_screen",False)) and result["matched_groups"]==(1 if job["config"].get("comparison_screen") else 72))
         if job["kind"]=="analysis" and job["config"].get("scope")=="signal_matrix":
             from core_suite import read_core_signal_entries,CORE_SIGNAL_COUNT
             result=json.loads(Path(job["artifacts"][1]).read_text())
@@ -116,6 +116,9 @@ def valid(job):
             selector=cfg.get("selector_id",cfg["experiment_id"])
             baseline=cfg["mechanism"]=="baseline"
             entry=next((x for x in read_core_signal_entries(True) if x["id"]==selector),None)
+            if entry is None and "~" in selector and not baseline:
+                from flcore.sync.comparison_registry import comparison_entries
+                entry=next((x for x in comparison_entries(read_core_signal_entries(True)) if x["id"]==selector),None)
             if baseline:
                 from campaign_matrix import BASELINES
                 matched=cfg.get("selection_mode") in ("matched_count","matched_bytes")

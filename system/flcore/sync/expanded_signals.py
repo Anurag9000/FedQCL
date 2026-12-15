@@ -103,7 +103,7 @@ def extract(ex,c,data,t,r,version,kind):
             put(k,"memory",C+3,flat(counts/counts.sum(),math.log1p(len(items)),math.log1p(age),
                  cost["replay_loss_change_by_task"].get(k,0.)),len(items))
         return finish()
-    from .comparators import histogram_rows,use_hist,use_time,path_values,WINDOW
+    from .comparators import histogram_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
     if name=="temporal_trajectory":
         for k in range(t+1):
             pair=groups.get(k)
@@ -166,6 +166,8 @@ def extract(ex,c,data,t,r,version,kind):
     conditional=name in ("conditional_gradients","loss_tails","confusion","activation_gram","cluster_geometry")
     metric={"joint_observables":"covmom","confusion":"js","kernel_mmd":"bounded_l2","sliced_wasserstein":"bounded_l1","support_coverage":"tv"}.get(name,"relative")
     if native_hist:metric="comparison_hist"
+    multi=name=="kernel_mmd" and getattr(ex.args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
+    if multi:sizes[name]=12*d;metric="comparison_rff"
     if name=="conditional_gradients" and getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","gaussian_ot","mahalanobis"):metric="moments"
     if name=="support_coverage" and getattr(ex.args,"sync_comparison","default") in ("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi"):metric="comparison_probability_rows"
     if name=="sliced_wasserstein" and getattr(ex.args,"sync_comparison","default") in ("w1","w2","sliced_wasserstein"):metric="comparison_quantiles"
@@ -202,7 +204,7 @@ def extract(ex,c,data,t,r,version,kind):
                 gen=torch.Generator().manual_seed(seed(ex.args.seed,"expanded_rff",d))
                 w=torch.randn((d,4*d),generator=gen).to(a)*2
                 phase=torch.rand(4*d,generator=gen).to(a)*2*math.pi
-                q=(math.sqrt(2/(4*d))*torch.cos(a@w+phase)).mean(0)
+                q=multiscale_embedding(a,seed(ex.args.seed,"multi_rff",d),"activation",4*d) if multi else (math.sqrt(2/(4*d))*torch.cos(a@w+phase)).mean(0)
             elif name=="loss_tails":
                 # Five quantiles, mean, empirical top-decile average.
                 tail=n*.1;whole=int(tail);ordered=l.sort(descending=True).values
@@ -224,6 +226,10 @@ def extract(ex,c,data,t,r,version,kind):
             elif name=="gradient_subspace":
                 _,_,vh=torch.linalg.svd(b-b.mean(0),full_matrices=False)
                 rank=min(3,n-1,d,int(torch.linalg.matrix_rank(b-b.mean(0))))
+                if getattr(ex.args,"sync_comparison","default") in ("principal_angles","chordal","projection"):
+                    target=min(3,d-1)
+                    if rank<target:put(k,str(label),sizes[name],metric=metric);continue
+                    rank=target
                 if rank==0:put(k,str(label),sizes[name],metric=metric);continue
                 basis=vh[:rank];q=(basis.T@basis/rank).flatten()
             elif name=="gradient_curvature":

@@ -123,18 +123,18 @@ def matrix_distance(op,mu,a,nu,b):
         return bounded(logdet((a+b)/2)-.5*(logdet(a)+logdet(b)))
     raise ValueError(op)
 
-def subspace(op,a,b):
+def subspace(op,a,b,rank=1):
     def basis(m):
         e,u=np.linalg.eigh((m+m.T)/2)
-        # fixed rank-one; degenerate largest eigenspace has no identifiable axis
-        if e[-1]<=EPS or (len(e)>1 and e[-1]-e[-2]<=EPS*max(1.,abs(e[-1]))):return None
-        return u[:,-1]
+        if len(e)<rank or e[-rank]<=EPS:return None
+        if len(e)>rank and e[-rank]-e[-rank-1]<=EPS*max(1.,abs(e[-rank])):return None
+        return u[:,-rank:]
     u,v=basis(a),basis(b)
     if u is None or v is None:return None
-    cosine=np.clip(abs(u@v),0,1);s=np.sqrt(max(0.,1-cosine**2))
-    if op=="principal_angles":return 2*np.arccos(cosine)/np.pi
-    if op=="chordal":return s
-    if op=="projection":return norm(np.outer(u,u)-np.outer(v,v))/np.sqrt(2)
+    cosine=np.clip(np.linalg.svd(u.T@v,compute_uv=False),0,1)
+    if op=="principal_angles":return 2*norm(np.arccos(cosine))/(np.pi*np.sqrt(rank))
+    if op=="chordal":return np.sqrt(np.mean(np.maximum(0.,1-cosine**2)))
+    if op=="projection":return norm(u@u.T-v@v.T)/np.sqrt(2*rank)
     raise ValueError(op)
 
 def binary(op,a,b):
@@ -208,6 +208,13 @@ def histogram_rows(x):
 def use_hist(args,name,names):
     return name in names and getattr(args,"sync_comparison","default") in HIST_OPS
 
+def multiscale_embedding(z,seed_value,tag,dim):
+    import torch
+    gen=torch.Generator().manual_seed(seed_value)
+    w=torch.randn((z.shape[1],dim),generator=gen).to(z)
+    b=torch.rand(dim,generator=gen).to(z)*2*math.pi
+    return torch.cat([(math.sqrt(2/(3*dim))*torch.cos(z@w/s+b)).mean(0) for s in (.2,.5,1.)])
+
 def use_time(args):
     return getattr(args,"sync_comparison","default") in TIME
 
@@ -238,8 +245,9 @@ def native_distance(op,name,metric,x,y,kind):
         else:return None
         return matrix_distance(op,mu,a,nu,b)
     if op in SUBSPACE and kind=="tier_a_ext_gradient_subspace":
-        p=math.isqrt(len(x));return subspace(op,x.reshape(p,p),y.reshape(p,p))
+        p=math.isqrt(len(x));return subspace(op,x.reshape(p,p),y.reshape(p,p),min(3,p-1))
     if op in BINARY and kind=="tier_a_ext_paired_error_disagreement":return binary(op,x,y)
+    if op in ("multiscale_mmd","conditional_mmd") and metric=="comparison_rff":return bounded(norm(x-y))
     if op in TIME and metric=="comparison_path":return trajectory(op,x.reshape(WINDOW,-1),y.reshape(WINDOW,-1))
     if op in QUANTILE_OPS and metric=="comparison_quantiles":
         delta=np.abs(x.reshape(5,-1)-y.reshape(5,-1))
@@ -259,13 +267,19 @@ def compare_reports(a,b,layout):
                 (op in MATRIX+("gaussian_ot","mahalanobis") and metric in ("covmom","moments","comparison_psd")) or
                 (op in SUBSPACE and a.kind=="tier_a_ext_gradient_subspace") or
                 (op in BINARY and a.kind=="tier_a_ext_paired_error_disagreement") or
-                (op in TIME and metric=="comparison_path") or (op in QUANTILE_OPS and metric=="comparison_quantiles"))
+                (op in ("multiscale_mmd","conditional_mmd") and metric=="comparison_rff") or (op in TIME and metric=="comparison_path") or (op in QUANTILE_OPS and metric=="comparison_quantiles"))
             if not compatible:continue
         if not sa and not sb:continue
         if not sa or not sb:v=1.
         else:v=native_distance(op,name,metric,x,y,a.kind)
         if v is not None:groups.setdefault(group,[]).append(float(np.clip(v,0,1)))
-    return float(np.mean([np.mean(v) for v in groups.values()])) if groups else None
+    if not groups:return None
+    if op=="conditional_mmd":
+        def rms(v):
+            if any(x>=1 for x in v):return 1.
+            return bounded(np.sqrt(np.mean([(x/(1-x))**2 for x in v])))
+        return float(np.mean([rms(v) for v in groups.values()]))
+    return float(np.mean([np.mean(v) for v in groups.values()]))
 
 def asymmetric(report):
     return report is not None and report.metric=="tier_a" and json.loads(report.space.split(":",1)[1]).get("comparison") in ASYMMETRIC

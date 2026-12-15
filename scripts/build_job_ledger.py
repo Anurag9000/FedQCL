@@ -18,10 +18,10 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False):
         if tiny_root is not None:raise ValueError("utility uses controlled CIFAR-100")
         from utility_campaign import build as utility_build
         return utility_build(output)
-    if suite in ("core","exhaustive"):
+    if suite in ("core","exhaustive","comparisons","comparison_exhaustive"):
         if tiny_root is not None:raise ValueError("TinyImageNet only belongs to extended suite")
         from campaign_matrix import build as comprehensive
-        return comprehensive(output,compact=suite=="core",require_shortlist=require_shortlist)
+        return comprehensive(output,compact=suite=="core",require_shortlist=require_shortlist,comparison_axis=suite in ("comparisons","comparison_exhaustive"),comparison_screen=suite=="comparisons")
     if suite=="pilot":suite="core"
     if suite not in ("core","extended"):raise ValueError("unknown suite")
     if tiny_root is not None and suite!="extended":raise ValueError("TinyImageNet is an explicit extended-suite experiment")
@@ -300,7 +300,7 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--output",type=Path)
-    p.add_argument("--suite",choices=["core","pilot","extended","exhaustive","utility"],default="core")
+    p.add_argument("--suite",choices=["core","pilot","extended","exhaustive","utility","comparisons","comparison_exhaustive"],default="core")
     p.add_argument("--tiny-root",type=Path,help="Opt in to extracted TinyImageNet transfer runs")
     p.add_argument("--require-shortlist",action="store_true");a=p.parse_args()
     output=a.output or ROOT/"experiments"/({"core":"job_ledger.jsonl","pilot":"job_ledger_pilot.jsonl","extended":"job_ledger_extended.jsonl","exhaustive":"job_ledger_exhaustive.jsonl","utility":"job_ledger_utility.jsonl"}[a.suite])

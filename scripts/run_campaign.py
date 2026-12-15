@@ -131,6 +131,7 @@ def valid(job):
                 "memory_size":cfg["memory"],"memory_batch_size":13,"local_learning_rate":cfg.get("learning_rate",.005),"sync_eval_split":"validation"}
             for pos,flag in enumerate(flags):
                 if flag=="--sync-native-space":expected["sync_native_space"]=True
+                elif flag in ("--sync-observation-size","--sync-sketch-dim","--sync-research-quantiles"):expected[flag[2:].replace("-","_")]=int(flags[pos+1])
                 elif flag.startswith("--"):expected[flag[2:].replace("-","_")]=flags[pos+1]
             expected.update({flag[2:].replace("-","_"):True for flag in CORE_RUNTIME_FLAGS})
             if cfg.get("all_subsets"):expected["sync_all_subsets"]=True

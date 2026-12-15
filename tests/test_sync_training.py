@@ -80,6 +80,7 @@ class Training(unittest.TestCase):
             cases.extend((entry["id"],entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]+ (["--sync-verify-branches","--sync-all-subsets"] if entry["id"]=="A01-M1" else [])) for entry in read_core_signal_entries())
             # Actual training smoke coverage for new extraction, cache provenance,
             # sequential state and tail-risk selection (not only analytic fixtures).
+            sys.path.insert(0,str(root/"system"))
             from research_methodologies import resolve_selector
             research_smoke=("A96-M2","A103-M3","A125-M1","A127-M2","D01-A103-M1","D02-A103-M2","U01-A103-M3")
             for ident in research_smoke:

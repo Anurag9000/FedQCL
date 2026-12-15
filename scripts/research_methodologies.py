@@ -1,6 +1,6 @@
 """Prespecified fixed-budget methodology screen on complementary signals."""
 SELECTED_SIGNALS=["A01","A03","A06","A08","A22","A56","A103","A112"]
-FILTERS=("ewma","cusum","velocity")
+FILTERS=("ewma","cusum","velocity","bocpd","eprocess")
 OBJECTIVES=("minimax","rms")
 def variants():
     from core_suite import read_core_signal_entries
@@ -18,6 +18,22 @@ def variants():
                     [*x["flags"],"--sync-peer-objective",method]))
     if len(output)!=len(SELECTED_SIGNALS)*(2*len(FILTERS)+len(OBJECTIVES)):
         raise ValueError("methodology inventory mismatch")
+    # Resolution changes are applied only to actual quantile views. Probe
+    # count variants use observed local examples; the minimum is <= the cap.
+    for x in rows:
+        family=x["id"].split("-")[0]
+        if family in ("A96","A97","A100","A103","A108","A109","A115","A117"):
+            for j,n in enumerate((11,41),1):
+                output.append((f"R{j:02d}-"+x["id"]+"~quantile_w1",x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-comparison","quantile_w1","--sync-comparison-view","native","--sync-research-quantiles",str(n)]))
+        if family in ("A100","A101","A103","A106","A107","A109","A118","A133"):
+            for j,n in enumerate((32,64),3):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-observation-size",str(n)]))
+        if family in ("A101","A102","A104","A105"):
+            for j,n in enumerate((4,8),5):
+                output.append((f"R{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
+                    [*x["flags"],"--sync-sketch-dim",str(n)]))
     return output
 
 def resolve_selector(selector):
@@ -27,7 +43,7 @@ def resolve_selector(selector):
     rows=read_core_signal_entries(True,include_research=True)
     entry=next((x for x in rows if x["id"]==selector),None)
     if entry is not None:return entry
-    if "~" in selector:return lookup_comparison_entry(selector,rows)
+    if "~" in selector and selector.startswith("A"):return lookup_comparison_entry(selector,rows)
     for ident,signal,method,policy,flags in variants():
         if ident==selector:return {"id":ident,"signal":signal,"method":method,"policy":policy,"flags":flags}
     return None

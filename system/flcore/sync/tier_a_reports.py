@@ -30,7 +30,7 @@ def valid_layout(report):
             if metric=="comparison_psd" and math.isqrt(n)**2!=n:return False
             if metric=="comparison_path" and n%6:return False
             if metric=="comparison_quantiles" and n%5:return False
-            if metric=="comparison_quantile_grid" and (n!=21 or (support and any(a>b for a,b in zip(v,v[1:])))):return False
+            if metric=="comparison_quantile_grid" and (n not in (11,21,41) or (support and any(a>b for a,b in zip(v,v[1:])))):return False
             if metric=="comparison_probability_rows" and (n%4 or (support and (min(v)<0 or any(abs(sum(v[j:j+4])-1)>1e-6 for j in range(0,n,4))))):return False
             if support==0 and any(v):return False
             if support and metric=="unit_l1" and any(x<0 or x>1 for x in v):return False

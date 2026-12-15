@@ -106,8 +106,9 @@ def extract(ex,c,data,t,r,version,kind):
     def hist(key,group,v):
         if v is not None:v=v.flatten()
         if op in ("quantile_w1","quantile_w2"):
-            q=torch.quantile(v,torch.linspace(0,1,21,device=v.device)) if v is not None and len(v) else None
-            put(key,group,21,"comparison_quantile_grid",q,len(v) if v is not None else 0)
+            resolution=getattr(ex.args,"sync_research_quantiles",21)
+            q=torch.quantile(v,torch.linspace(0,1,resolution,device=v.device)) if v is not None and len(v) else None
+            put(key,group,resolution,"comparison_quantile_grid",q,len(v) if v is not None else 0)
         else:
             # Fixed monotone scale transforms improve occupancy of the shared
             # signed-log grid. They are part of the versioned representation.

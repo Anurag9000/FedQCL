@@ -24,7 +24,7 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(cat["pairs"],1166)
         self.assertEqual(len(variants(False,True)),3499)
         self.assertEqual(len(variants(True,True)),8163)
-        self.assertEqual(len(expected_ids(True,True)),3849)
+        self.assertEqual(len(expected_ids(True,True)),3933)
         self.assertEqual(len(expected_ids(True,False,("S14",42))),163245)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
@@ -56,8 +56,8 @@ class ComparisonAxis(unittest.TestCase):
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
         self.assertEqual(cat["primary_selectors"],3498)
-        self.assertEqual(cat["screening_runs"],3849)
-        self.assertEqual(cat["methodology_screening_runs"],349)
+        self.assertEqual(cat["screening_runs"],3933)
+        self.assertEqual(cat["methodology_screening_runs"],433)
         self.assertEqual(cat["hybrid_selectors"],8162)
         self.assertEqual(cat["exhaustive_training_runs"],11753640)
 
@@ -66,8 +66,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),3849)
-            self.assertEqual(len(jobs),3854)
+            self.assertEqual(len(train),3933)
+            self.assertEqual(len(jobs),3938)
             self.assertEqual(sum(j["config"].get("scope")=="shift_synthetic_benchmark" for j in jobs),1)
             validation=next(j for j in jobs if j["config"].get("scope")=="research_synthetic_validation")
             analysis=next(j for j in jobs if j["config"].get("scope")=="controlled_comprehensive")

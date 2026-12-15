@@ -157,8 +157,9 @@ def validate(a):
     if a.sync_block_length<1 or a.sync_novelty_weight<0:raise ValueError("invalid scheduling setting")
     if getattr(a,"sync_shift_peer","relative")!="relative" and (a.sync_policy!="peer" or a.sync_peer_transport!="central" or a.sync_peer_solver!="exact" or a.sync_mode!="fixed" or a.sync_peer_objective!="distance" or utility!="off" or a.sync_posttrain or a.sync_peer_loss or a.sync_signal not in ("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss")):
         raise ValueError("historical M3 shift objectives require supported exact central reports")
-    if getattr(a,"sync_shift_reference","last_sync")!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or a.sync_mode!="fixed" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or getattr(a,"sync_score_filter","instant")!="instant"):
-        raise ValueError("shift reference variant requires standalone fixed-budget typed M1 without sequential filter")
+    shift_reference=getattr(a,"sync_shift_reference","last_sync")
+    if shift_reference!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or (getattr(a,"sync_score_filter","instant")!="instant" and shift_reference not in ("fixed","dual"))):
+        raise ValueError("shift reference variant requires standalone typed M1; sequential filters require fixed or dual reference")
     if getattr(a,"sync_score_filter","instant")!="instant":
         if a.sync_policy not in ("own","server") or a.sync_dynamic_threshold or utility!="off" or a.sync_posttrain:
             raise ValueError("sequential novelty requires standalone causal M1/M2")

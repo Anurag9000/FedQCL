@@ -1,0 +1,33 @@
+"""Prespecified real CIFAR window intervention panel."""
+from itertools import product
+from pathlib import Path
+import json
+ROOT=Path(__file__).resolve().parents[1]
+SELECTORS=("A06-M1","A13-M3","A57-M1","A103-M1","A138-M3","A164-M1","A187-M1","U09-A06-M3")
+SEEDS=(42,43,44)
+SETTINGS=tuple(f"IS{i:02d}" for i in range(10))
+def catalog():
+    result=[]
+    for sid in SETTINGS:
+        path="configs/sync/settings/"+sid+".json"
+        s=json.loads((ROOT/path).read_text())
+        result.append({"id":sid,"name":s["setting_name"],"kind":s["setting"],"path":path})
+    return result
+def ids():
+    from campaign_matrix import experiment_id
+    return {experiment_id(s,seed,3,x) for s,seed,x in product(SETTINGS,SEEDS,(*SELECTORS,"B-RANDOM"))}|{experiment_id(s,seed,5,"B-FULL") for s,seed in product(SETTINGS,SEEDS)}
+def cases():
+    from research_methodologies import resolve_selector
+    for x in SELECTORS:
+        a=resolve_selector(x)
+        if a is None:raise ValueError("unknown intervention selector")
+        yield a["id"],a["signal"],a["method"],a["policy"],a["flags"]
+    yield "B-RANDOM","none","baseline","random",[]
+def analyze(ledger,out):
+    from shift_domain_campaign import analyze as base
+    return base(ledger,out,expected=ids(),settings=SETTINGS,seeds=SEEDS,
+                semantics="Matched clean-source CIFAR intervention panel; validation/test remain clean. Injected patch dependence guarantees are limited to assigned codes; source rank ground truth is not transformed distribution distance.")
+if __name__=="__main__":
+    import argparse
+    p=argparse.ArgumentParser();p.add_argument("--ledger",required=True);p.add_argument("--output",required=True);a=p.parse_args()
+    analyze(a.ledger,a.output)

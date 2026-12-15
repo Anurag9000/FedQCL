@@ -8,6 +8,13 @@ def validate_spec(s,n,tasks,windows):
         raise ValueError("controlled stream dimensions")
     if s["domain"] not in DOMAINS or not 2<=s["domain_bins"]<=10:
         raise ValueError("unsupported domain")
+    if "intervention" in s:
+        import sys
+        from pathlib import Path
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
+        from flcore.sync.interventions import validate
+        if (n,tasks,windows)!=(5,5,10) or s["mode"]!="named" or s["setting"]!="similar":raise ValueError("intervention requires matched near-IID CIFAR setting")
+        validate(s["intervention"],windows)
     if s["mode"] not in ("balanced_dynamic","dirichlet","custom","named","split_dynamic"):raise ValueError("stream mode")
     if not np.isfinite(s["alpha"]) or s["alpha"]<=0 or not 0<=s["temporal_persistence"]<=1:
         raise ValueError("alpha/persistence")

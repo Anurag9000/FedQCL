@@ -60,10 +60,13 @@ def valid(job):
         if job["kind"]=="analysis" and job["config"].get("campaign")=="task_il_joint":
             receipt=json.loads(Path(job["artifacts"][0]).read_text())
             return receipt["completed"]==receipt["expected"]==job["config"]["expected_training"] and receipt["incomplete"]==0
-        if job["kind"]=="analysis" and job["config"].get("scope")=="shift_domain_analysis":
-            from shift_domain_campaign import ids
+        if job["kind"]=="analysis" and job["config"].get("scope") in ("shift_domain_analysis","shift_intervention_analysis"):
+            if job["config"]["scope"]=="shift_intervention_analysis":
+                from intervention_campaign import ids,SETTINGS,SEEDS
+            else:
+                from shift_domain_campaign import ids,SETTINGS,SEEDS
             r=json.loads(Path(job["artifacts"][1]).read_text())
-            return r["schema"]==1 and set(r["ids"])==ids()==set(job["config"]["expected_ids"]) and r["training_runs"]==len(r["results"])==len(ids())==job["config"]["expected_training"] and {v["experiment_id"] for v in r["results"]}==ids() and r["matched_groups"]==24
+            return r["schema"]==1 and set(r["ids"])==ids()==set(job["config"]["expected_ids"]) and r["training_runs"]==len(r["results"])==len(ids())==job["config"]["expected_training"] and {v["experiment_id"] for v in r["results"]}==ids() and r["matched_groups"]==len(SETTINGS)*len(SEEDS)
         if job["kind"]=="analysis" and job["config"].get("scope")=="shift_synthetic_benchmark":
             from shift_benchmark import benchmark
             return json.loads(Path(job["artifacts"][0]).read_text())==benchmark(job["config"]["seed"])
@@ -168,6 +171,12 @@ def valid(job):
             if receipt!=source_receipt or manifest["manifest_id"]!=receipt["manifest_id"] or manifest!=json.loads((source/"manifest.json").read_text()):return False
             if not receipt["valid"] or resolved_config["dataset_manifest_id"]!=manifest["manifest_id"] or manifest["controlled_stream_sha256"]!=job["config"]["stream_spec_sha256"]:return False
             if not (receipt["ground_truth_hash"]==summary["ground_truth_hash"]==resolved_config["ground_truth_hash"]==audit["ground_truth_hash"]==provenance["ground_truth_hash"]):return False
+            if manifest["controlled_stream"].get("intervention"):
+                oracle=json.loads((truth/"specification.json").read_text())["intervention_records"]
+                expected_interventions={(v["task"],v["client"],v["window"]):v for v in oracle}
+                for row in rounds:
+                    expected={str(i):expected_interventions[row["task"],i,row["observation_window"]] for i in row["available"]}
+                    if row.get("window_interventions")!=expected:return False
             if len(audit["rounds"])!=job["config"]["rounds"] or set(x["round"] for x in audit["counterfactuals"])!=set(job["config"]["counterfactual_rounds"]):return False
             if summary["counterfactual_checkpoints"]!=len(job["config"]["counterfactual_rounds"]):return False
             if cfg.get("all_subsets"):

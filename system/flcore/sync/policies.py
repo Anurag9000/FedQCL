@@ -200,6 +200,7 @@ def peer_select(ids, last, due, reports, threshold, k=None, solver="exact", obje
     def cost(s):
         total = 0
         missing = 0
+        incomparable = 0
         for i in ids:
             if i in s:
                 continue
@@ -208,9 +209,10 @@ def peer_select(ids, last, due, reports, threshold, k=None, solver="exact", obje
                 continue
             d,_ = nearest(i,s,reports)
             weight=reports[i].importance if weighted else 1
-            total += weight*(int(d is None or above_threshold(d,threshold)) if objective=="coverage"
-                      else 1 if d is None else d)
-        return missing,total,tuple(sorted(priority(i,last) for i in s))
+            if d is None:
+                incomparable+=weight;continue
+            total += weight*(int(above_threshold(d,threshold)) if objective=="coverage" else d)
+        return missing,incomparable,total,tuple(sorted(priority(i,last) for i in s))
     if solver == "greedy":
         selected = list(mandatory)
         while len(selected)<k:
@@ -274,7 +276,7 @@ def gradient_coalition_select(ids,last,due,reports,k,objective="gradient_match",
 
 def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",objective="distance",weighted=False):
     """Server-only M3: cache each pair's distance once, then score coalitions.
-    Exact fixed-k preserves the previous objective and deterministic tie-break.
+    Exact fixed-k prioritizes missing reports and incomparable omissions separately from measured cost.
     Threshold mode preserves the historical age-ordered direct-cover procedure.
     Explicit greedy remains a computation-only scalability ablation.
     """
@@ -315,16 +317,17 @@ def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",obj
         return tuple(sorted(selected))
     k=min(k,len(ids));mandatory=tuple(due[:k])
     def cost(s):
-        missing=0;total=0;omission=[]
+        missing=0;incomparable=0;total=0;omission=[]
         for i in ids:
             if i in s:continue
             if reports.get(i) is None or not reports[i].valid():
                 missing+=1;continue
             d=closest(i,s);weight=reports[i].importance if weighted else 1
-            omission.append(1. if d is None else float(d))
-            total+=weight*(int(d is None or above_threshold(d,threshold)) if objective=="coverage"
-                           else 1 if d is None else d)
-        if objective=="minimax":return missing,max(omission,default=0.),sum(omission),tie(s)
-        if objective=="rms":return missing,sum(x*x for x in omission),sum(omission),tie(s)
-        return missing,total,tie(s)
+            if d is None:
+                incomparable+=weight;continue
+            omission.append(float(d))
+            total+=weight*(int(above_threshold(d,threshold)) if objective=="coverage" else d)
+        if objective=="minimax":return missing,incomparable,max(omission,default=0.),sum(omission),tie(s)
+        if objective=="rms":return missing,incomparable,sum(x*x for x in omission),sum(omission),tie(s)
+        return missing,incomparable,total,tie(s)
     return min(subsets(mandatory,k),key=cost)

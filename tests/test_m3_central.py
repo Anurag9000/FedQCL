@@ -30,6 +30,17 @@ class CentralM3(unittest.TestCase):
             for objective in ("distance","coverage"):
                 self.assertEqual(central_peer_select(ids,last,(0,),reports,Fraction(1,10),k,objective=objective),
                                  peer_select(ids,last,(0,),reports,Fraction(1,10),k,objective=objective))
+    def test_incomparable_omissions_distinct_from_large_distance(self):
+        # Candidate 0 covers one other with unknown evidence; candidate 1
+        # covers all with a measured maximal dissimilarity. Prefer evidence.
+        rs={i:report(i,20) for i in range(3)}
+        byid={(0,1):None,(0,2):0.,(1,2):1.}
+        def d(a,b):
+            if a.client==b.client:return 0.
+            return byid[tuple(sorted((a.client,b.client)))]
+        with patch("flcore.sync.policies.distance",side_effect=d):
+            for objective in ("distance","coverage","minimax","rms"):
+                self.assertEqual(central_peer_select(tuple(rs),{},(),rs,.1,1,objective=objective),(2,))
     def test_threshold_matches_previous_age_order(self):
         ids=(0,1,2);reports={i:report(i,40+10*i) for i in ids}
         self.assertEqual(central_peer_select(ids,{},(),reports,Fraction(1,10)),(0,2))

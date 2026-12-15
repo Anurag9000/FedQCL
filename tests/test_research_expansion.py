@@ -13,6 +13,19 @@ try:
 except ImportError:torch=None
 
 class ResearchInventory(unittest.TestCase):
+    def test_comparator_math(self):
+        import numpy as np
+        from flcore.sync.comparators import native_distance
+        a=np.linspace(0,1,21);b=a+2
+        for op in ("quantile_w1","quantile_w2"):
+            self.assertAlmostEqual(native_distance(op,"a","comparison_quantile_grid",a,b,"tier_a_ext_weight_distribution"),2/3)
+        self.assertAlmostEqual(native_distance("rank_spearman","a","relative",[1,2,3],[3,2,1],"tier_a_ext_class_selectivity"),1.)
+        self.assertAlmostEqual(native_distance("rank_spearman","a","relative",[1,2,3],[10,20,30],"tier_a_ext_class_selectivity"),0.)
+        self.assertIsNone(native_distance("rank_spearman","a","relative",[1,1,1],[1,2,3],"tier_a_ext_class_selectivity"))
+        p=np.array([.2,.3,.5]);q=np.array([.3,.2,.5])
+        v=native_distance("aitchison","a","js",p,q,"tier_a_ext_confusion")
+        self.assertGreater(v,0)
+        self.assertAlmostEqual(v,native_distance("aitchison","a","js",q,p,"tier_a_ext_confusion"))
     def test_stable_ids(self):
         self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,125)])
         self.assertEqual(len(set(RESEARCH_KINDS)),29)

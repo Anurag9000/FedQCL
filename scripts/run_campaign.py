@@ -115,10 +115,8 @@ def valid(job):
             from core_suite import read_core_signal_entries,CORE_RUNTIME_FLAGS
             selector=cfg.get("selector_id",cfg["experiment_id"])
             baseline=cfg["mechanism"]=="baseline"
-            entry=next((x for x in read_core_signal_entries(True) if x["id"]==selector),None)
-            if entry is None and "~" in selector and not baseline:
-                from flcore.sync.comparison_registry import lookup_comparison_entry
-                entry=lookup_comparison_entry(selector,read_core_signal_entries(True))
+            from research_methodologies import resolve_selector
+            entry=resolve_selector(selector) if not baseline else None
             if baseline:
                 from campaign_matrix import BASELINES
                 matched=cfg.get("selection_mode") in ("matched_count","matched_bytes")

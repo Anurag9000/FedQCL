@@ -11,8 +11,8 @@ Derived from *Quantitative Analysis of Neural Networks* (chapters 1–4, 7–9,
 Stable IDs A96–A124 are implemented in research_registry.py and research_signals.py.
 This implements three tranches, not every proposed research method.
 
-- A96 weight_distribution: Signed weights of a deterministic bounded per-tensor sample (chapters 01;12).
-- A97 weight_spectrum: Singular spectrum of a fixed sampled filter-row matrix, normalized by sqrt(input dimension) (chapters 02;12).
+- A96 weight_distribution: Fan-in scaled signed weights of a deterministic bounded per-tensor sample (chapters 01;12).
+- A97 weight_spectrum: Singular spectrum of a fixed sampled filter-row matrix (chapters 02;12).
 - A98 filter_coherence: Off-diagonal signed cosine similarities of sampled convolution filters (chapters 12).
 - A99 reference_weight_displacement: Magnitude and direction of displacement from the frozen post-bootstrap reference (chapters 12;21).
 - A100 population_activity: Per-image fraction of positive final-stage channels (chapters 03;20).
@@ -81,3 +81,7 @@ Tranche 2 adds fixed domain-specific histogram scaling, 21-point quantile grids 
 ## Tranche 3: decision methodologies
 
 64 additional S14 seed-42 k=3 configurations, separate from signal/comparator Cartesian pairs. EWMA, one-sided descriptive CUSUM and positive score velocity on M1/M2; exact minimax omission and squared omission (RMS ranking) on M3. Eight prespecified complementary signal families. Filters reset on task boundaries, gaps, unavailable evidence and M1 reference changes. CUSUM baseline .1 and allowance .05 are predeclared descriptive design constants, not calibrated false-alarm guarantees. M2 monitors scores relative to the changing accepted report bank. Raw and filtered scores are logged and offline decision audit recomputes causal state. The minimax and RMS policies preserve mandatory client constraints and unknown-evidence priority; only fixed-count central exact M3 is allowed. Exhaustive threshold campaigns do not automatically cross these decision objectives.
+
+## Artifact validation
+
+The run validator resolves every generated selector (including D/U policies), checks flags against the registered execution contract, and verifies causal decisions using pre-admission reports. The analysis uses the actual required setting/seed groups: one for a comparison screen or single exhaustive shard, seven for compact, and 72 for full comprehensive campaigns. Single-seed analyses do not manufacture inferential confidence intervals. New tests enumerate selector-resolution contracts and mathematical comparator cases.

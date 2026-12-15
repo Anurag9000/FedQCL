@@ -128,6 +128,7 @@ def extract(ex,c,data,t,r,version,kind):
             for key,p in model.named_parameters():
                 if not key.endswith("weight") or p.ndim<2:continue
                 if key.startswith("heads."):
+                    if name=="filter_coherence":continue
                     task=int(key.split(".")[1])
                     if task>t:continue
                     group="past" if task<t else "current"

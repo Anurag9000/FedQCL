@@ -16,6 +16,15 @@ class Methodologies(unittest.TestCase):
         self.assertEqual(len(v),64)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
+    def test_every_selector_resolves(self):
+        from campaign_matrix import variants as signal_variants
+        from research_methodologies import resolve_selector
+        for ident,signal,mechanism,policy,flags in [*signal_variants(False,True)[:-1],*variants()]:
+            row=resolve_selector(ident)
+            self.assertIsNotNone(row,ident)
+            self.assertEqual((row["signal"],row["method"],row["policy"],row["flags"]),(signal,mechanism,policy,flags))
+        self.assertIsNone(resolve_selector("A999-M1"))
+        self.assertIsNone(resolve_selector("A96-M1~sinkhorn"))
     def test_causal_filter(self):
         for mode in ("ewma","cusum","velocity"):
             state={}

@@ -96,7 +96,9 @@ def extract(ex,c,data,t,r,version,kind):
         relus[n+".bn1"]=min(m.bn1.num_features,d);relus[n+".sum"]=min(m.bn2.num_features,d)
     layerdims={n:min(m.out_channels,d) for n,m in conv.items()}
     bndims={n:min(m.num_features,d) for n,m in bn.items()}
-    native_hist=(getattr(ex.args,"sync_comparison","default") not in ("default","angular","canberra","bray_curtis") and getattr(ex.args,"sync_comparison_view","native")=="native" and name in ("preactivation","conditional_preactivation","neuron_divergence"))
+    from .comparators import histogram_rows,use_hist
+    native_hist=use_hist(ex.args,name,("preactivation","conditional_preactivation","neuron_divergence","robust_quantiles","layer_error","synaptic_contributions","gradient_activation"))
+    psd_view=getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet")
     # A stable block schema is constructed independently of sample availability.
     spec=[]
     def add(n,size,metric="relative"):spec.append((n,size,metric))
@@ -104,11 +106,11 @@ def extract(ex,c,data,t,r,version,kind):
     if name in PARAM:
         for n,m in parameters.items():
             p=min(4*d,m.numel())
-            add(n, p+p*p if name=="gradient_covariance" else p*p if name=="fisher_structure" else 7*p if name in ("layer_parameter_gradients","gradient_weight") else 5,"covmom" if name=="gradient_covariance" else "relative")
+            add(n, p+p*p if name=="gradient_covariance" else p*p if name=="fisher_structure" else 7*p if name in ("layer_parameter_gradients","gradient_weight") else 5,"covmom" if name=="gradient_covariance" else "comparison_psd" if name=="fisher_structure" and psd_view else "relative")
     elif name in ("layer_error","preactivation_joint","gradient_activation","gradient_propagation"):
-        for n,p in relus.items():add(n,7*p if name=="layer_error" else 3*p+9*p*p if name=="preactivation_joint" else 7*p if name=="gradient_activation" else 4,"covmom" if name=="preactivation_joint" else "relative")
+        for n,p in relus.items():add(n,(8 if native_hist else 7)*p if name=="layer_error" else 3*p+9*p*p if name=="preactivation_joint" else (8 if native_hist else 7)*p if name=="gradient_activation" else 4,"covmom" if name=="preactivation_joint" else "comparison_hist" if native_hist else "relative")
     elif name in ("synaptic_contributions","synaptic_utilization"):
-        for n,p in layerdims.items():add(n,7*p if name=="synaptic_contributions" else 4*p)
+        for n,p in layerdims.items():add(n,(8 if native_hist else 7)*p if name=="synaptic_contributions" else 4*p,"comparison_hist" if native_hist else "relative")
     elif name in ("preactivation","conditional_preactivation","relu_boundaries","neuron_divergence","coactivation","activation_patterns","robust_quantiles","activation_spectrum","spatial_features","spatial_gram","spatial_frequency","activation_gram"):
         nodes={**layerdims,**relus} if name in ("preactivation","conditional_preactivation","neuron_divergence") else relus
         for n,p in nodes.items():
@@ -118,7 +120,8 @@ def extract(ex,c,data,t,r,version,kind):
                       "robust_quantiles":5*p,"activation_spectrum":p+3,"spatial_features":4*p,
                       "spatial_gram":p*p,"spatial_frequency":5*p,"activation_gram":p+p*p}[name]
                 if native_hist:size=8*p
-                add(n if label is None else f"{n}:class{label}",size,"comparison_hist" if native_hist else "tv" if name in ("neuron_divergence","activation_patterns") else "covmom" if name=="activation_gram" else "relative")
+                if psd_view and name=="coactivation":size=p*p
+                add(n if label is None else f"{n}:class{label}",size,"comparison_hist" if native_hist else "tv" if name in ("neuron_divergence","activation_patterns") else "covmom" if name=="activation_gram" else "comparison_psd" if psd_view and name in ("coactivation","spatial_gram") else "relative")
     elif name in ("batchnorm_shift","normalization_transform"):
         for n,p in bndims.items():add(n,4*p if name=="batchnorm_shift" else 6*p)
     elif name=="residual_paths":
@@ -219,8 +222,8 @@ def extract(ex,c,data,t,r,version,kind):
                         prev=None
                         for n,z in nodes.items():
                             a=rows(z,d);b=rows(errors[n],d)
-                            if name=="layer_error":q=summary(b)
-                            elif name=="gradient_activation":q=summary(a.relu()*b)
+                            if name=="layer_error":q=histogram_rows(b) if native_hist else summary(b)
+                            elif name=="gradient_activation":q=histogram_rows(a.relu()*b) if native_hist else summary(a.relu()*b)
                             elif name=="preactivation_joint":
                                 joint=torch.cat((a,a.relu(),b),1);q=flat(joint.mean(0),gram(joint))
                             else:
@@ -230,7 +233,8 @@ def extract(ex,c,data,t,r,version,kind):
                     elif name in ("synaptic_contributions","synaptic_utilization"):
                         for n,m in conv.items():
                             a=synapses(m,ii[n],d)
-                            if name=="synaptic_contributions":q=summary(a.permute(0,2,3,1).reshape(-1,a.shape[1]))
+                            if name=="synaptic_contributions":
+                                z=a.permute(0,2,3,1).reshape(-1,a.shape[1]);q=histogram_rows(z) if native_hist else summary(z)
                             else:
                                 v=a.abs().sum(2);cancel=1-a.sum(2).abs()/v.clamp_min(1e-12)
                                 cancel=torch.where(v>0,cancel,torch.zeros_like(cancel))
@@ -270,15 +274,14 @@ def extract(ex,c,data,t,r,version,kind):
                                 key=n if label is None else f"{n}:class{label}"
                                 a=rows(zz,d);p=a.shape[1]
                                 if native_hist:
-                                    edges=torch.tensor([-2.,-1.,-.1,0.,.1,1.,2.],device=a.device)
-                                    q=F.one_hot(torch.bucketize(a.contiguous(),edges),8).float().mean(0).flatten()
+                                    q=histogram_rows(a.relu() if name=="robust_quantiles" else a)
                                 elif name in ("preactivation","conditional_preactivation"):q=flat(summary(a),(a<0).float().mean(0),(a.abs()<.1).float().mean(0))
                                 elif name=="relu_boundaries":q=flat((a>0).float().mean(0),(a.abs()<.1).float().mean(0),a.abs().mean(0),(a<-.1).float().mean(0))
                                 elif name=="neuron_divergence":
                                     edges=torch.tensor([-2.,-1.,-.1,0.,.1,1.,2.],device=a.device)
                                     q=F.one_hot(torch.bucketize(a.contiguous(),edges),8).float().mean(0).flatten()
                                 elif name=="coactivation":
-                                    f=(a>0).float();q=flat(f.mean(0),gram(f))
+                                    f=(a>0).float();q=gram(f) if psd_view else flat(f.mean(0),gram(f))
                                 elif name=="activation_patterns":
                                     code=((a>0).long()*(2**torch.arange(p,device=a.device))).sum(1)
                                     q=torch.bincount(code,minlength=2**p).float()/len(code)

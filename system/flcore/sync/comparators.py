@@ -1,10 +1,6 @@
 """Typed statistical comparisons on communicated summaries, never raw examples.
 
-All 95 original descriptors can be monitored via a fixed 6-observation history
-of a shared two-dimensional projection per block. A 5x5 fixed support histogram
-is exactly poolable (equal-length block windows); trajectory pooling is an
-explicit aligned descriptor-centroid, NOT pooled private observations. Native
-comparators preserve the original block structure and use declared types only.
+Only declared native objects are compared. Histogram ground support uses fixed bin centers; trajectory pooling is an aligned descriptor centroid.
 """
 import hashlib,json,math
 from dataclasses import replace
@@ -195,64 +191,60 @@ def measure(op,p,q,z=GRID,curves=None):
         return .5*((a>.40000001).mean()+(b>.40000001).mean())
     raise ValueError(op)
 
-@lru_cache(maxsize=512)
-def projection(seed,name,n):
-    key=int.from_bytes(hashlib.sha256(repr((seed,name,n)).encode()).digest()[:8],"little")
-    rng=np.random.default_rng(key)
-    return rng.choice((-1.,1.),size=(2,n))/np.sqrt(n)
-
 def wrap(report,client,args):
-    """Attach typed comparator to a report. History is causal and checkpointed."""
-    from .tier_a_reports import blocks,make_layout
     if report is None or getattr(args,"sync_comparison","default")=="default":return report
-    if report.metric!="tier_a":raise ValueError("comparison axis requires A-series report")
-    op=args.sync_comparison;view=args.sync_comparison_view
+    if report.metric!="tier_a" or args.sync_comparison_view!="native":raise ValueError("native comparison requires a typed A-series report")
     layout=json.loads(report.space.split(":",1)[1])
-    if view=="native":
-        layout.update(comparison=op,comparison_view=view)
-        return replace(report,space="tier_a:"+json.dumps(layout,sort_keys=True,separators=(",",":")))
-    specs=[];values=[];support=0
-    for name,group,n,metric,count,vec in blocks(report):
-        key="comparison:"+report.kind+":"+str(report.task)+":"+name
-        hist=client.signal_history.setdefault(key,[])
-        if count:
-            # Signed log compression with fixed shared projection. Never normalize
-            # each window by its own variance (would erase scale shift).
-            z=np.asarray(vec,dtype=float);z=np.sign(z)*np.log1p(np.abs(z))
-            v=np.tanh(projection(args.seed,name,n)@z).tolist()
-            if not hist or hist[-1][0]!=report.round:hist.append((report.round,v))
-            hist[:]=hist[-WINDOW:]
-        specs.append((name,group,25+2*WINDOW,"comparison_history"))
-        if len(hist)==WINDOW and [r for r,_ in hist]==list(range(report.round-WINDOW+1,report.round+1)):
-            path=np.array([v for _,v in hist]);idx=squared_dist(path,GRID).argmin(1)
-            mass=np.bincount(idx,minlength=25)/WINDOW
-            values.extend([float(WINDOW),*mass.tolist(),*path.flatten().tolist()]);support+=1
-        else:values.extend([0.]*(1+25+2*WINDOW))
-    if not support:return None
-    space=json.loads(make_layout(specs,"comparison_history_v1:"+layout["coordinate"]).split(":",1)[1])
-    space.update(comparison=op,comparison_view=view)
-    return replace(report,labels=tuple(range(len(values))),counts=tuple(values),sample_count=WINDOW,
-                   space="tier_a:"+json.dumps(space,sort_keys=True,separators=(",",":")))
+    layout.update(comparison=args.sync_comparison,comparison_view="native")
+    return replace(report,space="tier_a:"+json.dumps(layout,sort_keys=True,separators=(",",":")))
+
+def histogram_rows(x):
+    # signed log scale gives common, fixed support for unbounded observables.
+    import torch
+    z=x.sign()*torch.log1p(x.abs())
+    edges=z.new_tensor([-2.,-1.,-.25,0.,.25,1.,2.])
+    return torch.nn.functional.one_hot(torch.bucketize(z.contiguous(),edges),8).float().mean(0).flatten()
+
+def use_hist(args,name,names):
+    return name in names and getattr(args,"sync_comparison","default") in HIST_OPS
+
+def use_time(args):
+    return getattr(args,"sync_comparison","default") in TIME
+
+def path_values(hist,r):
+    if len(hist)<WINDOW or [a for a,_ in hist[-WINDOW:]]!=list(range(r-WINDOW+1,r+1)):return None
+    z=np.array([v for _,v in hist[-WINDOW:]],dtype=float)
+    return (np.sign(z)*np.log1p(np.abs(z))).flatten()
 
 def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
+    if np.array_equal(x,y) and op not in SUBSPACE:return 0.
     if op in DIRECT:return vector(op,x,y)
-    if metric=="comparison_hist":
+    if metric=="comparison_hist" and op in HIST_OPS:
         # 8 fixed bins per channel; equally weighted channels.
-        centers=np.array([-3.,-1.5,-.55,-.05,.05,.55,1.5,3.])[:,None]
+        centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
         return np.mean([measure(op,a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])
     if op in PROBABILITY and metric in ("js","tv"):return prob_distance(op,x,y)
+    if op in PROBABILITY and metric=="comparison_probability_rows":
+        return np.mean([prob_distance(op,a,b) for a,b in zip(x.reshape(-1,4),y.reshape(-1,4))])
     if op in MATRIX+("gaussian_ot","mahalanobis"):
         if metric=="covmom":
             p=(math.isqrt(1+4*len(x))-1)//2
             mu,nu=x[:p],y[:p];a=x[p:].reshape(p,p)-np.outer(mu,mu);b=y[p:].reshape(p,p)-np.outer(nu,nu)
         elif metric=="moments":
             p=len(x)//2;mu,nu=x[:p],y[:p];a=np.diag(np.maximum(0,x[p:]-mu**2));b=np.diag(np.maximum(0,y[p:]-nu**2))
+        elif metric=="comparison_psd" and op in MATRIX:
+            p=math.isqrt(len(x));mu=nu=np.zeros(p);a=x.reshape(p,p);b=y.reshape(p,p)
         else:return None
         return matrix_distance(op,mu,a,nu,b)
     if op in SUBSPACE and kind=="tier_a_ext_gradient_subspace":
         p=math.isqrt(len(x));return subspace(op,x.reshape(p,p),y.reshape(p,p))
     if op in BINARY and kind=="tier_a_ext_paired_error_disagreement":return binary(op,x,y)
+    if op in TIME and metric=="comparison_path":return trajectory(op,x.reshape(WINDOW,-1),y.reshape(WINDOW,-1))
+    if op in QUANTILE_OPS and metric=="comparison_quantiles":
+        delta=np.abs(x.reshape(5,-1)-y.reshape(5,-1))
+        weights=np.array([.175,.2,.25,.2,.175])[:,None]
+        return bounded(np.sqrt((weights*delta**2).sum(0)).mean() if op=="w2" else (weights*delta).sum(0).mean())
     return None
 
 def compare_reports(a,b,layout):
@@ -262,16 +254,15 @@ def compare_reports(a,b,layout):
         name,group,_,metric,sa,x=left;sb,y=right[-2:]
         if view=="native":
             # Evaluate only declared compatible blocks, even when one side absent.
-            compatible=(op in DIRECT or metric=="comparison_hist" or
-                (op in PROBABILITY and metric in ("js","tv")) or
-                (op in MATRIX+("gaussian_ot","mahalanobis") and metric in ("covmom","moments")) or
+            compatible=(op in DIRECT or (metric=="comparison_hist" and op in HIST_OPS) or
+                (op in PROBABILITY and metric in ("js","tv","comparison_probability_rows")) or
+                (op in MATRIX+("gaussian_ot","mahalanobis") and metric in ("covmom","moments","comparison_psd")) or
                 (op in SUBSPACE and a.kind=="tier_a_ext_gradient_subspace") or
-                (op in BINARY and a.kind=="tier_a_ext_paired_error_disagreement"))
+                (op in BINARY and a.kind=="tier_a_ext_paired_error_disagreement") or
+                (op in TIME and metric=="comparison_path") or (op in QUANTILE_OPS and metric=="comparison_quantiles"))
             if not compatible:continue
         if not sa and not sb:continue
         if not sa or not sb:v=1.
-        elif view=="history":
-            v=measure(op,x[:25],y[:25],curves=(np.array(x[25:]).reshape(WINDOW,2),np.array(y[25:]).reshape(WINDOW,2)))
         else:v=native_distance(op,name,metric,x,y,a.kind)
         if v is not None:groups.setdefault(group,[]).append(float(np.clip(v,0,1)))
     return float(np.mean([np.mean(v) for v in groups.values()])) if groups else None

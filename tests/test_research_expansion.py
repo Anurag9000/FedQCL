@@ -31,9 +31,9 @@ class ResearchInventory(unittest.TestCase):
         self.assertGreater(v,0)
         self.assertAlmostEqual(v,native_distance("aitchison","a","js",q,p,"tier_a_ext_confusion"))
     def test_stable_ids(self):
-        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,188)])
-        self.assertEqual(len(set(RESEARCH_KINDS)),92)
-        for i in range(96,188):
+        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,206)])
+        self.assertEqual(len(set(RESEARCH_KINDS)),110)
+        for i in range(96,206):
             from flcore.sync.comparison_registry import SHIFT_PAIRS
             self.assertEqual(set(native_operators(i)),set(research_operators(i))|set(SHIFT_PAIRS.get(i,())))
 
@@ -123,6 +123,9 @@ class ResearchSignals(unittest.TestCase):
                         dataset_manifest={"public_probe_per_class":2,"manifest_id":"test_public"})
                     ex=SignalExtractor(args,copy.deepcopy(model));ex.tier_a_anchor_ready=True
                     ex.tier_a_public_cache={k:torch.stack([data[j][0] for j in (0,2,1,3)]) for k in range(2)}
+                    if i>=188:
+                        args.dataset_manifest["public_probe_per_class"]=6
+                        ex.tier_a_public_cache={k:torch.stack([data[j][0] for j in (0,2,4,6,8,10,1,3,5,7,9,11)]) for k in range(2)}
                     if kind in CACHED_KINDS:
                         # Exercise the real capture/cache path on completed, nonzero local updates.
                         c.model=copy.deepcopy(model)

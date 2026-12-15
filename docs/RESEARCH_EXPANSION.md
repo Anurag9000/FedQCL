@@ -278,3 +278,27 @@ IS00–IS09 counterfactual checkpoints now bracket each task's intervention onse
 | shift_alarms | 160 | 323 |
 
 The expansion adds 96 main-screen entries and 616 entries in the three new panels (712 scheduled training entries, not necessarily unique across suites). No production performance results or statistically validated winning method are asserted. Concept-label changes, full multivariate dependence preservation for natural images, additional high-dimensional geometry estimators, and live alarm-controlled admission require separate implementation and verification.
+
+
+## Tranche 27: bounded follow-up signal pilots
+
+- A188 `conditional_neural_dependence`: Class-stratified binary-rank conditional activation/gradient/loss mutual information. Source: distribution-shift 11.2; quantitative 55.
+- A189 `nonlinear_predictive_moments`: Class-balanced nonlinear residual-feature cross-moment discrepancy. Source: distribution-shift 11.2.
+- A190 `curvature_adjusted_task_influence`: Damped exact softmax curvature in shared feature gain coordinates and cross-task influence. Source: quantitative 10.08;33.10.
+- A191 `task_gradient_subspace_interference`: Current/replay gradient covariance subspace overlap in shared gain coordinates. Source: quantitative 15.07;33.10.
+- A192 `feature_task_specialization`: Task-share and entropy of fixed-channel activity on balanced public anchors. Source: quantitative 33.04.
+- A193 `feature_birth_death`: Consecutive observed-round channel threshold events on aligned anchors. Source: quantitative 33.01–33.03.
+- A194 `subnetwork_sufficiency_frontier`: Head-ranked final feature retention versus deterministic random controls. Source: quantitative 29.02;29.03.
+- A195 `sparse_reference_dictionary`: Reference-fit sparse nonnegative dictionary coding and reconstruction residual. Source: quantitative 27.06;28.08.
+- A196 `conditional_residual_utilization`: Class-balanced residual block identity substitution effects. Source: quantitative 32.09.
+- A197 `reference_kernel_stein`: IMQ kernel Stein U-statistic with fitted Gaussian reference score. Source: distribution-shift 13.2;19.2.
+- A198 `conformal_set_behavior`: Reference-calibrated prediction set size, observed coverage and nonconformity. Source: quantitative 08.10.
+- A199 `characteristic_function_features`: Fixed-frequency empirical characteristic function residual in frozen feature coordinates. Source: distribution-shift 13.1;21.1.
+- A200 `regional_channel_covariance`: Image-level channel covariance within fixed spatial quadrants. Source: quantitative 42.08.
+- A201 `haar_multiscale_energy`: Two-level orthonormal Haar detail energy per color channel. Source: distribution-shift 17.2;quantitative 42.07.
+- A202 `orientation_frequency_response`: Matched sinusoidal perturbations over orientations frequencies and phases. Source: quantitative 42.01–42.04.
+- A203 `downsampling_phase_sensitivity`: One-pixel phase shift response with and without fixed low-pass filtering. Source: quantitative 36.10;42.09.
+- A204 `cross_stage_gain_curvature`: Mixed central finite differences of CE in three stage gain coordinates. Source: quantitative 16.09.
+- A205 `fake_quantization_response`: Separate activation and head-weight symmetric fake quantization response at 4/8 bits. Source: quantitative 11.06;22.10.
+
+54 default-only fixed-budget trajectories (M1/M2/M3); 205 families, 1184 pairs, 3552 selectors, 445 methodology variants, two controls: 3999 screening trajectories / 4004 jobs. Original 3945 IDs retain their semantics. A188 is discretized conditional rank dependence, A190/A191 use shared gain coordinates rather than full parameter Hessians/subspaces, A193 records threshold events rather than feature lineage, A195 learns a two-atom dictionary, A197 uses a fitted Gaussian score and signed IMQ U-statistics, A198 reports empirical coverage without exchangeability guarantees, A204 estimates a three-coordinate finite-difference Hessian, A205 simulates quantization without hardware savings claims. A203 measures phase sensitivity, not a unique identification of aliasing. Nonlinear reports pool as descriptor centroids. Additional operators and sequential methodology extensions are not included in this tranche. Full real-data execution and calibration remain outstanding.

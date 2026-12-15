@@ -56,6 +56,12 @@ FOURTH_AUDIT_PAIRS={138:("lancaster_profile_l2",),209:("exact_crossmatch","gener
 FOLLOWUP_OPERATORS+=FOURTH_AUDIT_OPERATORS
 for _i,_ops in FOURTH_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+# Additional kernels and local reference-calibrated sparse/dependence profiles.
+FIFTH_AUDIT_OPERATORS=("gaussian_mmd","laplacian_mmd","copula_tail_coexceedance","distance_covariance_profile","conditional_distance_covariance","higher_criticism","berk_jones",)
+FIFTH_AUDIT_PAIRS={1:("gaussian_mmd","laplacian_mmd","conditional_energy",),14:("gaussian_mmd","laplacian_mmd","conditional_energy",),22:("gaussian_mmd","laplacian_mmd",),26:("gaussian_mmd","laplacian_mmd",),29:("gaussian_mmd","laplacian_mmd",),34:("gaussian_mmd","laplacian_mmd",),36:("gaussian_mmd","laplacian_mmd",),39:("gaussian_mmd","laplacian_mmd",),40:("gaussian_mmd","laplacian_mmd",),42:("gaussian_mmd","laplacian_mmd","conditional_energy",),45:("gaussian_mmd","laplacian_mmd",),47:("gaussian_mmd","laplacian_mmd",),51:("gaussian_mmd","laplacian_mmd",),57:("gaussian_mmd","laplacian_mmd",),58:("gaussian_mmd","laplacian_mmd",),59:("gaussian_mmd","laplacian_mmd",),60:("gaussian_mmd","laplacian_mmd",),69:("gaussian_mmd","laplacian_mmd",),73:("distance_covariance_profile",),74:("copula_tail_coexceedance",),77:("gaussian_mmd","laplacian_mmd",),84:("gaussian_mmd","laplacian_mmd",),85:("gaussian_mmd","laplacian_mmd",),95:("gaussian_mmd","laplacian_mmd",),96:("gaussian_mmd","laplacian_mmd",),97:("gaussian_mmd","laplacian_mmd",),98:("gaussian_mmd","laplacian_mmd",),100:("gaussian_mmd","laplacian_mmd",),103:("gaussian_mmd","laplacian_mmd",),107:("gaussian_mmd","laplacian_mmd",),108:("gaussian_mmd","laplacian_mmd",),109:("gaussian_mmd","laplacian_mmd",),115:("gaussian_mmd","laplacian_mmd",),116:("gaussian_mmd","laplacian_mmd",),117:("gaussian_mmd","laplacian_mmd",),134:("gaussian_mmd","laplacian_mmd",),177:("higher_criticism","berk_jones",),178:("higher_criticism","berk_jones",),188:("conditional_distance_covariance",)}
+FOLLOWUP_OPERATORS+=FIFTH_AUDIT_OPERATORS
+for _i,_ops in FIFTH_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -68,7 +74,7 @@ HIST_IDS=(1,14,22,26,29,34,36,39,40,42,43,45,47,51,57,58,59,60,69,77,82,95)
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
 TIME_IDS=(33,93,94)
-HIST_OPS=PROBABILITY+CHI_OPERATORS+INFORMATION_OPERATORS+GAUSSIAN_DIVERGENCES+("ball_divergence",)+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+KERNEL+SUPPORT+("mahalanobis",)
+HIST_OPS=("gaussian_mmd","laplacian_mmd")+PROBABILITY+CHI_OPERATORS+INFORMATION_OPERATORS+GAUSSIAN_DIVERGENCES+("ball_divergence",)+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+KERNEL+SUPPORT+("mahalanobis",)
 RFF_IDS=(13,61)
 QUANTILE_IDS=(17,)
 QUANTILE_OPS=("sliced_wasserstein",)
@@ -128,6 +134,10 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in FIFTH_AUDIT_PAIRS.get(i,()):
+        if op in ("gaussian_mmd","laplacian_mmd","conditional_energy"):return metric=="comparison_hist"
+        if op=="copula_tail_coexceedance":return metric=="tv"
+        return metric=="relative"
     if op in FOURTH_AUDIT_PAIRS.get(i,()):return metric=="relative"
     if op in THIRD_AUDIT_PAIRS.get(i,()):
         if i==17:return metric=="comparison_quantiles"

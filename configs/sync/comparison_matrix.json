@@ -93,7 +93,14 @@
     "exact_crossmatch",
     "generalized_graph_edge_count",
     "compensation_profile",
-    "cca_profile_l2"
+    "cca_profile_l2",
+    "gaussian_mmd",
+    "laplacian_mmd",
+    "copula_tail_coexceedance",
+    "distance_covariance_profile",
+    "conditional_distance_covariance",
+    "higher_criticism",
+    "berk_jones"
   ],
   "signal_families": [
     {
@@ -133,12 +140,15 @@
         "directed_logdet",
         "von_neumann",
         "neyman_chi2",
+        "conditional_energy",
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -357,12 +367,15 @@
         "density_power",
         "pearson_chi2",
         "neyman_chi2",
+        "conditional_energy",
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -521,7 +534,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -589,7 +604,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -653,7 +670,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -742,7 +761,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -804,7 +825,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -862,7 +885,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -900,7 +925,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -943,12 +970,15 @@
         "density_power",
         "pearson_chi2",
         "neyman_chi2",
+        "conditional_energy",
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1005,7 +1035,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1053,7 +1085,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1133,7 +1167,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1224,7 +1260,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1263,7 +1301,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1301,7 +1341,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1339,7 +1381,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1467,7 +1511,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1504,7 +1550,8 @@
         "default",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "distance_covariance_profile"
       ]
     },
     {
@@ -1529,7 +1576,8 @@
         "bhattacharyya",
         "ball_divergence",
         "copula_w2",
-        "copula_sinkhorn"
+        "copula_sinkhorn",
+        "copula_tail_coexceedance"
       ]
     },
     {
@@ -1581,7 +1629,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1694,7 +1744,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1727,7 +1779,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1867,7 +1921,9 @@
         "bhattacharyya",
         "gaussian_kl",
         "gaussian_jeffreys",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1898,7 +1954,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1931,7 +1989,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -1964,7 +2024,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2006,7 +2068,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2060,7 +2124,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2115,7 +2181,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2147,7 +2215,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2178,7 +2248,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2255,7 +2327,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2286,7 +2360,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2318,7 +2394,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2489,7 +2567,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "ball_divergence"
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -2854,14 +2934,18 @@
       "id": "A177",
       "signal": "reference_channel_exceedance",
       "comparisons": [
-        "default"
+        "default",
+        "higher_criticism",
+        "berk_jones"
       ]
     },
     {
       "id": "A178",
       "signal": "sparse_neuron_drift",
       "comparisons": [
-        "default"
+        "default",
+        "higher_criticism",
+        "berk_jones"
       ]
     },
     {
@@ -2951,7 +3035,8 @@
       "id": "A188",
       "signal": "conditional_neural_dependence",
       "comparisons": [
-        "default"
+        "default",
+        "conditional_distance_covariance"
       ]
     },
     {
@@ -3482,10 +3567,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1838,
-  "primary_selectors": 5514,
-  "screening_runs": 36606,
-  "hybrid_selectors": 12866,
-  "exhaustive_training_runs": 18527400,
-  "methodology_screening_runs": 31090
+  "pairs": 1916,
+  "primary_selectors": 5748,
+  "screening_runs": 38133,
+  "hybrid_selectors": 13412,
+  "exhaustive_training_runs": 19313640,
+  "methodology_screening_runs": 32383
 }

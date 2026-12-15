@@ -21,6 +21,7 @@ def fixtures(i,op):
     yield "relative",*( (A.ravel(),B.ravel()) if op in ("principal_angles","chordal") else
          (np.arange(1.,37.),np.arange(36.,0.,-1.)) if op=="itakura_saito" else
          (np.array([.2,-1.]),np.array([.6,1.])) if op=="exact_crossmatch" else
+         (np.array([.2,.1]),np.array([.6,.3])) if op in ("higher_criticism","berk_jones") else
          (np.array([.2,.3,1.]),np.array([.4,.5,2.])) if op=="generalized_graph_edge_count" else
          (np.array([.2,.3,.4,.5]),np.array([.4,.3,.2,.1])) if op=="compensation_profile" else
          (np.array([.8,.4,.5,-.2]),np.array([.7,.2,-.5,.3])) if op=="cca_profile_l2" else

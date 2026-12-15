@@ -39,6 +39,11 @@ EXTRA_AUDIT_PAIRS={1:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","g
 FOLLOWUP_OPERATORS+=("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence","hurdle_quantile_w1","hurdle_quantile_w2","characteristic_weighted_l2","persistence_image_l1","persistence_image_l2",)
 for _i,_ops in EXTRA_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+# Second audit: only common-support distributions, typed moment matrices and quantiles.
+CHI_OPERATORS=("pearson_chi2","neyman_chi2","density_power")
+SECOND_AUDIT_PAIRS={1:("pearson_chi2","neyman_chi2","density_power","directed_logdet","von_neumann",),2:("pearson_chi2","neyman_chi2","density_power",),6:("pearson_chi2","neyman_chi2","density_power",),11:("directed_logdet","von_neumann",),14:("pearson_chi2","neyman_chi2","density_power",),18:("pearson_chi2","neyman_chi2","density_power",),21:("pearson_chi2","neyman_chi2","density_power",),22:("pearson_chi2","neyman_chi2","density_power",),26:("pearson_chi2","neyman_chi2","density_power",),29:("pearson_chi2","neyman_chi2","density_power",),34:("pearson_chi2","neyman_chi2","density_power",),36:("pearson_chi2","neyman_chi2","density_power",),39:("pearson_chi2","neyman_chi2","density_power",),40:("pearson_chi2","neyman_chi2","density_power",),42:("pearson_chi2","neyman_chi2","density_power",),45:("pearson_chi2","neyman_chi2","density_power",),47:("pearson_chi2","neyman_chi2","density_power",),50:("pearson_chi2","neyman_chi2","density_power",),51:("pearson_chi2","neyman_chi2","density_power",),57:("pearson_chi2","neyman_chi2","density_power",),58:("pearson_chi2","neyman_chi2","density_power",),59:("pearson_chi2","neyman_chi2","density_power",),60:("pearson_chi2","neyman_chi2","density_power",),69:("pearson_chi2","neyman_chi2","density_power",),74:("pearson_chi2","neyman_chi2","density_power",),77:("pearson_chi2","neyman_chi2","density_power",),79:("pearson_chi2","neyman_chi2","density_power",),84:("pearson_chi2","neyman_chi2","density_power","sinkhorn","upper_tail_quantile","lower_tail_quantile",),85:("pearson_chi2","neyman_chi2","density_power","sinkhorn","upper_tail_quantile","lower_tail_quantile",),95:("pearson_chi2","neyman_chi2","density_power",),96:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd",),97:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile","lower_tail_quantile",),98:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile","lower_tail_quantile",),100:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile","lower_tail_quantile",),103:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),107:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","lower_tail_quantile",),108:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),109:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd",),115:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),116:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd",),117:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),134:("pearson_chi2","neyman_chi2","density_power","multiscale_mmd","upper_tail_quantile",),181:("density_power",),251:("pearson_chi2","neyman_chi2","density_power",)}
+for _i,_ops in SECOND_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -51,14 +56,14 @@ HIST_IDS=(1,14,22,26,29,34,36,39,40,42,43,45,47,51,57,58,59,60,69,77,82,95)
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
 TIME_IDS=(33,93,94)
-HIST_OPS=PROBABILITY+INFORMATION_OPERATORS+GAUSSIAN_DIVERGENCES+("ball_divergence",)+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+KERNEL+SUPPORT+("mahalanobis",)
+HIST_OPS=PROBABILITY+CHI_OPERATORS+INFORMATION_OPERATORS+GAUSSIAN_DIVERGENCES+("ball_divergence",)+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+KERNEL+SUPPORT+("mahalanobis",)
 RFF_IDS=(13,61)
 QUANTILE_IDS=(17,)
 QUANTILE_OPS=("sliced_wasserstein",)
 # Audit pruning: preserve the distinct default of every A-series family.
 # No alternatives for low-support/noisy estimators until reliability is established.
 DEFAULT_ONLY=frozenset((71,74,75,76,78,82,84,85,86,87,91,92))
-SINKHORN_PILOTS=frozenset((1,14,22,26,29,34,36,39,40,42,45,47,51,57,58,59,60,69,77,95,96,97,98,100,103,107,108,109,115,116,117,134,))
+SINKHORN_PILOTS=frozenset((84,85,1,14,22,26,29,34,36,39,40,42,45,47,51,57,58,59,60,69,77,95,96,97,98,100,103,107,108,109,115,116,117,134,))
 def exclusion_reason(i,op):
     if op in RETIRED_OPERATORS:
         return "support-only histogram distance" if op in SUPPORT else "equivalent to retained distance"
@@ -111,6 +116,12 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in SECOND_AUDIT_PAIRS.get(i,()):
+        if op in CHI_OPERATORS:
+            return metric in ("tv","js","comparison_probability_rows") if i in (2,6,18,21,50,74,79,173,174,175,181,251,) else metric=="comparison_hist"
+        if op in ("upper_tail_quantile","lower_tail_quantile"):return metric=="comparison_quantile_grid"
+        if op in ("sinkhorn","multiscale_mmd"):return metric=="comparison_hist"
+        if op in ("directed_logdet","von_neumann"):return metric in ("moments","covmom")
     if op in EXTRA_AUDIT_PAIRS.get(i,()):
         if op in INFORMATION_OPERATORS:
             if i in (2,6,18,21,50,74,79,173,174,175,181,251):return metric in ("tv","js","comparison_probability_rows")

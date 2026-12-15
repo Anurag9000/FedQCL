@@ -165,7 +165,7 @@ def hvp_spectral_hist(model,x,y,k,cost,args):
         bins=torch.bucketize(z.contiguous(),z.new_tensor([-2.,-1.,-.25,0.,.25,1.,2.]))
         masses.append(z.new_zeros(8).scatter_add_(0,bins,weights))
     cost["forward_examples"]+=len(x);cost["backward_examples"]+=len(x)
-    if getattr(args,"sync_comparison","default") in ("quantile_w1","quantile_w2"):
+    if getattr(args,"sync_comparison","default") in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
         v=torch.cat(spectral_values);w=torch.cat(spectral_weights);ix=v.argsort();v=v[ix];w=w[ix];c=(w/w.sum()).cumsum(0)
         grid=torch.linspace(0,1,21,device=v.device,dtype=v.dtype)
         return v[torch.searchsorted(c.contiguous(),grid).clamp_max(len(v)-1)]
@@ -206,7 +206,7 @@ def extract(ex,c,data,t,r,version,kind):
     if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):sizes[name]=16;metric="comparison_psd"
     op=getattr(args,"sync_comparison","default")
     if name in ("hessian_spectrum","jacobian_spectrum") and op!="default":
-        if op in ("quantile_w1","quantile_w2"):sizes[name]=21;metric="comparison_quantile_grid"
+        if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):sizes[name]=21;metric="comparison_quantile_grid"
         else:sizes[name]=8;metric="comparison_hist"
     if name=="gauss_newton" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):
         sizes[name]=C*C;metric="comparison_psd"

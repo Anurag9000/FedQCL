@@ -105,7 +105,7 @@ def extract(ex,c,data,t,r,version,kind):
         else:values.extend([0.]*(size+1))
     def hist(key,group,v):
         if v is not None:v=v.flatten()
-        if op in ("quantile_w1","quantile_w2","lower_tail_quantile"):
+        if op in ("quantile_w1","quantile_w2","lower_tail_quantile","upper_tail_quantile"):
             resolution=getattr(ex.args,"sync_research_quantiles",21)
             mode=getattr(ex.args,"sync_research_quantile_estimator","exact")
             if v is not None and len(v) and mode!="exact":

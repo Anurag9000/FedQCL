@@ -67,7 +67,10 @@ class ComparisonAxis(unittest.TestCase):
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
             self.assertEqual(len(train),3569)
-            self.assertEqual(len(jobs),3572)
+            self.assertEqual(len(jobs),3573)
+            validation=next(j for j in jobs if j["config"].get("scope")=="research_synthetic_validation")
+            analysis=next(j for j in jobs if j["config"].get("scope")=="controlled_comprehensive")
+            self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
             self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2913)

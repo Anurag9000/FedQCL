@@ -114,8 +114,8 @@ def plot(out,summary):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    settings=sorted({r["setting_id"] for r in summary});selectors=sorted({r["selector_id"] for r in summary if r["selector_id"].startswith(("A","D","U"))})
-    idx={(r["setting_id"],r["k"],r["selector_id"]):r["final_accuracy_delta_vs_random_mean"] for r in summary if r["selector_id"].startswith(("A","D","U")) and r["selection_mode"]=="fixed"}
+    settings=sorted({r["setting_id"] for r in summary});selectors=sorted({r["selector_id"] for r in summary if r["selector_id"].startswith(("A","D","U","R"))})
+    idx={(r["setting_id"],r["k"],r["selector_id"]):r["final_accuracy_delta_vs_random_mean"] for r in summary if r["selector_id"].startswith(("A","D","U","R")) and r["selection_mode"]=="fixed"}
     values=[np.array([[idx.get((s,k,a),np.nan) for s in settings] for a in selectors]) for k in (1,2,3,4)]
     scale=max(1e-9,max(float(np.nanmax(np.abs(x))) if np.isfinite(x).any() else 0. for x in values))
     # Unobserved factorial cells must never look like measured zero effects.
@@ -212,6 +212,8 @@ def analyze(ledger,out):
     if not compact and cfg.get("comparison_screen"):
         from research_diagnostics import diagnostics
         diagnostics(train,out/"research_decision_diagnostics.jsonl")
+        from research_rate_distortion import diagnostics as rate_distortion
+        rate_distortion(train,out/"research_rate_distortion.jsonl")
     seed_panel=tuple(sorted({seed for _,seed in required_groups}))
     deltas=baseline_deltas(rows);summary=seed_summary(rows,deltas,seed_panel)
     csv_rows(out/"matrix.csv",rows);csv_rows(out/"matched_baseline_deltas.csv",deltas);csv_rows(out/"seed_summary.csv",summary);csv_rows(out/"ground_truth_settings.csv",truths.values());plot(out,summary)

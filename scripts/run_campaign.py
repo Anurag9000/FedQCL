@@ -60,6 +60,9 @@ def valid(job):
         if job["kind"]=="analysis" and job["config"].get("campaign")=="task_il_joint":
             receipt=json.loads(Path(job["artifacts"][0]).read_text())
             return receipt["completed"]==receipt["expected"]==job["config"]["expected_training"] and receipt["incomplete"]==0
+        if job["kind"]=="analysis" and job["config"].get("scope")=="research_synthetic_validation":
+            from research_validation import synthetic
+            return json.loads(Path(job["artifacts"][0]).read_text())==synthetic(job["config"]["seed"])
         if job["kind"]=="analysis" and job["config"].get("scope")=="utility_archive":
             from archive_utility_audit import valid as archive_valid
             return archive_valid(job)

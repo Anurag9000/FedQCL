@@ -475,6 +475,167 @@ RESEARCH = [
     "view": "pilot",
     "source": "34.07",
     "description": "Loss barrier from actually downloaded client checkpoint to current local state"
+  },
+  {
+    "id": "A164",
+    "name": "composition_conditional_loss",
+    "view": "pilot",
+    "source": "distribution-shift-report 11.2",
+    "description": "Class composition and within-class loss change with unsupported mass"
+  },
+  {
+    "id": "A165",
+    "name": "gradient_drift_factorization",
+    "view": "pilot",
+    "source": "distribution-shift-report 4.3",
+    "description": "Exact projected head-gradient mean and covariance decomposition"
+  },
+  {
+    "id": "A166",
+    "name": "reference_conditioned_residual",
+    "view": "pilot",
+    "source": "distribution-shift-report 11.2",
+    "description": "Held-out loss residual from frozen reference ridge regression"
+  },
+  {
+    "id": "A167",
+    "name": "standardized_predictive_residual",
+    "view": "pilot",
+    "source": "distribution-shift-report 5.3",
+    "description": "Reference-standardized class-conditional predictive residuals"
+  },
+  {
+    "id": "A168",
+    "name": "class_prior_adjusted_prediction",
+    "view": "pilot",
+    "source": "distribution-shift-report 11.2",
+    "description": "Common class-weighted output means"
+  },
+  {
+    "id": "A169",
+    "name": "uniform_target_gradient",
+    "view": "pilot",
+    "source": "distribution-shift-report 4.4",
+    "description": "Projected head gradient of KL(uniform||prediction)"
+  },
+  {
+    "id": "A170",
+    "name": "entropy_gradient",
+    "view": "pilot",
+    "source": "distribution-shift-report 4.4",
+    "description": "Projected head gradient of predictive entropy"
+  },
+  {
+    "id": "A171",
+    "name": "teacher_disagreement_gradient",
+    "view": "pilot",
+    "source": "distribution-shift-report 4.4",
+    "description": "Projected head gradient of frozen-teacher KL"
+  },
+  {
+    "id": "A172",
+    "name": "augmentation_consistency_gradient",
+    "view": "pilot",
+    "source": "distribution-shift-report 4.4",
+    "description": "Projected head gradient of paired translation consistency KL"
+  },
+  {
+    "id": "A173",
+    "name": "local_binary_texture",
+    "view": "pilot",
+    "source": "distribution-shift-report 2",
+    "description": "Eight-neighbor local binary pattern code histogram"
+  },
+  {
+    "id": "A174",
+    "name": "graylevel_cooccurrence",
+    "view": "pilot",
+    "source": "distribution-shift-report 2",
+    "description": "Horizontal and vertical fixed-bin gray-level co-occurrence"
+  },
+  {
+    "id": "A175",
+    "name": "edge_orientation",
+    "view": "pilot",
+    "source": "distribution-shift-report 2",
+    "description": "Magnitude-weighted unsigned edge orientation histogram"
+  },
+  {
+    "id": "A176",
+    "name": "activation_pattern_rarity",
+    "view": "pilot",
+    "source": "distribution-shift-report 3.3",
+    "description": "Reference-smoothed binary activation code surprisal and novelty"
+  },
+  {
+    "id": "A177",
+    "name": "reference_channel_exceedance",
+    "view": "pilot",
+    "source": "distribution-shift-report 3.2",
+    "description": "Frozen reference channel tail exceedance"
+  },
+  {
+    "id": "A178",
+    "name": "sparse_neuron_drift",
+    "view": "pilot",
+    "source": "distribution-shift-report 25.1",
+    "description": "Channel-wise quantile discrepancy concentration"
+  },
+  {
+    "id": "A179",
+    "name": "cross_layer_drift_amplification",
+    "view": "pilot",
+    "source": "distribution-shift-report 3.3",
+    "description": "Stage-wise reference standardized quantile drift"
+  },
+  {
+    "id": "A180",
+    "name": "neighborhood_hubness",
+    "view": "pilot",
+    "source": "distribution-shift-report 9",
+    "description": "Reference kNN assignment hubness"
+  },
+  {
+    "id": "A181",
+    "name": "reference_pit",
+    "view": "pilot",
+    "source": "distribution-shift-report 13.1",
+    "description": "Reference empirical midrank PIT histogram"
+  },
+  {
+    "id": "A182",
+    "name": "reference_surprisal",
+    "view": "pilot",
+    "source": "distribution-shift-report 14.1",
+    "description": "Reference-fit Gaussian surprisal profile"
+  },
+  {
+    "id": "A183",
+    "name": "density_ratio_ess",
+    "view": "pilot",
+    "source": "distribution-shift-report 13.2",
+    "description": "Held-out density-ratio importance-weight ESS"
+  },
+  {
+    "id": "A184",
+    "name": "reference_stein_features",
+    "view": "pilot",
+    "source": "distribution-shift-report 13.2",
+    "description": "Gaussian reference score Stein test-function moments"
+  },
+  {
+    "id": "A185",
+    "name": "conditional_quantile_residual",
+    "view": "pilot",
+    "source": "distribution-shift-report 11.2",
+    "description": "Class-conditional reference quantile residuals"
+  },
+  {
+    "id": "A186",
+    "name": "directional_reference_coverage",
+    "view": "pilot",
+    "source": "distribution-shift-report 13.2",
+    "description": "Bidirectional calibrated nearest-neighbor coverage"
   }
 ]
 RESEARCH_NAMES = tuple(x["name"] for x in RESEARCH)

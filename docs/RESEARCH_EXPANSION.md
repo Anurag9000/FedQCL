@@ -175,3 +175,31 @@ Seven predeclared five-client screen configurations enable the existing exact al
 ## Tranche 13: independent-panel statistical analysis
 
 The comparison screen records an eligibility receipt instead of claiming cross-run inference from one setting/seed. The separate executable `python scripts/research_panel.py --spec PANEL.json --output RESULT.json` supports grouped fit/holdout ridge prediction, training-only leave-group-out cost-aware feature selection, held-out conditional leave-one-feature-out importance, metric correlation, setting-stratified predictive invariance, group-reassignment negative controls, ICC(A,1) measurement repeatability, Bland–Altman limits, and balanced finite crossed variance decomposition. Input must contain preregistered independent groups and provenance, same-run early measurements, and later validation targets; the tool checks split disjointness and sample-size minima. It does not manufacture multi-signal measurements from independent selector trajectories. The variance decomposition is descriptive, not mixed-effects REML inference. Ground-truth audit distinguishes native unfiltered A06 JS from alternative comparators/filters and labels the arithmetic truth analogue for geometric references; actual geometric payloads are independently reconstructed in decision audit.
+
+## Tranche 14: distribution-shift report observables
+
+- A164: Class composition and within-class loss change with unsupported mass.
+- A165: Exact projected head-gradient mean and covariance decomposition.
+- A166: Held-out loss residual from frozen reference ridge regression.
+- A167: Reference-standardized class-conditional predictive residuals.
+- A168: Common class-weighted output means.
+- A169: Projected head gradient of KL(uniform||prediction).
+- A170: Projected head gradient of predictive entropy.
+- A171: Projected head gradient of frozen-teacher KL.
+- A172: Projected head gradient of paired translation consistency KL.
+- A173: Eight-neighbor local binary pattern code histogram.
+- A174: Horizontal and vertical fixed-bin gray-level co-occurrence.
+- A175: Magnitude-weighted unsigned edge orientation histogram.
+- A176: Reference-smoothed binary activation code surprisal and novelty.
+- A177: Frozen reference channel tail exceedance.
+- A178: Channel-wise quantile discrepancy concentration.
+- A179: Stage-wise reference standardized quantile drift.
+- A180: Reference kNN assignment hubness.
+- A181: Reference empirical midrank PIT histogram.
+- A182: Reference-fit Gaussian surprisal profile.
+- A183: Held-out density-ratio importance-weight ESS.
+- A184: Gaussian reference score Stein test-function moments.
+- A185: Class-conditional reference quantile residuals.
+- A186: Bidirectional calibrated nearest-neighbor coverage.
+
+23 default-only research pilots, 69 new fixed-budget runs. A183 reuses the held-out domain-classifier principle but measures importance weight degeneracy, rather than adding comparator variants to A78. A184 uses explicit finite Stein test functions under a fitted diagonal Gaussian, not an omnibus KSD or a calibrated p-value. A164 is exact on the intersection of observed classes and reports excluded current mass. A169–A172 are projected head gradients (the consistency target is stop-gradient); no full-model gradient claim. All reference-relative probes use declared reserved public data, no test-set access. Reference-adjusted descriptors are support-weighted centroids under M2, not exact nonlinear pooled estimators. 3707 comparison trajectories.

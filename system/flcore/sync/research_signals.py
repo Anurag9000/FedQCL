@@ -127,7 +127,10 @@ def extract(ex,c,data,t,r,version,kind):
     from .research_updates import CACHED_NAMES,usable_cache,stage_keys
     cache=None
     from . import research_functional
-    if name in research_functional.NAMES:
+    from . import shift_signals
+    if name in shift_signals.NAMES:
+        shift_signals.extract(name,ex,c,model,groups,t,r,cost,put,d)
+    elif name in research_functional.NAMES:
         research_functional.extract(name,ex,c,model,groups,t,r,cost,put,d)
     elif name in CACHED_NAMES:
         cache=usable_cache(ex,c,t,r)

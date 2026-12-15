@@ -2156,6 +2156,167 @@
       "comparisons": [
         "default"
       ]
+    },
+    {
+      "id": "A164",
+      "signal": "composition_conditional_loss",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A165",
+      "signal": "gradient_drift_factorization",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A166",
+      "signal": "reference_conditioned_residual",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A167",
+      "signal": "standardized_predictive_residual",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A168",
+      "signal": "class_prior_adjusted_prediction",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A169",
+      "signal": "uniform_target_gradient",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A170",
+      "signal": "entropy_gradient",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A171",
+      "signal": "teacher_disagreement_gradient",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A172",
+      "signal": "augmentation_consistency_gradient",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A173",
+      "signal": "local_binary_texture",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A174",
+      "signal": "graylevel_cooccurrence",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A175",
+      "signal": "edge_orientation",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A176",
+      "signal": "activation_pattern_rarity",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A177",
+      "signal": "reference_channel_exceedance",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A178",
+      "signal": "sparse_neuron_drift",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A179",
+      "signal": "cross_layer_drift_amplification",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A180",
+      "signal": "neighborhood_hubness",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A181",
+      "signal": "reference_pit",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A182",
+      "signal": "reference_surprisal",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A183",
+      "signal": "density_ratio_ess",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A184",
+      "signal": "reference_stein_features",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A185",
+      "signal": "conditional_quantile_residual",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A186",
+      "signal": "directional_reference_coverage",
+      "comparisons": [
+        "default"
+      ]
     }
   ],
   "methods": [
@@ -2163,10 +2324,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1134,
-  "primary_selectors": 3402,
-  "screening_runs": 3638,
-  "hybrid_selectors": 7938,
-  "exhaustive_training_runs": 11431080,
+  "pairs": 1157,
+  "primary_selectors": 3471,
+  "screening_runs": 3707,
+  "hybrid_selectors": 8099,
+  "exhaustive_training_runs": 11662920,
   "methodology_screening_runs": 234
 }

@@ -1,0 +1,238 @@
+"""Distribution-shift probes, A164–A186. Reference-relative descriptors, not p-values.
+Public probes are reserved, fixed and class-major; no private rows leave the
+client. Reference fitting is separated from held-out reference diagnostics.
+Nonlinear descriptor pooling is not exact population pooling.
+"""
+import math
+import torch
+import torch.nn.functional as F
+from .expanded_signals import project
+from .extra_signals import features
+from .research_functional import public
+from .signals import seed
+
+NAMES=["composition_conditional_loss","gradient_drift_factorization","reference_conditioned_residual","standardized_predictive_residual","class_prior_adjusted_prediction","uniform_target_gradient","entropy_gradient","teacher_disagreement_gradient","augmentation_consistency_gradient","local_binary_texture","graylevel_cooccurrence","edge_orientation","activation_pattern_rarity","reference_channel_exceedance","sparse_neuron_drift","cross_layer_drift_amplification","neighborhood_hubness","reference_pit","reference_surprisal","density_ratio_ess","reference_stein_features","conditional_quantile_residual","directional_reference_coverage"]
+SIZES=dict(zip(NAMES,[4,5,3,4,3,4,4,4,4,256,128,8,3,3,5,8,3,10,4,4,4,3,2]))
+
+def flat(v):
+    return torch.stack([torch.as_tensor(x).detach().cpu().reshape(()) for x in v])
+
+def composition(y,l,ry,rl,classes):
+    # Exact decomposition on common observed classes; separately report
+    # current mass not represented in reference. Do not silently impute.
+    counts=torch.bincount(y,minlength=classes).float()
+    rc=torch.bincount(ry,minlength=classes).float()
+    support=(counts>0)&(rc>0)
+    if not support.any():return None
+    p=counts[support]/counts[support].sum();q=rc[support]/rc[support].sum()
+    mu=torch.stack([l[y==i].mean() for i in support.nonzero().flatten()])
+    nu=torch.stack([rl[ry==i].mean() for i in support.nonzero().flatten()])
+    a=((p-q)*nu).sum();b=(p*(mu-nu)).sum()
+    return flat([a,b,a+b,1-counts[support].sum()/counts.sum()])
+
+def factorization(a,e,b,f):
+    ma=a.mean(0);me=e.mean(0);mb=b.mean(0);mf=f.mean(0)
+    da=ma-mb;de=me-mf
+    cov=lambda x,y:(y-y.mean(0)).T@(x-x.mean(0))/len(x)
+    parts=[torch.outer(mf,da),torch.outer(de,mb),torch.outer(de,da),cov(a,e)-cov(b,f)]
+    delta=e.T@a/len(a)-f.T@b/len(b)
+    if not torch.allclose(sum(parts),delta,atol=2e-5,rtol=1e-4):raise ValueError("gradient factorization residual")
+    return flat([v.norm() for v in parts]+[delta.norm()])
+
+def summary(x):
+    x=x.flatten()
+    return flat([x.mean(),x.std(unbiased=False),torch.quantile(x,.9),torch.quantile(x,.1)])
+
+def gradient_profile(g):
+    n=g.norm(dim=1)
+    return flat([n.mean(),n.std(unbiased=False),g.mean(0).norm(),torch.quantile(n,.9)])
+
+def texture(x,name):
+    z=x.mean(1);center=z[:,1:-1,1:-1]
+    if name=="local_binary_texture":
+        code=torch.zeros_like(center,dtype=torch.long)
+        for i,(a,b) in enumerate(((0,0),(0,1),(0,2),(1,2),(2,2),(2,1),(2,0),(1,0))):
+            code+=((z[:,a:a+center.shape[1],b:b+center.shape[2]]>=center).long()<<i)
+        h=torch.bincount(code.flatten(),minlength=256).float()
+        return h/h.sum()
+    if name=="graylevel_cooccurrence":
+        # Fixed standardized-pixel bins; no per-window min/max rescaling.
+        bins=torch.bucketize(z.contiguous(),z.new_tensor([-2.,-1.25,-.5,0.,.5,1.25,2.]))
+        out=[]
+        for a,b in ((bins[:,:,:-1],bins[:,:,1:]),(bins[:,:-1,:],bins[:,1:,:])):
+            h=torch.bincount((8*a+b).flatten(),minlength=64).float();out.append(h/h.sum()/2)
+        return torch.cat(out)
+    dx=z[:,1:-1,2:]-z[:,1:-1,:-2];dy=z[:,2:,1:-1]-z[:,:-2,1:-1]
+    mag=(dx.square()+dy.square()).sqrt()
+    idx=(torch.remainder(torch.atan2(dy,dx),math.pi)*8/math.pi).long().clamp(0,7)
+    h=torch.zeros(8,device=x.device).scatter_add_(0,idx.flatten(),mag.flatten())
+    return h/h.sum() if h.sum()>1e-12 else None
+
+def pit(x,ref):
+    return ((x[:,None,:]>ref[None,:,:]).float()+.5*(x[:,None,:]==ref[None,:,:]).float()).mean(1)
+
+def split_ref(x,y):
+    fit=[];cal=[]
+    for k in y.unique():
+        idx=(y==k).nonzero().flatten();m=len(idx)//2
+        fit.extend(idx[:m].tolist());cal.extend(idx[m:].tolist())
+    return x[fit],y[fit],x[cal],y[cal]
+
+def ratio_ess(a,b):
+    # Equal-domain-prior logistic density-ratio approximation. Evaluate
+    # importance weights only on reference holdout rows, never fit rows.
+    n=min(len(a),len(b))//2
+    if n<2:return None
+    x=torch.cat((a[:n],b[:n])).double()
+    y=torch.cat((x.new_zeros(n),x.new_ones(n)))
+    mu=x.mean(0);sd=x.std(0,unbiased=False).clamp_min(1e-4)
+    design=lambda v:torch.cat((((v.double()-mu)/sd).clamp(-8,8),v.new_ones((len(v),1)).double()),1)
+    z=design(x);w=z.new_zeros(z.shape[1])
+    for _ in range(100):w-=.05*(z.T@(torch.sigmoid(z@w)-y)/len(z)+.05*w)
+    logw=(design(a[n:2*n])@w).clamp(-8,8);weights=logw.exp()
+    ess=weights.sum().square()/weights.square().sum()/len(weights)
+    hold=torch.cat((logw,design(b[n:2*n])@w))
+    error=F.binary_cross_entropy_with_logits(hold,y)
+    return flat([ess,weights.std(unbiased=False)/weights.mean(),logw.abs().max(),error])
+
+def coverage(a,b):
+    # Match both reference and current sizes. Each threshold is a leave-one-
+    # out radius quantile for that population, not literal support.
+    n=min(len(a),len(b),32)
+    if n<4:return None
+    a=a[:n];b=b[:n]
+    def threshold(z):
+        d=torch.cdist(z,z);d.fill_diagonal_(float("inf"))
+        return torch.quantile(d.min(1).values,.9)
+    d=torch.cdist(a,b)
+    return flat([(d.min(0).values>threshold(a)).float().mean(),(d.min(1).values>threshold(b)).float().mean()])
+
+def channel_stats(m,x,batch):
+    layers=[]
+    for xx in x.split(batch):
+        z=F.relu(m.bn1(m.conv1(xx)));v=[]
+        for stage in (m.layer1,m.layer2,m.layer3,m.layer4):
+            z=stage(z);v.append(z.mean((2,3)))
+        layers.append(v)
+    return [torch.cat(v)[:,::max(1,v[0].shape[1]//32)][:,:32] for v in zip(*layers)]
+
+@torch.no_grad()
+def extract(name,ex,c,model,groups,t,r,cost,put,d):
+    ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
+    for k in range(t+1):
+        pair=groups.get(k);q=None;n=0
+        group="current" if k==t else "past";metric="relative"
+        if name in ("local_binary_texture","graylevel_cooccurrence","edge_orientation","reference_pit"):metric="tv"
+        if pair is not None:
+            x,y=pair;n=len(x);C=c.classes_per_task
+            if name in ("local_binary_texture","graylevel_cooccurrence","edge_orientation"):
+                q=texture(x,name)
+            elif name=="neighborhood_hubness" and n>=4:
+                h=features(model,x,c.batch_size);cost["forward_examples"]+=n
+                dist=torch.cdist(h,h);dist.fill_diagonal_(float("inf"))
+                counts=torch.bincount(dist.topk(min(3,n-1),largest=False).indices.flatten(),minlength=n).float()
+                q=flat([(counts==0).float().mean(),counts.max()/counts.sum(),counts.std(unbiased=False)/counts.mean()])
+            elif name in ("uniform_target_gradient","entropy_gradient","teacher_disagreement_gradient","augmentation_consistency_gradient"):
+                h=features(model,x,c.batch_size);cost["forward_examples"]+=n
+                p=model.heads[k](h).softmax(-1)
+                if name=="uniform_target_gradient":e=p-1/C
+                elif name=="entropy_gradient":
+                    logp=p.clamp_min(1e-12).log();e=-p*(logp-(p*logp).sum(1,keepdim=True))
+                elif name=="teacher_disagreement_gradient":
+                    e=None
+                    if ref is not None:
+                        target=torch.cat([ref(v,k).softmax(-1) for v in x.split(c.batch_size)])
+                        cost["forward_examples"]+=n;e=p-target
+                else:
+                    shifted=F.pad(x,(1,0,0,0),mode="reflect")[...,:x.shape[-1]]
+                    target=torch.cat([model(v,k).softmax(-1) for v in shifted.split(c.batch_size)])
+                    cost["forward_examples"]+=n;e=p-target
+                if e is not None:
+                    a=project(torch.cat((h,torch.ones_like(h[:,:1])),1),d,ex.args,"shift_gradient")
+                    q=gradient_profile((e[:,:,None]*a[:,None,:]).flatten(1))
+            elif ref is not None and (anchor:=public(ex,c,k)) is not None:
+                rx,ry=anchor
+                # Data-shift probes measure BOTH windows with a fixed encoder.
+                # A164–A168 use the same local model on both windows to isolate
+                # data effects conditional on current model state.
+                m=model if name in NAMES[:5] else ref
+                if name in ("reference_channel_exceedance","sparse_neuron_drift","cross_layer_drift_amplification"):
+                    a=channel_stats(m,x,c.batch_size);b=channel_stats(m,rx,c.batch_size)
+                    cost["forward_examples"]+=n+len(rx);ds=[]
+                    for u,v in zip(a,b):
+                        scale=v.std(0,unbiased=False).clamp_min(.05)
+                        grid=u.new_tensor([.1,.25,.5,.75,.9])
+                        ds.append(((torch.quantile(u,grid,dim=0)-torch.quantile(v,grid,dim=0)).abs()/scale).mean(0))
+                    if name=="reference_channel_exceedance":
+                        lo,hi=torch.quantile(b[-1],b[-1].new_tensor([.1,.9]),dim=0)
+                        v=(a[-1]<lo).float().mean(0);w=(a[-1]>hi).float().mean(0)
+                        q=flat([v.mean(),w.mean(),(v+w).max()])
+                    elif name=="sparse_neuron_drift":
+                        v=torch.cat(ds);mass=v.sum()
+                        q=flat([v.mean(),v.median(),v.max(),torch.quantile(v,.9),v.topk(max(1,len(v)//10)).values.sum()/mass.clamp_min(1e-12)])
+                    else:q=flat([z for v in ds for z in (v.mean(),v.max())])
+                else:
+                    h=features(m,x,c.batch_size);rh=features(m,rx,c.batch_size)
+                    cost["forward_examples"]+=n+len(rx)
+                    p=m.heads[k](h).softmax(-1);rp=m.heads[k](rh).softmax(-1)
+                    l=-p.gather(1,y[:,None]).clamp_min(1e-12).log()[:,0]
+                    rl=-rp.gather(1,ry[:,None]).clamp_min(1e-12).log()[:,0]
+                    a=project(h,d,ex.args,"shift_reference");b=project(rh,d,ex.args,"shift_reference")
+                    if name=="composition_conditional_loss":q=composition(y,l,ry,rl,C)
+                    elif name=="gradient_drift_factorization":
+                        q=factorization(a,p-F.one_hot(y,C),b,rp-F.one_hot(ry,C))
+                    elif name=="class_prior_adjusted_prediction":
+                        vals=[(p[y==j].mean(0)-rp[ry==j].mean(0)).abs().sum()/2 for j in range(C) if (y==j).any() and (ry==j).any()]
+                        if vals:
+                            v=torch.stack(vals);q=flat([v.mean(),v.max(),len(vals)/C])
+                    elif name=="standardized_predictive_residual":
+                        vals=[]
+                        for j in range(C):
+                            z=(rp[ry==j,j]-1)
+                            if len(z)>=2 and (y==j).any():vals.append((p[y==j,j]-1-z.mean())/z.std(unbiased=False).clamp_min(.05))
+                        if vals:q=summary(torch.cat(vals))
+                    elif name=="activation_pattern_rarity":
+                        bits=(h[:,:6]>0).long();rb=(rh[:,:6]>0).long()
+                        weights=2**torch.arange(bits.shape[1],device=x.device)
+                        code=bits@weights;rc=rb@weights;K=2**bits.shape[1]
+                        counts=torch.bincount(rc,minlength=K).float();sur=-((counts[code]+.5)/(counts.sum()+.5*K)).log()
+                        q=flat([sur.mean(),torch.quantile(sur,.9),(counts[code]==0).float().mean()])
+                    elif name=="density_ratio_ess":q=ratio_ess(b,a)
+                    elif name=="directional_reference_coverage":q=coverage(b,a)
+                    else:
+                        # Stratified split of the reserved reference rows.
+                        bf,by,bc,cy=split_ref(b,ry)
+                        if len(bf)>=2 and len(bc)>=2:
+                            mu=bf.mean(0);sd=bf.std(0,unbiased=False).clamp_min(.05)
+                            z=(a-mu)/sd;cal=(bc-mu)/sd
+                            if name=="reference_pit":
+                                u=pit(a,bf);bin=(u*10).long().clamp(0,9);hist=torch.bincount(bin.flatten(),minlength=10).float();q=hist/hist.sum()
+                            elif name=="reference_surprisal":
+                                v=.5*(z.square()+2*sd.log()+math.log(2*math.pi)).sum(1)
+                                vc=.5*(cal.square()+2*sd.log()+math.log(2*math.pi)).sum(1)
+                                q=summary(v-vc.mean())
+                            elif name=="reference_stein_features":
+                                # Standardized diagonal Gaussian score -z.
+                                # Test functions sin(z), cos(z); divergence
+                                # included exactly. Fitted-model residual,
+                                # not a calibrated KSD or omnibus test.
+                                def stein(v):return torch.cat(((v.cos()-v*v.sin()).mean(0),(-v.sin()-v*v.cos()).mean(0)))
+                                u=stein(z);v=stein(cal)
+                                q=flat([u.norm(),v.norm(),(u-v).norm(),(u-v).abs().max()])
+                            elif name=="conditional_quantile_residual":
+                                vals=[]
+                                for j in range(C):
+                                    u=l[y==j];v=rl[ry==j]
+                                    if len(u) and len(v)>=2:vals.append(pit(u[:,None],v[:,None]).flatten())
+                                if vals:
+                                    u=torch.cat(vals);q=flat([u.mean(),(u<.1).float().mean(),(u>.9).float().mean()])
+                            elif name=="reference_conditioned_residual":
+                                # Fit ridge loss regression on reference-fit
+                                # rows, estimate bias on untouched reference-cal rows.
+                                rf,_,rc,_=split_ref(rl[:,None],ry)
+                                design=lambda v:torch.cat((torch.ones_like(v[:,:1]),((v-mu)/sd).clamp(-10,10)),1)
+                                f=design(bf);pen=torch.eye(f.shape[1],device=f.device);pen[0,0]=1e-6
+                                coef=torch.linalg.solve(f.T@f+pen,f.T@rf)
+                                u=l-(design(a)@coef)[:,0];v=rc[:,0]-(design(bc)@coef)[:,0]
+                                q=flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
+        put(f"task_{k}",group,SIZES[name],metric,q,n if q is not None else 0)

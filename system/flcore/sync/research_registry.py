@@ -833,7 +833,7 @@ RESEARCH.extend([
     "name": "layer_jacobian_transport",
     "view": "pilot",
     "source": "06.02",
-    "description": "Restricted stage Jacobian directional energy and cross-stage transport"
+    "description": "Direct and composed restricted stage Jacobian directional energy"
   },
   {
     "id": "A215",
@@ -980,7 +980,7 @@ RESEARCH.extend([
     "name": "bootstrap_descriptor_uncertainty",
     "view": "pilot",
     "source": "shift 28",
-    "description": "Reference-relative projected mean discrepancy and bootstrap width"
+    "description": "Reference-relative projected mean discrepancy, bootstrap width and descriptive studentized effect"
   },
   {
     "id": "A236",

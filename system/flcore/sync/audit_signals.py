@@ -141,9 +141,9 @@ def extract(ex,c,data,t,r,version,kind):
     anchor=ex.anchor if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) else None
     d=max(2,min(8,args.sync_sketch_dim));C=c.classes_per_task
     # Exact fixed layout, independent of missing class/task support.
-    sizes={"model_data_decomposition":7,"raw_input":7*d,"conditional_raw_input":7*d,
+    sizes={"model_data_decomposition":7,"raw_input":7*d+45,"conditional_raw_input":7*d+45,
            "pca_residual":7,"reference_knn":7,"joint_mmd":4*d,"loss_conditioned_gradient":2*d,
-           "paired_error_disagreement":16,"bidirectional_transfer":2,"calibration_errors":15,
+           "paired_error_disagreement":4*C,"bidirectional_transfer":2,"calibration_errors":15,
            "gradient_loss_tail":5,"model_fisher":C*d+C*d*C*d,"raw_spatial":30,
            "robust_shape":8*d,"energy_concentration":5,"neural_information":2,
            "hsic":3,"distance_correlation":3,"copula":64,"cross_cumulants":5,"higher_information":4,
@@ -153,11 +153,11 @@ def extract(ex,c,data,t,r,version,kind):
            "natural_gradient":4,"learning_rate_response":3,"neural_collapse":4,
            "precision_structure":d*d,"activation_graph":d+4,"temporal_dependence":6,
            "drift_path":5,"input_attribution":21}
-    labels=range(C) if name=="conditional_raw_input" else range(3) if name in ("loss_conditioned_gradient","density_conditioned_loss") else range(5) if name=="internal_intervention" else (None,)
+    labels=range(C) if name=="conditional_raw_input" else range(3) if name in ("loss_conditioned_gradient","density_conditioned_loss") else range(5) if name=="internal_intervention" else (None,*range(C)) if name=="calibration_errors" else (None,)
     metric={"joint_mmd":"bounded_l2","paired_error_disagreement":"unit_l1","model_fisher":"covmom",
             "output_covariance":"covmom","copula":"tv","mixture_occupancy":"tv"}.get(name,"relative")
     # Model Fisher uses a zero-mean + second-moment layout: covariance == Fisher.
-    layout=[];values=[];total=0
+    layout=[];values=[];total=0;observations=0
     def put(k,label,v,n):
         nonlocal total
         size=sizes[name]
@@ -190,7 +190,14 @@ def extract(ex,c,data,t,r,version,kind):
             z=project(x.flatten(1),d,args,"raw_input")
             for label in labels:
                 a=z if label is None else z[y==label]
-                if len(a):result[label]=(summary(a),len(a))
+                if len(a):
+                    pixels=x if label is None else x[y==label]
+                    pixels=pixels.permute(0,2,3,1).reshape(-1,3)
+                    # Fixed 8-bin per-channel mass, plus actual channel
+                    # location/dispersion/quantiles; images are normalized.
+                    edges=pixels.new_tensor([-2.,-1.,-.5,0.,.5,1.,2.])
+                    hist=F.one_hot(torch.bucketize(pixels.contiguous(),edges),8).float().mean(0)
+                    result[label]=(flat(summary(a),summary(pixels),hist),len(a))
         elif name=="raw_spatial":
             # CIFAR RGB, spatial gradients and frequency energy.
             u=x;f=torch.fft.rfft2(u).abs().square()
@@ -210,9 +217,10 @@ def extract(ex,c,data,t,r,version,kind):
                 result[None]=(flat(a,b,cc,dd,b-a,cc-a,dd-cc-b+a),n)
                 cost["forward_examples"]+=2*(n+len(rx))
         elif name=="paired_error_disagreement":
-            ix=torch.linspace(0,len(rx)-1,16,device=x.device).round().long()
+            ix=torch.cat([j[torch.linspace(0,len(j)-1,4,device=x.device).round().long()]
+                          for label in range(C) for j in [(ry==label).nonzero().flatten()]])
             with torch.no_grad():q=(model(rx[ix],k).argmax(1)==ry[ix]).float()
-            result[None]=(q,len(ix));cost["forward_examples"]+=len(ix)
+            result[None]=(q,len(ix.unique()));cost["forward_examples"]+=len(ix)
         elif name in ("bidirectional_transfer","learning_rate_response"):
             if n>=2:
                 s=n//2;train=(x[:s],y[:s]);test=(x[s:],y[s:])
@@ -311,11 +319,14 @@ def extract(ex,c,data,t,r,version,kind):
                     a=g[b==label]
                     if len(a):result[label]=(flat(a.mean(0),a.square().mean(0)),len(a))
             elif name=="calibration_errors":
-                conf,pred=p.max(1);ok=(pred==y).float();bins=torch.bucketize(conf,conf.new_tensor([.25,.5,.75]))
-                vals=[]
-                for i in range(4):
-                    m=bins==i;vals.extend([m.float().mean(),(conf*m).mean(),(ok*m).mean()])
-                result[None]=(flat(vals,(p-F.one_hot(y,C)).square().sum(1).mean(),loss.mean(),(1-ok).mean()),n)
+                for label in labels:
+                    mask=torch.ones_like(y,dtype=torch.bool) if label is None else y==label
+                    if not mask.any():continue
+                    prob=p[mask];truth=y[mask];conf,pred=prob.max(1);ok=(pred==truth).float()
+                    bins=torch.bucketize(conf,conf.new_tensor([.25,.5,.75]));vals=[]
+                    for i in range(4):
+                        m=bins==i;vals.extend([m.float().mean(),(conf*m).mean(),(ok*m).mean()])
+                    result[label]=(flat(vals,(prob-F.one_hot(truth,C)).square().sum(1).mean(),loss[mask].mean(),(1-ok).mean()),int(mask.sum()))
             elif name=="gradient_loss_tail":
                 a=ranks(gn);b=ranks(loss);top=a>=.75;other=b>=.75
                 result[None]=(flat(corr(a,b),(top&other).float().mean(),(top&other).sum()/top.sum().clamp_min(1),((a<=.25)&(b<=.25)).float().mean(),(gn*loss).mean()),n)
@@ -408,11 +419,11 @@ def extract(ex,c,data,t,r,version,kind):
                         q=flat(path,net,net/path.clamp_min(1e-12),steps.var(unbiased=False),torch.cdist(u[-1:],u[:-1]).min())
                     result[None]=(q,n)
             else:raise ValueError(name)
+        observations+=sum(v[1] for v in result.values()) if name in ("conditional_raw_input","loss_conditioned_gradient","density_conditioned_loss") else max((v[1] for v in result.values()),default=0)
         for label in labels:
             v,count=result.get(label,(None,0));put(k,label,v,count)
     cost["seconds"]=time.monotonic()-start
     if not total:return None,cost
     # Distinct sampled examples rather than the repeated support of every block.
-    sample_count=sum(min(32,len(x)) for x,y in groups.values())
-    if name in ("paired_error_disagreement","neural_tangent"):sample_count=max(1,sum(16 if name=="paired_error_disagreement" else 4 for _ in range(t+1)))
+    sample_count=observations
     return ex._vector(c,t,r,version,kind,make_layout(layout,f"audit_v2:{name}:{args.seed}:{d}"),values,max(1,sample_count),"tier_a"),cost

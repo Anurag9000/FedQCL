@@ -1,3 +1,5 @@
+> **Superseded inventory:** A01–A95 and the corrected estimator contracts are documented in [STATISTICAL_AUDIT_V2.md](STATISTICAL_AUDIT_V2.md). The earlier counts and estimator descriptions below refer to previous revisions.
+
 # Expanded statistical selection (A09–A33)
 
 All 25 proposed Tier S/A families are added to the original A01–A08 registry. They are bounded pre-training descriptors, with explicit task/class support, full-precision reports and the existing M1/M2/M3 selection protocol. M3 sends one report per available client. Historical artifacts retain their source commit.

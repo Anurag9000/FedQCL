@@ -26,6 +26,23 @@ class ShiftSignals(unittest.TestCase):
         q=composition(y,l,ry,rl,2)
         self.assertAlmostEqual(float(q[0]),.2,places=6)
         self.assertAlmostEqual(float(q[1]),0.,places=6)
+    def test_support_change(self):
+        y=torch.tensor([0,0,2,2]);ry=torch.tensor([0,0,1,1])
+        l=torch.tensor([1.,1.,4.,4.]);rl=torch.tensor([2.,2.,3.,3.])
+        q=composition(y,l,ry,rl,3)
+        self.assertTrue(torch.allclose(q,torch.tensor([0.,-.5,2.,-1.5,0.,.5,.5])))
+        self.assertAlmostEqual(float(q[:4].sum()),float(q[4]))
+    def test_ratio_and_patterns(self):
+        from flcore.sync.shift_signals import ratio_ess,pattern_rarity
+        rng=torch.Generator().manual_seed(7)
+        a=torch.randn(24,8,generator=rng);b=a+1
+        q=ratio_ess(a,b,17)
+        self.assertTrue(torch.equal(q,ratio_ess(a,b,17)))
+        self.assertTrue(torch.isfinite(q).all())
+        self.assertTrue(0<float(q[0])<=1)
+        v=pattern_rarity(a.abs(),b.abs(),9)
+        self.assertEqual(len(v),5)
+        self.assertIsNone(pattern_rarity(torch.ones_like(a),torch.ones_like(b),9))
     def test_factorization(self):
         a=torch.randn(12,4);e=torch.randn(12,3)
         q=factorization(a,e,a,e)

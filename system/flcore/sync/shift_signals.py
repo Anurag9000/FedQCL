@@ -12,23 +12,30 @@ from .research_functional import public
 from .signals import seed
 
 NAMES=["composition_conditional_loss","gradient_drift_factorization","reference_conditioned_residual","standardized_predictive_residual","class_prior_adjusted_prediction","uniform_target_gradient","entropy_gradient","teacher_disagreement_gradient","augmentation_consistency_gradient","local_binary_texture","graylevel_cooccurrence","edge_orientation","activation_pattern_rarity","reference_channel_exceedance","sparse_neuron_drift","cross_layer_drift_amplification","neighborhood_hubness","reference_pit","reference_surprisal","density_ratio_ess","reference_stein_features","conditional_quantile_residual","directional_reference_coverage"]
-SIZES=dict(zip(NAMES,[4,5,3,4,3,4,4,4,4,256,128,8,3,3,5,8,3,10,4,4,4,3,2]))
+SIZES=dict(zip(NAMES,[7,5,3,4,3,4,4,4,4,256,128,8,5,3,5,8,3,10,4,6,4,3,2]))
 
 def flat(v):
     return torch.stack([torch.as_tensor(x).detach().cpu().reshape(()) for x in v])
 
 def composition(y,l,ry,rl,classes):
-    # Exact decomposition on common observed classes; separately report
-    # current mass not represented in reference. Do not silently impute.
-    counts=torch.bincount(y,minlength=classes).float()
-    rc=torch.bincount(ry,minlength=classes).float()
-    support=(counts>0)&(rc>0)
-    if not support.any():return None
-    p=counts[support]/counts[support].sum();q=rc[support]/rc[support].sum()
-    mu=torch.stack([l[y==i].mean() for i in support.nonzero().flatten()])
-    nu=torch.stack([rl[ry==i].mean() for i in support.nonzero().flatten()])
-    a=((p-q)*nu).sum();b=(p*(mu-nu)).sum()
-    return flat([a,b,a+b,1-counts[support].sum()/counts.sum()])
+    """Exact unconditioned mean-loss decomposition, including support changes.
+
+    Common class means are defined only where both windows have samples.
+    Entry and exit are contributions to the aggregate loss change, not
+    counterfactual within-class effects. No missing class mean is imputed.
+    """
+    p=torch.bincount(y,minlength=classes).float()/len(y)
+    q=torch.bincount(ry,minlength=classes).float()/len(ry)
+    common=(p>0)&(q>0);enter=(p>0)&(q==0);exit=(p==0)&(q>0)
+    a=l.new_zeros(());b=l.new_zeros(())
+    for i in common.nonzero().flatten():
+        mu=l[y==i].mean();nu=rl[ry==i].mean()
+        a+=(p[i]-q[i])*nu;b+=p[i]*(mu-nu)
+    en=sum((p[i]*l[y==i].mean() for i in enter.nonzero().flatten()),l.new_zeros(()))
+    ex=sum((-q[i]*rl[ry==i].mean() for i in exit.nonzero().flatten()),l.new_zeros(()))
+    total=l.mean()-rl.mean()
+    if not torch.allclose(a+b+en+ex,total,atol=1e-5,rtol=1e-4):raise ValueError("loss decomposition residual")
+    return flat([a,b,en,ex,total,p[enter].sum(),q[exit].sum()])
 
 def factorization(a,e,b,f):
     ma=a.mean(0);me=e.mean(0);mb=b.mean(0);mf=f.mean(0)
@@ -78,22 +85,54 @@ def split_ref(x,y):
         fit.extend(idx[:m].tolist());cal.extend(idx[m:].tolist())
     return x[fit],y[fit],x[cal],y[cal]
 
-def ratio_ess(a,b):
-    # Equal-domain-prior logistic density-ratio approximation. Evaluate
-    # importance weights only on reference holdout rows, never fit rows.
-    n=min(len(a),len(b))//2
-    if n<2:return None
-    x=torch.cat((a[:n],b[:n])).double()
-    y=torch.cat((x.new_zeros(n),x.new_ones(n)))
-    mu=x.mean(0);sd=x.std(0,unbiased=False).clamp_min(1e-4)
-    design=lambda v:torch.cat((((v.double()-mu)/sd).clamp(-8,8),v.new_ones((len(v),1)).double()),1)
-    z=design(x);w=z.new_zeros(z.shape[1])
-    for _ in range(100):w-=.05*(z.T@(torch.sigmoid(z@w)-y)/len(z)+.05*w)
-    logw=(design(a[n:2*n])@w).clamp(-8,8);weights=logw.exp()
-    ess=weights.sum().square()/weights.square().sum()/len(weights)
-    hold=torch.cat((logw,design(b[n:2*n])@w))
-    error=F.binary_cross_entropy_with_logits(hold,y)
-    return flat([ess,weights.std(unbiased=False)/weights.mean(),logw.abs().max(),error])
+def ratio_ess(a,b,seed_value=0):
+    """Two-fold cross-fitting with equal domain priors and matched sizes.
+
+    Every held-out logit is computed by a model fitted on the other fold.
+    This estimates a regularized classifier density-ratio proxy; clipping
+    sensitivity is part of the report. Not a certified density estimate.
+    """
+    n=min(len(a),len(b))
+    if n<4:return None
+    rng=torch.Generator().manual_seed(seed_value)
+    a=a[torch.randperm(len(a),generator=rng)[:n].to(a.device)].double()
+    b=b[torch.randperm(len(b),generator=rng)[:n].to(b.device)].double()
+    out=[];other=[]
+    halves=[torch.arange(0,n//2,device=a.device),torch.arange(n//2,n,device=a.device)]
+    for fit,test in (halves,halves[::-1]):
+        x=torch.cat((a[fit],b[fit]));y=torch.cat((x.new_zeros(len(fit)),x.new_ones(len(fit))))
+        mu=x.mean(0);sd=x.std(0,unbiased=False).clamp_min(1e-4)
+        def design(v):
+            return torch.cat((((v-mu)/sd).clamp(-8,8),v.new_ones((len(v),1))),1)
+        z=design(x);w=z.new_zeros(z.shape[1]);pen=torch.ones_like(w);pen[-1]=0
+        for _ in range(100):w-=.05*(z.T@(torch.sigmoid(z@w)-y)/len(z)+.05*pen*w)
+        out.append(design(a[test])@w);other.append(design(b[test])@w)
+    logits=torch.cat(out);current=torch.cat(other)
+    def ess(cap):
+        v=logits.clamp(-cap,cap).exp()
+        return v.sum().square()/v.square().sum()/len(v)
+    weights=logits.clamp(-8,8).exp()
+    error=F.binary_cross_entropy_with_logits(torch.cat((logits,current)),torch.cat((logits.new_zeros(n),current.new_ones(n))))
+    return flat([ess(8),weights.std(unbiased=False)/weights.mean(),logits.abs().max(),error,ess(2),ess(4)])
+
+def pattern_rarity(h,rh,seed_value):
+    # Multiple fixed common channel subsets; thresholds defined by reference
+    # medians, avoiding the all-positive ReLU pattern degeneracy.
+    rng=torch.Generator().manual_seed(seed_value);vals=[]
+    for _ in range(8):
+        ix=torch.randperm(h.shape[1],generator=rng)[:min(6,h.shape[1])].to(h.device)
+        u,v=h[:,ix],rh[:,ix];med=v.median(0).values
+        keep=v.max(0).values-v.min(0).values>1e-8
+        if not keep.any():continue
+        u=u[:,keep];v=v[:,keep];med=med[keep]
+        weights=2**torch.arange(u.shape[1],device=h.device)
+        code=(u>med).long()@weights;rc=(v>med).long()@weights
+        K=2**u.shape[1];counts=torch.bincount(rc,minlength=K).float()
+        sur=-((counts[code]+.5)/(counts.sum()+.5*K)).log()
+        vals.append(torch.stack((sur.mean(),torch.quantile(sur,.9),(counts[code]==0).float().mean())))
+    if not vals:return None
+    z=torch.stack(vals)
+    return flat([*z.mean(0),z[:,0].std(unbiased=False),z[:,2].max()])
 
 def coverage(a,b):
     # Match both reference and current sizes. Each threshold is a leave-one-
@@ -180,7 +219,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                     a=project(h,d,ex.args,"shift_reference");b=project(rh,d,ex.args,"shift_reference")
                     if name=="composition_conditional_loss":q=composition(y,l,ry,rl,C)
                     elif name=="gradient_drift_factorization":
-                        q=factorization(a,p-F.one_hot(y,C),b,rp-F.one_hot(ry,C))
+                        q=factorization(torch.cat((a,torch.ones_like(a[:,:1])),1),p-F.one_hot(y,C),torch.cat((b,torch.ones_like(b[:,:1])),1),rp-F.one_hot(ry,C))
                     elif name=="class_prior_adjusted_prediction":
                         vals=[(p[y==j].mean(0)-rp[ry==j].mean(0)).abs().sum()/2 for j in range(C) if (y==j).any() and (ry==j).any()]
                         if vals:
@@ -192,12 +231,8 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                             if len(z)>=2 and (y==j).any():vals.append((p[y==j,j]-1-z.mean())/z.std(unbiased=False).clamp_min(.05))
                         if vals:q=summary(torch.cat(vals))
                     elif name=="activation_pattern_rarity":
-                        bits=(h[:,:6]>0).long();rb=(rh[:,:6]>0).long()
-                        weights=2**torch.arange(bits.shape[1],device=x.device)
-                        code=bits@weights;rc=rb@weights;K=2**bits.shape[1]
-                        counts=torch.bincount(rc,minlength=K).float();sur=-((counts[code]+.5)/(counts.sum()+.5*K)).log()
-                        q=flat([sur.mean(),torch.quantile(sur,.9),(counts[code]==0).float().mean()])
-                    elif name=="density_ratio_ess":q=ratio_ess(b,a)
+                        q=pattern_rarity(h,rh,seed(ex.args.seed,"pattern_rarity"))
+                    elif name=="density_ratio_ess":q=ratio_ess(b,a,seed(ex.args.seed,c.id,k,r,"density_ratio"))
                     elif name=="directional_reference_coverage":q=coverage(b,a)
                     else:
                         # Stratified split of the reserved reference rows.

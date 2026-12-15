@@ -11,10 +11,10 @@ OUTPUTS=("matrix.csv","matrix.json","matched_baseline_deltas.csv","seed_summary.
 
 def read_catalog():
     c=json.loads(CATALOG.read_text())
-    if c["schema"]!=1 or [x["id"] for x in c["settings"]]!=[f"S{i:02d}" for i in range(1,25)] or c["seeds"]!=[42,43,44] or c["budgets"]!=[1,2,3,4] or c["baselines"]!=["random","oldest"] or not c["full_baseline"] or c["thresholds"]!=[.05,.1,.2,.35] or c["matched_controls"]!=["matched_count","matched_bytes"]:
+    if c["schema"]!=1 or [x["id"] for x in c["settings"]]!=[f"S{i:02d}" for i in range(1,25)] or c["seeds"]!=[42,43,44] or c["budgets"]!=[1,2,3,4] or c["baselines"]!=["random"] or not c["full_baseline"] or c["thresholds"]!=[.05,.1,.2,.35] or c["matched_controls"]!=["matched_count","matched_bytes"]:
         raise ValueError("comprehensive campaign catalog contract")
     compact=c.get("compact",{})
-    if compact.get("seed")!=42 or compact.get("screening")!="S14" or compact.get("anchors")!=["S01","S03","S04","S10","S13"] or compact.get("oldest_anchor")!="S04" or compact.get("training_runs")!=COMPACT_PRIMARY_COUNT or compact.get("counterfactual_all_subsets") is not True:
+    if compact.get("seed")!=42 or compact.get("screening")!="S14" or compact.get("anchors")!=["S01","S03","S04","S10","S13"] or compact.get("oldest_anchor") is not None or compact.get("training_runs")!=COMPACT_PRIMARY_COUNT or compact.get("counterfactual_all_subsets") is not True:
         raise ValueError("compact campaign catalog contract")
     for entry in c["settings"]:
         s=json.loads((ROOT/entry["path"]).read_text())
@@ -23,7 +23,7 @@ def read_catalog():
 
 def variants(include_hybrids=False):
     selectors=[(x["id"],x["signal"],x["method"],x["policy"],x["flags"]) for x in read_core_signal_entries(include_hybrids)]
-    return [*selectors,("B-RANDOM","none","baseline","random",[]),("B-OLDEST","none","baseline","oldest",[])]
+    return [*selectors,("B-RANDOM","none","baseline","random",[])]
 
 def experiment_id(setting,seed,k,selector):
     return f"{setting}-seed{seed}-k{k}-{selector}"
@@ -33,10 +33,10 @@ def threshold_id(setting,seed,tau,selector):
 
 def primary_ids():
     c=read_catalog()
-    return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(c["settings"],c["seeds"],c["budgets"],variants(True))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(c["settings"],c["seeds"])}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(c["settings"],c["seeds"],c["thresholds"],variants(True)[:-2])}
+    return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(c["settings"],c["seeds"],c["budgets"],variants(True))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(c["settings"],c["seeds"])}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(c["settings"],c["seeds"],c["thresholds"],variants(True)[:-1])}
 
 def expected_ids():
-    base=primary_ids();selectors={x[0] for x in variants(True)[:-2]}
+    base=primary_ids();selectors={x[0] for x in variants(True)[:-1]}
     sources={x for x in base if '-'.join(x.split('-')[-2:]) in selectors}
     return base|{x+"-B-BYTES" for x in sources}|{x+"-B-COUNT" for x in sources if "-t" in x}
 
@@ -119,7 +119,7 @@ def build(output,compact=False,require_shortlist=False):
             raise ValueError("complete and verify the screening jobs before expanding the compact ledger")
     elif not compact:
         for setting,seed in product(c["settings"],seeds):
-            cases=[("fixed",k,.1,*x) for k,x in product(c["budgets"],variants(True))]+[("fixed",5,.1,"B-FULL","none","baseline","full",[])]+[("threshold",5,tau,*x) for tau,x in product(c["thresholds"],variants(True)[:-2])]
+            cases=[("fixed",k,.1,*x) for k,x in product(c["budgets"],variants(True))]+[("fixed",5,.1,"B-FULL","none","baseline","full",[])]+[("threshold",5,tau,*x) for tau,x in product(c["thresholds"],variants(True)[:-1])]
             for case in cases:add_case(setting["id"],seed,*case)
     for key,source_id,source_cfg,source_out,source_cmd,source_artifacts,dep in sources:
         if compact and source_cfg["selection_mode"]!="threshold":continue

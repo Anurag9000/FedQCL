@@ -16,14 +16,14 @@ CORE_TASK_IL_IDS=(
     "E10-01","E10-03",
 )
 
-CORE_FAMILY_COUNT=33
+CORE_FAMILY_COUNT=55
 CORE_SIGNAL_COUNT=3*CORE_FAMILY_COUNT
-SCREEN_COUNT=CORE_SIGNAL_COUNT+3
-COMPACT_PRIMARY_COUNT=SCREEN_COUNT+74
+SCREEN_COUNT=CORE_SIGNAL_COUNT+2
+COMPACT_PRIMARY_COUNT=SCREEN_COUNT+73
 COMPACT_TRAIN_COUNT=COMPACT_PRIMARY_COUNT+22
 COMPACT_JOB_COUNT=COMPACT_TRAIN_COUNT+56
 EXHAUSTIVE_SELECTOR_COUNT=7*CORE_FAMILY_COUNT
-EXHAUSTIVE_TRAIN_COUNT=648+1440*EXHAUSTIVE_SELECTOR_COUNT
+EXHAUSTIVE_TRAIN_COUNT=360+1440*EXHAUSTIVE_SELECTOR_COUNT
 PUBLIC_PROBE_PER_CLASS=4
 CORE_REGIME='controlled_dynamic'
 CORE_RUNTIME_FLAGS=('--sync-windowed','--sync-controlled-stream','--sync-audit-references','--sync-counterfactual','--sync-charge-control','--sync-bandwidth-audit')
@@ -41,13 +41,15 @@ def read_core_signal_entries(include_hybrids=False):
              "replay_aware_gradients":("tier_a_gradients",["--sync-native-space"])}
     expansion=["virtual_transfer","gradient_covariance","conditional_gradients","joint_observables","kernel_mmd","loss_tails","fisher_structure","activation_gram","sliced_wasserstein","support_coverage","gradient_subspace","gradient_curvature","confusion","decision_geometry","gradient_cancellation","cluster_geometry","replay_age","preactivation","batchnorm_shift","anchor_similarity","robust_quantiles","perturbation","residual_paths","coactivation","temporal_trajectory"]
     native=["virtual_transfer","gradient_covariance","conditional_gradients","joint_observables","fisher_structure","gradient_subspace","gradient_curvature","gradient_cancellation"]
+    expansion += ["layer_error","preactivation_joint","synaptic_contributions","relu_boundaries","gradient_propagation","gradient_activation","layer_parameter_gradients","normalization_transform","conditional_preactivation","neuron_divergence","synaptic_utilization","spatial_features","cross_layer_transform","gradient_weight","gradient_sparsity","activation_spectrum","activation_patterns","input_sensitivity","spatial_gram","pooling_response","spatial_frequency","cross_layer_similarity"]
+    native += ["layer_error","preactivation_joint","gradient_propagation","gradient_activation","layer_parameter_gradients","gradient_weight","gradient_sparsity","input_sensitivity"]
     for name in expansion:
         kind="tier_a_ext_"+name
         signals[name]=(kind,["--sync-native-space"] if name in native else [])
     methods={"M1":"own","M2":"server","M3":"peer"}
     mechanism_flags={"M1":["--sync-local-reference","last_sync"],"M2":["--sync-bank-reference","aggregate"],"M3":["--sync-peer-transport","central"]}
     if len(rows)!=CORE_SIGNAL_COUNT or len({x["id"] for x in rows})!=CORE_SIGNAL_COUNT or {(x["signal"],x["method"]) for x in rows}!={(s,m) for s in signals for m in methods}:
-        raise ValueError("core requires exactly 33 high-priority signal families crossed with three mechanisms")
+        raise ValueError("core requires exactly 55 high-priority signal families crossed with three mechanisms")
     for x in rows:
         extractor,options=signals[x["signal"]]
         if x["flags"]!=["--sync-signal",extractor,*options,*mechanism_flags[x["method"]]]:

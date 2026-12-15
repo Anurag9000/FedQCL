@@ -171,6 +171,7 @@ def extract(ex,c,data,t,r,version,kind):
                 if ex.anchor is None or not getattr(ex,"tier_a_anchor_ready",False):nobs=0
                 active=ex.anchor
             else:active=model
+            if nobs==1 and name=="gradient_covariance":nobs=0
             if nobs and name in PARAM:
                 samples={n:[] for n in conv}
                 for xx,yy in zip(x,y):
@@ -187,7 +188,7 @@ def extract(ex,c,data,t,r,version,kind):
                     elif name=="fisher_structure":q=gram(z)
                     elif name=="gradient_sparsity":
                         v=z.abs();mass=v.sum(1);top=v.topk(max(1,p//4),dim=1).values.sum(1)
-                        q=flat((v<1e-8).float().mean(),v.mean(),v.square().mean(),(top/mass.clamp_min(1e-12)).mean(),(mass/(v.norm(dim=1).clamp_min(1e-12)*math.sqrt(p))).mean())
+                        q=flat((v<1e-8).float().mean(),v.mean(),v.square().mean(),(top/mass.clamp_min(1e-12)).mean(),torch.where(v.norm(dim=1)>0,(math.sqrt(p)-mass/v.norm(dim=1).clamp_min(1e-12))/max(math.sqrt(p)-1,1e-12),torch.zeros_like(mass)).mean())
                     else:q=summary(z)
                     result[n]=(q,nobs)
             elif nobs:

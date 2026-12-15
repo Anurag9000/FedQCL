@@ -81,12 +81,12 @@ def virtual(model,train,k,evals,rates,cost):
         base=[F.cross_entropy(v(xx,kk),yy).item() for kk,(xx,yy) in evals]
         cost["forward_examples"]+=sum(len(xx) for _,(xx,_) in evals)
         out=[]
+        originals=[p.detach().clone() for p in params]
         for rate in rates:
             for p,g in zip(params,gs):
                 if g is not None:p.add_(g,alpha=-rate)
             out.append([a-F.cross_entropy(v(xx,kk),yy).item() for a,(kk,(xx,yy)) in zip(base,evals)])
-            for p,g in zip(params,gs):
-                if g is not None:p.add_(g,alpha=rate)
+            for p,original in zip(params,originals):p.copy_(original)
             cost["forward_examples"]+=sum(len(xx) for _,(xx,_) in evals)
     return out
 
@@ -113,10 +113,20 @@ def hvp_summary(model,x,y,k,cost,args):
     v=[(torch.randint(2,p.shape,generator=gen,dtype=torch.int8).to(p)*2-1) for p in params]
     hv=torch.autograd.grad(g,params,grad_outputs=v,retain_graph=True)
     gg=[a.detach() for a in g]
-    hg=torch.autograd.grad(g,params,grad_outputs=gg)
+    hg=torch.autograd.grad(g,params,grad_outputs=gg,retain_graph=True)
     dot=lambda a,b:sum((u*w).sum() for u,w in zip(a,b))
+    # Two-step Lanczos Ritz approximation from the same Rademacher probe.
+    vn=dot(v,v).sqrt();q=[u/vn for u in v];hq=[u/vn for u in hv]
+    alpha=dot(q,hq);res=[a-alpha*b for a,b in zip(hq,q)]
+    beta=dot(res,res).sqrt()
+    if beta.item()>1e-12:
+        q2=[a/beta for a in res]
+        hq2=torch.autograd.grad(g,params,grad_outputs=q2)
+        alpha2=dot(q2,hq2);ritz=torch.linalg.eigvalsh(torch.stack((alpha,beta,beta,alpha2)).reshape(2,2))
+        cost["backward_examples"]+=len(x)
+    else:ritz=torch.stack((alpha,alpha))
     cost["forward_examples"]+=len(x);cost["backward_examples"]+=3*len(x)
-    return flat(dot(v,hv),dot(hv,hv),dot(gg,hg)/dot(gg,gg).clamp_min(1e-12),dot(gg,gg),dot(hg,hg)/dot(gg,gg).clamp_min(1e-12))
+    return flat(dot(v,hv),dot(hv,hv),dot(gg,hg)/dot(gg,gg).clamp_min(1e-12),dot(gg,gg),dot(hg,hg)/dot(gg,gg).clamp_min(1e-12),ritz)
 
 def extract(ex,c,data,t,r,version,kind):
     name=kind.removeprefix("tier_a_ext_")
@@ -133,13 +143,13 @@ def extract(ex,c,data,t,r,version,kind):
     # Exact fixed layout, independent of missing class/task support.
     sizes={"model_data_decomposition":7,"raw_input":7*d,"conditional_raw_input":7*d,
            "pca_residual":7,"reference_knn":7,"joint_mmd":4*d,"loss_conditioned_gradient":2*d,
-           "paired_error_disagreement":16,"bidirectional_transfer":2,"calibration_errors":12,
-           "gradient_loss_tail":5,"model_fisher":C*d+C*d*C*d,"raw_spatial":12,
+           "paired_error_disagreement":16,"bidirectional_transfer":2,"calibration_errors":15,
+           "gradient_loss_tail":5,"model_fisher":C*d+C*d*C*d,"raw_spatial":30,
            "robust_shape":8*d,"energy_concentration":5,"neural_information":2,
            "hsic":3,"distance_correlation":3,"copula":64,"cross_cumulants":5,"higher_information":4,
            "reference_density":7,"density_ratio":5,"mixture_occupancy":C,"density_conditioned_loss":2,
            "output_covariance":C+C*C,"boundary_sensitivity":7,"internal_intervention":4,
-           "hessian_spectrum":5,"jacobian_spectrum":5,"gauss_newton":5,"neural_tangent":17,
+           "hessian_spectrum":7,"jacobian_spectrum":5,"gauss_newton":5,"neural_tangent":17,
            "natural_gradient":4,"learning_rate_response":3,"neural_collapse":4,
            "precision_structure":d*d,"activation_graph":d+4,"temporal_dependence":6,
            "drift_path":5,"input_attribution":21}
@@ -186,7 +196,12 @@ def extract(ex,c,data,t,r,version,kind):
             u=x;f=torch.fft.rfft2(u).abs().square()
             dh=(u[:,:,1:,:]-u[:,:,:-1,:]).abs().mean((0,2,3)) if u.shape[-2]>1 else u.new_zeros(3)
             dw=(u[:,:,:,1:]-u[:,:,:,:-1]).abs().mean((0,2,3)) if u.shape[-1]>1 else u.new_zeros(3)
-            result[None]=(flat(u.mean((0,2,3)),dh,dw,f.mean((0,2,3))),n)
+            pix=u.permute(0,2,3,1).reshape(-1,3)
+            # Color covariance and horizontal/vertical signed local correlations;
+            # 3 fixed thresholded texture occupancies per RGB channel.
+            tex=torch.stack(((u>u.mean((2,3),keepdim=True)).float().mean((0,2,3)),
+                 (u.abs()>1).float().mean((0,2,3)),(u.abs()<.1).float().mean((0,2,3))))
+            result[None]=(flat(u.mean((0,2,3)),dh,dw,f.mean((0,2,3)),cov(pix),tex),n)
         elif name=="model_data_decomposition":
             if anchor is not None:
                 with torch.no_grad():
@@ -225,7 +240,10 @@ def extract(ex,c,data,t,r,version,kind):
             else:
                 ix=torch.linspace(0,len(rx)-1,4,device=x.device).round().long();js=[]
                 for i in ix:
-                    _,j=projected_parameter_jacobian(model,rx[i:i+1],k,cost);js.append(j[ry[i]])
+                    params=active_params(model,k);out=model(rx[i:i+1],k)[0,ry[i]]
+                    gs=torch.autograd.grad(out,params)
+                    js.append(torch.cat([g.detach().flatten()[torch.linspace(0,g.numel()-1,min(8,g.numel()),device=g.device).round().long()] for g in gs]))
+                    cost["forward_examples"]+=1;cost["backward_examples"]+=1
                 j=torch.stack(js);g=j@j.T
                 result[None]=(flat(g/g.norm().clamp_min(1e-12),g.trace()),4)
         elif name in ("boundary_sensitivity","jacobian_spectrum","input_attribution"):
@@ -297,7 +315,7 @@ def extract(ex,c,data,t,r,version,kind):
                 vals=[]
                 for i in range(4):
                     m=bins==i;vals.extend([m.float().mean(),(conf*m).mean(),(ok*m).mean()])
-                result[None]=(flat(vals),n)
+                result[None]=(flat(vals,(p-F.one_hot(y,C)).square().sum(1).mean(),loss.mean(),(1-ok).mean()),n)
             elif name=="gradient_loss_tail":
                 a=ranks(gn);b=ranks(loss);top=a>=.75;other=b>=.75
                 result[None]=(flat(corr(a,b),(top&other).float().mean(),(top&other).sum()/top.sum().clamp_min(1),((a<=.25)&(b<=.25)).float().mean(),(gn*loss).mean()),n)
@@ -312,7 +330,7 @@ def extract(ex,c,data,t,r,version,kind):
                 a=h.square();w=a/a.sum(1,keepdim=True).clamp_min(1e-12);hhi=w.square().sum(1)
                 sort=w.sort(1).values;idx=torch.arange(1,w.shape[1]+1,device=w.device)
                 gini=(2*(sort*idx).sum(1)/w.shape[1]-(w.shape[1]+1)/w.shape[1]).clamp(0,1)
-                result[None]=(flat(hhi.mean(),(1/hhi.clamp_min(1e-12)).mean(),gini.mean(),w.topk(max(1,w.shape[1]//4),dim=1).values.sum(1).mean(),a.sum(1).mean()),n)
+                result[None]=(flat(hhi.mean(),torch.where(hhi>0,1/hhi.clamp_min(1e-12),hhi).mean(),gini.mean(),w.topk(max(1,w.shape[1]//4),dim=1).values.sum(1).mean(),a.sum(1).mean()),n)
             elif name in ("neural_information","higher_information"):
                 bits=torch.stack((z[:,0]>0,g[:,0]>0,loss>1),1);q=info(bits)
                 result[None]=(q[:2] if name=="neural_information" else q[2:],n)

@@ -93,6 +93,7 @@ def reconcile_actual_counterfactual(actual,full,observed_rows,round_id,current_t
 def analyze_run(out,rounds,decisions,metrics,counterfactuals,events=()):
     root=Path(out)/"ground_truth";receipt=json.loads((root/"validation_receipt.json").read_text());verify(root,receipt)
     meta=json.loads((root/"specification.json").read_text())
+    config=json.loads((Path(out)/"config.json").read_text()) if (Path(out)/"config.json").exists() else {}
     with np.load(root/"distributions.npz") as z:
         counts=z["counts"];p=z["realized_labels"];q=z["realized_joint"].reshape(*p.shape[:2],-1);joint=z["spatial_joint"];label=z["spatial_label"];conditional=z["spatial_conditional"]
     from .statistics import js
@@ -153,7 +154,11 @@ def analyze_run(out,rounds,decisions,metrics,counterfactuals,events=()):
             current_js=js(pr,reference_p)
             past_js=js(old_a,old_b) if old_a is not None and old_b is not None else 1. if (old_a is None)!=(old_b is None) else None
             expected_js=(current_js+past_js)/2 if past_js is not None else current_js
-            is_js=mapping(row["sampled_reports"],i)["kind"]=="tier_a_distributions"
+            signal=mapping(row["sampled_reports"],i)
+            native=json.loads(signal["space"].split(":",1)[1]) if signal["space"].startswith("tier_a:") else {}
+            is_js=(signal["kind"]=="tier_a_distributions" and not native.get("comparison") and
+                   config.get("sync_research_center","arithmetic")=="arithmetic" and
+                   decision.get("score_filter","instant")=="instant")
             if is_js and abs(float(estimate)-expected_js)>1e-8:raise ValueError("A06 JS score disagrees with exact current/replay truth")
             comparisons.append({"exact_js_error":abs(float(estimate)-expected_js) if is_js else None,"round":r,"regime":phase["regime"],"client":i,"reference":j,"kind":kind,
                                 "estimated_distance":float(estimate),"label_tv":tv(pr,reference_p),"label_js":js(pr,reference_p),"joint_tv":tv(qr,reference_q),
@@ -188,7 +193,9 @@ def analyze_run(out,rounds,decisions,metrics,counterfactuals,events=()):
                 w=np.asarray(w,float);w/=w.sum()
                 mp=sum(a*p[m["source_round"],m["client"]] for a,m in zip(w,members))
                 mq=sum(a*q[m["source_round"],m["client"]] for a,m in zip(w,members))
-                add(i,-1,score,p[sr,i],q[sr,i],mp,mq,"server_current_support" if report["kind"]=="tier_a_distributions" else "server_sample_weight_analogue",members,vector(replay[sr,i]),past_mix)
+                reference_kind=("server_arithmetic_truth_analogue_for_geometric_reference" if config.get("sync_research_center","arithmetic")=="aitchison"
+                                else "server_current_support" if report["kind"]=="tier_a_distributions" else "server_sample_weight_analogue")
+                add(i,-1,score,p[sr,i],q[sr,i],mp,mq,reference_kind,members,vector(replay[sr,i]),past_mix)
         for pair in decision.get("peer_distances",[]):
             i,j=pair["clients"]
             a=row["sampled_reports"].get(str(i),row["sampled_reports"].get(i));b=row["sampled_reports"].get(str(j),row["sampled_reports"].get(j))

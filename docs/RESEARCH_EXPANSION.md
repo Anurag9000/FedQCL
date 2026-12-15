@@ -1,4 +1,4 @@
-# ResNet-18 / CIFAR-100 research expansion — tranches 1–8
+# ResNet-18 / CIFAR-100 research expansion — tranches 1–13
 
 This opt-in comparison campaign retains the existing vanilla SGD + ER, task heads,
 full-state FedAvg, controlled stream, validation/test isolation and M1/M2/M3
@@ -8,8 +8,8 @@ mechanisms. Historical compact and extended suites keep their original definitio
 
 Derived from *Quantitative Analysis of Neural Networks* (chapters 1–4, 7–9,
 12–14, 20–21, 24, 33, 36, 42, 52, 65, 70–71, 76, 88).
-Stable IDs A96–A144 are implemented in research_registry.py and research_signals.py.
-This implements eight tranches. The comparison campaign adds 1,128 training configurations, and the separate utility campaign adds 12 fitted-selector configurations. Qualification, calibration on real training trajectories, and broader advanced candidates remain subject to actual execution.
+Stable IDs A96–A163 are implemented in research_registry.py and research_signals.py.
+This implements thirteen tranches. The comparison campaign adds 1,197 training configurations, and the separate utility campaign adds 24 fitted-selector configurations relative to the pruned baseline. Qualification, calibration on real training trajectories, and broader advanced candidates remain subject to actual execution.
 
 - A96 weight_distribution: Fan-in scaled signed weights of a deterministic bounded per-tensor sample (chapters 01;12).
 - A97 weight_spectrum: Singular spectrum of a fixed sampled filter-row matrix (chapters 02;12).
@@ -73,8 +73,8 @@ in normalized input coordinates, not claimed physical luminance.
 
 ## Inventory
 
-144 families, 1115 pairs, 3569 fixed-budget screening training jobs (including 2 controls).
-Net +1128 versus the pruned baseline. Historical compact
+163 families, 1134 pairs, 3638 fixed-budget screening training jobs (including 2 controls).
+Net +1197 versus the pruned baseline. Historical compact
 and extended inventories are unchanged; comparison_exhaustive uses the same typed
 matrix. Generate via python scripts/build_job_ledger.py --suite comparisons.
 Tests cover inventory, mathematical fixtures, actual extractor reports, comparison
@@ -171,3 +171,7 @@ Add two fitted utility models and twelve independent learned-selector training c
 ## Tranche 12: actual artifact outcome diagnostics
 
 Seven predeclared five-client screen configurations enable the existing exact all-subsets counterfactual procedure at the declared checkpoints (B-RANDOM, all three A145 mechanisms, A146-M3, U03-A06-M3, U04-A112-M3). This increases offline candidate evaluation, not independent training-trajectory count. Exact Shapley and second-order interaction indices are emitted for current, mean-past and each task's negative validation loss; incomplete lattices are rejected. The screen additionally emits within-trajectory novelty/utility lead-lag associations with reversed-within-task negative controls, worst/best-case bounded missing pair-distance means, grouped multiclass Brier reliability/resolution/uncertainty with explicit grouping residual, and public-anchor first/sustained-correct survival tables with censoring at the first observation gap. These are descriptive, not independent seed-level inference. No test-set information enters selection. Report aggregation weights now equal actual declared current-sample FedAvg masses for centroid and ensemble objectives. A163 records local download provenance and retained-state byte size; A158 records completed-training source rounds.
+
+## Tranche 13: independent-panel statistical analysis
+
+The comparison screen records an eligibility receipt instead of claiming cross-run inference from one setting/seed. The separate executable `python scripts/research_panel.py --spec PANEL.json --output RESULT.json` supports grouped fit/holdout ridge prediction, training-only leave-group-out cost-aware feature selection, held-out conditional leave-one-feature-out importance, metric correlation, setting-stratified predictive invariance, group-reassignment negative controls, ICC(A,1) measurement repeatability, Bland–Altman limits, and balanced finite crossed variance decomposition. Input must contain preregistered independent groups and provenance, same-run early measurements, and later validation targets; the tool checks split disjointness and sample-size minima. It does not manufacture multi-signal measurements from independent selector trajectories. The variance decomposition is descriptive, not mixed-effects REML inference. Ground-truth audit distinguishes native unfiltered A06 JS from alternative comparators/filters and labels the arithmetic truth analogue for geometric references; actual geometric payloads are independently reconstructed in decision audit.

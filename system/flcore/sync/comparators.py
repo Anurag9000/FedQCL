@@ -30,6 +30,11 @@ def prob_distance(op,x,y):
     if op=="js":
         m=(p+q)/2
         return .5*(sum(a*np.log(a/b) for a,b in zip(p,m) if a>0)+sum(a*np.log(a/b) for a,b in zip(q,m) if a>0))/math.log(2)
+    if op=="pearson_chi2":return bounded(np.sum((p-q)**2/(q+EPS)))
+    if op=="neyman_chi2":return bounded(np.sum((p-q)**2/(p+EPS)))
+    if op=="density_power":
+        beta=.5
+        return bounded(np.sum(q**(1+beta)-(1+1/beta)*p*q**beta+p**(1+beta)/beta))
     # Common additive smoothing, fixed mass independent of sample count.
     p=probability(p+EPS);q=probability(q+EPS)
     kl=lambda a,b:float(np.dot(a,np.log(a/b)))
@@ -186,7 +191,7 @@ def trajectory(op,x,y):
 def measure(op,p,q,z=GRID,curves=None):
     p,q=probability(p),probability(q);z=np.asarray(z,dtype=float)
     if np.array_equal(p,q) and op not in TIME+SUBSPACE:return 0.
-    if op in PROBABILITY+INFORMATION_OPERATORS:return prob_distance(op,p,q)
+    if op in PROBABILITY+INFORMATION_OPERATORS+CHI_OPERATORS:return prob_distance(op,p,q)
     if op in CDF:return cdf_distance(op,p,q,z[:,0])
     if op in ("w1","w2"):return bounded(wasserstein(p,q,z[:,0],1 if op=="w1" else 2))
     if op=="sliced_wasserstein":
@@ -313,6 +318,10 @@ def native_distance(op,name,metric,x,y,kind):
         centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
         return np.mean([measure("energy",a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])
     if op in ("directed_logdet","von_neumann"):
+        if metric=="moments":
+            p=len(x)//2
+            a=np.diag(np.maximum(0,x[p:]-x[:p]**2));b=np.diag(np.maximum(0,y[p:]-y[:p]**2))
+            return matrix_distance(op,x[:p],a,y[:p],b)
         if metric=="covmom":
             p=(math.isqrt(1+4*len(x))-1)//2
             a=x[p:].reshape(p,p)-np.outer(x[:p],x[:p]);b=y[p:].reshape(p,p)-np.outer(y[:p],y[:p])
@@ -335,9 +344,11 @@ def native_distance(op,name,metric,x,y,kind):
         res=linprog(C.ravel(),A_eq=A,b_eq=np.r_[u,v],bounds=(0,None),method="highs")
         if not res.success:raise ArithmeticError("copula transport failed")
         return bounded(res.fun)
-    if op=="neyman_chi2":
-        p,q=probability(x),probability(y)
-        return bounded(np.sum((p-q)**2/(p+EPS)))
+    if op in CHI_OPERATORS:
+        if metric in ("comparison_hist","comparison_probability_rows"):
+            width=8 if metric=="comparison_hist" else 4
+            return float(np.mean([prob_distance(op,a,b) for a,b in zip(x.reshape(-1,width),y.reshape(-1,width))]))
+        return prob_distance(op,x,y)
     if op=="circular_w1":
         # Cycle graph earth mover distance with unit circumference.
         flow=np.cumsum(probability(x)-probability(y))

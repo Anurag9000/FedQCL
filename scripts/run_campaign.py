@@ -60,6 +60,10 @@ def valid(job):
         if job["kind"]=="analysis" and job["config"].get("campaign")=="task_il_joint":
             receipt=json.loads(Path(job["artifacts"][0]).read_text())
             return receipt["completed"]==receipt["expected"]==job["config"]["expected_training"] and receipt["incomplete"]==0
+        if job["kind"]=="analysis" and job["config"].get("scope")=="shift_domain_analysis":
+            from shift_domain_campaign import ids
+            r=json.loads(Path(job["artifacts"][1]).read_text())
+            return r["schema"]==1 and set(r["ids"])==ids()==set(job["config"]["expected_ids"]) and r["training_runs"]==len(r["results"])==len(ids())==job["config"]["expected_training"] and {v["experiment_id"] for v in r["results"]}==ids() and r["matched_groups"]==24
         if job["kind"]=="analysis" and job["config"].get("scope")=="shift_synthetic_benchmark":
             from shift_benchmark import benchmark
             return json.loads(Path(job["artifacts"][0]).read_text())==benchmark(job["config"]["seed"])

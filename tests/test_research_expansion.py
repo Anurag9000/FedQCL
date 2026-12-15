@@ -31,9 +31,9 @@ class ResearchInventory(unittest.TestCase):
         self.assertGreater(v,0)
         self.assertAlmostEqual(v,native_distance("aitchison","a","js",q,p,"tier_a_ext_confusion"))
     def test_stable_ids(self):
-        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,187)])
-        self.assertEqual(len(set(RESEARCH_KINDS)),91)
-        for i in range(96,187):
+        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,188)])
+        self.assertEqual(len(set(RESEARCH_KINDS)),92)
+        for i in range(96,188):
             from flcore.sync.comparison_registry import SHIFT_PAIRS
             self.assertEqual(set(native_operators(i)),set(research_operators(i))|set(SHIFT_PAIRS.get(i,())))
 

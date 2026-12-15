@@ -45,6 +45,9 @@ def add_arguments(parser):
     p.add_argument("--sync-refresh",action="store_true")
     p.add_argument("--sync-fresh-start",action="store_true",help="Download current global model before selected training, not afterwards")
     p.add_argument("--sync-utility",choices=["off","local","server","peer","loss","balanced","random"],default="off")
+    p.add_argument("--sync-utility-shift",choices=("off","novelty","joint","harm_weighted","retention","delay"),default="off")
+    p.add_argument("--sync-shift-acquisition",choices=("adaptive","cheap","medium","full","random"),default="adaptive")
+    p.add_argument("--sync-shift-fusion",choices=("mean","max","top2"),default="mean")
     p.add_argument("--sync-utility-budget",type=float,default=0.,help="Prospective logical byte ceiling as fraction of dense full exchange reference")
     p.add_argument("--sync-utility-price",type=float,default=.015)
     p.add_argument("--sync-utility-past",type=float,default=1.)
@@ -126,6 +129,10 @@ def validate(a):
         raise ValueError("delta aggregation is a separate reliable stale-base ablation")
     if (getattr(a,"sync_utility_proxy",False) or getattr(a,"sync_utility_adaptive_precision",False)) and utility not in ("server","peer"):
         raise ValueError("proxy and adaptive precision require collective telemetry")
+    if getattr(a,"sync_utility_shift","off")!="off" and (utility not in ("server","peer") or a.sync_utility_model or a.sync_utility_budget or a.sync_mode!="fixed"):
+        raise ValueError("shift utility variants require fixed-count analytical collective utility")
+    if (getattr(a,"sync_shift_acquisition","adaptive")!="adaptive" or getattr(a,"sync_shift_fusion","mean")!="mean") and a.sync_signal!="tier_a_ext_reference_normalized_fusion":
+        raise ValueError("fusion flags require A187")
     if utility!="off":
         expected={"local":"own","loss":"own","server":"server","peer":"peer","balanced":"random","random":"random"}
         if a.sync_utility_model and utility!="server":raise ValueError("learned utility model requires server telemetry")

@@ -129,7 +129,32 @@ def feasible(a,ids,last,r,used,schema,s):
     mandatory=sum(max(0,(end-(r if i in s else last[i]))//(a.sync_max_skip+1)) for i in ids)
     return used+per*len(s)+OVERHEAD+per*mandatory+OVERHEAD*(end-r)<=cap
 
-def choose(a,ids,last,due,r,version,visits,view,used,schema):
+def shift_novelty(view,history):
+    """Within-task label-distribution shift from actually delivered prior reports."""
+    values={}
+    for i,v in view.items():
+        if v is None:continue
+        q=np.asarray(v["labels_hist"],float)
+        key=(i,v["task"])
+        old=history.get(key)
+        values[i]=float(.5*np.abs(q-np.asarray(old)).sum()) if old is not None else 0.
+        history[key]=q.tolist()
+    return values
+
+def shift_score(mode,score,subset,view,novelty,last,r,max_skip):
+    if mode=="off":return score
+    n=max(1,len(subset))
+    d=sum(novelty.get(i,0.) for i in subset)/n
+    deterioration=sum(sum(max(0.,v)/(1+abs(v)) for v in view[i]["deterioration"].values())/max(1,len(view[i]["deterioration"])) for i in subset)/n
+    delay=sum(min(1.,max(0,r-last[i])/(max_skip+1))*novelty.get(i,0.) for i in subset)/n
+    if mode=="novelty":return d
+    if mode=="joint":return score+.25*d
+    if mode=="harm_weighted":return score*(1+d) if score>0 else score
+    if mode=="retention":return score+.25*deterioration
+    if mode=="delay":return score+.25*delay
+    raise ValueError(mode)
+
+def choose(a,ids,last,due,r,version,visits,view,used,schema,novelty=None):
     mode=a.sync_utility
     sizes=[len(ids)] if r==0 else range(len(ids)+1) if a.sync_utility_budget or a.sync_mode=="threshold" else [a.sync_k]
     pool=[s for k in sizes for s in combinations(ids,k) if set(due)<=set(s) and feasible(a,ids,last,r,used,schema,s)]
@@ -164,6 +189,7 @@ def choose(a,ids,last,due,r,version,visits,view,used,schema):
         if score is not None:
             # Price per complete exchange; for fixed k this is constant.
             score-=a.sync_utility_price*len(s)
+            score=shift_score(getattr(a,"sync_utility_shift","off"),score,s,view,novelty or {},last,r,a.sync_max_skip)
             ranked.append({"subset":list(s),"score":score,"risk":risk,"retention_ok":ok,"features":[1.,score,risk,float(ok),len(s)/len(ids),r/max(1,a.global_rounds)]})
     model=getattr(a,"utility_model",None)
     if model and model["qualified"]:
@@ -197,7 +223,12 @@ def decide(ctl,r,ids,last,due):
     visits={i:sum(i in x["complete"] for x in ctl.decisions) for i in ids}
     observed=sum(e["serialized_bytes"] for e in tr.events if e["round"]==r)
     if observed>OVERHEAD:raise ValueError("utility telemetry overhead bound exceeded")
-    selected,info=choose(a,ids,last,due,r,ctl.model_version,visits,view,used,ctl.utility_schema)
+    novelty=None
+    if getattr(a,"sync_utility_shift","off")!="off":
+        if not hasattr(ctl,"utility_shift_history"):ctl.utility_shift_history={}
+        novelty=shift_novelty(view,ctl.utility_shift_history)
+    selected,info=choose(a,ids,last,due,r,ctl.model_version,visits,view,used,ctl.utility_schema,novelty)
+    if novelty is not None:info["shift_novelty"]={str(i):v for i,v in novelty.items()}
     for i in selected:tr.send(r,"admission","server",i,"ADMISSION_RESPONSE",{"admitted":True})
     ctl.decisions.append({"round":r,"available":ids,"due":due,"selected":selected,"multiplicity":None,"threshold":float(a.sync_threshold),
         "deadline_cap_violations":[i for i in due if i not in selected],"scores":{},"references":{},"bank_versions":{i:0 for i in ids},"coverage":{},"impact":None,
@@ -228,6 +259,7 @@ def verify_decisions(config,rounds,decisions,events):
     schema={"tensor_bytes":next(e["tensor_bytes"] for e in events if e["kind"]=="MODEL_INITIAL")}
     consumed=sum(e["serialized_bytes"] for e in events if e["round"]==-1)
     if len(rounds)!=len(decisions):raise ValueError("utility decision inventory")
+    shift_history={}
     for r,(row,dec) in enumerate(zip(rounds,decisions)):
         if row["round"]!=r or dec["round"]!=r or tuple(dec["available"])!=ids:raise ValueError("utility round inventory")
         view={};re= [e for e in events if e["round"]==r];before=0;reports={int(i):v for i,v in row["utility_reports"].items()}
@@ -261,7 +293,9 @@ def verify_decisions(config,rounds,decisions,events):
             if sorted(e["sender"] for e in elections)!=list(ids) or any(e["receiver"]!="server" or unpack(base64.b64decode(e["encoded_envelope_b64"]))["payload"]["selected"]!=list(row["selected"]) for e in elections):raise ValueError("utility peer election roster")
         if a.sync_utility!="peer" and contexts:raise ValueError("unexpected peer context")
         due=due_clients(ids,last,r,a.sync_max_skip)
-        selected,info=choose(a,ids,last,due,r,version,visits,view,consumed,schema)
+        novelty=shift_novelty(view,shift_history) if getattr(a,"sync_utility_shift","off")!="off" else None
+        selected,info=choose(a,ids,last,due,r,version,visits,view,consumed,schema,novelty)
+        if novelty is not None:info["shift_novelty"]={str(i):v for i,v in novelty.items()}
         if list(due)!=list(dec["due"]) or [i for i in due if i not in selected]!=dec["deadline_cap_violations"]:raise ValueError("utility deadline mismatch")
         if list(selected)!=list(row["selected"]) or list(selected)!=list(dec["selected"]) or json.dumps(info,sort_keys=True)!=json.dumps(dec["utility"],sort_keys=True):raise ValueError("utility decision mismatch")
         if dec["utility_used_before_admission"]!=consumed+before or dec["utility_cap"]!=ceiling(a,schema):raise ValueError("utility budget evidence")

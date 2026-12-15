@@ -122,13 +122,19 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
             active_runtime=[x for x in runtime if x!="--sync-all-subsets" or (n==5 and calibration_lr is None)]
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
             if comparison_screen and n==5 and selector in ALL_SUBSET_SELECTORS:active_runtime=[*active_runtime,"--sync-all-subsets"]
+            forward_audit=comparison_screen and selector in ("B-FULL","B-RANDOM") and (not shift_domain_screen or intervention_screen and sid in ("IS24","IS25","IS26"))
+            complementarity_audit=comparison_screen and selector=="B-RANDOM" and (not shift_domain_screen or intervention_screen and sid in ("IS00","IS09","IS10","IS18"))
+            if forward_audit:active_runtime.append("--sync-forward-transfer-audit")
+            if complementarity_audit:active_runtime.append("--sync-complementarity-audit")
             flags=[*options,*active_runtime]
             cfg={**dcfg,"experiment_id":ident,"selector_id":selector,"signal":signal,"mechanism":mechanism,"policy":policy,"k":k,"selection_mode":mode,"threshold":tau,"max_skip":4,
                  "backbone":BACKBONE,"memory":memory,"replay_batch":13,"training_seed":seed,"learning_rate":learning_rate if calibration_lr is None else calibration_lr,"evaluation_split":"validation",
                  "tasks":5,"rounds":50,"flags":flags,"selection_timing":"pretrain","public_probe_per_class":PUBLIC_PROBE_PER_CLASS,
                  "counterfactual_rounds":spec["counterfactual_rounds"]}
+            if forward_audit:cfg["forward_transfer_audit"]=True
+            if complementarity_audit:cfg["complementarity_audit"]=True
             if "~" in selector:cfg["comparison"]=selector.split("~",1)[1]
-            for option,key in (("--sync-score-filter","score_filter"),("--sync-peer-objective","peer_objective"),("--sync-research-quantiles","research_quantiles"),("--sync-observation-size","observation_size"),("--sync-sketch-dim","sketch_dim"),("--sync-research-center","research_center"),("--sync-shift-reference","shift_reference"),("--sync-shift-peer","shift_peer"),("--sync-shift-acquisition","shift_acquisition"),("--sync-shift-fusion","shift_fusion"),("--sync-shift-multivariate","shift_multivariate")):
+            for option,key in (("--sync-score-filter","score_filter"),("--sync-peer-objective","peer_objective"),("--sync-research-quantiles","research_quantiles"),("--sync-observation-size","observation_size"),("--sync-sketch-dim","sketch_dim"),("--sync-research-center","research_center"),("--sync-shift-reference","shift_reference"),("--sync-shift-peer","shift_peer"),("--sync-shift-acquisition","shift_acquisition"),("--sync-shift-fusion","shift_fusion"),("--sync-shift-multivariate","shift_multivariate"),("--sync-monitor-mode","monitor_mode"),("--sync-label-delay","label_delay"),("--sync-monitor-window","monitor_window"),("--sync-diagnostic-escalation","diagnostic_escalation"),("--sync-research-quantile-estimator","research_quantile_estimator")):
                 if option in options:cfg[key]=options[options.index(option)+1]
             if compact:cfg.update(compact=True,all_subsets="--sync-all-subsets" in flags,threshold_slot=slot)
             elif comparison_screen and "--sync-all-subsets" in flags:cfg["all_subsets"]=True

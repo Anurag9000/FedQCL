@@ -64,7 +64,7 @@ def shared_params(m):
     return list(m.layer4.parameters())
 
 def gradients(m,pair,k,params,cost,create=False):
-    x,y=pair;x=x[:2];y=y[:len(x)]
+    x,y=pair;ix=torch.linspace(0,len(x)-1,min(2,len(x)),device=x.device).round().long();x=x[ix];y=y[ix]
     g=torch.autograd.grad(F.cross_entropy(m(x,k),y),params,create_graph=create)
     cost["forward_examples"]+=len(x);cost["backward_examples"]+=len(x)
     return g

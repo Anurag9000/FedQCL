@@ -284,6 +284,9 @@ def native_distance(op,name,metric,x,y,kind):
         return np.sqrt(max(0.,norm(a)**2+norm(b)**2-2*s.sum()))/den if den else 0.
     if op in ("persistence_silhouette","resistance_matrix"):
         return bounded(np.sqrt(np.mean((x-y)**2)))
+    if op=="uncertainty_lcb":
+        delta=max(0.,abs(x[0]-y[0])-np.hypot(x[1],y[1]))
+        return bounded(delta)
     if op=="conditional_energy":
         centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
         return np.mean([measure("energy",a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])

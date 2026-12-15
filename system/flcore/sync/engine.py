@@ -401,6 +401,13 @@ def run_research(args):
             available=tuple(c.id for c in clients if not fails(r,"unavailable",c.id))
             if r==0 and len(available)!=a.num_clients:raise RuntimeError("bootstrap availability incomplete")
             datasets={i:clients[i].reveal(t,r) for i in available}
+            forward_transfer=None;complementarity=None
+            if getattr(a,"sync_forward_transfer_audit",False) and r%rpt==0:
+                from .research_controls import forward_transfer_audit
+                forward_transfer=forward_transfer_audit(model,a.model,extractor,clients,datasets,t,r,a.local_learning_rate)
+            if getattr(a,"sync_complementarity_audit",False) and r in counterfactual_schedule:
+                from .research_controls import co_measure
+                complementarity=co_measure(a.model,extractor,clients,datasets,t,r)
             intervention_records={i:clients[i].window_intervention_records[r%rpt] for i in available} if intervention else None
             pre_memory={c.id:{k:np.bincount(np.asarray([int(y)%a.num_classes for _,y in v],dtype=int),minlength=a.num_classes).tolist() for k,v in c.task_memories.items()} for c in clients} if a.sync_controlled_stream else {}
             from .research_updates import CACHED_KINDS as RESEARCH_CACHED_KINDS
@@ -623,6 +630,8 @@ def run_research(args):
                            "observation_window":r%rpt if a.sync_windowed else None,
                            **({"window_interventions":intervention_records} if intervention_records is not None else {}),
                            "counterfactual_seconds":counterfactual_seconds,
+                           **({"forward_transfer_audit":forward_transfer} if forward_transfer is not None else {}),
+                           **({"complementarity_audit":complementarity} if complementarity is not None else {}),
                            "pre_memory_class_counts":pre_memory,
                            "supplied_samples":{i:len(datasets[i]) for i in available},
                            "last_complete_sync":{i:s.last_sync for i,s in ctl.local.items()},

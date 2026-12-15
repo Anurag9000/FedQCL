@@ -68,7 +68,8 @@
     "unbalanced_w1",
     "persistence_silhouette",
     "orthogonal_procrustes",
-    "resistance_matrix"
+    "resistance_matrix",
+    "uncertainty_lcb"
   ],
   "signal_families": [
     {
@@ -2777,7 +2778,8 @@
       "id": "A235",
       "signal": "bootstrap_descriptor_uncertainty",
       "comparisons": [
-        "default"
+        "default",
+        "uncertainty_lcb"
       ]
     },
     {
@@ -2940,10 +2942,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1321,
-  "primary_selectors": 3963,
-  "screening_runs": 4485,
-  "hybrid_selectors": 9247,
-  "exhaustive_training_runs": 13316040,
+  "pairs": 1322,
+  "primary_selectors": 3966,
+  "screening_runs": 4488,
+  "hybrid_selectors": 9254,
+  "exhaustive_training_runs": 13326120,
   "methodology_screening_runs": 520
 }

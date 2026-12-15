@@ -31,9 +31,9 @@ class ResearchInventory(unittest.TestCase):
         self.assertGreater(v,0)
         self.assertAlmostEqual(v,native_distance("aitchison","a","js",q,p,"tier_a_ext_confusion"))
     def test_stable_ids(self):
-        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,164)])
-        self.assertEqual(len(set(RESEARCH_KINDS)),68)
-        for i in range(96,164):
+        self.assertEqual([x["id"] for x in RESEARCH],["A"+str(i) for i in range(96,187)])
+        self.assertEqual(len(set(RESEARCH_KINDS)),91)
+        for i in range(96,187):
             self.assertEqual(set(native_operators(i)),set(research_operators(i)))
 
 @unittest.skipIf(torch is None,"torch unavailable")

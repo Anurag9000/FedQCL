@@ -21,11 +21,11 @@ class ComparisonAxis(unittest.TestCase):
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
         self.assertEqual(len(alts),2913)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1134)
-        self.assertEqual(len(variants(False,True)),3403)
-        self.assertEqual(len(variants(True,True)),7939)
-        self.assertEqual(len(expected_ids(True,True)),3638)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),158765)
+        self.assertEqual(cat["pairs"],1157)
+        self.assertEqual(len(variants(False,True)),3472)
+        self.assertEqual(len(variants(True,True)),8100)
+        self.assertEqual(len(expected_ids(True,True)),3707)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),161985)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -55,19 +55,19 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],3402)
-        self.assertEqual(cat["screening_runs"],3638)
+        self.assertEqual(cat["primary_selectors"],3471)
+        self.assertEqual(cat["screening_runs"],3707)
         self.assertEqual(cat["methodology_screening_runs"],234)
-        self.assertEqual(cat["hybrid_selectors"],7938)
-        self.assertEqual(cat["exhaustive_training_runs"],11431080)
+        self.assertEqual(cat["hybrid_selectors"],8099)
+        self.assertEqual(cat["exhaustive_training_runs"],11662920)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),3638)
-            self.assertEqual(len(jobs),3642)
+            self.assertEqual(len(train),3707)
+            self.assertEqual(len(jobs),3711)
             validation=next(j for j in jobs if j["config"].get("scope")=="research_synthetic_validation")
             analysis=next(j for j in jobs if j["config"].get("scope")=="controlled_comprehensive")
             self.assertIn(validation["id"],analysis["dependencies"])

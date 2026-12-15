@@ -209,6 +209,9 @@ def analyze(ledger,out):
     expected_groups=7 if compact else 1 if cfg.get("comparison_screen") or cfg.get("comparison_shard") else 72
     if set(hashes)!=required_groups or len(required_groups)!=expected_groups:
         raise ValueError("missing matched stream groups")
+    if not compact and cfg.get("comparison_screen"):
+        from research_diagnostics import diagnostics
+        diagnostics(train,out/"research_decision_diagnostics.jsonl")
     seed_panel=tuple(sorted({seed for _,seed in required_groups}))
     deltas=baseline_deltas(rows);summary=seed_summary(rows,deltas,seed_panel)
     csv_rows(out/"matrix.csv",rows);csv_rows(out/"matched_baseline_deltas.csv",deltas);csv_rows(out/"seed_summary.csv",summary);csv_rows(out/"ground_truth_settings.csv",truths.values());plot(out,summary)

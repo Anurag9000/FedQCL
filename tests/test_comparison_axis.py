@@ -150,6 +150,8 @@ class ComparisonAxis(unittest.TestCase):
                 groups.append(("ks",ops))
             if i in PROB_IDS:groups.append(("kl",PROBABILITY))
             if i in COV_IDS:groups.append(("bures",MATRIX+("gaussian_ot","mahalanobis")))
+            if i in STANDARDIZED_IDS:groups.append(("standardized_max",("standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis")))
+            if i==21:groups.append(("aitchison",("aitchison",)))
             if i in PSD_IDS:groups.append(("bures",MATRIX))
             if i in SUBSPACE_IDS:groups.append(("principal_angles",SUBSPACE))
             if i in BINARY_IDS:groups.append(("hamming",BINARY))

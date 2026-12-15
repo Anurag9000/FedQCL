@@ -111,7 +111,7 @@ class ResearchSignals(unittest.TestCase):
             ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2","lower_tail_quantile"))
             grid=tuple(o for o in ops if o in ("quantile_w1","quantile_w2","lower_tail_quantile"))
             groups=[("default",)]
-            if i==136:groups.extend((op,) for op in ordinary)
+            if i in (102,136,199):groups.extend((op,) for op in ordinary)
             elif ordinary:groups.append(ordinary)
             if grid:groups.append(grid)
             for group in groups:

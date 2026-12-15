@@ -315,7 +315,9 @@ def extract(ex,c,data,t,r,version,kind):
                 elif name in hist_names:hist(key,group,None)
                 elif name=="activation_statistic_heterogeneity":hist(key+"_means",group,None);hist(key+"_variances",group,None)
                 elif name=="relu_hurdle":
-                    put(key+"_zero",group,1,"unit_l1");put(key+"_positive",group,8,"tv")
+                    put(key+"_zero",group,1,"unit_l1")
+                    if op in ("hurdle_quantile_w1","hurdle_quantile_w2"):put(key+"_positive",group,21,"comparison_quantile_grid")
+                    else:put(key+"_positive",group,8,"tv")
                 elif name=="uncertainty_adjusted_margin":put(key,group,2,"uncertain_mean")
                 else:vec(key,group,size,None,0)
                 continue
@@ -477,7 +479,9 @@ def extract(ex,c,data,t,r,version,kind):
                         q=histogram_rows(positive[:,None])*len(positive)/a.numel() if len(positive) else a.new_zeros(8)
                         put(key,group,8,"comparison_submass",q,n);continue
                     put(key+"_zero",group,1,"unit_l1",(a<=0).float().mean(),n)
-                    put(key+"_positive",group,8,"tv",histogram_rows(positive[:,None]) if len(positive) else None,len(positive))
+                    if op in ("hurdle_quantile_w1","hurdle_quantile_w2"):
+                        put(key+"_positive",group,21,"comparison_quantile_grid",torch.quantile(positive,torch.linspace(0,1,21,device=positive.device)) if len(positive) else None,len(positive))
+                    else:put(key+"_positive",group,8,"tv",histogram_rows(positive[:,None]) if len(positive) else None,len(positive))
                     continue
                 elif name=="feature_rips_persistence":q=advanced.persistence_curves(h,op) if special else advanced.persistence_profile(h)
                 elif name=="feature_graph_signal_energy":q=advanced.sample_graph_heat(h) if special else advanced.graph_energy(h,y)

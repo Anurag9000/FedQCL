@@ -37,6 +37,17 @@ def prob_distance(op,x,y):
     if op=="reverse_kl":return bounded(kl(q,p))
     if op=="jeffreys":return bounded(kl(p,q)+kl(q,p))
     if op=="renyi":return bounded(np.log(np.sum(p*p/q))) # alpha=2
+    if op=="bhattacharyya":return bounded(-np.log(np.sqrt(p*q).sum()))
+    if op=="jensen_renyi":
+        entropy=lambda a:2*np.log(np.sqrt(a).sum())
+        return bounded(entropy((p+q)/2)-.5*(entropy(p)+entropy(q)))
+    if op=="chernoff":
+        from scipy.optimize import minimize_scalar
+        from scipy.special import logsumexp
+        lp,lq=np.log(p),np.log(q)
+        z=minimize_scalar(lambda s:logsumexp(s*lp+(1-s)*lq),bounds=(0.,1.),method="bounded",options={"xatol":1e-9})
+        if not z.success:raise ArithmeticError("Chernoff optimization failed")
+        return bounded(-z.fun)
     raise ValueError(op)
 
 def norm(x):return np.linalg.norm(x)
@@ -116,6 +127,13 @@ def matrix_distance(op,mu,a,nu,b):
         cov=(a+b)/2+RIDGE*np.eye(len(a));d=mu-nu
         return bounded(np.sqrt(max(0.,d@np.linalg.solve(cov,d))))
     a=a+RIDGE*np.eye(len(a));b=b+RIDGE*np.eye(len(b))
+    if op in GAUSSIAN_DIVERGENCES:
+        def kl(m,A,n,B):
+            d=m-n
+            return .5*(np.trace(np.linalg.solve(B,A))+d@np.linalg.solve(B,d)-len(d)+np.linalg.slogdet(B)[1]-np.linalg.slogdet(A)[1])
+        v=kl(mu,a,nu,b)
+        if op=="gaussian_jeffreys":v+=kl(nu,b,mu,a)
+        return bounded(v)
     if op=="log_euclidean":return bounded(norm(sym_fn(a,np.log,RIDGE)-sym_fn(b,np.log,RIDGE)))
     if op=="affine_invariant":
         s=sym_fn(a,lambda x:1/np.sqrt(x),RIDGE)
@@ -168,14 +186,14 @@ def trajectory(op,x,y):
 def measure(op,p,q,z=GRID,curves=None):
     p,q=probability(p),probability(q);z=np.asarray(z,dtype=float)
     if np.array_equal(p,q) and op not in TIME+SUBSPACE:return 0.
-    if op in PROBABILITY:return prob_distance(op,p,q)
+    if op in PROBABILITY+INFORMATION_OPERATORS:return prob_distance(op,p,q)
     if op in CDF:return cdf_distance(op,p,q,z[:,0])
     if op in ("w1","w2"):return bounded(wasserstein(p,q,z[:,0],1 if op=="w1" else 2))
     if op=="sliced_wasserstein":
         directions=np.array([[1,0],[0,1],[1,1],[1,-1]],dtype=float)/np.array([[1],[1],[np.sqrt(2)],[np.sqrt(2)]]) if z.shape[1]==2 else np.ones((1,1))
         return bounded(np.mean([wasserstein(p,q,z@u,1) for u in directions]))
     if op in ("angular","canberra","bray_curtis"):return vector(op,p,q)
-    if op in MATRIX+("mahalanobis","gaussian_ot")+SUBSPACE:
+    if op in MATRIX+GAUSSIAN_DIVERGENCES+("mahalanobis","gaussian_ot")+SUBSPACE:
         mu,a=covariance(p,z);nu,b=covariance(q,z)
         return subspace(op,a,b) if op in SUBSPACE else matrix_distance(op,mu,a,nu,b)
     if op in BINARY:return binary(op,(p>0).astype(float),(q>0).astype(float))
@@ -188,6 +206,10 @@ def measure(op,p,q,z=GRID,curves=None):
         k=sum(np.exp(-c/(2*s*s)) for s in (.2,.5,1.))/3
         return bounded(np.sqrt(max(0.,delta@k@delta)))
     if op=="energy":return bounded(np.sqrt(max(0.,-delta@np.sqrt(c)@delta)))
+    if op=="ball_divergence":
+        d=np.sqrt(c);inside=d[:,None,:]<=d[:,:,None]+1e-12
+        mass=inside@delta
+        return float(np.clip(.5*np.sum((p[:,None]*p[None,:]+q[:,None]*q[None,:])*mass**2),0.,1.))
     if op in SUPPORT:
         d=np.sqrt(c[np.ix_(p>0,q>0)])
         a,b=d.min(1),d.min(0)
@@ -320,7 +342,12 @@ def native_distance(op,name,metric,x,y,kind):
         # Cycle graph earth mover distance with unit circumference.
         flow=np.cumsum(probability(x)-probability(y))
         return bounded(np.abs(flow-np.median(flow)).mean())
-    if op=="characteristic_l2":return bounded(norm(x-y)/np.sqrt(len(x)/2))
+    if op in ("characteristic_l2","characteristic_weighted_l2"):return bounded(norm(x-y)/np.sqrt(len(x)/2))
+    if op=="persistence_image_l1":return bounded(np.mean(np.abs(x-y)))
+    if op=="persistence_image_l2":return bounded(np.sqrt(np.mean((x-y)**2)))
+    if op=="ball_divergence" and metric=="tv":
+        z=np.array([(i%4,(i//4)%4,i//16) for i in range(64)],float)/4+.125 if kind=="tier_a_ext_copula" else ((np.arange(len(x))+.5)/len(x))[:,None]
+        return measure(op,x,y,z)
     if op=="itakura_saito":
         # Haar layout alternates mean detail energies and SDs; compare means only.
         a=x.reshape(12,3)[::2]+EPS;b=y.reshape(12,3)[::2]+EPS
@@ -354,12 +381,13 @@ def native_distance(op,name,metric,x,y,kind):
             beta=.5
             return bounded(np.sum(q**(1+beta)-(1+1/beta)*p*q**beta+p**(1+beta)/beta))
         return bounded(np.sum((p-q)**2/(q+EPS)))
-    if op in ("quantile_w1","quantile_w2"):
+    if op in ("quantile_w1","quantile_w2","hurdle_quantile_w1","hurdle_quantile_w2"):
+        if metric=="unit_l1":return float(np.mean(np.abs(x-y)))
         diff=np.abs(x-y)
         # Trapezoidal quadrature over a shared 21-point probability grid.
-        v=diff if op=="quantile_w1" else diff**2
+        v=diff if op.endswith("w1") else diff**2
         integ=(v[0]/2+v[-1]/2+v[1:-1].sum())/(len(v)-1)
-        return bounded(integ if op=="quantile_w1" else np.sqrt(integ))
+        return bounded(integ if op.endswith("w1") else np.sqrt(integ))
     if op=="rank_spearman":
         from scipy.stats import rankdata
         a,b=rankdata(x),rankdata(y);a=a-a.mean();b=b-b.mean()
@@ -375,10 +403,10 @@ def native_distance(op,name,metric,x,y,kind):
         # 8 fixed bins per channel; equally weighted channels.
         centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
         return np.mean([measure(op,a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])
-    if op in PROBABILITY and metric in ("js","tv"):return prob_distance(op,x,y)
-    if op in PROBABILITY and metric=="comparison_probability_rows":
+    if op in PROBABILITY+INFORMATION_OPERATORS and metric in ("js","tv"):return prob_distance(op,x,y)
+    if op in PROBABILITY+INFORMATION_OPERATORS and metric=="comparison_probability_rows":
         return np.mean([prob_distance(op,a,b) for a,b in zip(x.reshape(-1,4),y.reshape(-1,4))])
-    if op in MATRIX+("gaussian_ot","mahalanobis","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis"):
+    if op in MATRIX+GAUSSIAN_DIVERGENCES+("gaussian_ot","mahalanobis","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis"):
         if metric=="covmom":
             p=(math.isqrt(1+4*len(x))-1)//2
             mu,nu=x[:p],y[:p];a=x[p:].reshape(p,p)-np.outer(mu,mu);b=y[p:].reshape(p,p)-np.outer(nu,nu)
@@ -429,4 +457,4 @@ def compare_reports(a,b,layout):
     return float(np.mean([np.mean(v) for v in groups.values()]))
 
 def asymmetric(report):
-    return report is not None and report.metric=="tier_a" and json.loads(report.space.split(":",1)[1]).get("comparison") in (*ASYMMETRIC,"density_power","pearson_chi2","neyman_chi2","directed_logdet","von_neumann","itakura_saito")
+    return report is not None and report.metric=="tier_a" and json.loads(report.space.split(":",1)[1]).get("comparison") in (*ASYMMETRIC,"gaussian_kl","density_power","pearson_chi2","neyman_chi2","directed_logdet","von_neumann","itakura_saito")

@@ -69,7 +69,18 @@
     "persistence_silhouette",
     "orthogonal_procrustes",
     "resistance_matrix",
-    "uncertainty_lcb"
+    "uncertainty_lcb",
+    "chernoff",
+    "jensen_renyi",
+    "bhattacharyya",
+    "gaussian_kl",
+    "gaussian_jeffreys",
+    "ball_divergence",
+    "hurdle_quantile_w1",
+    "hurdle_quantile_w2",
+    "characteristic_weighted_l2",
+    "persistence_image_l1",
+    "persistence_image_l2"
   ],
   "signal_families": [
     {
@@ -103,7 +114,13 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
-        "standardized_max"
+        "standardized_max",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -119,7 +136,10 @@
         "triangular",
         "renyi",
         "angular",
-        "canberra"
+        "canberra",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -165,7 +185,10 @@
         "triangular",
         "renyi",
         "angular",
-        "canberra"
+        "canberra",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -217,7 +240,9 @@
         "shrinkage_bures",
         "shrinkage_mahalanobis",
         "directed_logdet",
-        "von_neumann"
+        "von_neumann",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -234,7 +259,9 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
-        "standardized_max"
+        "standardized_max",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -256,7 +283,9 @@
         "shrinkage_bures",
         "shrinkage_mahalanobis",
         "directed_logdet",
-        "von_neumann"
+        "von_neumann",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -298,7 +327,13 @@
         "angular",
         "canberra",
         "bray_curtis",
-        "upper_tail_quantile"
+        "upper_tail_quantile",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -336,7 +371,9 @@
         "shrinkage_bures",
         "shrinkage_mahalanobis",
         "directed_logdet",
-        "von_neumann"
+        "von_neumann",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -364,7 +401,10 @@
         "triangular",
         "renyi",
         "angular",
-        "canberra"
+        "canberra",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -403,7 +443,10 @@
         "renyi",
         "angular",
         "canberra",
-        "aitchison"
+        "aitchison",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -432,7 +475,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -491,7 +540,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -546,7 +601,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -626,7 +687,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -648,7 +715,9 @@
         "shrinkage_bures",
         "shrinkage_mahalanobis",
         "directed_logdet",
-        "von_neumann"
+        "von_neumann",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -677,7 +746,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -726,7 +801,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -755,7 +836,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -794,7 +881,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -842,7 +935,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -881,7 +980,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -917,7 +1022,10 @@
         "triangular",
         "renyi",
         "angular",
-        "canberra"
+        "canberra",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -946,7 +1054,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -1028,7 +1142,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -1058,7 +1178,13 @@
         "angular",
         "canberra",
         "bray_curtis",
-        "conditional_energy"
+        "conditional_energy",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -1087,7 +1213,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -1116,7 +1248,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -1235,7 +1373,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -1288,7 +1432,11 @@
         "triangular",
         "renyi",
         "copula_mmd",
-        "copula_w1"
+        "copula_w1",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1331,7 +1479,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -1354,7 +1508,10 @@
         "triangular",
         "renyi",
         "angular",
-        "canberra"
+        "canberra",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -1386,7 +1543,9 @@
         "shrinkage_bures",
         "shrinkage_mahalanobis",
         "directed_logdet",
-        "von_neumann"
+        "von_neumann",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -1424,7 +1583,13 @@
         "anderson_darling",
         "w1",
         "w2",
-        "energy"
+        "energy",
+        "quantile_w1",
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1447,7 +1612,11 @@
         "w2",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1572,7 +1741,13 @@
         "mahalanobis",
         "angular",
         "canberra",
-        "bray_curtis"
+        "bray_curtis",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_kl",
+        "gaussian_jeffreys",
+        "ball_divergence"
       ]
     },
     {
@@ -1595,7 +1770,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1618,7 +1797,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1641,7 +1824,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1673,7 +1860,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1692,7 +1883,9 @@
       "comparisons": [
         "default",
         "hellinger_kantorovich",
-        "unbalanced_w1"
+        "unbalanced_w1",
+        "hurdle_quantile_w1",
+        "hurdle_quantile_w2"
       ]
     },
     {
@@ -1716,7 +1909,11 @@
         "energy",
         "quantile_w1",
         "quantile_w2",
-        "lower_tail_quantile"
+        "lower_tail_quantile",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1762,7 +1959,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1785,7 +1986,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1808,7 +2013,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1876,7 +2085,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1899,7 +2112,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -1922,7 +2139,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -2084,7 +2305,11 @@
         "sinkhorn",
         "energy",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -2384,7 +2609,10 @@
         "renyi",
         "density_power",
         "pearson_chi2",
-        "neyman_chi2"
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -2401,7 +2629,10 @@
         "renyi",
         "density_power",
         "pearson_chi2",
-        "neyman_chi2"
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -2420,7 +2651,10 @@
         "density_power",
         "pearson_chi2",
         "neyman_chi2",
-        "circular_w1"
+        "circular_w1",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -2477,7 +2711,11 @@
         "w2",
         "energy",
         "pearson_chi2",
-        "neyman_chi2"
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence"
       ]
     },
     {
@@ -2604,7 +2842,8 @@
       "signal": "characteristic_function_features",
       "comparisons": [
         "default",
-        "characteristic_l2"
+        "characteristic_l2",
+        "characteristic_weighted_l2"
       ]
     },
     {
@@ -2893,7 +3132,9 @@
       "id": "A239",
       "signal": "persistence_image_profile",
       "comparisons": [
-        "default"
+        "default",
+        "persistence_image_l1",
+        "persistence_image_l2"
       ]
     },
     {
@@ -2985,7 +3226,10 @@
         "tv",
         "hellinger",
         "triangular",
-        "renyi"
+        "renyi",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -3036,10 +3280,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1416,
-  "primary_selectors": 4248,
-  "screening_runs": 17869,
-  "hybrid_selectors": 9912,
-  "exhaustive_training_runs": 14273640,
-  "methodology_screening_runs": 13619
+  "pairs": 1649,
+  "primary_selectors": 4947,
+  "screening_runs": 20822,
+  "hybrid_selectors": 11543,
+  "exhaustive_training_runs": 16622280,
+  "methodology_screening_runs": 15873
 }

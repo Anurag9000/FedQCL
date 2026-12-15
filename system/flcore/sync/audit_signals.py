@@ -137,7 +137,7 @@ def hvp_spectral_hist(model,x,y,k,cost,args):
     g=torch.autograd.grad(loss,params,create_graph=True)
     dot=lambda a,b:sum((u*v).sum() for u,v in zip(a,b))
     gen=torch.Generator().manual_seed(seed(args.seed,"hessian_slq",k))
-    masses=[]
+    masses=[];spectral_values=[];spectral_weights=[]
     for _ in range(2):
         q=[(torch.randint(2,p.shape,generator=gen,dtype=torch.int8).to(p)*2-1) for p in params]
         norm=dot(q,q).sqrt();q=[v/norm for v in q]
@@ -160,10 +160,15 @@ def hvp_spectral_hist(model,x,y,k,cost,args):
         if off:
             e=torch.stack(off).double();T=T+torch.diag(e,1)+torch.diag(e,-1)
         values,vectors=torch.linalg.eigh(T);weights=vectors[0].square()
+        spectral_values.append(values);spectral_weights.append(weights/2)
         z=values.sign()*torch.log1p(values.abs())
         bins=torch.bucketize(z.contiguous(),z.new_tensor([-2.,-1.,-.25,0.,.25,1.,2.]))
         masses.append(z.new_zeros(8).scatter_add_(0,bins,weights))
     cost["forward_examples"]+=len(x);cost["backward_examples"]+=len(x)
+    if getattr(args,"sync_comparison","default") in ("quantile_w1","quantile_w2"):
+        v=torch.cat(spectral_values);w=torch.cat(spectral_weights);ix=v.argsort();v=v[ix];w=w[ix];c=(w/w.sum()).cumsum(0)
+        grid=torch.linspace(0,1,21,device=v.device,dtype=v.dtype)
+        return v[torch.searchsorted(c.contiguous(),grid).clamp_max(len(v)-1)]
     return torch.stack(masses).mean(0)
 
 def extract(ex,c,data,t,r,version,kind):
@@ -292,7 +297,7 @@ def extract(ex,c,data,t,r,version,kind):
                     b=virtual(model,train,k,[(t,(u[j:],v[j:]))],[.005],cost)[0][0]
                     result[None]=(flat(a,b),min(len(test[0]),len(u)-j))
         elif name=="hessian_spectrum":
-            result[None]=((hvp_spectral_hist(model,x[:1],y[:1],k,cost,args) if metric=="comparison_hist" else hvp_summary(model,x[:1],y[:1],k,cost,args)),1)
+            result[None]=((hvp_spectral_hist(model,x[:1],y[:1],k,cost,args) if metric in ("comparison_hist","comparison_quantile_grid") else hvp_summary(model,x[:1],y[:1],k,cost,args)),1)
         elif name in ("gauss_newton","neural_tangent"):
             if name=="gauss_newton":
                 logits,j=projected_parameter_jacobian(model,x[:1],k,cost)

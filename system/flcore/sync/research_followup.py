@@ -257,6 +257,8 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                             w=torch.randn(a.shape[1],8,generator=rng,dtype=a.dtype).to(a.device)/math.sqrt(a.shape[1])
                             u,v=a@w,b@w
                             q=torch.cat((u.cos().mean(0)-v.cos().mean(0),u.sin().mean(0)-v.sin().mean(0)))
+                            if getattr(ex.args,"sync_comparison","default")=="characteristic_weighted_l2":
+                                weight=1/(1+w.square().sum(0));weight=weight/weight.mean();q=q*weight.sqrt().repeat(2)
                 elif i==10:
                     p=m.heads[k](h).softmax(1);rp=m.heads[k](rh).softmax(1)
                     s=1-rp.gather(1,ry[:,None]).flatten();v=[]

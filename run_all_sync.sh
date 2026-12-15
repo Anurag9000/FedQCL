@@ -18,6 +18,7 @@ case "$suite" in
   *) echo "Unknown SYNC_SUITE: $suite" >&2; exit 2 ;;
 esac
 args=(--suite "$suite" --output "$ledger")
+if [[ -n "${SYNC_COMPARISON_SHARD:-}" ]]; then args+=(--comparison-shard "$SYNC_COMPARISON_SHARD"); fi
 if [[ -n "${TINYIMAGENET_ROOT:-}" ]]; then args+=(--tiny-root "$TINYIMAGENET_ROOT"); fi
 python scripts/build_job_ledger.py "${args[@]}"
 if [[ $# -eq 0 ]]; then

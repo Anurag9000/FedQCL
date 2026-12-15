@@ -19,3 +19,15 @@ def variants():
     if len(output)!=len(SELECTED_SIGNALS)*(2*len(FILTERS)+len(OBJECTIVES)):
         raise ValueError("methodology inventory mismatch")
     return output
+
+def resolve_selector(selector):
+    """Resolve real executable selectors, including legacy hybrid variants."""
+    from core_suite import read_core_signal_entries
+    from flcore.sync.comparison_registry import lookup_comparison_entry
+    rows=read_core_signal_entries(True,include_research=True)
+    entry=next((x for x in rows if x["id"]==selector),None)
+    if entry is not None:return entry
+    if "~" in selector:return lookup_comparison_entry(selector,rows)
+    for ident,signal,method,policy,flags in variants():
+        if ident==selector:return {"id":ident,"signal":signal,"method":method,"policy":policy,"flags":flags}
+    return None

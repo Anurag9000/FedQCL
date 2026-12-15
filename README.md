@@ -234,3 +234,7 @@ For consecutive local class overlap (e.g. {0,1} -> {1,2}), run
 The separate [44-entry mirror specification](docs/TASK_IL_JOINT_SPEC.md) and
 [portable ledger](configs/task_il_joint/job_ledger.jsonl) exclude existing E08
 interventions and reuse the width-five baseline. The temporal-overlap mirror is outside the active compact goal.
+
+### Opt-in research expansion (ResNet-18 / CIFAR-100)
+
+The comparison screen now includes A96–A124, 1,040 signal/comparator pairs and 64 separate methodology variants: 3,186 planned training runs including two controls. Generate with `python scripts/build_job_ledger.py --suite comparisons`. The original compact and historical suites remain source-bound. See [Research expansion](docs/RESEARCH_EXPANSION.md) for estimators, scope, pooling semantics, validation and deferred items.

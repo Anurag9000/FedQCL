@@ -157,9 +157,10 @@ def extract(ex,c,data,t,r,version,kind):
     metric={"joint_mmd":"bounded_l2","paired_error_disagreement":"unit_l1","model_fisher":"covmom",
             "output_covariance":"covmom","copula":"tv","mixture_occupancy":"tv"}.get(name,"relative")
     from .comparators import histogram_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
-    native_hist=use_hist(args,name,("raw_input","conditional_raw_input","pca_residual","reference_knn","robust_shape","reference_density","boundary_sensitivity"))
+    native_hist=use_hist(args,name,("raw_input","conditional_raw_input","pca_residual","reference_knn","robust_shape","reference_density","boundary_sensitivity","input_attribution"))
     if native_hist:
-        sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input") else d if name=="robust_shape" else 1);metric="comparison_hist"
+        sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric="comparison_hist"
+    if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet"):sizes[name]=16;metric="comparison_psd"
     if use_time(args):sizes[name]=3*WINDOW;metric="comparison_path"
     multi=name=="joint_mmd" and getattr(args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
     if multi:sizes[name]=12*d;metric="comparison_rff"
@@ -260,7 +261,7 @@ def extract(ex,c,data,t,r,version,kind):
                     js.append(torch.cat([g.detach().flatten()[torch.linspace(0,g.numel()-1,min(8,g.numel()),device=g.device).round().long()] for g in gs]))
                     cost["forward_examples"]+=1;cost["backward_examples"]+=1
                 j=torch.stack(js);g=j@j.T
-                result[None]=(flat(g/g.norm().clamp_min(1e-12),g.trace()),4)
+                result[None]=(flat(g) if metric=="comparison_psd" else flat(g/g.norm().clamp_min(1e-12),g.trace()),4)
         elif name in ("boundary_sensitivity","jacobian_spectrum","input_attribution"):
             xx=x[:2].detach().requires_grad_(True);yy=y[:2];m=len(xx)
             logits=model(xx,k);cost["forward_examples"]+=m
@@ -281,7 +282,7 @@ def extract(ex,c,data,t,r,version,kind):
                     u=(xx.detach()*alpha).requires_grad_(True)
                     g=torch.autograd.grad(model(u,k).gather(1,yy[:,None]).sum(),u)[0];acc+=g
                 q=(xx.detach()*acc/4).permute(0,2,3,1).reshape(-1,3)
-                result[None]=(summary(q),m);cost["forward_examples"]+=4*m;cost["backward_examples"]+=4*m
+                result[None]=(histogram_rows(q) if native_hist else summary(q),m);cost["forward_examples"]+=4*m;cost["backward_examples"]+=4*m
         elif name=="internal_intervention":
             # Channel/branch ablation on copied model, one layer at a time.
             with torch.no_grad():

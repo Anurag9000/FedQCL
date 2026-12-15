@@ -149,7 +149,7 @@ def analyze(ledger,out):
         receipt=json.loads(Path(shortlist["artifacts"][0]).read_text());expected=compact_ids(receipt["finalists"],include_scale=True)
         if expected!=set(compact["config"]["expected_ids"]):raise ValueError("compact ledger differs from shortlist")
     else:
-        cfg=next(j["config"] for j in jobs if j["config"].get("scope")=="controlled_comprehensive")
+        cfg=next((j["config"] for j in jobs if j["config"].get("scope")=="controlled_comprehensive"),{})
         expected=expected_ids(cfg.get("comparison_axis",False),cfg.get("comparison_screen",False))
     if len(train)!=len(expected) or {j["config"]["experiment_id"] for j in train}!=expected:raise ValueError("incomplete campaign ledger")
     out.mkdir(parents=True,exist_ok=True)
@@ -212,7 +212,7 @@ def analyze(ledger,out):
         csv_rows(out/"scale_comparisons.csv",scale_comparisons(rows,deltas))
     threshold_rows=[x for x in summary if x["selection_mode"]=="threshold"]
     csv_rows(out/"threshold_tradeoff.csv",threshold_rows);plot_threshold(out,[x for x in threshold_rows if x.get("clients",5)==5])
-    (out/"matrix.json").write_text(json.dumps({"training_runs":len(rows),"matched_groups":len(hashes),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"dataset_groups":len(truths),"design":"single seed 42; descriptive only; selected finalists; one-round counterfactuals" if compact else "fixed budget and threshold selection, three paired seeds; seed-level descriptive means/SD; one-round counterfactuals","results":rows},indent=2,allow_nan=False))
+    (out/"matrix.json").write_text(json.dumps({"training_runs":len(rows),"matched_groups":len(hashes),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"dataset_groups":len(truths),"design":"single seed 42; fixed k=3; comparator screening; descriptive only" if not compact and cfg.get("comparison_screen") else "single seed 42; descriptive only; selected finalists; one-round counterfactuals" if compact else "fixed budget and threshold selection, three paired seeds; seed-level descriptive means/SD; one-round counterfactuals","results":rows},indent=2,allow_nan=False))
 
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--ledger",type=Path,required=True);p.add_argument("--output",type=Path,required=True);a=p.parse_args();analyze(a.ledger,a.output)

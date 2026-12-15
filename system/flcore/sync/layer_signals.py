@@ -97,7 +97,7 @@ def extract(ex,c,data,t,r,version,kind):
     layerdims={n:min(m.out_channels,d) for n,m in conv.items()}
     bndims={n:min(m.num_features,d) for n,m in bn.items()}
     from .comparators import histogram_rows,use_hist
-    native_hist=use_hist(ex.args,name,("preactivation","conditional_preactivation","neuron_divergence","robust_quantiles","layer_error","synaptic_contributions","gradient_activation"))
+    native_hist=use_hist(ex.args,name,("preactivation","conditional_preactivation","neuron_divergence","robust_quantiles","layer_error","synaptic_contributions","gradient_activation","layer_parameter_gradients","gradient_weight","spatial_features","input_sensitivity"))
     psd_view=getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet")
     # A stable block schema is constructed independently of sample availability.
     spec=[]
@@ -106,7 +106,7 @@ def extract(ex,c,data,t,r,version,kind):
     if name in PARAM:
         for n,m in parameters.items():
             p=min(4*d,m.numel())
-            add(n, p+p*p if name=="gradient_covariance" else p*p if name=="fisher_structure" else 7*p if name in ("layer_parameter_gradients","gradient_weight") else 5,"covmom" if name=="gradient_covariance" else "comparison_psd" if name=="fisher_structure" and psd_view else "relative")
+            add(n, p+p*p if name=="gradient_covariance" else p*p if name=="fisher_structure" else (8 if native_hist else 7)*p if name in ("layer_parameter_gradients","gradient_weight") else 5,"covmom" if name=="gradient_covariance" else "comparison_psd" if name=="fisher_structure" and psd_view else "comparison_hist" if native_hist else "relative")
     elif name in ("layer_error","preactivation_joint","gradient_activation","gradient_propagation"):
         for n,p in relus.items():add(n,(8 if native_hist else 7)*p if name=="layer_error" else 3*p+9*p*p if name=="preactivation_joint" else (8 if native_hist else 7)*p if name=="gradient_activation" else 4,"covmom" if name=="preactivation_joint" else "comparison_hist" if native_hist else "relative")
     elif name in ("synaptic_contributions","synaptic_utilization"):
@@ -129,7 +129,7 @@ def extract(ex,c,data,t,r,version,kind):
     elif name in ("cross_layer_transform","cross_layer_similarity"):
         for a,b in zip(relus,list(relus)[1:]):add(a+"->"+b,3 if name=="cross_layer_transform" else 1)
     elif name=="pooling_response":add("avgpool",4*min(model.layer4[-1].bn2.num_features,d))
-    elif name=="input_sensitivity":add("input",14*min(model.conv1.in_channels,d))
+    elif name=="input_sensitivity":add("input",(16 if native_hist else 14)*min(model.conv1.in_channels,d),"comparison_hist" if native_hist else "relative")
     elif name=="anchor_similarity":
         for n in relus:add(n,16*16,"cka");add(n+":geometry",10)
     else:raise ValueError(name)
@@ -196,7 +196,7 @@ def extract(ex,c,data,t,r,version,kind):
                     elif name=="gradient_sparsity":
                         v=z.abs();mass=v.sum(1);top=v.topk(max(1,p//4),dim=1).values.sum(1)
                         q=flat((v<1e-8).float().mean(),v.mean(),v.square().mean(),(top/mass.clamp_min(1e-12)).mean(),torch.where(v.norm(dim=1)>0,(math.sqrt(p)-mass/v.norm(dim=1).clamp_min(1e-12))/max(math.sqrt(p)-1,1e-12),torch.zeros_like(mass)).mean())
-                    else:q=summary(z)
+                    else:q=histogram_rows(z) if native_hist else summary(z)
                     result[n]=(q,nobs)
             elif nobs:
                 x=x.detach().requires_grad_(name in ERROR)
@@ -209,7 +209,7 @@ def extract(ex,c,data,t,r,version,kind):
                         if name=="input_sensitivity":
                             g=torch.autograd.grad(loss,x,retain_graph=True)[0]
                             j=torch.autograd.grad(logits.gather(1,y[:,None]).sum(),x)[0]
-                            result["input"]=(flat(summary(rows(g,d)),summary(rows(j,d))),nobs)
+                            result["input"]=(flat(histogram_rows(rows(g,d)),histogram_rows(rows(j,d))) if native_hist else flat(summary(rows(g,d)),summary(rows(j,d))),nobs)
                             cost["backward_examples"]+=2*nobs
                         else:
                             # BN2 derivative is exactly the pre-sum ReLU error
@@ -274,7 +274,7 @@ def extract(ex,c,data,t,r,version,kind):
                                 key=n if label is None else f"{n}:class{label}"
                                 a=rows(zz,d);p=a.shape[1]
                                 if native_hist:
-                                    q=histogram_rows(a.relu() if name=="robust_quantiles" else a)
+                                    q=histogram_rows(a.relu() if name in ("robust_quantiles","spatial_features") else a)
                                 elif name in ("preactivation","conditional_preactivation"):q=flat(summary(a),(a<0).float().mean(0),(a.abs()<.1).float().mean(0))
                                 elif name=="relu_boundaries":q=flat((a>0).float().mean(0),(a.abs()<.1).float().mean(0),a.abs().mean(0),(a<-.1).float().mean(0))
                                 elif name=="neuron_divergence":

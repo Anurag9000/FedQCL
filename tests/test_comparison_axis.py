@@ -67,7 +67,11 @@ class ComparisonAxis(unittest.TestCase):
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
             self.assertEqual(len(train),4365)
-            self.assertEqual(len(jobs),4370)
+            self.assertEqual(len(jobs),4371)
+            control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
+            self.assertEqual(len(control["dependencies"]),1)
+            source=next(j for j in jobs if j["id"]==control["dependencies"][0])
+            self.assertEqual(source["config"]["selector_id"],"B-FULL")
             self.assertEqual(sum(j["config"].get("scope")=="shift_synthetic_benchmark" for j in jobs),1)
             validation=next(j for j in jobs if j["config"].get("scope")=="research_synthetic_validation")
             analysis=next(j for j in jobs if j["config"].get("scope")=="controlled_comprehensive")

@@ -16,6 +16,18 @@ class RemainingMath(unittest.TestCase):
             u,v=canonical(b)
             self.assertTrue(torch.allclose(a,u,atol=1e-6));self.assertTrue(torch.allclose(c,v,atol=1e-6))
             self.assertTrue(torch.allclose(p,b(x),atol=1e-6))
+    def test_reparameterization_control(self):
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+        from flcore.trainmodel.resnet import ResNet18_dpp
+        from reparameterization_control import compare
+        torch.set_num_threads(1);torch.manual_seed(13)
+        m=ResNet18_dpp(2,2).eval();before={k:v.clone() for k,v in m.state_dict().items()}
+        v=compare(m,[(0,torch.randn(2,3,32,32)),(1,torch.randn(2,3,32,32))])
+        for row in v[:3]:
+            self.assertGreater(row["raw_conv2_relative_drift"],0.)
+            self.assertLess(row["canonical_known_aligned_relative_drift"],1e-6)
+            self.assertTrue(all(x["equivalent_at_tolerance"] for x in row["tasks"]))
+        self.assertTrue(all(torch.equal(x,m.state_dict()[k]) for k,x in before.items()))
     def test_pid_xor(self):
         from flcore.sync.research_remaining import pid
         a=torch.tensor([0,0,1,1]);b=torch.tensor([0,1,0,1])

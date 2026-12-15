@@ -181,6 +181,7 @@ class Training(unittest.TestCase):
                 if name!="B-delta":flags+=["--sync-fresh-start"]
                 u=run(name,policy,flags+extra)
                 self.assertEqual(json.loads((u/"status.json").read_text())["status"],"completed")
+                for artifact in ("checkpoint.pt","server.pt"):(u/artifact).unlink(missing_ok=True)
             # Both controls consume the source schedule without looking at reports.
             source=tmp/"A06-M1-threshold"
             from flcore.sync.matched_budget import verify_match

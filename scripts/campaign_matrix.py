@@ -71,9 +71,11 @@ def comparison_scope(c,shard):
 def build(output,compact=False,require_shortlist=False,comparison_axis=False,comparison_screen=False,comparison_shard=None,shift_domain_screen=False):
     intervention_screen=shift_domain_screen=="interventions"
     budget_screen=shift_domain_screen=="budgets"
+    alarm_screen=shift_domain_screen=="alarms"
     if shift_domain_screen:
         if intervention_screen:import intervention_campaign as panel
         elif budget_screen:import shift_budget_campaign as panel
+        elif alarm_screen:import shift_alarm_campaign as panel
         else:import shift_domain_campaign as panel
     if shift_domain_screen and (compact or comparison_shard is not None or not comparison_screen or not comparison_axis):raise ValueError("domain screen requires separate comparison screen")
     if comparison_shard is not None and (compact or not comparison_axis or comparison_screen):raise ValueError("shards require comparison_exhaustive")
@@ -83,7 +85,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
     c=read_catalog();commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     generator=hashlib.sha256(b"".join((ROOT/p).read_bytes() for p in ("scripts/generate_streams.py","scripts/stream_design.py","scripts/validate_streams.py","scripts/build_ground_truth.py","system/flcore/sync/interventions.py"))).hexdigest()[:12]
     jobs=[]
-    suite="shift_budgets" if budget_screen else "shift_interventions" if intervention_screen else "shift_domains" if shift_domain_screen else "comparisons" if comparison_screen else "comparison_exhaustive" if comparison_axis else "core" if compact else "exhaustive"
+    suite="shift_alarms" if alarm_screen else "shift_budgets" if budget_screen else "shift_interventions" if intervention_screen else "shift_domains" if shift_domain_screen else "comparisons" if comparison_screen else "comparison_exhaustive" if comparison_axis else "core" if compact else "exhaustive"
     seeds=[42] if comparison_screen else [c["compact"]["seed"]] if compact else c["seeds"]
     result_root=ROOT/"research_results"/((suite+"-" if comparison_axis else "compact-" if compact else "comprehensive-")+commit[:12])
     if comparison_shard is not None:result_root=result_root/(str(comparison_shard[0])+"-seed"+str(comparison_shard[1]))
@@ -98,7 +100,8 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
         settings=panel.catalog();seeds=list(panel.SEEDS)
     elif comparison_screen:settings=[s for s in settings if s["id"]=="S14"]
     if comparison_shard is not None:settings,seeds=comparison_scope(c,comparison_shard)
-    for setting,seed in product(settings,seeds):
+    group_specs=[(next(s for s in settings if s["id"]==sid),seed) for sid,seed in panel.groups()] if alarm_screen else list(product(settings,seeds))
+    for setting,seed in group_specs:
         sid=setting["id"];sp=ROOT/setting["path"];spec=json.loads(sp.read_text())
         spec_hash=hashlib.sha256(sp.read_bytes()).hexdigest()
         folder=ROOT/"research_data"/f"{sid}-seed{seed}-{generator}-{spec_hash[:12]}"
@@ -165,8 +168,11 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
                 add_case(sid,42,mode,k,actual,*x,stage="scale" if sid=="S14N10" else "adaptive" if mode=="threshold" else "participation" if sid=="S14" else "generalization",slot=tau if mode=="threshold" else None)
         elif require_shortlist:
             raise ValueError("complete and verify the screening jobs before expanding the compact ledger")
+    elif alarm_screen:
+        for setting,seed in group_specs:
+            for x in panel.cases():add_case(setting["id"],seed,"fixed",3,.1,*x)
     elif shift_domain_screen:
-        for setting,seed in product(settings,seeds):
+        for setting,seed in group_specs:
             if budget_screen:
                 for tau,x in product(panel.THRESHOLDS,panel.cases()):add_case(setting["id"],seed,"threshold",5,tau,*x)
                 add_case(setting["id"],seed,"fixed",3,.1,"B-RANDOM","none","baseline","random",[])
@@ -209,6 +215,10 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
             deps=[*training,shortlist_key,calibration_key,*[v for _,v,_,_ in data.values()]]
             cfg={"scope":"controlled_compact","expected_training":COMPACT_TRAIN_COUNT,"expected_ids":sorted(expected),"expected_groups":7,"calibration":str(cal_receipt),"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest(),"shortlist":str(receipt)}
             outputs=(*OUTPUTS,*EXTRA_OUTPUTS)
+        elif alarm_screen:
+            expected=panel.ids();deps=[*training,validation_key,shift_validation_key]
+            outputs=("alarm_panel.json",)
+            cfg={"scope":"shift_alarm_analysis","expected_training":len(expected),"expected_ids":sorted(expected)}
         elif shift_domain_screen:
             expected=panel.ids();deps=[*training,validation_key,shift_validation_key]
             outputs=("domain_matrix.csv","domain_matrix.json","domain_baseline_deltas.csv","domain_seed_summary.csv")
@@ -216,7 +226,7 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
         else:
             expected=expected_ids(comparison_axis,comparison_screen,comparison_shard);deps=[*training,validation_key,shift_validation_key] if comparison_screen else training;outputs=(*OUTPUTS,"research_decision_diagnostics.jsonl","research_rate_distortion.jsonl","research_outcomes.jsonl","research_coalition_attribution.jsonl","research_panel_eligibility.json") if comparison_screen else OUTPUTS
             cfg={"scope":"controlled_comprehensive","expected_training":len(expected),"comparison_axis":comparison_axis,"comparison_screen":comparison_screen,"comparison_shard":comparison_shard,"catalog_sha256":hashlib.sha256(CATALOG.read_bytes()).hexdigest()}
-        add("postprocess","analysis","compact-analysis" if compact else "comprehensive-analysis",cfg,[sys.executable,"scripts/shift_budget_campaign.py" if budget_screen else "scripts/intervention_campaign.py" if intervention_screen else "scripts/shift_domain_campaign.py" if shift_domain_screen else "scripts/analyze_controlled_campaign.py","--ledger",str(output.resolve()),"--output",str(result)],deps,[result/name for name in outputs])
+        add("postprocess","analysis","compact-analysis" if compact else "comprehensive-analysis",cfg,[sys.executable,"scripts/shift_alarm_campaign.py" if alarm_screen else "scripts/shift_budget_campaign.py" if budget_screen else "scripts/intervention_campaign.py" if intervention_screen else "scripts/shift_domain_campaign.py" if shift_domain_screen else "scripts/analyze_controlled_campaign.py","--ledger",str(output.resolve()),"--output",str(result)],deps,[result/name for name in outputs])
         assert len(training)==len(expected)==(COMPACT_TRAIN_COUNT if compact else len(expected)) and {j["semantic_id"] for j in jobs if j["kind"]=="train"}==expected
     assert len(jobs)==((COMPACT_JOB_COUNT if finalists is not None else (SCREEN_COUNT+55) if calibration_ready else 54) if compact else (len(expected)+2*len(data)+1+2*int(comparison_screen)))
     assert len({j["id"] for j in jobs})==len(jobs)

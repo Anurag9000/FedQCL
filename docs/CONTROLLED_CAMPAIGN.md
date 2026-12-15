@@ -1,3 +1,5 @@
+> **Active A01–A95 matrix:** 285 statistical selectors (95 × M1/M2/M3), one shared random baseline, one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](STATISTICAL_AUDIT_V2.md).
+
 > **Current M3 protocol:** For new runs, [central M3](M3_CENTRAL_PROTOCOL.md) replaces peer fanout and client-side election with one report per available client and one server-side selection. Historical descriptions of direct/relay/gossip traffic below apply only to older source-bound runs. Existing experiment results and counts are not retroactively changed.
 
 # Active campaign: 101 primary + 22 targeted ten-client trajectories, seed 42

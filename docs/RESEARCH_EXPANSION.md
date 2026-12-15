@@ -317,3 +317,38 @@ A206–A208 compute exact finite-diagram bottleneck/W1/W2 matching with diagonal
 ### Follow-up: graph, rank-power and acquisition methodology
 
 D27 adds an adjacent-window MST edge-deficit ranking on four fixed-reference signals, D28 adds a randomized insertion-rank power mixture with reproducible seed/client/task/round randomization on the same four. These are descriptive admission scores, not anytime-valid guarantees for adaptive training data. R25–R27 on A187 add a prespecified pilot gain-per-forward-cost proxy, inverse-correlation redundancy weighting, and channelwise empirical rank averaging; fusion fit resamples are distinct draws from score-calibration resamples, but overlapping reference observations preclude independent-sample significance claims. Acquisition uses disjoint local pilot/evaluation data and counts extra pilot inference. The alarm panel now contains five selectors and 400 trajectories / 563 jobs, with independent calibration and evaluation seeds; thresholds and actual alarm rates remain unmeasured until the panel runs. Current comparison inventory: 210 families, 61 operators, 1266 pairs, 3798 primary selectors, 478 methodology variants, 4278 planned training trajectories / 4283 jobs. No production outcomes are supplied.
+
+
+## Tranche 30: remaining bounded invariance, geometry, robust-estimation pilots
+
+- A211 `gauge_canonicalized_drift`: Folded internal Conv-BN-ReLU positive-scale canonicalization and reference displacement. Source: 12.08.
+- A212 `singular_vector_leverage`: Top-mode row and column leverage concentration and displacement. Source: 12.02.
+- A213 `weight_orthogonality_defect`: Normalized sampled filter-row Gram orthogonality defect. Source: 12.04.
+- A214 `layer_jacobian_transport`: Restricted stage Jacobian directional energy and cross-stage transport. Source: 06.02.
+- A215 `restricted_dynamical_isometry`: Restricted end-to-end feature Jacobian singular values and log-isometry deviation. Source: 06.03.
+- A216 `head_parameter_sharpness`: Projected gradient ascent in bounded task-head parameter ball. Source: 05.07.
+- A217 `searched_decision_boundary`: Bounded input-gradient boundary search with explicit censoring. Source: 06;10.
+- A218 `downstream_compensation`: Paired early feature disruption and later relative response attenuation. Source: 32.
+- A219 `pathway_restoration`: Held-out ranked versus random downstream channel restoration. Source: 32.
+- A220 `stimulus_noise_correlation`: Within-image repeated-view versus between-image covariance. Source: 13;20.
+- A221 `discrete_pid_imin`: Two-source discrete I_min partial information decomposition. Source: 85;shift 11.
+- A222 `local_tangent_geometry`: Local feature-neighbor tangent spectra and principal subspace overlap. Source: 07;105.
+- A223 `geodesic_distortion`: Connected-pair geodesic to Euclidean distortion in local kNN graph. Source: 07;105.
+- A224 `activation_effective_resistance`: Effective resistance on connected fixed-coordinate activation graph. Source: 105;shift 16.
+- A225 `conditional_domain_classifier`: Class-balanced held-out within-class domain classification. Source: shift 23.
+- A226 `weight_sign_magnitude_coupling`: Positive/negative magnitude quantile and sign fraction profiles. Source: 12.10.
+- A227 `rate_matched_synchrony`: Coactivation excess relative to independent fixed-marginal Bernoulli rates. Source: 13;20.
+- A228 `reference_partial_transport`: Matched mass partial optimal transport on bounded frozen-feature clouds. Source: shift 20.
+- A229 `reference_gromov_wasserstein`: Approximate squared Gromov-Wasserstein geometry on equal-weight reference clouds. Source: shift 20.
+- A230 `median_of_means_location`: Deterministic randomized-block median-of-means projected location. Source: shift 12.
+- A231 `huber_reference_location`: Reference-scaled Huber M-location of projected activations. Source: shift 12.
+- A232 `adaptive_covariance_shrinkage`: OAS shrinkage covariance with estimated shrinkage intensity. Source: shift 15.
+- A233 `conditional_permutation_dependence`: Within-label permutation-adjusted rank dependence. Source: shift 23.
+- A234 `heldout_projection_drift`: Discovery-fit sparse direction evaluated on disjoint local/reference samples. Source: shift 20;23.
+- A235 `bootstrap_descriptor_uncertainty`: Reference-relative projected mean discrepancy and bootstrap width. Source: shift 28.
+- A236 `temporal_extreme_clustering`: Consecutive observed-window gradient-tail events relative to frozen reference. Source: shift 12;17.
+- A237 `heldout_regularized_cca`: Reference-fit paired ridge CCA evaluated on disjoint paired views. Source: quantitative 07;88.
+- A238 `conditional_residual_dependence`: Cross-fit nonlinear feature dependence after conditioning on label. Source: shift 11;23.
+- A239 `persistence_image_profile`: Fixed-grid lifetime-weighted finite persistence image. Source: shift 16;22.
+
+All 29 families use default-only relative descriptor comparisons, crossed with M1/M2/M3. No raw samples or point clouds leave clients; existing IDs are unchanged. A211 removes only the aligned internal positive rescaling gauge, not arbitrary network permutations. A214 uses restricted end-to-end input JVPs at stage outputs, not a full layer Jacobian; A215 is restricted isometry. A216 is a task-head ball ascent lower bound, A217 is a bounded gradient search with censored failures, A218 is descriptive attenuation, A219 ranks restoration channels on disjoint pilot rows. A221 uses the I_min PID convention. A228 solves fixed-mass partial OT; A229 is a multistart local GW optimum, not globally exact. A230–A239 are estimator-focused signal pilots rather than modifications of earlier IDs. No p-values, inferential coverage, or production efficacy claims are made. The fixed-budget screen has 4365 trajectories (3885 primary, 478 methodology, two controls); 4370 jobs.

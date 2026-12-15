@@ -1,3 +1,5 @@
+> **Typed comparison campaign:** 95 A-series signals × compatible comparisons = 1,004 signal–comparison pairs (including defaults), 3,012 M1/M2/M3 selectors plus shared random/full controls = 3,014 fixed-budget screening trajectories. See [comparison axis](docs/STATISTICAL_COMPARISON_AXIS.md). The original compact campaign remains available for continuity.
+
 > **Active A01–A95 matrix:** 285 statistical selectors (95 × M1/M2/M3), one shared random baseline, one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](docs/STATISTICAL_AUDIT_V2.md).
 
 > **M3 protocol migration:** New M3 runs use one client report to the server and one server-side coalition election; see [central M3 specification](docs/M3_CENTRAL_PROTOCOL.md). Historical peer-fanout artifacts retain their original source commit and byte totals. Do not combine them with new M3 runs as if they used the same protocol.

@@ -40,6 +40,10 @@ def native_head(model,x,y,k,batch,args,d):
     return h,logits,p,residual,z,g,loss
 
 def extract(ex,c,data,t,r,version,kind):
+    from .research_registry import RESEARCH_KINDS
+    if kind in RESEARCH_KINDS:
+        from .research_signals import extract as research_extract
+        return research_extract(ex,c,data,t,r,version,kind)
     if kind not in KINDS:raise ValueError("unknown expanded signal")
     name=kind.removeprefix("tier_a_ext_")
     from .expanded_registry import AUDIT_NAMES
@@ -166,11 +170,13 @@ def extract(ex,c,data,t,r,version,kind):
     conditional=name in ("conditional_gradients","loss_tails","confusion","activation_gram","cluster_geometry")
     metric={"joint_observables":"covmom","confusion":"js","kernel_mmd":"bounded_l2","sliced_wasserstein":"bounded_l1","support_coverage":"tv"}.get(name,"relative")
     if native_hist:metric="comparison_hist"
+    tail_grid=name=="loss_tails" and getattr(ex.args,"sync_comparison","default")=="upper_tail_quantile"
+    if tail_grid:sizes[name]=21;metric="comparison_quantile_grid"
     multi=name=="kernel_mmd" and getattr(ex.args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
     if multi:sizes[name]=12*d;metric="comparison_rff"
-    if name=="conditional_gradients" and getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","gaussian_ot","mahalanobis"):metric="moments"
-    if name=="support_coverage" and getattr(ex.args,"sync_comparison","default") in ("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi"):metric="comparison_probability_rows"
-    if name=="sliced_wasserstein" and getattr(ex.args,"sync_comparison","default") in ("w1","w2","sliced_wasserstein"):metric="comparison_quantiles"
+    if name=="conditional_gradients" and getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","gaussian_ot","mahalanobis","standardized_max","gaussian_kl","gaussian_jeffreys"):metric="moments"
+    if name=="support_coverage" and getattr(ex.args,"sync_comparison","default") in ("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","chernoff","jensen_renyi","bhattacharyya"):metric="comparison_probability_rows"
+    if name=="sliced_wasserstein" and getattr(ex.args,"sync_comparison","default") in ("w1","w2","sliced_wasserstein","max_sliced_wasserstein"):metric="comparison_quantiles"
     for k in range(t+1):
         pair=groups.get(k); labels=range(C) if conditional else (None,)
         if pair is None:
@@ -209,7 +215,7 @@ def extract(ex,c,data,t,r,version,kind):
                 # Five quantiles, mean, empirical top-decile average.
                 tail=n*.1;whole=int(tail);ordered=l.sort(descending=True).values
                 cvar=(ordered[:whole].sum()+(tail-whole)*ordered[min(whole,n-1)])/tail
-                q=histogram_rows(l[:,None]) if native_hist else flat(quant(l),l.mean(),cvar)
+                q=torch.quantile(l,torch.linspace(0,1,21,device=l.device)) if tail_grid else histogram_rows(l[:,None]) if native_hist else flat(quant(l),l.mean(),cvar)
             elif name=="fisher_structure":q=(b.T@b/n).flatten()
             elif name=="activation_gram":q=(a.T@a/n).flatten()
             elif name=="sliced_wasserstein":

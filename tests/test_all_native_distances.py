@@ -1,0 +1,61 @@
+"""Nonidentical valid mathematical objects for every registered alternative.
+
+This complements extraction tests. It explicitly executes native_distance
+rather than relying on identical-array shortcuts or claiming real-data power.
+"""
+import sys,unittest,math
+from pathlib import Path
+import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
+from flcore.sync.comparison_registry import native_operators,compatible_block,ORIGINAL_KINDS
+from flcore.sync.expanded_registry import ALL_KINDS
+from flcore.sync.comparators import native_distance,asymmetric
+
+def fixtures(i,op):
+    p=np.arange(1.,9.);q=p[::-1].copy();p/=p.sum();q/=q.sum()
+    A=np.diag([1.,2.,4.,8.]);B=np.diag([8.,4.,2.,1.])
+    mu=np.array([.2,.3,.4,.5]);nu=np.array([.8,.5,.2,.1])
+    v=np.arange(1.,9.);w=np.r_[v[2:],v[:2]]
+    tvn=64 if i==74 else 10 if i==181 else 20 if i==251 else 8
+    p2=np.arange(1.,tvn+1);p2/=p2.sum();q2=p2[::-1].copy()
+    yield "relative",*( (A.ravel(),B.ravel()) if op in ("principal_angles","chordal") else
+         (np.arange(1.,37.),np.arange(36.,0.,-1.)) if op=="itakura_saito" else
+         (np.array([.2,.01,.03,1.]),np.array([.8,.02,.05,2.])) if op=="uncertainty_lcb" else
+         (np.linspace(-.9,.9,16),np.linspace(.8,-.8,16)) if op=="characteristic_l2" else (v,w))
+    yield "unit_l1",p,q
+    yield "tv",p2,q2
+    yield "js",p,q
+    yield "comparison_probability_rows",p.reshape(2,4).ravel()/np.repeat(p.reshape(2,4).sum(1),4),q.reshape(2,4).ravel()/np.repeat(q.reshape(2,4).sum(1),4)
+    yield "comparison_hist",p,q
+    yield "comparison_psd",A.ravel(),B.ravel()
+    yield "cka",A.ravel(),B.ravel()
+    yield "covmom",np.r_[mu,(A+np.outer(mu,mu)).ravel()],np.r_[nu,(B+np.outer(nu,nu)).ravel()]
+    yield "moments",np.r_[mu,A.diagonal()+mu**2],np.r_[nu,B.diagonal()+nu**2]
+    yield "comparison_quantiles",np.arange(10.),np.arange(10.)+1.
+    yield "comparison_quantile_grid",np.linspace(0,1,21),np.linspace(.2,1.3,21)
+    yield "comparison_path",np.arange(12.),np.arange(12.)[::-1].copy()
+    yield "comparison_rff",v,w
+    yield "comparison_persistence_landscape",np.arange(132.)/132.,np.arange(132.)[::-1]/132.
+    yield "comparison_betti",np.arange(66.)/66.,np.arange(66.)[::-1]/66.
+    yield "comparison_silhouette",np.arange(66.)/66.,np.arange(66.)[::-1]/66.
+    yield "comparison_graph_diffusion",np.eye(4).ravel(),(np.eye(4)*.5+.125).ravel()
+    yield "comparison_heat_trace",np.linspace(.1,.9,5),np.linspace(.2,.8,5)
+    yield "comparison_submass",p*.4,q*.8
+    yield "comparison_anchor_matrix",np.arange(12.).reshape(4,3).ravel(),(np.arange(12.).reshape(4,3)**2).ravel()
+    yield "comparison_resistance",A.ravel(),B.ravel()
+
+class AllNativeDistances(unittest.TestCase):
+    def test_every_pair_nonidentical(self):
+        for i,kind in enumerate((*ORIGINAL_KINDS,*ALL_KINDS),1):
+            for op in native_operators(i):
+                with self.subTest(family=i,operator=op):
+                    seen=False
+                    for metric,a,b in fixtures(i,op):
+                        if not compatible_block(op,metric,kind):continue
+                        self.assertFalse(np.array_equal(a,b))
+                        val=native_distance(op,"fixture",metric,a,b,kind)
+                        if val is None:continue
+                        self.assertTrue(math.isfinite(val) and 0<=val<=1)
+                        seen=True
+                    self.assertTrue(seen,"no nonidentical mathematical view executed")
+if __name__=="__main__":unittest.main()

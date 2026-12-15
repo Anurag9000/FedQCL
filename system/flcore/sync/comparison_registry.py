@@ -13,7 +13,33 @@ TIME=("functional","dtw","frechet")
 # runnable selector variants. Support-only histogram distances discard mass;
 # projection duplicates chordal; Hamming duplicates A63's default.
 RETIRED_OPERATORS=frozenset((*SUPPORT,"projection","hamming"))
-ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME
+COMPOSITION=("aitchison",)
+RESEARCH_COMPARATORS=("quantile_w1","quantile_w2","rank_spearman","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis")
+STANDARDIZED_IDS=(1,10,11,12,16,35,81)
+FULL_COV_IDS=(10,12,16,35,81)
+SHIFT_COMPARATORS=("upper_tail_quantile","lower_tail_quantile","max_sliced_wasserstein","kuiper","density_power","pearson_chi2","derivative_functional")
+SHIFT_PAIRS={14:("upper_tail_quantile",),17:("max_sliced_wasserstein",),33:("derivative_functional",),103:("lower_tail_quantile",),173:("density_power",),174:("density_power",),175:("kuiper",),181:("pearson_chi2",)}
+FOLLOWUP_OPERATORS=("directed_logdet","von_neumann","neyman_chi2","circular_w1","characteristic_l2","itakura_saito","persistence_landscape","betti_curve","graph_diffusion","graph_heat_trace")
+FOLLOWUP_PAIRS={10:("directed_logdet","von_neumann",),12:("directed_logdet","von_neumann",),16:("directed_logdet","von_neumann",),35:("directed_logdet","von_neumann",),81:("directed_logdet","von_neumann",),92:("graph_diffusion","graph_heat_trace",),136:("persistence_landscape","betti_curve",),137:("graph_heat_trace",),173:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","neyman_chi2",),174:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","neyman_chi2",),175:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","circular_w1",),181:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","ks","cvm","anderson_darling","neyman_chi2",),199:("characteristic_l2",),201:("itakura_saito",)}
+FOLLOWUP_OPERATORS+=("copula_mmd","copula_w1")
+FOLLOWUP_PAIRS.update({74:("js","hellinger","copula_mmd","copula_w1",),84:("ks","cvm","anderson_darling","w1","w2",),85:("ks","cvm","anderson_darling","w1","w2","energy","quantile_w1","quantile_w2",),86:("bures","log_euclidean","affine_invariant","logdet",),87:("bures","log_euclidean","affine_invariant","logdet",)})
+FINAL_PAIRS={33:["sobolev_path"],58:["conditional_energy"],93:["sobolev_path"],102:["hellinger_kantorovich","unbalanced_w1"],136:["persistence_silhouette"],142:["orthogonal_procrustes"],224:["resistance_matrix"]}
+FINAL_OPERATORS=["sobolev_path","conditional_energy","hellinger_kantorovich","unbalanced_w1","persistence_silhouette","orthogonal_procrustes","resistance_matrix"]
+FINAL_PAIRS[235]=["uncertainty_lcb"]
+FINAL_OPERATORS.append("uncertainty_lcb")
+FOLLOWUP_OPERATORS+=tuple(FINAL_OPERATORS)
+for _i,_ops in FINAL_PAIRS.items():FOLLOWUP_PAIRS[_i]=(*FOLLOWUP_PAIRS.get(_i,()),*_ops)
+# Audited expansion: typed, finite-summary views only.
+AUDIT_PAIRS={15:("directed_logdet","von_neumann",),22:("sinkhorn",),26:("sinkhorn",),28:("directed_logdet","von_neumann",),29:("sinkhorn",),32:("directed_logdet","von_neumann",),34:("sinkhorn",),36:("sinkhorn",),39:("sinkhorn",),40:("sinkhorn",),42:("sinkhorn",),45:("sinkhorn",),47:("sinkhorn",),51:("sinkhorn",),52:("directed_logdet","von_neumann",),57:("sinkhorn",),58:("sinkhorn",),59:("sinkhorn",),60:("sinkhorn",),67:("directed_logdet","von_neumann",),69:("sinkhorn",),74:("kl","reverse_kl","jeffreys","renyi","triangular",),77:("sinkhorn",),84:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","energy",),85:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi",),86:("directed_logdet","von_neumann",),87:("directed_logdet","von_neumann",),95:("sinkhorn",),96:("sinkhorn",),97:("sinkhorn",),98:("sinkhorn",),100:("sinkhorn",),103:("sinkhorn",),107:("sinkhorn",),108:("sinkhorn",),109:("sinkhorn",),115:("sinkhorn",),116:("sinkhorn",),117:("sinkhorn",),134:("sinkhorn",),159:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),173:("pearson_chi2",),174:("pearson_chi2",),175:("pearson_chi2","neyman_chi2","density_power",),181:("w1","w2","energy",),200:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),251:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi",)}
+for _i,_ops in AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+INFORMATION_OPERATORS=("chernoff","jensen_renyi","bhattacharyya",)
+GAUSSIAN_DIVERGENCES=("gaussian_kl","gaussian_jeffreys",)
+EXTRA_AUDIT_PAIRS={1:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),2:("chernoff","jensen_renyi","bhattacharyya",),6:("chernoff","jensen_renyi","bhattacharyya",),10:("gaussian_kl","gaussian_jeffreys",),11:("gaussian_kl","gaussian_jeffreys",),12:("gaussian_kl","gaussian_jeffreys",),14:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),16:("gaussian_kl","gaussian_jeffreys",),18:("chernoff","jensen_renyi","bhattacharyya",),21:("chernoff","jensen_renyi","bhattacharyya",),22:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),26:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),29:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),34:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),35:("gaussian_kl","gaussian_jeffreys",),36:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),39:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),40:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),42:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),45:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),47:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),50:("chernoff","jensen_renyi","bhattacharyya",),51:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),57:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),58:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),59:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),60:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),69:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),74:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),77:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),79:("chernoff","jensen_renyi","bhattacharyya",),81:("gaussian_kl","gaussian_jeffreys",),84:("chernoff","jensen_renyi","bhattacharyya","ball_divergence","quantile_w1","quantile_w2",),85:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),95:("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence",),96:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),97:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),98:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),100:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),102:("hurdle_quantile_w1","hurdle_quantile_w2",),103:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),107:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),108:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),109:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),115:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),116:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),117:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),134:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),173:("chernoff","jensen_renyi","bhattacharyya",),174:("chernoff","jensen_renyi","bhattacharyya",),175:("chernoff","jensen_renyi","bhattacharyya",),181:("chernoff","jensen_renyi","bhattacharyya","ball_divergence",),199:("characteristic_weighted_l2",),239:("persistence_image_l1","persistence_image_l2",),251:("chernoff","jensen_renyi","bhattacharyya",)}
+FOLLOWUP_OPERATORS+=("chernoff","jensen_renyi","bhattacharyya","gaussian_kl","gaussian_jeffreys","ball_divergence","hurdle_quantile_w1","hurdle_quantile_w2","characteristic_weighted_l2","persistence_image_l1","persistence_image_l2",)
+for _i,_ops in EXTRA_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
 ASYMMETRIC=("kl","reverse_kl","renyi")
@@ -25,14 +51,14 @@ HIST_IDS=(1,14,22,26,29,34,36,39,40,42,43,45,47,51,57,58,59,60,69,77,82,95)
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
 TIME_IDS=(33,93,94)
-HIST_OPS=PROBABILITY+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+KERNEL+SUPPORT+("mahalanobis",)
+HIST_OPS=PROBABILITY+INFORMATION_OPERATORS+GAUSSIAN_DIVERGENCES+("ball_divergence",)+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+KERNEL+SUPPORT+("mahalanobis",)
 RFF_IDS=(13,61)
 QUANTILE_IDS=(17,)
 QUANTILE_OPS=("sliced_wasserstein",)
 # Audit pruning: preserve the distinct default of every A-series family.
 # No alternatives for low-support/noisy estimators until reliability is established.
 DEFAULT_ONLY=frozenset((71,74,75,76,78,82,84,85,86,87,91,92))
-SINKHORN_PILOTS=frozenset((1,14))
+SINKHORN_PILOTS=frozenset((1,14,22,26,29,34,36,39,40,42,45,47,51,57,58,59,60,69,77,95,96,97,98,100,103,107,108,109,115,116,117,134,))
 def exclusion_reason(i,op):
     if op in RETIRED_OPERATORS:
         return "support-only histogram distance" if op in SUPPORT else "equivalent to retained distance"
@@ -44,14 +70,20 @@ def exclusion_reason(i,op):
         return "equivalent to total variation on equal-mass probability vectors"
     if i==55 and op in DIRECT:
         return "scalar angular degeneracy or equivalent scalar default distance"
-    if i in DEFAULT_ONLY and op!="default":
+    if i in DEFAULT_ONLY and op!="default" and op not in FOLLOWUP_PAIRS.get(i,()):
         return "estimator reliability: default-only pilot"
     if op=="sinkhorn" and i not in SINKHORN_PILOTS:
         return "cost: retained on representative A01 and A14 probes"
     return None
 
 def native_operators(i):
-    out=set(DIRECT)
+    if i>=96:
+        from .research_registry import research_operators
+        return tuple(x for x in OPERATORS if x in (*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,())))
+    out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,()))
+    if i==21:out.update(COMPOSITION)
+    if i in STANDARDIZED_IDS:out.add("standardized_max")
+    if i in FULL_COV_IDS:out.update(("standardized_rms","shrinkage_bures","shrinkage_mahalanobis"))
     if i in PROB_IDS:out.update(PROBABILITY)
     if i in COV_IDS:out.update(MATRIX+("gaussian_ot","mahalanobis"))
     if i in PSD_IDS:out.update(MATRIX)
@@ -72,13 +104,50 @@ def comparison_entries(rows):
 ORIGINAL_KINDS=("tier_a_features","tier_a_functional","tier_a_replay_loss","tier_a_interference",
                 "tier_a_prototypes","tier_a_distributions","tier_a_cached_update","tier_a_gradients")
 def signal_index(kind):
-    from .expanded_registry import KINDS
-    return ORIGINAL_KINDS.index(kind)+1 if kind in ORIGINAL_KINDS else KINDS.index(kind)+9
+    from .expanded_registry import ALL_KINDS
+    return ORIGINAL_KINDS.index(kind)+1 if kind in ORIGINAL_KINDS else ALL_KINDS.index(kind)+9
 
 def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in EXTRA_AUDIT_PAIRS.get(i,()):
+        if op in INFORMATION_OPERATORS:
+            if i in (2,6,18,21,50,74,79,173,174,175,181,251):return metric in ("tv","js","comparison_probability_rows")
+            return metric=="comparison_hist"
+        if op in GAUSSIAN_DIVERGENCES:return metric in ("comparison_hist","covmom","moments")
+        if op=="ball_divergence":return metric=="tv" if i in (74,181) else metric=="comparison_hist"
+        if i==84:return metric=="comparison_quantile_grid"
+        if i==102:return metric in ("unit_l1","comparison_quantile_grid")
+        if i in (199,239):return metric=="relative"
+    if op in AUDIT_PAIRS.get(i,()):
+        if i in (15,28,32,52,67,86,87,159,200) and op in (*MATRIX,"directed_logdet","von_neumann"):
+            return metric in ("comparison_psd","cka","covmom")
+        if i in (84,85):return metric=="comparison_hist"
+        if i in (74,173,174,175,181,251):return metric=="tv"
+        if op=="sinkhorn":return metric=="comparison_hist"
+    if op in FOLLOWUP_PAIRS.get(i,()):
+        if op in FINAL_OPERATORS:return metric=={"hellinger_kantorovich":"comparison_submass","unbalanced_w1":"comparison_submass","sobolev_path":"comparison_path","orthogonal_procrustes":"comparison_anchor_matrix","persistence_silhouette":"comparison_silhouette","resistance_matrix":"comparison_resistance","conditional_energy":"comparison_hist","uncertainty_lcb":"relative"}[op]
+        if i in (84,85):return metric==("comparison_quantile_grid" if op in ("quantile_w1","quantile_w2") else "comparison_hist")
+        if i in (86,87):return metric=="comparison_psd"
+        if op in ("directed_logdet","von_neumann"):return metric=="covmom"
+        if op=="persistence_landscape":return metric=="comparison_persistence_landscape"
+        if op=="betti_curve":return metric=="comparison_betti"
+        if op=="graph_diffusion":return metric=="comparison_graph_diffusion"
+        if op=="graph_heat_trace":return metric=="comparison_heat_trace"
+        if op in ("characteristic_l2","itakura_saito"):return metric=="relative"
+        return metric=="tv"
+    if op in SHIFT_COMPARATORS:
+        return ((op in ("upper_tail_quantile","lower_tail_quantile") and metric=="comparison_quantile_grid")
+                or (op=="max_sliced_wasserstein" and metric=="comparison_quantiles")
+                or (op=="derivative_functional" and metric=="comparison_path")
+                or (op in ("kuiper","density_power","pearson_chi2") and metric=="tv"))
+    if i>=96:
+        from .research_registry import HIST_RESEARCH_OPS
+        return (metric=="comparison_hist" and op in HIST_RESEARCH_OPS) or (metric=="comparison_quantile_grid" and op in ("quantile_w1","quantile_w2")) or (metric=="relative" and op in (*DIRECT,"rank_spearman"))
+    if op in COMPOSITION:return i==21 and metric=="js"
+    if op=="standardized_max":return i in STANDARDIZED_IDS and metric in ("moments","covmom")
+    if op in ("standardized_rms","shrinkage_bures","shrinkage_mahalanobis"):return i in FULL_COV_IDS and metric=="covmom"
     if op in DIRECT:return True
     if metric=="comparison_hist" and i in HIST_IDS and op in HIST_OPS:return True
     if op in PROBABILITY and metric in ("js","tv","comparison_probability_rows") and i in PROB_IDS:return True

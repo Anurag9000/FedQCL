@@ -212,12 +212,22 @@ def generate(args):
     elif not np.isfinite(getattr(args,"dirichlet_alpha",10.)) or getattr(args,"dirichlet_alpha",10.)<=0:
         raise ValueError("Dirichlet alpha must be positive")
     if args.regime=="dirichlet":manifest["dirichlet_alpha"]=getattr(args,"dirichlet_alpha",10.)
+    # Remap original class blocks to task slots while preserving original-ID
+    # validation/public/test splits and source-task allocation RNG.
+    task_order=spec.get("task_order") if spec else None
+    if task_order is not None:
+        source_train=train_y.copy();source_test=test_y.copy();mapping=np.argsort(task_order)
+        train_y=mapping[source_train//c]*c+source_train%c;test_y=mapping[source_test//c]*c+source_test%c
+        manifest["task_order"]=task_order
     seen=set()
     for t in range(tasks):
+        source_task=task_order[t] if task_order is not None else t
+        if task_order is not None:rng=np.random.default_rng(np.random.SeedSequence([args.seed,source_task,9]))
         labels=range(t*c,(t+1)*c)
         train_ids=[]; dev_ids=[]; public_ids=[]
         for y in labels:
-            perm=np.random.default_rng(np.random.SeedSequence([args.seed,y,1])).permutation(np.flatnonzero(train_y==y))
+            source_label=source_task*c+y%c
+            perm=np.random.default_rng(np.random.SeedSequence([args.seed,source_label,1])).permutation(np.flatnonzero(train_y==y))
             dev_ids.append(perm[:args.validation_per_class])
             public_ids.extend(perm[args.validation_per_class:args.validation_per_class+public_n].tolist())
             train_ids.append(perm[args.validation_per_class+public_n:])
@@ -236,8 +246,8 @@ def generate(args):
                 raise ValueError("invalid client workload totals")
         if spec:
             from stream_design import joint_allocate
-            allocation_rng=np.random.default_rng(np.random.SeedSequence([args.seed,t,4])) if spec.get("setting_id") in ("S14","S14N10") else rng
-            assigned,window_ids,joint,target_joint,schedule=joint_allocate(spec,t,train_ids,raw.data,allocation_rng,allocate,client_rows,read_pixels,np.random.default_rng(np.random.SeedSequence([args.seed,t,3])))
+            allocation_rng=np.random.default_rng(np.random.SeedSequence([args.seed,source_task,4])) if task_order is not None or spec.get("setting_id") in ("S14","S14N10") else rng
+            assigned,window_ids,joint,target_joint,schedule=joint_allocate(spec,source_task,train_ids,raw.data,allocation_rng,allocate,client_rows,read_pixels,np.random.default_rng(np.random.SeedSequence([args.seed,source_task,3])))
             counts=joint.sum((0,3));rows=counts.sum(1)
             target=(target_joint.sum(3)*joint.sum((2,3))[:,:,None]).sum(0)/rows[:,None]
             requested_similarity=similarity(target)
@@ -296,7 +306,7 @@ def generate(args):
                 manifest["shards"][file]=digest
         for split,source,yarray,groups in [
             ("validation",raw.data,train_y,dev_ids),
-            ("test",test.data,test_y,[np.random.default_rng(np.random.SeedSequence([args.seed,y,2])).permutation(np.flatnonzero(test_y==y)) for y in labels])]:
+            ("test",test.data,test_y,[np.random.default_rng(np.random.SeedSequence([args.seed,source_task*c+y%c,2])).permutation(np.flatnonzero(test_y==y)) for y in labels])]:
             buckets=[[] for _ in range(n)]
             for ids in groups:
                 for i,piece in enumerate(np.array_split(ids,n)):

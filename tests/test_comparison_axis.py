@@ -17,15 +17,15 @@ from campaign_matrix import variants,expected_ids,build
 class ComparisonAxis(unittest.TestCase):
     def test_inventory(self):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
-        self.assertEqual(len(OPERATORS),34)
-        rows=read_core_signal_entries();alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),2154)
+        self.assertEqual(len(OPERATORS),80)
+        rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
+        self.assertEqual(len(alts),4176)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],813)
-        self.assertEqual(len(variants(False,True)),2440)
-        self.assertEqual(len(variants(True,True)),5692)
-        self.assertEqual(len(expected_ids(True,True)),2441)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),113825)
+        self.assertEqual(cat["pairs"],1649)
+        self.assertEqual(len(variants(False,True)),4948)
+        self.assertEqual(len(variants(True,True)),11544)
+        self.assertEqual(len(expected_ids(True,True)),20822)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),230865)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -39,7 +39,7 @@ class ComparisonAxis(unittest.TestCase):
         # Exclusions must hold for every mechanism and direct selector lookup.
         self.assertEqual(len(DEFAULT_ONLY),12)
         for i in DEFAULT_ONLY:
-            self.assertEqual(native_operators(i),())
+            self.assertEqual(set(native_operators(i)),set(FOLLOWUP_PAIRS.get(i,())))
         for i in range(1,96):
             self.assertFalse(set(native_operators(i)) & RETIRED_OPERATORS)
         for i in (2,6,21):self.assertNotIn("js",native_operators(i))
@@ -49,27 +49,41 @@ class ComparisonAxis(unittest.TestCase):
         self.assertFalse(set(native_operators(43)) & set(HIST_OPS))
         self.assertFalse(set(native_operators(94)) & set(TIME))
         self.assertFalse(set(native_operators(55)) & set(DIRECT))
-        self.assertEqual({i for i in range(1,96) if "sinkhorn" in native_operators(i)}, {1,14})
-        for row in read_core_signal_entries(True):
+        self.assertEqual({i for i in range(1,96) if "sinkhorn" in native_operators(i)}, {i for i in SINKHORN_PILOTS if i<96})
+        for row in read_core_signal_entries(True,include_research=True):
             i=int(row["id"].split("-")[0][1:])
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],2439)
-        self.assertEqual(cat["screening_runs"],2441)
-        self.assertEqual(cat["hybrid_selectors"],5691)
-        self.assertEqual(cat["exhaustive_training_runs"],8195400)
+        self.assertEqual(cat["primary_selectors"],4947)
+        self.assertEqual(cat["screening_runs"],20822)
+        self.assertEqual(cat["methodology_screening_runs"],15873)
+        self.assertEqual(cat["hybrid_selectors"],11543)
+        self.assertEqual(cat["exhaustive_training_runs"],16622280)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),2441)
-            self.assertEqual(len(jobs),2444)
+            self.assertEqual(len(train),20822)
+            self.assertEqual(len(jobs),20829)
+            self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
+            control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
+            self.assertEqual(len(control["dependencies"]),1)
+            source=next(j for j in jobs if j["id"]==control["dependencies"][0])
+            self.assertEqual(source["config"]["selector_id"],"B-FULL")
+            self.assertEqual(sum(j["config"].get("scope")=="shift_synthetic_benchmark" for j in jobs),1)
+            validation=next(j for j in jobs if j["config"].get("scope")=="research_synthetic_validation")
+            analysis=next(j for j in jobs if j["config"].get("scope")=="controlled_comprehensive")
+            self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),2154)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),17603)
+            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),144)
+            self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),18)
+            from research_outcome_analysis import ALL_SUBSET_SELECTORS
+            self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))
             self.assertTrue(all(j["config"]["selection_mode"]=="fixed" for j in train))
 
     def test_probability_and_distribution(self):
@@ -145,10 +159,17 @@ class ComparisonAxis(unittest.TestCase):
             if row["method"]!="M1":continue
             i=int(row["id"][1:3]);groups=[]
             if i in HIST_IDS:
-                ops=[op for op in HIST_OPS if i!=1 or op not in ("gaussian_ot","mahalanobis")]
+                ops=[op for op in HIST_OPS if i!=1 or op not in ("gaussian_ot","mahalanobis",*GAUSSIAN_DIVERGENCES)]
                 groups.append(("ks",ops))
             if i in PROB_IDS:groups.append(("kl",PROBABILITY))
-            if i in COV_IDS:groups.append(("bures",MATRIX+("gaussian_ot","mahalanobis")))
+            if i==74:groups.append(("copula_mmd",("copula_mmd","copula_w1")))
+            if i in (84,85):groups.append(("ks",("ks","cvm","anderson_darling","w1","w2","energy")))
+            if i==85:groups.append(("quantile_w1",("quantile_w1","quantile_w2")))
+            if i==86:groups.append(("bures",MATRIX))
+            if i==92:groups.extend((op,(op,)) for op in ("graph_diffusion","graph_heat_trace"))
+            if i in COV_IDS:groups.append(("bures",MATRIX+("gaussian_ot","mahalanobis",*GAUSSIAN_DIVERGENCES)))
+            if i in STANDARDIZED_IDS:groups.append(("standardized_max",("standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis")))
+            if i==21:groups.append(("aitchison",("aitchison",)))
             if i in PSD_IDS:groups.append(("bures",MATRIX))
             if i in SUBSPACE_IDS:groups.append(("principal_angles",SUBSPACE))
             if i in BINARY_IDS:groups.append(("hamming",BINARY))

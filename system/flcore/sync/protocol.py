@@ -102,6 +102,8 @@ class Controller:
         self.arrivals = []
         self.decisions = []
         self.score_history=[]
+        self.sequential_scores={}
+        self.shift_reference_state={}
         self.delivered_history=[]
         self.impact_model=None
         if getattr(args,"sync_policy",None)=="adaptive":
@@ -157,7 +159,13 @@ class Controller:
                 aggregates=[];audit_sources={}
                 for group in groups.values():
                     members=list(group.values())
-                    aggregate=pooled(members,members[0],weighted=True)
+                    if getattr(self.args,"sync_research_center","arithmetic")=="aitchison":
+                        from .research_coalition import aitchison_center
+                        aggregate=aitchison_center(members,members[0])
+                    elif getattr(self.args,"sync_research_center","arithmetic")=="geometry":
+                        from .geometry_reference import geometric_center
+                        aggregate=geometric_center(members,members[0])
+                    else:aggregate=pooled(members,members[0],weighted=True)
                     aggregate=replace(aggregate,round=min(evidence_round(x) for x in members))
                     aggregates.append(aggregate)
                     if getattr(self.args,"sync_audit_references",False):
@@ -250,6 +258,16 @@ class Controller:
         if own:
             for i in ids:
                 cur = reports[i]
+                shift_mode=getattr(a,"sync_shift_reference","last_sync")
+                multi=getattr(a,"sync_shift_multivariate","off")
+                if multi!="off":
+                    from .shift_multivariate import observe
+                    scores[i],refs[i]=observe(self.shift_reference_state.setdefault(i,{}),cur,r,float(threshold),multi)
+                    continue
+                if shift_mode!="last_sync":
+                    from .shift_references import update
+                    scores[i],refs[i]=update(self.shift_reference_state.setdefault(i,{}),cur,r,shift_mode,float(threshold))
+                    continue
                 ref = local_reference(cur,self.local[i].last_report,self.local[i].history,
                                       a.sync_local_reference,a.sync_history) if cur is not None else None
                 scores[i] = distance(cur,ref)
@@ -264,9 +282,23 @@ class Controller:
                     refs[i]={"local":refs[i],"server":ref}
                 else:
                     scores[i],refs[i]=score,ref
+        shift_peer_mode=getattr(a,"sync_shift_peer","relative");shift_diagnostics=None
+        if shift_peer_mode!="relative":
+            from .shift_peer import observe
+            scores,refs,shift_diagnostics=observe(self.shift_reference_state,ids,reports,r,float(threshold))
+        filter_mode=getattr(a,"sync_score_filter","instant")
+        raw_scores=dict(scores)
+        if filter_mode!="instant":
+            from .sequential import update_scores
+            if not hasattr(self,"sequential_scores"):self.sequential_scores={}
+            scores=update_scores(self.sequential_scores,scores,refs,r,expected_task,("server" if getattr(a,"sync_shift_reference","last_sync")=="dual" else policy),filter_mode,
+                a.sync_score_alpha,a.sync_score_baseline,a.sync_score_allowance,getattr(a,"seed",0))
         if peer:
             if r==0:
                 selected=ids
+            elif policy=="peer" and shift_peer_mode!="relative":
+                from .shift_peer import choose
+                selected=choose(ids,last,due,reports,scores,shift_diagnostics,threshold,k,shift_peer_mode)
             elif policy=="peer":
                 selected=central_peer_select(ids,last,due,reports,threshold,k,
                     a.sync_peer_solver,a.sync_peer_objective,getattr(a,"sync_coverage_weight","equal")!="equal")
@@ -352,10 +384,14 @@ class Controller:
                            else "deadline_cap" if i in due else "unknown" if i in scores and scores[i] is None
                            else "fixed_count_fill" if i in selected and i in scores and not above_threshold(scores[i],threshold)
                            else "selected" if i in selected else "deferred") for i in ids}}
+        if filter_mode!="instant":
+            d["raw_scores"]={i:None if x is None else float(x) for i,x in raw_scores.items()}
+            d["score_filter"]=filter_mode
         if getattr(a,"sync_audit_references",False):
             d["reference_sources"]={i:self.local[i].audit_bank_sources.get(refs.get(i),[]) if server and isinstance(refs.get(i),str) else [] for i in ids}
             if peer:
                 d["peer_distances"]=[{"clients":[i,j],"distance":None if (v:=distance(reports[i],reports[j])) is None else float(v)} for i in ids for j in ids if i<j]
+        if shift_diagnostics is not None:d["shift_peer_diagnostics"]=shift_diagnostics
         if peer:d["m3_protocol"]=M3_PROTOCOL
         self.decisions.append(d)
         return selected

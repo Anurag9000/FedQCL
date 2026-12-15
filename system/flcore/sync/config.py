@@ -1,5 +1,5 @@
 """Research flags; no effect on legacy execution."""
-from .expanded_registry import KINDS as EXPANDED_KINDS, NATIVE as EXPANDED_NATIVE
+from .expanded_registry import ALL_KINDS as EXPANDED_KINDS, NATIVE as EXPANDED_NATIVE
 
 from .comparison_registry import OPERATORS, native_operators
 
@@ -13,7 +13,14 @@ def add_arguments(parser):
     p.add_argument("--sync-observation-size",type=int,default=128)
     p.add_argument("--sync-min-observation",type=int,default=32)
     p.add_argument("--sync-history",type=int,default=5)
+    from .shift_references import MODES as SHIFT_REFERENCE_MODES
+    from .shift_peer import MODES as SHIFT_PEER_MODES
+    p.add_argument("--sync-shift-peer",choices=SHIFT_PEER_MODES,default="relative")
+    from .shift_multivariate import MODES as MULTIVARIATE_MODES
+    p.add_argument("--sync-shift-multivariate",choices=MULTIVARIATE_MODES,default="off")
+    p.add_argument("--sync-shift-reference",choices=SHIFT_REFERENCE_MODES,default="last_sync")
     p.add_argument("--sync-local-reference",choices=["last_sync","previous","window"],default="last_sync")
+    p.add_argument("--sync-research-center",choices=("arithmetic","aitchison","geometry"),default="arithmetic")
     p.add_argument("--sync-bank-reference",choices=["latest","prior","mean","weighted_mean","envelope","history","aggregate"],default="latest")
     p.add_argument("--sync-bank-age",type=int,default=5)
     p.add_argument("--sync-include-self",action="store_true")
@@ -30,12 +37,19 @@ def add_arguments(parser):
     p.add_argument("--sync-peer-solver",choices=["exact","greedy"],default="exact")
     p.add_argument("--sync-coverage-weight",choices=["equal","samples","replay","aggregation"],default="equal")
     p.add_argument("--sync-update-weighted",action="store_true")
-    p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match"],default="distance")
+    p.add_argument("--sync-peer-objective",choices=["distance","coverage","gradient_match","gradient_cancellation_match","minimax","rms","centroid_match","worst_task","ensemble_balanced","ensemble_retention"],default="distance")
+    p.add_argument("--sync-score-filter",choices=["instant","ewma","cusum","velocity","bocpd","eprocess","page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector","conformal_power"],default="instant")
+    p.add_argument("--sync-score-alpha",type=float,default=.35)
+    p.add_argument("--sync-score-baseline",type=float,default=.1)
+    p.add_argument("--sync-score-allowance",type=float,default=.05)
     p.add_argument("--sync-eval-split",choices=["validation","test"],default="test")
     p.add_argument("--sync-output",default="research_results")
     p.add_argument("--sync-refresh",action="store_true")
     p.add_argument("--sync-fresh-start",action="store_true",help="Download current global model before selected training, not afterwards")
     p.add_argument("--sync-utility",choices=["off","local","server","peer","loss","balanced","random"],default="off")
+    p.add_argument("--sync-utility-shift",choices=("off","novelty","joint","harm_weighted","retention","delay"),default="off")
+    p.add_argument("--sync-shift-acquisition",choices=("adaptive","cheap","medium","full","random","cost_gain"),default="adaptive")
+    p.add_argument("--sync-shift-fusion",choices=("mean","max","top2","redundancy","rank_mean"),default="mean")
     p.add_argument("--sync-utility-budget",type=float,default=0.,help="Prospective logical byte ceiling as fraction of dense full exchange reference")
     p.add_argument("--sync-utility-price",type=float,default=.015)
     p.add_argument("--sync-utility-past",type=float,default=1.)
@@ -75,6 +89,13 @@ def add_arguments(parser):
     p.add_argument("--sync-comparison-view",choices=("native",),default="native")
     p.add_argument("--sync-histogram-distance",choices=["tv","js","hellinger"],default="tv")
     p.add_argument("--sync-sketch-dim",type=int,default=128)
+    p.add_argument("--sync-research-quantiles",type=int,choices=(11,21,41),default=21)
+    p.add_argument("--sync-research-quantile-estimator",choices=("exact","compact16","compact32"),default="exact")
+    p.add_argument("--sync-monitor-mode",choices=("hybrid","label_free","delayed"),default="hybrid")
+    p.add_argument("--sync-label-delay",type=int,choices=(0,1,2,4),default=2)
+    p.add_argument("--sync-monitor-window",choices=("adaptive","short","long"),default="adaptive")
+    p.add_argument("--sync-diagnostic-escalation",choices=("gated","cheap","full"),default="gated")
+    p.add_argument("--sync-research-acquisition",choices=("adaptive","low","high"),default="adaptive")
     p.add_argument("--sync-byte-cap",type=int,default=0,help="Hard logical bytes per round including bootstrap")
     p.add_argument("--sync-bootstrap-byte-cap",type=int,default=0)
     p.add_argument("--sync-budget-reserve",action="store_true",help="Reserve a lower bound on future deadline-required model transfers")
@@ -87,6 +108,8 @@ def add_arguments(parser):
     p.add_argument("--sync-oracle-past-weight",type=float,default=0.)
     p.add_argument("--sync-verify-branches",action="store_true")
     p.add_argument("--sync-all-subsets",action="store_true")
+    p.add_argument("--sync-forward-transfer-audit",action="store_true")
+    p.add_argument("--sync-complementarity-audit",action="store_true")
     p.add_argument("--sync-impact-model")
     p.add_argument("--sync-current-tolerance",type=float,default=.02)
     p.add_argument("--sync-past-tolerance",type=float,default=.02)
@@ -115,6 +138,10 @@ def validate(a):
         raise ValueError("delta aggregation is a separate reliable stale-base ablation")
     if (getattr(a,"sync_utility_proxy",False) or getattr(a,"sync_utility_adaptive_precision",False)) and utility not in ("server","peer"):
         raise ValueError("proxy and adaptive precision require collective telemetry")
+    if getattr(a,"sync_utility_shift","off")!="off" and (utility not in ("server","peer") or a.sync_utility_model or a.sync_utility_budget or a.sync_mode!="fixed"):
+        raise ValueError("shift utility variants require fixed-count analytical collective utility")
+    if (getattr(a,"sync_shift_acquisition","adaptive")!="adaptive" or getattr(a,"sync_shift_fusion","mean")!="mean") and a.sync_signal!="tier_a_ext_reference_normalized_fusion":
+        raise ValueError("fusion flags require A187")
     if utility!="off":
         expected={"local":"own","loss":"own","server":"server","peer":"peer","balanced":"random","random":"random"}
         if a.sync_utility_model and utility!="server":raise ValueError("learned utility model requires server telemetry")
@@ -137,6 +164,33 @@ def validate(a):
     if min(a.sync_max_skip,a.sync_bank_age)<0:
         raise ValueError("invalid age")
     if a.sync_block_length<1 or a.sync_novelty_weight<0:raise ValueError("invalid scheduling setting")
+    if getattr(a,"sync_shift_peer","relative")!="relative" and (a.sync_policy!="peer" or a.sync_peer_transport!="central" or a.sync_peer_solver!="exact" or a.sync_mode!="fixed" or a.sync_peer_objective!="distance" or utility!="off" or a.sync_posttrain or a.sync_peer_loss or a.sync_signal not in ("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss")):
+        raise ValueError("historical M3 shift objectives require supported exact central reports")
+    shift_reference=getattr(a,"sync_shift_reference","last_sync")
+    if shift_reference!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or (getattr(a,"sync_score_filter","instant")!="instant" and shift_reference not in ("fixed","dual"))):
+        raise ValueError("shift reference variant requires standalone typed M1; sequential filters require fixed or dual reference")
+    if getattr(a,"sync_shift_multivariate","off")!="off" and (shift_reference!="fixed" or getattr(a,"sync_score_filter","instant")!="instant" or getattr(a,"sync_comparison","default")!="default" or a.sync_signal not in ("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss","tier_a_ext_gradient_drift_factorization")):
+        raise ValueError("multivariate ranking requires compatible fixed reference and native report")
+    if getattr(a,"sync_score_filter","instant")!="instant":
+        if a.sync_policy not in ("own","server") or a.sync_dynamic_threshold or utility!="off" or a.sync_posttrain:
+            raise ValueError("sequential novelty requires standalone causal M1/M2")
+        if not 0<a.sync_score_alpha<=1 or not 0<=a.sync_score_baseline<=1 or not 0<=a.sync_score_allowance<=1:
+            raise ValueError("invalid sequential filter coefficients")
+        if a.sync_score_filter=="eprocess" and not 0<a.sync_score_baseline+a.sync_score_allowance<1:
+            raise ValueError("e-process null mean bound must lie strictly between zero and one")
+    from .research_coalition import OBJECTIVES,CENTROID_KINDS,WORST_TASK_KINDS,ENSEMBLE_KINDS,BARYCENTER_KINDS
+    if a.sync_peer_objective in OBJECTIVES:
+        allowed=CENTROID_KINDS if a.sync_peer_objective=="centroid_match" else WORST_TASK_KINDS if a.sync_peer_objective=="worst_task" else ENSEMBLE_KINDS
+        if a.sync_signal not in allowed or a.sync_policy!="peer" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact" or a.sync_peer_transport!="central" or utility!="off" or getattr(a,"sync_comparison","default")!="default":
+            raise ValueError("research objective requires compatible default report and standalone exact central M3")
+    if getattr(a,"sync_research_center","arithmetic")=="aitchison" and (a.sync_signal not in BARYCENTER_KINDS or a.sync_policy!="server" or a.sync_bank_reference!="aggregate" or a.sync_wire_format!="binary" or utility!="off" or getattr(a,"sync_comparison","default")!="default"):
+        raise ValueError("Aitchison reference requires native categorical aggregate M2")
+    if getattr(a,"sync_research_center","arithmetic")=="geometry":
+        from .geometry_reference import GEOMETRY_OPERATORS
+        if a.sync_policy!="server" or a.sync_bank_reference!="aggregate" or a.sync_wire_format!="binary" or utility!="off" or a.sync_comparison not in GEOMETRY_OPERATORS:
+            raise ValueError("geometry reference requires supported native aggregate M2")
+    if a.sync_peer_objective in ("minimax","rms") and (a.sync_policy!="peer" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact" or a.sync_coverage_weight!="equal" or utility!="off"):
+        raise ValueError("tail-risk objectives require exact equal-weight fixed-count central M3")
     if a.sync_dynamic_threshold and (a.sync_policy not in ("own","server","combined12") or a.sync_mode!="threshold"):
         raise ValueError("dynamic threshold requires threshold novelty policy")
     if a.sync_peer_objective in ("gradient_match","gradient_cancellation_match") and (a.sync_policy!="peer" or a.sync_signal!="tier_a_gradients" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact"):
@@ -171,6 +225,16 @@ def validate(a):
         raise ValueError("research permits only vanilla SGD + ER, without FEDQCL queues, reference models or weighted sampling")
     if a.sync_weighting!="current" or a.sync_aggregation!="complete" or a.sync_memory_profile!="uniform" or not a.sync_local_capture or a.sync_policy=="mass_stratified" or a.sync_signal=="replay_queue":
         raise ValueError("research requires current-shard-weighted full-state FedAvg and uniform task-balanced replay")
+    if getattr(a,"sync_research_acquisition","adaptive")!="adaptive" and a.sync_signal!="tier_a_ext_adaptive_brightness_acquisition":
+        raise ValueError("acquisition control requires the adaptive brightness report")
+    if getattr(a,"sync_research_quantiles",21)!=21 and (getattr(a,"sync_comparison","default") not in ("quantile_w1","quantile_w2") or not a.sync_signal.startswith("tier_a_ext_")):
+        raise ValueError("quantile resolution requires a research quantile comparison")
+    if getattr(a,"sync_research_quantile_estimator","exact")!="exact" and (a.sync_signal not in ("tier_a_ext_true_class_margin","tier_a_ext_weight_distribution","tier_a_ext_population_activity") or a.sync_comparison!="quantile_w1"):raise ValueError("quantile compactor requires supported quantile view")
+    if (getattr(a,"sync_monitor_mode","hybrid")!="hybrid" or getattr(a,"sync_label_delay",2)!=2) and a.sync_signal!="tier_a_ext_label_availability_monitor":raise ValueError("label delay requires A255")
+    if getattr(a,"sync_monitor_window","adaptive")!="adaptive" and a.sync_signal!="tier_a_ext_multiscale_observation_monitor":raise ValueError("window mode requires A256")
+    if getattr(a,"sync_diagnostic_escalation","gated")!="gated" and a.sync_signal!="tier_a_ext_diagnostic_escalation":raise ValueError("escalation mode requires A257")
+    if getattr(a,"sync_forward_transfer_audit",False) and (not a.sync_controlled_stream or not a.sync_windowed):raise ValueError("forward transfer requires controlled stream")
+    if getattr(a,"sync_complementarity_audit",False) and (not a.sync_controlled_stream or not a.sync_all_subsets):raise ValueError("complementarity audit requires complete controlled counterfactual lattice")
     if a.sync_sketch_dim<1:
         raise ValueError("invalid sketch dimension")
     if a.sync_fallback and (a.sync_policy!="peer" or a.sync_peer_transport not in ("central","direct","relay") or a.sync_posttrain or a.sync_counterfactual or a.sync_byte_cap or a.sync_campaign_byte_cap):
@@ -206,7 +270,7 @@ def validate(a):
     if getattr(a,"sync_comparison","default")!="default":
         if not a.sync_signal.startswith("tier_a_") or getattr(a,"sync_utility","off")!="off" or a.sync_posttrain:
             raise ValueError("comparison axis requires pre-training A-series statistical selection")
-        if a.sync_peer_objective not in ("distance","coverage"):
+        if a.sync_peer_objective not in ("distance","coverage","minimax","rms",*OBJECTIVES):
             raise ValueError("comparison axis is separate from coalition gradient objectives")
         if a.sync_policy not in ("own","server","peer","combined12","combined13","combined23","combined123"):
             raise ValueError("comparison requires statistical selection")

@@ -24,15 +24,15 @@ class FollowupComparators(unittest.TestCase):
           ("neyman_chi2","reference_pit","tv",np.arange(10.)+1),
           ("circular_w1","edge_orientation","tv",np.arange(8.)+1)):
             kind="tier_a_ext_"+kind
-            a=Report(0,0,0,(0,1),(16.,*x),kind=kind,metric="tier_a",space=make_layout([("x","current",len(x),metric)],"test"),sample_count=16)
-            b=Report(1,0,0,(0,1),(16.,*x[::-1]),kind=kind,metric="tier_a",space=a.space,sample_count=16)
+            a=Report(0,0,0,tuple(range(len(x)+1)),(16.,*x),kind=kind,metric="tier_a",space=make_layout([("x","current",len(x),metric)],"test"),sample_count=16)
+            b=Report(1,0,0,tuple(range(len(x)+1)),(16.,*x[::-1]),kind=kind,metric="tier_a",space=a.space,sample_count=16)
             # Identity 2x2 flattened is palindromic; use distinct PSD kernel.
             if op=="graph_diffusion":
                 from dataclasses import replace
                 b=replace(b,counts=(16.,.75,.25,.25,.75))
             args=SimpleNamespace(sync_comparison=op,sync_comparison_view="native")
             a,b=wrap(a,None,args),wrap(b,None,args)
-            self.assertTrue(a.valid());self.assertTrue(b.valid())
+            self.assertTrue(a.valid(),op);self.assertTrue(b.valid(),op)
             self.assertAlmostEqual(distance(a,a),0.)
             self.assertGreater(distance(a,b),0.)
             self.assertTrue(pooled([a,b],a).valid())

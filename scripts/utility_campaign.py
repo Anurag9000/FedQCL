@@ -217,6 +217,7 @@ def analyze(ledger,out):
             if x["mode"] not in ("random","off") or x["name"].startswith(("fresh-","stale-")):
                 ref="random-b"+str(int(x["budget"]*100)) if x["budget"] else "random" if x["fresh"] else "stale-random"
                 refs.append(ref)
+            if x["name"].startswith("server-shift-"):refs.append("server")
             if x["name"].startswith("server-learned"):
                 refs.append("server")
                 if x["name"]!="server-learned":refs.append("server-learned")

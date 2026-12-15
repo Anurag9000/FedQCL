@@ -82,7 +82,7 @@ class Training(unittest.TestCase):
             # sequential state and tail-risk selection (not only analytic fixtures).
             sys.path.insert(0,str(root/"system"))
             from research_methodologies import resolve_selector
-            research_smoke=("A96-M2","A103-M3","A125-M1","A127-M2","D01-A103-M1","D02-A103-M2","U01-A103-M3","A148-M2","A158-M1","A163-M1","U03-A06-M3","U04-A112-M3","U05-A02-M3","U07-A06-M2")
+            research_smoke=("A96-M2","A103-M3","A125-M1","A127-M2","D01-A103-M1","D02-A103-M2","U01-A103-M3","A148-M2","A158-M1","A163-M1","U03-A06-M3","U04-A112-M3","U05-A02-M3","U07-A06-M2","A164-M1","A169-M2","A175-M3~kuiper","D06-A06-M1","R11-A06-M1","U09-A06-M3")
             for ident in research_smoke:
                 entry=resolve_selector(ident)
                 cases.append(("A-research-"+ident,entry["policy"],[*entry["flags"],"--sync-windowed","--sync-audit-references","--sync-counterfactual","--sync-controlled-stream","--sync-eval-split","validation"]))

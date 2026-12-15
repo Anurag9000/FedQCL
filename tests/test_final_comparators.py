@@ -18,6 +18,14 @@ class FinalComparators(unittest.TestCase):
     def test_sobolev(self):
         a=np.arange(6.);b=a+1
         self.assertAlmostEqual(native_distance("sobolev_path","a","comparison_path",a,b,"tier_a_ext_temporal_trajectory"),.5)
+    def test_optional_channels(self):
+        from flcore.sync.policies import Report,distance
+        from flcore.sync.tier_a_reports import make_layout
+        from dataclasses import replace
+        r=Report(0,0,0,tuple(range(4)),(4.,.2,0.,0.),kind="tier_a_ext_diagnostic_escalation",metric="tier_a",space=make_layout([("cheap","current",1,"unit_l1"),("extra","current",1,"optional_unit_l1")],"fixed"),sample_count=4)
+        s=replace(r,client=1,counts=(4.,.3,4.,.9))
+        self.assertTrue(r.valid() and s.valid())
+        self.assertAlmostEqual(distance(r,s),.1)
     def test_rank_constant(self):
         a=np.ones(4)
         self.assertIsNone(native_distance("rank_spearman","a","relative",a,a,"tier_a_ext_class_selectivity"))

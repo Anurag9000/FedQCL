@@ -13,7 +13,8 @@ class MonitorMath(unittest.TestCase):
         self.assertEqual(release(h,1,0,2,p,y),[])
         ready=release(h,2,0,2,p,y);self.assertEqual([x["round"] for x in ready],[0])
         self.assertEqual(release(h,2,0,2,p,y),[])
-        self.assertEqual(release(h,3,1,2,p,y),[])
+        self.assertEqual([(x["round"],x["task"]) for x in release(h,3,1,2,p,y)],[(1,0)])
+        self.assertEqual([(x["round"],x["task"]) for x in release(h,4,1,2,None,None)],[(2,0)])
     def test_compaction(self):
         from flcore.sync.research_monitoring import compact_quantiles
         a=torch.linspace(0,1,4096)

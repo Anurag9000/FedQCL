@@ -24,7 +24,7 @@ def valid_layout(report):
         for name,group,n,metric,support,v in blocks(report):
             if name in names or group not in ("current","past") or type(n)!=int or n<1 or len(v)!=n or support<0 or not math.isfinite(support):return False
             names.add(name)
-            if metric not in ("relative","moments","js","unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff","comparison_quantile_grid","uncertain_mean","comparison_persistence_landscape","comparison_betti","comparison_graph_diffusion","comparison_heat_trace","comparison_submass","comparison_anchor_matrix","comparison_silhouette","comparison_resistance") or (metric=="moments" and n%2):return False
+            if metric not in ("relative","moments","js","unit_l1","optional_unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff","comparison_quantile_grid","uncertain_mean","comparison_persistence_landscape","comparison_betti","comparison_graph_diffusion","comparison_heat_trace","comparison_submass","comparison_anchor_matrix","comparison_silhouette","comparison_resistance") or (metric=="moments" and n%2):return False
             if metric=="covmom" and (math.isqrt(1+4*n)**2!=1+4*n or (math.isqrt(1+4*n)-1)%2):return False
             if metric=="comparison_hist" and (n%8 or (support and (min(v)<0 or any(abs(sum(v[j:j+8])-1)>1e-6 for j in range(0,n,8))))):return False
             if metric=="comparison_psd" and math.isqrt(n)**2!=n:return False
@@ -42,7 +42,7 @@ def valid_layout(report):
             if metric=="comparison_resistance" and (math.isqrt(n)**2!=n or (support and min(v)<-1e-8)):return False
             if metric=="comparison_heat_trace" and (n!=5 or (support and any(x<0 or x>1+1e-7 for x in v))):return False
             if support==0 and any(v):return False
-            if support and metric=="unit_l1" and any(x<0 or x>1 for x in v):return False
+            if support and metric in ("unit_l1","optional_unit_l1") and any(x<0 or x>1 for x in v):return False
             if support and metric in ("js","tv") and (min(v)<0 or sum(v)<=0):return False
             available|=support>0 and (op is None or compatible_block(op,metric,report.kind))
         return available
@@ -63,7 +63,9 @@ def report_distance(a,b):
         _,group,n,metric,sa,x=aa
         sb,y=bb[-2:]
         if not sa and not sb:continue
-        if not sa or not sb:d=1.
+        if not sa or not sb:
+            if metric=="optional_unit_l1":continue
+            d=1.
         elif metric=="covmom":
             p=(math.isqrt(1+4*n)-1)//2
             cx=[x[p+i*p+j]-x[i]*x[j] for i in range(p) for j in range(p)]
@@ -76,7 +78,7 @@ def report_distance(a,b):
             z=abs(x[0]-y[0])/math.sqrt(vx/sa+vy/sb+.01)
             d=z/(1+z)
         elif metric=="relative":d=relative(x,y)
-        elif metric=="unit_l1":d=sum(abs(u-v) for u,v in zip(x,y))/n
+        elif metric in ("unit_l1","optional_unit_l1"):d=sum(abs(u-v) for u,v in zip(x,y))/n
         elif metric=="bounded_l2":
             z=math.sqrt(sum((u-v)**2 for u,v in zip(x,y)));d=z/(1+z)
         elif metric=="bounded_l1":

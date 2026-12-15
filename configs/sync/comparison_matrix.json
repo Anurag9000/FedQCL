@@ -34,7 +34,8 @@
     "dice",
     "functional",
     "dtw",
-    "frechet"
+    "frechet",
+    "aitchison"
   ],
   "signal_families": [
     {
@@ -343,7 +344,8 @@
         "triangular",
         "renyi",
         "angular",
-        "canberra"
+        "canberra",
+        "aitchison"
       ]
     },
     {
@@ -1419,6 +1421,250 @@
         "canberra",
         "bray_curtis"
       ]
+    },
+    {
+      "id": "A96",
+      "signal": "weight_distribution",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy"
+      ]
+    },
+    {
+      "id": "A97",
+      "signal": "weight_spectrum",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy"
+      ]
+    },
+    {
+      "id": "A98",
+      "signal": "filter_coherence",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy"
+      ]
+    },
+    {
+      "id": "A99",
+      "signal": "reference_weight_displacement",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A100",
+      "signal": "population_activity",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy"
+      ]
+    },
+    {
+      "id": "A101",
+      "signal": "class_selectivity",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A102",
+      "signal": "relu_hurdle",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A103",
+      "signal": "true_class_margin",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy"
+      ]
+    },
+    {
+      "id": "A104",
+      "signal": "directional_gradient_concentration",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A105",
+      "signal": "gradient_noise_ratio",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A106",
+      "signal": "kernel_target_alignment",
+      "comparisons": [
+        "default"
+      ]
+    },
+    {
+      "id": "A107",
+      "signal": "neighborhood_purity",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy"
+      ]
+    },
+    {
+      "id": "A108",
+      "signal": "twonn_geometry",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy"
+      ]
+    },
+    {
+      "id": "A109",
+      "signal": "spatial_autocorrelation",
+      "comparisons": [
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "energy"
+      ]
+    },
+    {
+      "id": "A110",
+      "signal": "brightness_response",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A111",
+      "signal": "anchor_forgetting_events",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A112",
+      "signal": "anchor_retention",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
+    },
+    {
+      "id": "A113",
+      "signal": "virtual_plasticity_retention",
+      "comparisons": [
+        "default",
+        "canberra",
+        "bray_curtis"
+      ]
     }
   ],
   "methods": [
@@ -1426,9 +1672,9 @@
     "M2",
     "M3"
   ],
-  "pairs": 813,
-  "primary_selectors": 2439,
-  "screening_runs": 2441,
-  "hybrid_selectors": 5691,
-  "exhaustive_training_runs": 8195400
+  "pairs": 950,
+  "primary_selectors": 2850,
+  "screening_runs": 2852,
+  "hybrid_selectors": 6650,
+  "exhaustive_training_runs": 9576360
 }

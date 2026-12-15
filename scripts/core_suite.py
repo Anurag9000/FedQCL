@@ -27,7 +27,7 @@ EXHAUSTIVE_TRAIN_COUNT=360+1440*EXHAUSTIVE_SELECTOR_COUNT
 PUBLIC_PROBE_PER_CLASS=4
 CORE_REGIME='controlled_dynamic'
 CORE_RUNTIME_FLAGS=('--sync-windowed','--sync-controlled-stream','--sync-audit-references','--sync-counterfactual','--sync-charge-control','--sync-bandwidth-audit')
-def read_core_signal_entries(include_hybrids=False):
+def read_core_signal_entries(include_hybrids=False,include_research=False):
     import json
     from pathlib import Path
     rows=[json.loads(line) for line in (Path(__file__).resolve().parents[1]/"configs/sync/core_signal_ledger.jsonl").read_text().splitlines() if line.strip()]
@@ -58,6 +58,15 @@ def read_core_signal_entries(include_hybrids=False):
             raise ValueError("core signal or mechanism flags differ from fixed contract")
         if x["policy"]!=methods[x["method"]] or (x["regime"],x["seed"],x["k"])!=(CORE_REGIME,42,3):
             raise ValueError("core matrix changes a fixed condition")
+    if include_research:
+        from flcore.sync.research_registry import RESEARCH
+        for entry in RESEARCH:
+            name=entry["name"];extractor="tier_a_ext_"+name
+            signals[name]=(extractor,[])
+            for method,policy in methods.items():
+                rows.append({"id":entry["id"]+"-"+method,"signal":name,"method":method,
+                             "policy":policy,"regime":CORE_REGIME,"seed":42,"k":3,
+                             "flags":["--sync-signal",extractor,*mechanism_flags[method]]})
     if include_hybrids:
         hybrid_flags={"M12":["combined12","--sync-local-reference","last_sync","--sync-bank-reference","aggregate"],"M13":["combined13","--sync-local-reference","last_sync","--sync-peer-transport","central"],"M23":["combined23","--sync-bank-reference","aggregate","--sync-peer-transport","central"],"M123":["combined123","--sync-local-reference","last_sync","--sync-bank-reference","aggregate","--sync-peer-transport","central"]}
         for row in tuple(rows):

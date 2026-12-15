@@ -40,6 +40,10 @@ def native_head(model,x,y,k,batch,args,d):
     return h,logits,p,residual,z,g,loss
 
 def extract(ex,c,data,t,r,version,kind):
+    from .research_registry import RESEARCH_KINDS
+    if kind in RESEARCH_KINDS:
+        from .research_signals import extract as research_extract
+        return research_extract(ex,c,data,t,r,version,kind)
     if kind not in KINDS:raise ValueError("unknown expanded signal")
     name=kind.removeprefix("tier_a_ext_")
     from .expanded_registry import AUDIT_NAMES

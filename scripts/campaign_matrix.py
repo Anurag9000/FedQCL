@@ -22,7 +22,7 @@ def read_catalog():
     return c
 
 def variants(include_hybrids=False,comparison_axis=False):
-    rows=read_core_signal_entries(include_hybrids)
+    rows=read_core_signal_entries(include_hybrids,include_research=comparison_axis)
     if comparison_axis:
         from flcore.sync.comparison_registry import comparison_entries,native_operators,OPERATORS
         spec=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())

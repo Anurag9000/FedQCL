@@ -13,7 +13,8 @@ TIME=("functional","dtw","frechet")
 # runnable selector variants. Support-only histogram distances discard mass;
 # projection duplicates chordal; Hamming duplicates A63's default.
 RETIRED_OPERATORS=frozenset((*SUPPORT,"projection","hamming"))
-ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME
+COMPOSITION=("aitchison",)
+ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
 ASYMMETRIC=("kl","reverse_kl","renyi")
@@ -51,7 +52,11 @@ def exclusion_reason(i,op):
     return None
 
 def native_operators(i):
+    if i>=96:
+        from .research_registry import research_operators
+        return tuple(x for x in OPERATORS if x in research_operators(i))
     out=set(DIRECT)
+    if i==21:out.update(COMPOSITION)
     if i in PROB_IDS:out.update(PROBABILITY)
     if i in COV_IDS:out.update(MATRIX+("gaussian_ot","mahalanobis"))
     if i in PSD_IDS:out.update(MATRIX)
@@ -72,13 +77,17 @@ def comparison_entries(rows):
 ORIGINAL_KINDS=("tier_a_features","tier_a_functional","tier_a_replay_loss","tier_a_interference",
                 "tier_a_prototypes","tier_a_distributions","tier_a_cached_update","tier_a_gradients")
 def signal_index(kind):
-    from .expanded_registry import KINDS
-    return ORIGINAL_KINDS.index(kind)+1 if kind in ORIGINAL_KINDS else KINDS.index(kind)+9
+    from .expanded_registry import ALL_KINDS
+    return ORIGINAL_KINDS.index(kind)+1 if kind in ORIGINAL_KINDS else ALL_KINDS.index(kind)+9
 
 def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if i>=96:
+        from .research_registry import HIST_RESEARCH_OPS
+        return (metric=="comparison_hist" and op in HIST_RESEARCH_OPS) or (metric=="relative" and op in DIRECT)
+    if op in COMPOSITION:return i==21 and metric=="js"
     if op in DIRECT:return True
     if metric=="comparison_hist" and i in HIST_IDS and op in HIST_OPS:return True
     if op in PROBABILITY and metric in ("js","tv","comparison_probability_rows") and i in PROB_IDS:return True

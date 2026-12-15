@@ -12,3 +12,6 @@ NATIVE = frozenset("tier_a_ext_"+name for name in (
 NATIVE = NATIVE | frozenset("tier_a_ext_"+name for name in ["layer_error","preactivation_joint","gradient_propagation","gradient_activation","layer_parameter_gradients","gradient_weight","gradient_sparsity","input_sensitivity"])
 
 NATIVE = NATIVE | frozenset("tier_a_ext_"+name for name in ["joint_mmd","loss_conditioned_gradient","gradient_loss_tail","model_fisher","neural_information","hsic","distance_correlation","copula","cross_cumulants","higher_information","boundary_sensitivity","hessian_spectrum","jacobian_spectrum","gauss_newton","neural_tangent","natural_gradient","learning_rate_response","bidirectional_transfer","input_attribution"])
+
+from .research_registry import RESEARCH_KINDS
+ALL_KINDS = KINDS + RESEARCH_KINDS

@@ -214,7 +214,7 @@ def histogram_rows(x):
     return torch.nn.functional.one_hot(torch.bucketize(z.contiguous(),edges),8).float().mean(0).flatten()
 
 def use_hist(args,name,names):
-    return name in names and getattr(args,"sync_comparison","default") in HIST_OPS
+    return name in names and getattr(args,"sync_comparison","default") in (*HIST_OPS,"conditional_energy")
 
 def multiscale_embedding(z,seed_value,tag,dim):
     import torch
@@ -224,17 +224,69 @@ def multiscale_embedding(z,seed_value,tag,dim):
     return torch.cat([(math.sqrt(2/(3*dim))*torch.cos(z@w/s+b)).mean(0) for s in (.2,.5,1.)])
 
 def use_time(args):
-    return getattr(args,"sync_comparison","default") in (*TIME,"derivative_functional")
+    return getattr(args,"sync_comparison","default") in (*TIME,"derivative_functional","sobolev_path")
 
 def path_values(hist,r):
     if len(hist)<WINDOW or [a for a,_ in hist[-WINDOW:]]!=list(range(r-WINDOW+1,r+1)):return None
     z=np.array([v for _,v in hist[-WINDOW:]],dtype=float)
     return (np.sign(z)*np.log1p(np.abs(z))).flatten()
 
+def finite_mass_transport(p,q,mode):
+    """Subprobability masses on fixed signed-log bin support.
+
+    Unbalanced W1 is the flat metric with unit destruction/creation cost.
+    HK uses the finite entropy-transport formulation, KL marginal penalties,
+    fixed angular scale, and a checked primal/dual gap. No normalization.
+    """
+    from scipy.optimize import linprog,minimize
+    from scipy.special import xlogy
+    p=np.asarray(p,float);q=np.asarray(q,float)
+    if p.sum()==0 or q.sum()==0:return float(np.sqrt(p.sum()+q.sum()) if mode=="hellinger_kantorovich" else p.sum()+q.sum())
+    z=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])/4
+    a,b=p>0,q>0;z1,z2=z[a],z[b];p,q=p[a],q[b];d=np.abs(z1[:,None]-z2[None,:]);m,n=d.shape
+    if mode=="unbalanced_w1":
+        A=np.zeros((m+n,m*n))
+        for i in range(m):A[i,i*n:(i+1)*n]=1.
+        for j in range(n):A[m+j,j::n]=1.
+        r=linprog((d-2).ravel(),A_ub=A,b_ub=np.r_[p,q],bounds=(0,None),method="highs")
+        if not r.success:raise ArithmeticError("unbalanced transport failed")
+        return max(0.,p.sum()+q.sum()+r.fun)
+    C=-2*np.log(np.cos(d))
+    def kl(x,y):return np.sum(xlogy(x,x/y)-x+y)
+    def obj(v):
+        T=v.reshape(m,n);r=T.sum(1);s=T.sum(0)
+        return float((T*C).sum()+kl(r,p)+kl(s,q))
+    def jac(v):
+        T=v.reshape(m,n);r=T.sum(1);s=T.sum(0)
+        return (C+np.log(np.maximum(r,1e-300)/p)[:,None]+np.log(np.maximum(s,1e-300)/q)[None,:]).ravel()
+    init=np.outer(p,q)/np.sqrt(p.sum()*q.sum())
+    fit=minimize(obj,init.ravel(),jac=jac,method="L-BFGS-B",bounds=[(0,None)]*(m*n),options={"maxiter":2000,"ftol":1e-14,"gtol":1e-9})
+    T=fit.x.reshape(m,n);u=-np.log(np.maximum(T.sum(1),1e-300)/p);v=-np.log(np.maximum(T.sum(0),1e-300)/q)
+    violation=max(0.,float((u[:,None]+v[None,:]-C).max()));u-=violation/2;v-=violation/2
+    dual=np.dot(p,1-np.exp(-u))+np.dot(q,1-np.exp(-v))
+    primal=obj(fit.x)
+    if primal-dual>2e-5:raise ArithmeticError("HK primal/dual tolerance not met")
+    return math.sqrt(max(0.,primal))
+
 def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in SUBSPACE:return 0.
+    if op in ("hellinger_kantorovich","unbalanced_w1"):
+        return bounded(finite_mass_transport(x,y,op))
+    if op=="sobolev_path":
+        a=x.reshape(WINDOW,-1)-y.reshape(WINDOW,-1)
+        return bounded(np.sqrt(np.mean(a*a)+np.mean(np.diff(a,axis=0)**2)))
+    if op=="orthogonal_procrustes":
+        a=x.reshape(4,-1);b=y.reshape(4,-1)
+        s=np.linalg.svd(a.T@b,compute_uv=False)
+        den=norm(a)+norm(b)
+        return np.sqrt(max(0.,norm(a)**2+norm(b)**2-2*s.sum()))/den if den else 0.
+    if op in ("persistence_silhouette","resistance_matrix"):
+        return bounded(np.sqrt(np.mean((x-y)**2)))
+    if op=="conditional_energy":
+        centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
+        return np.mean([measure("energy",a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])
     if op in ("directed_logdet","von_neumann"):
         p=(math.isqrt(1+4*len(x))-1)//2
         a=x[p:].reshape(p,p)-np.outer(x[:p],x[:p]);b=y[p:].reshape(p,p)-np.outer(y[:p],y[:p])

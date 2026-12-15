@@ -206,13 +206,14 @@ def geodesic(h):
     ratio=d[good]/a[good]
     return [ratio.mean(),np.quantile(ratio,.9),good.sum()/max(1,mask.sum())]
 
-def resistance(z):
+def resistance(z,matrix=False):
     if len(z)<4:return None
     z=z.double()-z.double().mean(0);u=F.normalize(z,dim=0)
     w=(u.T@u).abs();w.fill_diagonal_(0.)
     # Fixed weak complete-graph connection avoids arbitrary disconnected infinities.
     w=w+.01*(1-torch.eye(len(w),device=w.device));L=torch.diag(w.sum(1))-w
     p=torch.linalg.pinv(L,hermitian=True);r=(p.diag()[:,None]+p.diag()[None,:]-2*p).clamp_min(0)
+    if matrix:return r.flatten()
     ix=torch.triu_indices(len(w),len(w),1,device=w.device)
     return summary(r[ix[0],ix[1]])
 
@@ -379,7 +380,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 elif i==10:q=pid(h.norm(dim=1)>h.norm(dim=1).median(),g>g.median(),p.argmax(1)!=y) if n>=8 else None
                 elif i==11:q=tangent_geometry(h)
                 elif i==12:q=geodesic(h)
-                elif i==13:q=resistance(z)
+                elif i==13:q=resistance(z,getattr(ex.args,"sync_comparison","default")=="resistance_matrix")
                 elif i==16:
                     a=(h[:,columns(h,d)]>1e-6).double();rate=a.mean(0);v=a.T@a/n-rate[:,None]*rate[None,:]
                     ix=torch.triu_indices(len(rate),len(rate),1,device=h.device)
@@ -447,4 +448,5 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         b=project(features(encoder,x.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb)
-        put(f"task_{k}:remaining",group,d if i in (19,20) else SIZES[i],"relative",q,n if q is not None else 0)
+        matrix=i==13 and getattr(ex.args,"sync_comparison","default")=="resistance_matrix"
+        put(f"task_{k}:remaining",group,d*d if matrix else d if i in (19,20) else SIZES[i],"comparison_resistance" if matrix else "relative",q,n if q is not None else 0)

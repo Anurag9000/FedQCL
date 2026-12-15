@@ -192,6 +192,9 @@ def persistence_curves(h,mode):
         a=bars[dim]
         if mode=="betti_curve":
             out.extend(sum(((b<=grid)&(grid<d)).astype(float) for b,d in a)/len(h) if a else np.zeros_like(grid))
+        elif mode=="persistence_silhouette":
+            weights=np.array([d-b for b,d in a]);tent=np.array([np.maximum(0,np.minimum(grid-b,d-grid)) for b,d in a])
+            out.extend((weights@tent)/weights.sum() if len(weights) else np.zeros_like(grid))
         else:
             tent=np.array([np.maximum(0,np.minimum(grid-b,d-grid)) for b,d in a])
             tent=np.vstack((tent,np.zeros((2,len(grid))))) if a else np.zeros((2,len(grid)))

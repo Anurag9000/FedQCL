@@ -23,6 +23,10 @@ FOLLOWUP_OPERATORS=("directed_logdet","von_neumann","neyman_chi2","circular_w1",
 FOLLOWUP_PAIRS={10:("directed_logdet","von_neumann",),12:("directed_logdet","von_neumann",),16:("directed_logdet","von_neumann",),35:("directed_logdet","von_neumann",),81:("directed_logdet","von_neumann",),92:("graph_diffusion","graph_heat_trace",),136:("persistence_landscape","betti_curve",),137:("graph_heat_trace",),173:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","neyman_chi2",),174:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","neyman_chi2",),175:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","circular_w1",),181:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","ks","cvm","anderson_darling","neyman_chi2",),199:("characteristic_l2",),201:("itakura_saito",)}
 FOLLOWUP_OPERATORS+=("copula_mmd","copula_w1")
 FOLLOWUP_PAIRS.update({74:("js","hellinger","copula_mmd","copula_w1",),84:("ks","cvm","anderson_darling","w1","w2",),85:("ks","cvm","anderson_darling","w1","w2","energy","quantile_w1","quantile_w2",),86:("bures","log_euclidean","affine_invariant","logdet",),87:("bures","log_euclidean","affine_invariant","logdet",)})
+FINAL_PAIRS={33:["sobolev_path"],58:["conditional_energy"],93:["sobolev_path"],102:["hellinger_kantorovich","unbalanced_w1"],136:["persistence_silhouette"],142:["orthogonal_procrustes"],224:["resistance_matrix"]}
+FINAL_OPERATORS=["sobolev_path","conditional_energy","hellinger_kantorovich","unbalanced_w1","persistence_silhouette","orthogonal_procrustes","resistance_matrix"]
+FOLLOWUP_OPERATORS+=tuple(FINAL_OPERATORS)
+for _i,_ops in FINAL_PAIRS.items():FOLLOWUP_PAIRS[_i]=(*FOLLOWUP_PAIRS.get(_i,()),*_ops)
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -96,6 +100,7 @@ def compatible_block(op,metric,kind):
     except ValueError:return False
     if op not in native_operators(i):return False
     if op in FOLLOWUP_PAIRS.get(i,()):
+        if op in FINAL_OPERATORS:return metric=={"hellinger_kantorovich":"comparison_submass","unbalanced_w1":"comparison_submass","sobolev_path":"comparison_path","orthogonal_procrustes":"comparison_anchor_matrix","persistence_silhouette":"comparison_silhouette","resistance_matrix":"comparison_resistance","conditional_energy":"comparison_hist"}[op]
         if i in (84,85):return metric==("comparison_quantile_grid" if op in ("quantile_w1","quantile_w2") else "comparison_hist")
         if i in (86,87):return metric=="comparison_psd"
         if op in ("directed_logdet","von_neumann"):return metric=="covmom"

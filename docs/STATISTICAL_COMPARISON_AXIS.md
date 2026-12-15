@@ -1,6 +1,6 @@
 # Typed statistical comparison axis
 
-The A01–A254 comparison-campaign inventory is crossed with **retained, compatible, scientifically distinct comparators** from the typed operator menu (61 active operators). The source of truth is `configs/sync/comparison_matrix.json`; the generator checks it against `comparison_registry.py`. 1,310 signal-comparator pairs include 239 defaults and 1,056 alternatives. All three primary mechanisms use identical comparator semantics. IDs retain their original meaning, e.g. `A26-M3~ks`. 4,410 fixed-budget S14 seed-42 training trajectories include 3,930 signal/comparator selectors, 478 separate methodology variants, one random and one full control. The screening ledger has 4,416 jobs including dataset generation, validation, two synthetic validation jobs, a checkpoint-dependent reparameterization control and analysis. The existing staged compact campaign is unchanged.
+The A01–A254 comparison-campaign inventory is crossed with **retained, compatible, scientifically distinct comparators** from the typed operator menu (61 active operators). The source of truth is `configs/sync/comparison_matrix.json`; the generator checks it against `comparison_registry.py`. 1,318 signal-comparator pairs include 239 defaults and 1,056 alternatives. All three primary mechanisms use identical comparator semantics. IDs retain their original meaning, e.g. `A26-M3~ks`. 4,434 fixed-budget S14 seed-42 training trajectories include 3,954 signal/comparator selectors, 478 separate methodology variants, one random and one full control. The screening ledger has 4,440 jobs including dataset generation, validation, two synthetic validation jobs, a checkpoint-dependent reparameterization control and analysis. The existing staged compact campaign is unchanged.
 
 ## Run
 ```bash
@@ -8,11 +8,11 @@ python scripts/build_job_ledger.py --suite comparisons --output experiments/job_
 python scripts/run_campaign.py --ledger experiments/job_ledger_comparisons.jsonl --estimate-only
 python scripts/run_campaign.py --ledger experiments/job_ledger_comparisons.jsonl --resume
 ```
-For all settings, seeds, fixed and threshold budgets and seven mechanisms, the comparison_exhaustive profile contains 9,170 selectors and 13,205,160 planned training trajectories, including shared and schedule-matched controls. Do not materialize all jobs at once on a memory-limited machine. Use 72 independent setting/seed shards, e.g.
+For all settings, seeds, fixed and threshold budgets and seven mechanisms, the comparison_exhaustive profile contains 9,226 selectors and 13,285,800 planned training trajectories, including shared and schedule-matched controls. Do not materialize all jobs at once on a memory-limited machine. Use 72 independent setting/seed shards, e.g.
 ```bash
 python scripts/build_job_ledger.py --suite comparison_exhaustive --comparison-shard S14:42 --output experiments/comparison_S14_seed42.jsonl
 ```
-Each shard plans 183,405 trajectories plus three non-training jobs; all 24 settings x three seeds are covered. Legacy extended, utility optimization and nonselective Task-IL suites retain their original definitions; the controlled comparison profiles are the new factorial experiment. Shard results use distinct analysis directories.
+Each shard plans 184,525 trajectories plus three non-training jobs; all 24 settings x three seeds are covered. Legacy extended, utility optimization and nonselective Task-IL suites retain their original definitions; the controlled comparison profiles are the new factorial experiment. Shard results use distinct analysis directories.
 
 ## Audit pruning policy
 The original 1,004 pairs were reduced by 191 (573 screening trajectories). All 95 distinct original signals and both controls remain. This is a design audit, not a measured performance claim.

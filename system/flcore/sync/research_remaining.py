@@ -390,7 +390,8 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     v=mom(z,gen)
                     if v is not None:q=v
                 elif i==21 and n>=3:
-                    C,shrink=oas(z);q=torch.stack((C.trace(),torch.linalg.eigvalsh(C).max(),C.norm(),shrink))
+                    C,shrink=oas(z)
+                    q=C.flatten() if getattr(ex.args,"sync_comparison","default")!="default" else torch.stack((C.trace(),torch.linalg.eigvalsh(C).max(),C.norm(),shrink))
                 elif i==22:q=conditional_permutation(h.norm(dim=1),g,y,gen)
                 elif i==27:
                     # Held-out residual dependence after class-specific fits.
@@ -449,4 +450,5 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb)
         matrix=i==13 and getattr(ex.args,"sync_comparison","default")=="resistance_matrix"
-        put(f"task_{k}:remaining",group,d*d if matrix else d if i in (19,20) else SIZES[i],"comparison_resistance" if matrix else "relative",q,n if q is not None else 0)
+        covview=i==21 and getattr(ex.args,"sync_comparison","default")!="default"
+        put(f"task_{k}:remaining",group,d*d if matrix or covview else d if i in (19,20) else SIZES[i],"comparison_resistance" if matrix else "comparison_psd" if covview else "relative",q,n if q is not None else 0)

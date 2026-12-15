@@ -446,7 +446,7 @@ RESEARCH = [
     "name": "class_adjusted_covariance",
     "view": "pilot",
     "source": "13.08;57.01",
-    "description": "Class-balanced within-class projected feature covariance"
+    "description": "Class-indexed projected within-class covariance matrices, equal outer class weighting over common support"
   },
   {
     "id": "A160",
@@ -796,14 +796,14 @@ RESEARCH.extend([
     "name": "reference_mst_crossmatch",
     "view": "pilot",
     "source": "distribution-shift 22.3;23.2",
-    "description": "Friedman–Rafsky MST edge mixing and exact conditional permutation variance"
+    "description": "Reference MST cross-edge mixing fraction and permutation-standardized effect (legacy identifier; not minimum matching)"
   },
   {
     "id": "A210",
     "name": "reference_knn_crossmatch",
     "view": "pilot",
     "source": "distribution-shift 22.3;23.2",
-    "description": "Directed kNN graph edge mixing and exact conditional permutation variance"
+    "description": "Reference weighted KNN cross-edge mixing fraction and permutation-standardized effect (legacy identifier; not minimum matching)"
   }
 ])
 RESEARCH.extend([

@@ -99,9 +99,10 @@ def extract(ex,c,data,t,r,version,kind):
     # A stable block schema is constructed independently of sample availability.
     spec=[]
     def add(n,size,metric="relative"):spec.append((n,size,metric))
+    parameters=dict(model.named_parameters())
     if name in PARAM:
-        for n,m in conv.items():
-            p=min(4*d,m.weight.numel())
+        for n,m in parameters.items():
+            p=min(4*d,m.numel())
             add(n, p+p*p if name=="gradient_covariance" else p*p if name=="fisher_structure" else 7*p if name in ("layer_parameter_gradients","gradient_weight") else 5,"covmom" if name=="gradient_covariance" else "relative")
     elif name in ("layer_error","preactivation_joint","gradient_activation","gradient_propagation"):
         for n,p in relus.items():add(n,7*p if name=="layer_error" else 3*p+9*p*p if name=="preactivation_joint" else 7*p if name=="gradient_activation" else 4,"covmom" if name=="preactivation_joint" else "relative")
@@ -173,12 +174,13 @@ def extract(ex,c,data,t,r,version,kind):
             else:active=model
             if nobs==1 and name=="gradient_covariance":nobs=0
             if nobs and name in PARAM:
-                samples={n:[] for n in conv}
+                active_parameters={n:m for n,m in parameters.items() if m.requires_grad and (not n.startswith("heads.") or n.startswith(f"heads.{k}."))}
+                samples={n:[] for n in active_parameters}
                 for xx,yy in zip(x,y):
                     loss=F.cross_entropy(model(xx[None],k),yy[None])
-                    gradients=torch.autograd.grad(loss,[m.weight for m in conv.values()])
-                    for (n,m),g in zip(conv.items(),gradients):
-                        if name=="gradient_weight":g=g*m.weight.detach()
+                    gradients=torch.autograd.grad(loss,list(active_parameters.values()))
+                    for (n,m),g in zip(active_parameters.items(),gradients):
+                        if name=="gradient_weight":g=g*m.detach()
                         v=g.detach().flatten();samples[n].append(v[index(len(v),4*d,v.device)].cpu())
                     cost["forward_examples"]+=1;cost["backward_examples"]+=1
                 for n,vs in samples.items():
@@ -306,4 +308,4 @@ def extract(ex,c,data,t,r,version,kind):
             v,count=result.get(key,(None,0));put(k,key,size,metric,v,count)
     cost["seconds"]=time.monotonic()-start
     if not support_total:return None,cost
-    return ex._vector(c,t,r,version,kind,make_layout(layout,f"layer_observatory_v2:{name}:{ex.args.seed}:{d}"),values,max(1,sum(min(8 if name in (*PARAM,*ERROR) else 32,len(xx)) for xx,yy in groups.values())),"tier_a"),cost
+    return ex._vector(c,t,r,version,kind,make_layout(layout,f"layer_observatory_v3:{name}:{ex.args.seed}:{d}"),values,max(1,sum(min(8 if name in (*PARAM,*ERROR) else 32,len(xx)) for xx,yy in groups.values())),"tier_a"),cost

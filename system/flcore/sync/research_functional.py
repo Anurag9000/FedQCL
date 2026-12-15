@@ -134,8 +134,23 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
             for key,v in folded_blocks(m):
                 put(key,"current",len(v),"relative",v,1)
         return
-    if name=="class_adjusted_covariance":size=dim*dim
-    else:size=SIZES[name]
+    if name=="class_adjusted_covariance":
+        # Fixed class-indexed matrices: do not average different class sets
+        # before comparing clients. Each class receives equal outer weight.
+        metric="comparison_psd" if getattr(ex.args,"sync_comparison","default")!="default" else "relative"
+        for k in range(t+1):
+            pair=groups.get(k);h=y=None
+            if pair is not None:
+                x,y=pair;h=project(features(m,x,c.batch_size),dim,ex.args,"within_class_cov")
+                cost["forward_examples"]+=len(x)
+            for label in range(c.classes_per_task):
+                n=int((y==label).sum()) if y is not None else 0
+                q=None
+                if n>=2:
+                    z=h[y==label];z=z-z.mean(0);q=(z.T@z/(n-1)).flatten()
+                put(f"task_{k}:class_{label}","current" if k==t else "past",dim*dim,metric,q,n if q is not None else 0)
+        return
+    size=SIZES[name]
     models=[];evals=groups
     if name in ("replay_aware_virtual_utility","backbone_head_plasticity","batch_order_sensitivity"):
         train,evals=split_groups(groups)
@@ -256,15 +271,6 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
                 norms=[-float(F.cosine_similarity(g[None],v["delta"][None])[0]) for v in hist]
                 q=[sum(vals)/len(vals),sum(norms)/len(norms),norms[-1]]
                 m.zero_grad(set_to_none=True)
-        elif name=="class_adjusted_covariance":
-            h=project(features(m,x,batch),dim,ex.args,"within_class_cov")
-            cost["forward_examples"]+=n
-            covs=[]
-            for label in y.unique():
-                z=h[y==label]
-                if len(z)>=2:
-                    z=z-z.mean(0);covs.append(z.T@z/(len(z)-1))
-            if len(covs)>=2:q=torch.stack(covs).mean(0).flatten()
         elif name=="robust_projection_outlyingness":
             anchor=public(ex,c,k)
             if ref is not None and anchor is not None and len(anchor[0])>=4:

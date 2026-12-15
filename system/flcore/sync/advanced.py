@@ -21,7 +21,7 @@ def select_cached(ids,last,due,reports,k,round_id,max_age,solver="exact",weights
     weights=weights or dict.fromkeys(ids,1.)
     trends=trends or {}
     def objective(s):
-        missing=0; loss=0.
+        missing=0; incomparable=0; loss=0.
         for i in ids:
             if i in s: continue
             x=reports.get(i)
@@ -34,8 +34,9 @@ def select_cached(ids,last,due,reports,k,round_id,max_age,solver="exact",weights
                     age=max(round_id-x.round,round_id-y.round)
                     uncertainty=min(1.,age/max(1,max_age+1)+age*(trends.get(i,0.)+trends.get(j,0.)))
                     costs.append(float(d)+(1-float(d))*uncertainty)
-            loss+=weights[i]*min(costs,default=1.)
-        return (missing,loss,tuple(sorted(priority(i,last) for i in s)))
+            if not costs:incomparable+=weights[i];continue
+            loss+=weights[i]*min(costs)
+        return (missing,incomparable,loss,tuple(sorted(priority(i,last) for i in s)))
     if solver=="greedy":
         s=list(mandatory)
         while len(s)<k:
@@ -112,8 +113,8 @@ def joint_peer_select(ids,last,due,reports,scores,threshold,k,solver="exact",nov
         for i in ids:
             if i in selected:continue
             d,_=nearest(i,selected,reports);score=scores.get(i)
-            unknown+=score is None or d is None
-            value+=(1. if d is None else float(d))+novelty_weight*(1. if score is None else float(score))
+            unknown+=int(score is None)+int(d is None)
+            value+=(0. if d is None else float(d))+novelty_weight*(0. if score is None else float(score))
         return unknown,value,tuple(sorted(priority(i,last) for i in selected))
     if solver=="greedy":
         selected=list(mandatory)

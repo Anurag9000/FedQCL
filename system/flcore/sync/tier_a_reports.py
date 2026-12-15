@@ -1,6 +1,29 @@
 """Poolable, support-aware reports. No raw examples enter the wire payload."""
 import json,math
 from dataclasses import replace
+from functools import lru_cache
+
+@lru_cache(maxsize=256)
+def valid_matrix(v,metric):
+    """Finite common-coordinate matrix with scale-aware roundoff tolerance."""
+    import numpy as np
+    a=np.asarray(v,dtype=float)
+    if metric=="covmom":
+        d=(math.isqrt(1+4*len(a))-1)//2
+        m=a[:d];raw=a[d:].reshape(d,d);a=raw-np.outer(m,m)
+        scale=max(1.,float(np.max(np.abs(raw))),float(np.max(np.abs(m)))**2)
+    else:
+        d=math.isqrt(len(a))
+        if d*d!=len(a):return False
+        a=a.reshape(d,d);scale=max(1.,float(np.max(np.abs(a))))
+    tol=2e-5*scale
+    if not np.allclose(a,a.T,atol=tol,rtol=0):return False
+    if metric=="comparison_resistance":
+        if np.max(np.abs(np.diag(a)))>tol or a.min()<-tol:return False
+        J=np.eye(d)-np.ones((d,d))/d;a=-.5*J@a@J
+    if metric=="comparison_graph_diffusion":
+        if a.min()<-tol or not np.allclose(a.sum(1),1.,atol=2e-5,rtol=0):return False
+    return bool(np.linalg.eigvalsh((a+a.T)/2).min()>=-tol)
 
 def make_layout(blocks,coordinate):
     return "tier_a:"+json.dumps({"blocks":blocks,"coordinate":coordinate},sort_keys=True,separators=(",",":"))
@@ -41,12 +64,14 @@ def valid_layout(report):
             if metric=="comparison_silhouette" and (n!=66 or (support and min(v)<0)):return False
             if metric=="comparison_resistance" and (math.isqrt(n)**2!=n or (support and min(v)<-1e-8)):return False
             if metric=="comparison_heat_trace" and (n!=5 or (support and any(x<0 or x>1+1e-7 for x in v))):return False
+            if support and (metric in ("comparison_psd","covmom","comparison_graph_diffusion","comparison_resistance") or (metric=="relative" and report.kind=="tier_a_ext_class_adjusted_covariance")):
+                if not valid_matrix(tuple(v),metric):return False
             if support==0 and any(v):return False
             if support and metric in ("unit_l1","optional_unit_l1") and any(x<0 or x>1 for x in v):return False
             if support and metric in ("js","tv") and (min(v)<0 or sum(v)<=0):return False
             available|=support>0 and (op is None or compatible_block(op,metric,report.kind))
         return available
-    except (ValueError,TypeError,KeyError,IndexError):return False
+    except (ValueError,TypeError,KeyError,IndexError,ArithmeticError):return False
 
 def relative(x,y):
     norm=lambda v:math.sqrt(sum(a*a for a in v))
@@ -65,6 +90,10 @@ def report_distance(a,b):
     if layout.get("comparison"):
         from .comparators import compare_reports
         return compare_reports(a,b,layout)
+    # An adaptively acquired channel is not evidence of similarity when
+    # only one report observes it. Scores across different masks are unknown.
+    if a.kind=="tier_a_ext_diagnostic_escalation":
+        if any(bool(x[-2])!=bool(y[-2]) for x,y in zip(blocks(a),blocks(b))):return None
     groups={}
     for aa,bb in zip(blocks(a),blocks(b)):
         _,group,n,metric,sa,x=aa
@@ -114,6 +143,7 @@ def pooled_report(records,template,weighted):
     for group in zip(*(blocks(r) for r in records)):
         n=group[0][2]
         active=[(b[-2] if weighted else 1.,b[-1]) for b in group if b[-2]>0]
+        if template.kind=="tier_a_ext_diagnostic_escalation" and len(active)!=len(group):active=[]
         count=sum(w for w,_ in active)
         if count and op=="orthogonal_procrustes" and group[0][3]=="comparison_anchor_matrix":
             import numpy as np

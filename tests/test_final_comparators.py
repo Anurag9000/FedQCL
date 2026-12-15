@@ -34,7 +34,22 @@ class FinalComparators(unittest.TestCase):
         r=Report(0,0,0,tuple(range(4)),(4.,.2,0.,0.),kind="tier_a_ext_diagnostic_escalation",metric="tier_a",space=make_layout([("cheap","current",1,"unit_l1"),("extra","current",1,"optional_unit_l1")],"fixed"),sample_count=4)
         s=replace(r,client=1,counts=(4.,.3,4.,.9))
         self.assertTrue(r.valid() and s.valid())
-        self.assertAlmostEqual(distance(r,s),.1)
+        self.assertIsNone(distance(r,s))
+        self.assertAlmostEqual(distance(r,replace(s,counts=(4.,.3,0.,0.))),.1)
+        from flcore.sync.policies import pooled
+        aggregate=pooled([r,s],r)
+        self.assertEqual(aggregate.counts[2:],(0.,0.))
+        self.assertIsNone(distance(s,aggregate))
+    def test_structured_matrix_validation(self):
+        from flcore.sync.tier_a_reports import valid_matrix
+        self.assertTrue(valid_matrix((1.,.5,.5,1.),"comparison_psd"))
+        self.assertFalse(valid_matrix((1.,2.,2.,1.),"comparison_psd"))
+        self.assertFalse(valid_matrix((1.,0.,.5,1.),"comparison_psd"))
+        self.assertFalse(valid_matrix((1.,.5),"covmom"))
+        self.assertTrue(valid_matrix((0.,2.,2.,0.),"comparison_resistance"))
+        self.assertFalse(valid_matrix((1.,2.,2.,0.),"comparison_resistance"))
+        self.assertTrue(valid_matrix((.75,.25,.25,.75),"comparison_graph_diffusion"))
+        self.assertFalse(valid_matrix((1.,1.,1.,1.),"comparison_graph_diffusion"))
     def test_rank_constant(self):
         a=np.ones(4)
         self.assertIsNone(native_distance("rank_spearman","a","relative",a,a,"tier_a_ext_class_selectivity"))

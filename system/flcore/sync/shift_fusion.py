@@ -41,7 +41,7 @@ def extract(ex,c,groups,t,r,cost,put):
     ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
     for k in range(t+1):
         pair=groups.get(k);anchor=public(ex,c,k) if ref is not None else None
-        group="current" if k==t else "past";val=None;n=0
+        group="current" if k==t else "past";prefix={};n=0
         if pair is not None and anchor is not None:
             x,y=pair;rx,ry=anchor
             if len(x)>=4 and len(rx)>=2:
@@ -55,7 +55,8 @@ def extract(ex,c,groups,t,r,cost,put):
                     ids=(ry==label).nonzero().flatten();h=len(ids)//2
                     aa.extend(ids[:h].tolist());bb.extend(ids[h:].tolist())
                 if not aa or not bb:
-                    put(f"task_{k}",group,1,"unit_l1",None,0);continue
+                    for j in range(3):put(f"task_{k}:fusion_{j}",group,1,"unit_l1" if j==0 else "optional_unit_l1",None,0)
+                    continue
                 a=torch.as_tensor(aa,device=rx.device);b=torch.as_tensor(bb,device=rx.device)
                 gate=discrepancy(raw(pilot),raw(rx[a]))
                 depth={"cheap":0,"medium":1,"full":2}.get(mode)
@@ -113,16 +114,21 @@ def extract(ex,c,groups,t,r,cost,put):
                     for _ in range(16):
                         ii=b[torch.randint(len(b),(n,),generator=gen).to(b.device)]
                         fit.append([discrepancy(z[ii],z[a]) for _,z in channels])
-                observed=combine(scores,method,fit)
-                null=[]
+                null_rows=[]
                 for _ in range(16):
                     ii=b[torch.randint(len(b),(n,),generator=gen).to(b.device)]
-                    null.append(combine([discrepancy(z[ii],z[a]) for _,z in channels],method,fit))
-                # Smoothed midrank has no artificial zero/one endpoints.
-                val=[(1+sum(v<observed for v in null)+.5*sum(v==observed for v in null))/(len(null)+2)]
-                cost.setdefault("fusion_acquisition",{})[str(k)]={"depth":depth,"gate":gate,"pilot":cut,"evaluation":n,"channel_scores":scores,"raw_fused_score":observed,"reference_resample_scores":null,"depth_adjusted_score":val[0]}
+                    null_rows.append([discrepancy(z[ii],z[a]) for _,z in channels])
+                # Nested, named ensembles; fit and null draws are shared.
+                # Each prefix is calibrated against exactly its own channels.
+                for j,width in enumerate((1,3,5)):
+                    if width>len(scores):break
+                    subfit=[v[:width] for v in fit] if fit is not None else None
+                    observed=combine(scores[:width],method,subfit)
+                    null=[combine(v[:width],method,subfit) for v in null_rows]
+                    prefix[j]=(1+sum(v<observed for v in null)+.5*sum(v==observed for v in null))/(len(null)+2)
+                cost.setdefault("fusion_acquisition",{})[str(k)]={"depth":depth,"gate":gate,"pilot":cut,"evaluation":n,"channel_scores":scores,"raw_fused_score":observed,"reference_resample_scores":null,"depth_adjusted_score":prefix[depth],"prefix_scores":prefix,"prefix_channels":{"0":["raw"],"1":["raw","feature_norm","entropy"],"2":["raw","feature_norm","entropy","gradient_norm","translation"]}}
                 if mode=="cost_gain":cost["fusion_acquisition"][str(k)]["gain_proxy"]=gain_proxy
                 if fit is not None:cost["fusion_acquisition"][str(k)]["fusion_fit_scores"]=fit
-        # The scalar summarizes acquired channels only; different depths
-        # intentionally estimate different ensembles, not imputed zeros.
-        put(f"task_{k}",group,1,"unit_l1",val,n)
+        for j in range(3):
+            value=prefix.get(j)
+            put(f"task_{k}:fusion_{j}",group,1,"unit_l1" if j==0 else "optional_unit_l1",[value] if value is not None else None,n if value is not None else 0)

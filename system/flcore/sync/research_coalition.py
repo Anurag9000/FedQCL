@@ -114,7 +114,9 @@ def multiway_probability(records,width,objective,normalizer):
 
 def multiway_match(population,selected,objective):
     from .comparators import prob_distance
-    chosen={r.client for r in selected};missing=0;groups={}
+    chosen={r.client for r in selected};missing=0.;groups={}
+    total_weight=sum(r.aggregation_weight for r in population)
+    selected_weight=sum(r.aggregation_weight for r in selected)
     for group in zip(*(blocks(r) for r in population)):
         _,label,n,metric,_,_=group[0]
         if metric not in ("js","tv","comparison_hist","comparison_probability_rows"):continue
@@ -123,6 +125,8 @@ def multiway_match(population,selected,objective):
         subset=[(r.aggregation_weight,b[-1]) for r,b in zip(population,group) if b[-2]>0 and r.client in chosen]
         if not all_rows:continue
         if not subset:missing+=1;continue
+        # Match observed population support separately from probability geometry.
+        missing+=abs(sum(w for w,_ in all_rows)/total_weight-sum(w for w,_ in subset)/selected_weight)
         normalizer=math.log(max(2,len(all_rows)))
         a,u=multiway_probability(all_rows,width,objective,normalizer)
         b,v=multiway_probability(subset,width,objective,normalizer)

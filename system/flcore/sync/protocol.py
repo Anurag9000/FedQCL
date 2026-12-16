@@ -391,6 +391,8 @@ class Controller:
         if getattr(a,"sync_audit_references",False):
             d["reference_sources"]={i:self.local[i].audit_bank_sources.get(refs.get(i),[]) if server and isinstance(refs.get(i),str) else [] for i in ids}
             if peer:
+                from .tier_a_reports import support_summary
+                d["peer_support"]=[{"clients":[i,j],"evidence":support_summary(reports[i],reports[j])} for i in ids for j in ids if i<j]
                 d["peer_distances"]=[{"clients":[i,j],"distance":None if (v:=distance(reports[i],reports[j])) is None else float(v)} for i in ids for j in ids if i<j]
         if shift_diagnostics is not None:d["shift_peer_diagnostics"]=shift_diagnostics
         if peer:d["m3_protocol"]=M3_PROTOCOL

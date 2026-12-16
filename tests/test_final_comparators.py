@@ -27,6 +27,20 @@ class FinalComparators(unittest.TestCase):
         self.assertEqual(distance(a,b),0.)
         c=replace(a,client=2,counts=(0.,0.,4.,.8))
         self.assertIsNone(distance(a,c))
+    def test_partial_support_contract_and_fusion_prefix(self):
+        from flcore.sync.policies import Report,distance,nearest
+        from flcore.sync.tier_a_reports import make_layout,support_summary
+        from dataclasses import replace
+        layout=[(f"task_0:fusion_{i}","current",1,"unit_l1" if i==0 else "optional_unit_l1") for i in range(3)]
+        a=Report(0,0,0,tuple(range(6)),(4.,.2,4.,.3,4.,.8),kind="tier_a_ext_reference_normalized_fusion",metric="tier_a",space=make_layout(layout,"fixed"),sample_count=4)
+        b=replace(a,client=1,counts=(4.,.9,4.,.4,0.,0.))
+        c=replace(a,client=2,counts=(4.,.2,0.,0.,0.,0.))
+        self.assertAlmostEqual(distance(a,b),.1)
+        self.assertAlmostEqual(support_summary(a,b)["fraction"],2/3)
+        self.assertIsNone(distance(a,c))
+        self.assertEqual(support_summary(a,c)["common"],1)
+        d=replace(a,client=3,counts=(4.,.1,4.,.1,4.,.4))
+        self.assertEqual(nearest(0,(1,3),{0:a,1:b,3:d})[1],3)
     def test_optional_channels(self):
         from flcore.sync.policies import Report,distance
         from flcore.sync.tier_a_reports import make_layout

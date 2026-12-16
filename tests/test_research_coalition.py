@@ -34,6 +34,12 @@ class Coalition(unittest.TestCase):
         for op in ("multiway_js_match","multiway_hellinger_match"):
             self.assertEqual(multiway_match(list(rs.values()),list(rs.values()),op),(0,0.))
             self.assertEqual(central_peer_select(tuple(rs),{},(),rs,.1,1,objective=op),(1,))
+    def test_multiway_partial_support(self):
+        from flcore.sync.research_coalition import multiway_match
+        a=report(0,"tier_a_distributions",[("current_labels","current","js",4,[.5,.5]),("past","past","js",4,[.5,.5])])
+        b=report(1,"tier_a_distributions",[("current_labels","current","js",4,[.5,.5]),("past","past","js",0,[0.,0.])])
+        missing,d=multiway_match([a,b],[a],"multiway_js_match")
+        self.assertEqual(missing,.5);self.assertAlmostEqual(d,0.)
     def test_ensemble(self):
         a=report(0,"tier_a_functional",[("task_1","current","js",2,[.9,.1,.1,.9])])
         b=report(1,"tier_a_functional",[("task_1","current","js",2,[.1,.9,.9,.1])])

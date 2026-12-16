@@ -175,6 +175,11 @@ def validate(a):
         raise ValueError("multivariate ranking requires compatible fixed reference and native report")
     if getattr(a,"sync_score_calibration","fixed")=="warmup" and (getattr(a,"sync_score_filter","instant")=="instant" or (a.sync_policy=="own" and shift_reference not in ("fixed","dual"))):
         raise ValueError("warm-up calibration requires a persistent causal score reference")
+    if getattr(a,"sync_score_filter","instant")=="adwin":
+        import math
+        horizon=(a.global_rounds+1)//a.tasks-(3 if getattr(a,"sync_score_calibration","fixed")=="warmup" else 0)
+        if not any(math.sqrt(.5*(1/j+1/(n-j))*math.log(2*n/.05))<1 for n in range(4,min(32,horizon)+1) for j in range(2,n-1)):
+            raise ValueError("ADWIN split threshold cannot fire in the declared task horizon")
     if getattr(a,"sync_score_filter","instant")!="instant":
         if a.sync_policy not in ("own","server") or a.sync_dynamic_threshold or utility!="off" or a.sync_posttrain:
             raise ValueError("sequential novelty requires standalone causal M1/M2")

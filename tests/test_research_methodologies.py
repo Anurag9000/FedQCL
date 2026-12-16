@@ -13,9 +13,19 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),32383)
+        self.assertEqual(len(v),31311)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
+        self.assertFalse(any(x[0].startswith(("D08-","D36-")) for x in v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
+    def test_adwin_horizon_degeneracy(self):
+        import math
+        from flcore.sync.sequential import extra_step
+        for n in range(4,11):
+            self.assertGreater(min(math.sqrt(.5*(1/j+1/(n-j))*math.log(2*n/.05)) for j in range(2,n-1)),1.)
+        state=None
+        for value in [0.]*5+[1.]*5:state,score=extra_step("adwin",state,value,.1,.05)
+        self.assertEqual(score,0.)
+
     def test_observation_minimum(self):
         for ident,_,_,_,flags in variants():
             if "--sync-observation-size" in flags:

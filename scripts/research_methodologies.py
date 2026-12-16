@@ -158,7 +158,10 @@ def variants():
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
             for j,n in enumerate((11,41),1):
                 add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])
-    return output
+    # The bounded Hoeffding split cannot fire in ten rounds (even before
+    # warm-up or reference resets). Preserve historical filter implementation,
+    # but do not schedule D08/D36 in this fixed-horizon screen.
+    return [v for v in output if not v[0].startswith(("D08-","D36-"))]
 
 @lru_cache(maxsize=1)
 def _base_index():

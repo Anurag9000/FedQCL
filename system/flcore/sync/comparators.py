@@ -284,6 +284,9 @@ def finite_mass_transport(p,q,mode,return_target=False):
     from scipy.optimize import linprog,minimize
     from scipy.special import xlogy
     p=np.asarray(p,float);q=np.asarray(q,float)
+    if (p.shape!=(8,) or q.shape!=(8,) or not np.isfinite(p).all() or not np.isfinite(q).all()
+        or np.any(p<0) or np.any(q<0) or p.sum()>1+1e-6 or q.sum()>1+1e-6):
+        raise ValueError("invalid finite subprobability")
     if p.sum()==0 or q.sum()==0:
         value=float(np.sqrt(p.sum()+q.sum()) if mode=="hellinger_kantorovich" else p.sum()+q.sum())
         return (value,np.zeros_like(q)) if return_target else value
@@ -307,11 +310,40 @@ def finite_mass_transport(p,q,mode,return_target=False):
         return (C+np.log(np.maximum(r,1e-300)/p)[:,None]+np.log(np.maximum(s,1e-300)/q)[None,:]).ravel()
     init=np.outer(p,q)/np.sqrt(p.sum()*q.sum())
     fit=minimize(obj,init.ravel(),jac=jac,method="L-BFGS-B",bounds=[(0,None)]*(m*n),options={"maxiter":2000,"ftol":1e-14,"gtol":1e-9})
-    T=fit.x.reshape(m,n);u=-np.log(np.maximum(T.sum(1),1e-300)/p);v=-np.log(np.maximum(T.sum(0),1e-300)/q)
-    violation=max(0.,float((u[:,None]+v[None,:]-C).max()));u-=violation/2;v-=violation/2
-    dual=np.dot(p,1-np.exp(-u))+np.dot(q,1-np.exp(-v))
-    primal=obj(fit.x)
-    if primal-dual>2e-5:raise ArithmeticError("HK primal/dual tolerance not met")
+    T=np.maximum(0.,fit.x.reshape(m,n))
+    def certificate(T):
+        u=-np.log(np.maximum(T.sum(1),1e-300)/p)
+        v=-np.log(np.maximum(T.sum(0),1e-300)/q)
+        violation=max(0.,float((u[:,None]+v[None,:]-C).max()))
+        u-=violation/2;v-=violation/2
+        dual=np.dot(p,-np.expm1(-u))+np.dot(q,-np.expm1(-v))
+        primal=obj(T.ravel())
+        return primal,primal-dual
+    primal,gap=certificate(T)
+    if not np.isfinite(gap) or gap>2e-5:
+        # Exact cyclic coordinate minimization of the convex primal.
+        # Along one cell the derivative vanishes when
+        # (row_without_cell+t)(column_without_cell+t)=p_i*q_j*exp(-C_ij).
+        # This polishes boundary solutions where L-BFGS-B terminates on
+        # relative function change despite a large marginal KKT residual.
+        if not np.isfinite(T).all():T=init.copy()
+        K=p[:,None]*q[None,:]*np.exp(-C)
+        for sweep in range(20000):
+            rows=T.sum(1);cols=T.sum(0)
+            for i in range(m):
+                for j in range(n):
+                    old=T[i,j]
+                    a0=max(0.,rows[i]-old);b0=max(0.,cols[j]-old)
+                    k=K[i,j]
+                    den=a0+b0+math.hypot(a0-b0,2*math.sqrt(k))
+                    new=max(0.,2*(k-a0*b0)/den) if den else 0.
+                    T[i,j]=new;rows[i]+=new-old;cols[j]+=new-old
+            if sweep%8==0:
+                primal,gap=certificate(T)
+                if np.isfinite(gap) and gap<=2e-5:break
+        primal,gap=certificate(T)
+    if not np.isfinite(primal) or not np.isfinite(gap) or gap>2e-5 or gap<-1e-8:
+        raise ArithmeticError("HK primal/dual tolerance not met")
     value=math.sqrt(max(0.,primal))
     if return_target:
         target[b]=T.sum(0);return value,target

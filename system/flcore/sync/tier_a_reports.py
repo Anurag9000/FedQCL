@@ -36,6 +36,31 @@ def blocks(report):
         offset+=n+1
     if offset!=len(report.counts):raise ValueError("report length")
 
+# Native profile coordinate counts; these are response axes, not arbitrary vectors.
+PROFILE_WIDTHS={
+    "tier_a_ext_reference_interpolation_barrier":5,
+    "tier_a_ext_last_download_interpolation":5,
+    "tier_a_ext_attribution_faithfulness":3,
+    "tier_a_ext_functional_low_rank_sensitivity":4,
+    "tier_a_ext_conformal_set_behavior":3,
+    "tier_a_ext_intervention_dose_response":3,
+    "tier_a_ext_subnetwork_sufficiency_frontier":3,
+    "tier_a_ext_feature_necessity_frontier":3,
+    "tier_a_ext_fake_quantization_response":2,
+}
+def probability_row_width(kind,n,v):
+    """Recover fixed public-row geometry independently of pooled support weights."""
+    if kind=="tier_a_functional":
+        rows=round(sum(v))
+        if rows<1 or n%rows or abs(sum(v)-rows)>2e-5*max(1,rows):return None
+        width=n//rows
+        if width<2 or any(abs(sum(v[j:j+width])-1)>2e-5 for j in range(0,n,width)):return None
+        return width
+    if kind=="tier_a_ext_graylevel_cooccurrence":
+        if n!=128 or any(abs(sum(v[j:j+64])-.5)>2e-5 for j in (0,64)):return None
+        return 64
+    return n
+
 def valid_layout(report):
     try:
         if not report.space.startswith("tier_a:"):return False
@@ -47,6 +72,24 @@ def valid_layout(report):
         for name,group,n,metric,support,v in blocks(report):
             if name in names or group not in ("current","past") or type(n)!=int or n<1 or len(v)!=n or support<0 or not math.isfinite(support):return False
             names.add(name)
+            if any(not math.isfinite(x) for x in v):return False
+            if metric=="moments" and n%2==0 and support:
+                d=n//2
+                if any(b<a*a-2e-5*max(1.,abs(b),a*a) for a,b in zip(v[:d],v[d:])):return False
+            if metric=="comparison_quantiles" and n%5==0 and support:
+                d=n//5
+                if any(v[j*d+k]>v[(j+1)*d+k]+1e-7 for j in range(4) for k in range(d)):return False
+            if metric=="comparison_profile":
+                width=PROFILE_WIDTHS.get(report.kind)
+                if width is not None and n!=width:return False
+                if support and report.kind=="tier_a_ext_conformal_set_behavior" and any(x<0 or x>1+1e-7 for x in v):return False
+            if metric in ("js","tv") and support:
+                if report.kind=="tier_a_ext_copula" and (n!=64 or abs(sum(v)-1)>2e-5):return False
+                if report.kind=="tier_a_ext_feature_birth_death" and (n!=4 or abs(sum(v)-1)>2e-5):return False
+                if probability_row_width(report.kind,n,v) is None:return False
+                # Unpooled public probe support is the actual row count.
+                if report.kind=="tier_a_functional" and report.client>=0 and report.window not in ("ew_reference","pooled"):
+                    if abs(sum(v)-support)>2e-5*max(1,support):return False
             if metric not in ("relative","moments","js","unit_l1","optional_unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff","comparison_quantile_grid","uncertain_mean","comparison_persistence_landscape","comparison_betti","comparison_graph_diffusion","comparison_heat_trace","comparison_submass","comparison_anchor_matrix","comparison_silhouette","comparison_resistance","comparison_profile","comparison_location_scale") or (metric=="moments" and n%2):return False
             if metric=="comparison_location_scale" and (n%2 or (support and min(v[n//2:])<0)):return False
             if metric=="covmom" and (math.isqrt(1+4*n)**2!=1+4*n or (math.isqrt(1+4*n)-1)%2):return False

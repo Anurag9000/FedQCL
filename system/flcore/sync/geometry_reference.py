@@ -245,12 +245,11 @@ def geometric_center(records,template):
             width=8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else n
             mass=1.
             if template.kind=="tier_a_functional":
-                rows=int(active[0][0])
-                if rows<1 or n%rows or any(s!=rows for s,_ in active):
+                from .tier_a_reports import probability_row_width
+                widths=[probability_row_width(template.kind,n,row) for row in v]
+                if widths[0] is None or any(z!=widths[0] for z in widths):
                     raise ValueError("unaligned public prediction rows")
-                width=n//rows
-                if not np.allclose(v.reshape(len(v),rows,width).sum(-1),1.,atol=1e-6):
-                    raise ValueError("invalid public probability rows")
+                width=widths[0]
             elif template.kind=="tier_a_ext_graylevel_cooccurrence":
                 if n!=128 or not np.allclose(v.reshape(len(v),2,64).sum(-1),.5,atol=1e-6):
                     raise ValueError("invalid directional texture masses")

@@ -9,8 +9,17 @@ EXTRA_IDS=(2,8,10,12,15,17,18,21,22,29,50,57,59,60,69,74,79,100,108,109,115,116,
 SUPPORTED_KINDS=tuple(dict.fromkeys((*SUPPORTED_KINDS,*((*ORIGINAL_KINDS,*ALL_KINDS)[i-1] for i in EXTRA_IDS))))
 MODES=("off","mewma","mcusum","kernel_scan","hotelling","covariance_scan","multiscale_kernel_scan","innovation","graph_scan")
 
-def vector(cur,ref,form="magnitude"):
-    if form not in ("magnitude","signed"):raise ValueError(form)
+# One canonical scalar selector per native object; vector detectors do not
+# consume that scalar and must not be multiplied across equivalent operators.
+TYPED_VIEWS={74:"copula_mmd",128:"profile_l1",150:"quantile_w1",153:"js",154:"profile_l1",155:"profile_l1",156:"profile_l1",159:"bures",163:"profile_l1",164:"profile_l1",165:"profile_l1",169:"standardized_rms",170:"standardized_rms",171:"standardized_rms",172:"standardized_rms",176:"js",192:"quantile_w1",193:"js",195:"quantile_w1",198:"profile_l1",200:"bures",204:"profile_l1",212:"quantile_w1",214:"profile_l1",217:"profile_l1",220:"bures",228:"profile_l1",232:"bures",234:"robust_standardized_rms",242:"profile_l1",252:"profile_l1",253:"profile_l1"}
+def supports_multivariate(kind,op):
+    from .comparison_registry import signal_index
+    if op=="default":return kind in SUPPORTED_KINDS
+    try:return TYPED_VIEWS.get(signal_index(kind))==op
+    except ValueError:return False
+
+def vector(cur,ref,form="magnitude",projection="full"):
+    if form not in ("magnitude","signed") or projection not in ("full","legacy8"):raise ValueError("invalid vector form/projection")
     if cur is None or ref is None or not cur.valid() or not ref.valid() or (cur.kind,cur.space,cur.task,cur.labels)!=(ref.kind,ref.space,ref.task,ref.labels):return None
     out=[]
     for a,b in zip(blocks(cur),blocks(ref)):
@@ -19,26 +28,49 @@ def vector(cur,ref,form="magnitude"):
         if not sb:continue # fixed reference defines the coordinate mask
         if not sa:return None
         x=np.asarray(x,float);y=np.asarray(y,float)
-        if metric in ("js","tv"):
-            x=x/x.sum();y=y/y.sum();v=x-y
+        if metric in ("js","tv","comparison_hist","comparison_probability_rows"):
+            from .tier_a_reports import probability_row_width
+            width=(8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else probability_row_width(cur.kind,n,x))
+            if not width or n%width:return None
+            if projection=="legacy8":width=n
+            x=x.reshape(-1,width);y=y.reshape(-1,width)
+            if np.any(x.sum(1)<=0) or np.any(y.sum(1)<=0):return None
+            v=(x/x.sum(1,keepdims=True)-y/y.sum(1,keepdims=True)).ravel()
         elif metric=="unit_l1":v=x-y
-        else:v=(x-y)/(np.abs(x)+np.abs(y)+.05)
+        else:
+            if projection=="full" and metric=="covmom":
+                d=(int(np.sqrt(1+4*n))-1)//2
+                def native(z):
+                    mu=z[:d];C=z[d:].reshape(d,d)-np.outer(mu,mu)
+                    return np.r_[mu,C[np.triu_indices(d)]]
+                x,y=native(x),native(y)
+            elif projection=="full" and metric=="moments":
+                d=n//2
+                x=np.r_[x[:d],np.maximum(0.,x[d:]-x[:d]**2)]
+                y=np.r_[y[:d],np.maximum(0.,y[d:]-y[:d]**2)]
+            elif projection=="full" and metric=="comparison_psd":
+                d=int(np.sqrt(n));ix=np.triu_indices(d)
+                x,y=x.reshape(d,d)[ix],y.reshape(d,d)[ix]
+            v=(x-y)/(np.abs(x)+np.abs(y)+.05)
         if form=="magnitude":v=np.abs(v)
-        ix=np.linspace(0,n-1,min(8,n)).round().astype(int)
-        out.extend(v[ix].tolist())
+        if projection=="legacy8":
+            ix=np.linspace(0,len(v)-1,min(8,len(v))).round().astype(int);v=v[ix]
+        out.extend(v.tolist())
     return np.asarray(out,float) if out else None
 
-def step(state,x,r,task,mode,form="magnitude"):
+def step(state,x,r,task,mode,form="magnitude",fit_rounds=3):
+    if fit_rounds not in (3,5):raise ValueError("unsupported fit horizon")
     if mode not in MODES[1:]:raise ValueError(mode)
     if x is None:
         state.clear();return None
     x=np.asarray(x,float)
     if form not in ("magnitude","signed") or not np.isfinite(x).all() or np.any((x<(-1 if form=="signed" else 0))|(x>1)):raise ValueError("invalid vector novelty")
-    if state.get("task")!=task or state.get("round")!=r-1 or state.get("dim")!=len(x) or state.get("form","magnitude")!=form:
-        state.clear();state.update(task=task,dim=len(x),form=form,fit=[],history=[])
+    if state.get("task")!=task or state.get("round")!=r-1 or state.get("dim")!=len(x) or state.get("form","magnitude")!=form or state.get("fit_rounds",3)!=fit_rounds:
+        state.clear();state.update(task=task,dim=len(x),form=form,fit_rounds=fit_rounds,fit=[],history=[],streak=0)
     state["round"]=r
+    state["streak"]=state.get("streak",0)+1
     state["history"]=[*state["history"],x.tolist()][-8:]
-    if len(state["fit"])<3:
+    if len(state["fit"])<fit_rounds:
         state["fit"].append(x.tolist());return None
     if mode=="graph_scan":
         from .graph_statistics import pairwise,mst_edges,mixing
@@ -59,16 +91,27 @@ def step(state,x,r,task,mode,form="magnitude"):
             a,b=h[-2*m:-m],h[-m:]
             if mode=="covariance_scan":
                 a=a-a.mean(0);b=b-b.mean(0)
-                return float(np.linalg.norm((a.T@a-b.T@b)/(m-1))/len(x))
+                # Exact Frobenius norm via small sample Gram matrices.
+                sq=np.sum((a@a.T)**2)+np.sum((b@b.T)**2)-2*np.sum((a@b.T)**2)
+                return float(np.sqrt(max(0.,sq))/((m-1)*len(x)))
             return max(0.,float(kernel(a,a).mean()+kernel(b,b).mean()-2*kernel(a,b).mean()))
         z=max(discrepancy(j) for j in range(2,min(4,len(h)//2)+1)) if mode=="multiscale_kernel_scan" else discrepancy(m)
         return z/(1+z)
-    if "whitener" not in state:
-        a=np.asarray(state["fit"]);mu=a.mean(0);C=(a-mu).T@(a-mu)/len(a)
-        C=.5*C+.5*np.diag(np.diag(C))+.01*np.eye(len(x))
-        vals,U=np.linalg.eigh(C)
-        state["mu"]=mu.tolist();state["whitener"]=((U/np.sqrt(vals))@U.T).tolist()
-    v=np.asarray(state["whitener"])@(x-np.asarray(state["mu"]))
+    if "whiten_diagonal" not in state:
+        a=np.asarray(state["fit"]);mu=a.mean(0);z=a-mu
+        # C=D+B.T B exactly equals the former ridge/shrinkage covariance.
+        # A thin SVD whitens in O(n_fit*d) storage, never a dense d*d matrix.
+        D=.5*np.mean(z*z,axis=0)+.01
+        scale=1/np.sqrt(D);B=z*scale/np.sqrt(2*len(a))
+        _,s,V=np.linalg.svd(B,full_matrices=False)
+        state["mu"]=mu.tolist();state["whiten_diagonal"]=scale.tolist()
+        state["whiten_basis"]=V.tolist()
+        state["whiten_correction"]=(1/np.sqrt(1+s*s)-1).tolist()
+        state["empirical_rank"]=int(np.linalg.matrix_rank(z))
+    def whiten(x):
+        v=x*np.asarray(state["whiten_diagonal"]);V=np.asarray(state["whiten_basis"])
+        return v+V.T@(np.asarray(state["whiten_correction"])*(V@v))
+    v=whiten(x-np.asarray(state["mu"]))
     if mode=="hotelling":
         q=float(np.dot(v,v)/len(v));return q/(1+q)
     if mode=="innovation":
@@ -78,7 +121,7 @@ def step(state,x,r,task,mode,form="magnitude"):
         a=fit[:-1]-center;b=fit[1:]-center
         phi=np.clip((a*b).sum(0)/((a*a).sum(0)+.05),-.95,.95)
         prev=np.asarray(state["history"][-2]);res=x-center-phi*(prev-center)
-        q=float(np.linalg.norm(np.asarray(state["whitener"])@res)/np.sqrt(len(x)))
+        q=float(np.linalg.norm(whiten(res))/np.sqrt(len(x)))
         return q/(1+q)
     old=np.asarray(state.get("accumulator",np.zeros(len(x))))
     if mode=="mewma":z=.35*v+.65*old
@@ -88,12 +131,17 @@ def step(state,x,r,task,mode,form="magnitude"):
     q=float(np.linalg.norm(z)/np.sqrt(len(z)))
     return q/(1+q)
 
-def observe(state,cur,r,threshold,mode,form="magnitude"):
+def observe(state,cur,r,threshold,mode,form="magnitude",projection="full",fit_rounds=3):
     from .shift_references import update
     ref=state.get("fixed")
     if cur is None or ref is None or ref.task!=cur.task:ref=None
     _,identity=update(state,cur,r,"fixed",threshold)
-    v=vector(cur,ref,form) if cur is not None and ref is not None else None
+    v=vector(cur,ref,form,projection) if cur is not None and ref is not None else None
     task=cur.task if cur is not None else state.get("task")
-    score=step(state.setdefault("multivariate",{}),v,r,task,mode,form)
+    multi=state.setdefault("multivariate",{})
+    score=step(multi,v,r,task,mode,form,fit_rounds)
+    state["multivariate_diagnostic"]={"projection":projection,"observed":v is not None,"informative":score is not None,
+        "dimension":len(v) if v is not None else None,"fit_count":len(multi.get("fit",[])),
+        "fit_required":fit_rounds,"effective_history":multi.get("streak",0),
+        "empirical_rank":multi.get("empirical_rank")}
     return score,identity

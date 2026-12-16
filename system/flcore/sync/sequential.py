@@ -128,7 +128,7 @@ def conformal_step(previous,score,tie,jitter):
     peak=max(logs);z=peak+math.log(sum(math.exp(v-peak) for v in logs)/len(logs))
     return {"history":[*history,list(prior)],"logs":logs},1/(1+math.exp(-max(-700.,min(700.,z))))
 
-def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,allowance=.05,random_seed=0,calibration="fixed"):
+def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,allowance=.05,random_seed=0,calibration="fixed",diagnostics=None):
     """Update using only observed pre-decision scores.
 
     A new task, gap, missing observation or (M1) new reference resets history.
@@ -142,19 +142,25 @@ def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,all
     out={}
     for i,s in sorted(scores.items()):
         if s is None:
-            state.pop(i,None);out[i]=None;continue
+            state.pop(i,None);out[i]=None
+            if diagnostics is not None:diagnostics[i]={"observed":False,"informative":False,"effective_history":0,"warmup_count":0,"reset":"missing"}
+            continue
         s=float(s)
         if not math.isfinite(s) or not 0<=s<=1:raise ValueError("invalid bounded novelty")
         ref=refs.get(i) if policy=="own" else None
         prev=state.get(i)
         valid=prev is not None and (prev["round"],prev["task"],prev["ref"])==(r-1,task,ref)
+        streak=(prev.get("observed_streak",0)+1) if valid else 1
+        reset=None if valid else "initial" if prev is None else "task" if prev["task"]!=task else "gap" if prev["round"]!=r-1 else "reference"
         warmup=None
         if calibration=="warmup":
             from statistics import median
             warmup=list(prev.get("warmup",[])) if valid else []
             if len(warmup)<3:
-                state[i]={"round":r,"task":task,"ref":ref,"value":None,"warmup":[*warmup,s]}
-                out[i]=None;continue
+                state[i]={"round":r,"task":task,"ref":ref,"value":None,"warmup":[*warmup,s],"observed_streak":streak}
+                out[i]=None
+                if diagnostics is not None:diagnostics[i]={"observed":True,"informative":False,"effective_history":0,"warmup_count":len(warmup)+1,"reset":reset}
+                continue
             center=median(warmup);scale=max(.05,1.4826*median([abs(v-center) for v in warmup]))
             s=1/(1+math.exp(-max(-50.,min(50.,(s-center)/scale))))
             baseline,allowance=.5,.1
@@ -184,7 +190,10 @@ def update_scores(state,scores,refs,r,task,policy,mode,alpha=.35,baseline=.1,all
             z=s
             # First observation cannot establish a rate of change.
             val=max(0.,s-prev["value"]) if valid else None
-        state[i]={"round":r,"task":task,"ref":ref,"value":z}
+        state[i]={"round":r,"task":task,"ref":ref,"value":z,"observed_streak":streak}
         if warmup is not None:state[i]["warmup"]=warmup
+        if diagnostics is not None:diagnostics[i]={"observed":True,"informative":val is not None,
+            "effective_history":max(0,streak-(len(warmup) if warmup is not None else 0)),
+            "warmup_count":len(warmup) if warmup is not None else 0,"reset":reset}
         out[i]=val
     return out

@@ -156,7 +156,19 @@ def trajectory(root,cfg,rounds=None,metrics=None):
         z=survival(h,start[k])
         if z is None:excluded+=1;continue
         for key,val in z.items():events[k,key].extend(val)
-    return {"scope":"descriptive within trajectory; no independent-round p-values",
+    decision_path=root/"decisions.jsonl"
+    detector=[]
+    if decision_path.is_file():
+        for dec in rows(decision_path):
+            diagnostics=dec.get("score_filter_diagnostics",dec.get("multivariate_diagnostics",{}))
+            detector.extend(v for v in diagnostics.values() if v is not None)
+    effective={"opportunities":len(detector),
+        "observed":sum(bool(v.get("observed")) for v in detector),
+        "informative":sum(bool(v.get("informative")) for v in detector),
+        "fallback_fraction":sum(not v.get("informative") for v in detector)/len(detector),
+        "effective_history":dict(__import__("collections").Counter(str(v.get("effective_history",0)) for v in detector)),
+        "resets":dict(__import__("collections").Counter(v["reset"] for v in detector if v.get("reset")))} if detector else None
+    return {"scope":"descriptive within trajectory; no independent-round p-values","detector_availability":effective,
             "missing_distance_bounds":{k:float(np.mean([v[k] for v in bounds])) for k in ("lower_mean_bound","upper_mean_bound")} if bounds else None,
             "available_pair_fraction":sum(v["observed_pairs"] for v in bounds)/sum(v["possible_pairs"] for v in bounds) if bounds else None,
             "lead_lag":lead_lag(series,metrics),

@@ -180,10 +180,23 @@ def variants():
             for j,n in enumerate((2,4) if i in (10,15,16,35,67) else (4,8),5):add(f"R{j:02d}",x,["--sync-sketch-dim",str(n)])
         if op!="default" and i in (164,165,166,176,178,181,183,184,186,187,):
             for j,n in enumerate((16,64),23):add(f"R{j:02d}",x,["--sync-observation-size",str(n),"--sync-min-observation",str(min(32,n))])
-        if family=="A187" and op=="default":add("R38",x,["--sync-fusion-compare","cheap"])
+        if family=="A187" and op=="default":
+            for j,mode in enumerate(("cheap","medium","full"),38):add(f"R{j:02d}",x,["--sync-fusion-compare",mode])
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
             for j,n in enumerate((11,41),1):
                 add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])
+        if method=="M1":
+            from flcore.sync.shift_multivariate import TYPED_VIEWS,MODES as MV
+            if TYPED_VIEWS.get(i)==op:
+                for j,mode in enumerate(MV[1:]):
+                    extra=["--sync-shift-reference","fixed","--sync-shift-multivariate",mode]
+                    add(f"D{20+j:02d}",x,extra)
+                    add(f"D{43+j:02d}",x,[*extra,"--sync-shift-vector","signed"])
+                for j,mode in enumerate(("mewma","mcusum","hotelling","innovation"),51):
+                    add(f"D{j:02d}",x,["--sync-shift-reference","fixed","--sync-shift-multivariate",mode,"--sync-shift-vector","signed","--sync-shift-fit-rounds","5"])
+            if (i==2 and op=="default") or (i in (74,153,176,195,242) and TYPED_VIEWS.get(i)==op):
+                for j,mode in enumerate(("mewma","kernel_scan"),55):
+                    add(f"D{j:02d}",x,["--sync-shift-reference","fixed","--sync-shift-multivariate",mode,"--sync-shift-vector","signed","--sync-shift-projection","legacy8"])
     # Complete eligible scalar-filter crossings. Adaptive fusion and
     # escalation have changing information sets; keep their existing
     # descriptive short filters rather than multiply unqualified tests.

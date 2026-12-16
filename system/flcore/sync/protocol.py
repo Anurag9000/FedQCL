@@ -262,7 +262,7 @@ class Controller:
                 multi=getattr(a,"sync_shift_multivariate","off")
                 if multi!="off":
                     from .shift_multivariate import observe
-                    scores[i],refs[i]=observe(self.shift_reference_state.setdefault(i,{}),cur,r,float(threshold),multi,getattr(a,"sync_shift_vector","magnitude"))
+                    scores[i],refs[i]=observe(self.shift_reference_state.setdefault(i,{}),cur,r,float(threshold),multi,getattr(a,"sync_shift_vector","magnitude"),getattr(a,"sync_shift_projection","full"),getattr(a,"sync_shift_fit_rounds",3))
                     continue
                 if shift_mode!="last_sync":
                     from .shift_references import update
@@ -287,12 +287,12 @@ class Controller:
             from .shift_peer import observe
             scores,refs,shift_diagnostics=observe(self.shift_reference_state,ids,reports,r,float(threshold))
         filter_mode=getattr(a,"sync_score_filter","instant")
-        raw_scores=dict(scores)
+        raw_scores=dict(scores);filter_diagnostics={}
         if filter_mode!="instant":
             from .sequential import update_scores
             if not hasattr(self,"sequential_scores"):self.sequential_scores={}
             scores=update_scores(self.sequential_scores,scores,refs,r,expected_task,("server" if getattr(a,"sync_shift_reference","last_sync")=="dual" else policy),filter_mode,
-                a.sync_score_alpha,a.sync_score_baseline,a.sync_score_allowance,getattr(a,"seed",0),getattr(a,"sync_score_calibration","fixed"))
+                a.sync_score_alpha,a.sync_score_baseline,a.sync_score_allowance,getattr(a,"seed",0),getattr(a,"sync_score_calibration","fixed"),filter_diagnostics)
         if peer:
             if r==0:
                 selected=ids
@@ -388,6 +388,9 @@ class Controller:
             d["raw_scores"]={i:None if x is None else float(x) for i,x in raw_scores.items()}
             d["score_filter"]=filter_mode
             d["score_calibration"]=getattr(a,"sync_score_calibration","fixed")
+            d["score_filter_diagnostics"]=filter_diagnostics
+        if getattr(a,"sync_shift_multivariate","off")!="off":
+            d["multivariate_diagnostics"]={i:self.shift_reference_state.get(i,{}).get("multivariate_diagnostic") for i in ids}
         if getattr(a,"sync_audit_references",False):
             d["reference_sources"]={i:self.local[i].audit_bank_sources.get(refs.get(i),[]) if server and isinstance(refs.get(i),str) else [] for i in ids}
             if peer:

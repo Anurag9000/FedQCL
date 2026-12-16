@@ -262,7 +262,7 @@ class Controller:
                 multi=getattr(a,"sync_shift_multivariate","off")
                 if multi!="off":
                     from .shift_multivariate import observe
-                    scores[i],refs[i]=observe(self.shift_reference_state.setdefault(i,{}),cur,r,float(threshold),multi)
+                    scores[i],refs[i]=observe(self.shift_reference_state.setdefault(i,{}),cur,r,float(threshold),multi,getattr(a,"sync_shift_vector","magnitude"))
                     continue
                 if shift_mode!="last_sync":
                     from .shift_references import update

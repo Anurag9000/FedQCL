@@ -146,6 +146,12 @@ def variants():
         if method=="M1" and op=="default" and family in ("A166","A167","A168","A169","A170","A171","A172","A177","A178","A179","A180","A182","A183","A184","A185","A186","A230","A231","A256",):
             from flcore.sync.shift_multivariate import MODES as MV
             for j,mode in enumerate(MV[1:],20):add(f"D{j:02d}",x,["--sync-shift-reference","fixed","--sync-shift-multivariate",mode])
+        if method=="M1" and op=="default":
+            from flcore.sync.shift_multivariate import SUPPORTED_KINDS,MODES as MV
+            if x["flags"][1] in SUPPORTED_KINDS:
+                for j,mode in enumerate(MV[1:]):
+                    add(f"D{20+j:02d}",x,["--sync-shift-reference","fixed","--sync-shift-multivariate",mode])
+                    add(f"D{43+j:02d}",x,["--sync-shift-reference","fixed","--sync-shift-multivariate",mode,"--sync-shift-vector","signed"])
         if method=="M1" and family in ("A01","A14","A21","A74","A96","A159","A200","A232",):
             from flcore.sync.shift_references import MODES
             for j,mode in enumerate(MODES[1:],9):add(f"R{j:02d}",x,["--sync-shift-reference",mode])

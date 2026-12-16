@@ -2757,9 +2757,20 @@
       "signal": "activation_region_crossing",
       "comparisons": [
         "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
         "js",
         "tv",
-        "hellinger"
+        "hellinger",
+        "triangular",
+        "renyi",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -3222,9 +3233,20 @@
       "signal": "feature_birth_death",
       "comparisons": [
         "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
         "js",
         "tv",
-        "hellinger"
+        "hellinger",
+        "triangular",
+        "renyi",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
@@ -3319,7 +3341,8 @@
       "id": "A204",
       "signal": "cross_stage_gain_curvature",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3398,7 +3421,8 @@
       "id": "A214",
       "signal": "layer_jacobian_transport",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3506,7 +3530,9 @@
       "id": "A228",
       "signal": "reference_partial_transport",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
@@ -3558,7 +3584,8 @@
       "id": "A234",
       "signal": "heldout_projection_drift",
       "comparisons": [
-        "default"
+        "default",
+        "robust_standardized_rms"
       ]
     },
     {
@@ -3758,10 +3785,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 2101,
-  "primary_selectors": 6303,
-  "screening_runs": 148133,
-  "hybrid_selectors": 14707,
-  "exhaustive_training_runs": 21178440,
-  "methodology_screening_runs": 141828
+  "pairs": 2128,
+  "primary_selectors": 6384,
+  "screening_runs": 150030,
+  "hybrid_selectors": 14896,
+  "exhaustive_training_runs": 21450600,
+  "methodology_screening_runs": 143644
 }

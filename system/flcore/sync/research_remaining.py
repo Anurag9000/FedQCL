@@ -461,6 +461,17 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         b=project(features(encoder,x.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb,getattr(ex.args,"sync_comparison","default")=="cca_profile_l2")
+        if i==3 and op!="default":
+            for j,tag in enumerate(("composed","direct")):
+                put(f"task_{k}:{tag}",group,4,"comparison_profile",q[4*j:4*j+4] if q is not None else None,n if q is not None else 0)
+            continue
+        if i==17 and op!="default":
+            put(f"task_{k}:partial_transport",group,3,"comparison_profile",q,n if q is not None else 0);continue
+        if i==23 and op!="default":
+            # Compare the signed held-out effect using the pooled local/reference
+            # within-window scale, not the discovery-fit direction coordinates.
+            v=torch.stack((q[0],((q[1]**2+q[2]**2)/2).sqrt())) if q is not None else None
+            put(f"task_{k}:heldout_effect",group,2,"comparison_location_scale",v,n if v is not None else 0);continue
         if i==9 and op!="default":
             for j,tag in enumerate(("noise","signal")):put(f"task_{k}:{tag}",group,d*d,"comparison_psd",q[j].flatten() if q is not None else None,n if q is not None else 0)
             continue

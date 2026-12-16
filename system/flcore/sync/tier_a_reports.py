@@ -47,6 +47,9 @@ PROFILE_WIDTHS={
     "tier_a_ext_subnetwork_sufficiency_frontier":3,
     "tier_a_ext_feature_necessity_frontier":3,
     "tier_a_ext_fake_quantization_response":2,
+    "tier_a_ext_cross_stage_gain_curvature":3,
+    "tier_a_ext_layer_jacobian_transport":4,
+    "tier_a_ext_reference_partial_transport":3,
 }
 def probability_row_width(kind,n,v):
     """Recover fixed public-row geometry independently of pooled support weights."""

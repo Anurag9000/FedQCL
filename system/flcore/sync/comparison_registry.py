@@ -73,6 +73,10 @@ STRUCTURED_PAIRS={154:("profile_l1","profile_slope",),169:("angular","standardiz
 FOLLOWUP_OPERATORS+=STRUCTURED_OPERATORS
 for _i,_ops in STRUCTURED_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+# Additional typed comparisons on the newly retained native objects.
+SEVENTH_AUDIT_PAIRS={15:("shrinkage_bures",),28:("shrinkage_bures",),32:("shrinkage_bures",),52:("shrinkage_bures",),67:("shrinkage_bures",),86:("shrinkage_bures",),87:("shrinkage_bures",),91:("shrinkage_bures",),169:("gaussian_kl","gaussian_jeffreys","mahalanobis","standardized_max","shrinkage_mahalanobis","shrinkage_bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),170:("gaussian_kl","gaussian_jeffreys","mahalanobis","standardized_max","shrinkage_mahalanobis","shrinkage_bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),171:("gaussian_kl","gaussian_jeffreys","mahalanobis","standardized_max","shrinkage_mahalanobis","shrinkage_bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),172:("gaussian_kl","gaussian_jeffreys","mahalanobis","standardized_max","shrinkage_mahalanobis","shrinkage_bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),181:("sinkhorn",),192:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","ks","cvm","anderson_darling","w1","w2","sinkhorn","multiscale_mmd","energy","upper_tail_quantile","lower_tail_quantile","density_power","pearson_chi2","neyman_chi2","chernoff","jensen_renyi","bhattacharyya","ball_divergence",),212:("upper_tail_quantile","lower_tail_quantile",),220:("shrinkage_bures",),250:("shrinkage_bures",)}
+for _i,_ops in SEVENTH_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -145,6 +149,12 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in SEVENTH_AUDIT_PAIRS.get(i,()):
+        if i in (169,170,171,172,67):return metric=="covmom"
+        if i==192:return metric=="comparison_quantile_grid" if op in ("upper_tail_quantile","lower_tail_quantile") else metric=="comparison_hist"
+        if i==212:return metric=="comparison_quantile_grid"
+        if i==181:return metric=="tv"
+        return metric=="cka" if i==28 else metric=="comparison_psd"
     if op in STRUCTURED_PAIRS.get(i,()):
         if i in (169,170,171,172):return metric==("relative" if op=="angular" else "covmom")
         if i==184:return metric=="relative" if op=="angular" else metric=="comparison_profile"

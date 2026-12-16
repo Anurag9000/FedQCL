@@ -449,7 +449,7 @@ def native_distance(op,name,metric,x,y,kind):
     if op in ("persistence_landscape","graph_heat_trace","graph_diffusion"):
         return bounded(np.sqrt(np.mean((x-y)**2)))
     if op=="betti_curve":return bounded(np.mean(np.abs(x-y)))
-    if op in ("w1","w2","energy","gaussian_mmd","laplacian_mmd","multiscale_mmd") and metric=="tv":
+    if op in ("w1","w2","energy","gaussian_mmd","laplacian_mmd","multiscale_mmd","sinkhorn") and metric=="tv":
         centers=((np.arange(len(x))+.5)/len(x))[:,None]
         return measure(op,x,y,centers)
     if op in CDF and metric=="tv":return cdf_distance(op,probability(x),probability(y),np.arange(len(x),dtype=float))

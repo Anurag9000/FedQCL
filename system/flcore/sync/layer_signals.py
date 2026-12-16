@@ -98,7 +98,7 @@ def extract(ex,c,data,t,r,version,kind):
     bndims={n:min(m.num_features,d) for n,m in bn.items()}
     from .comparators import histogram_rows,use_hist
     native_hist=use_hist(ex.args,name,("preactivation","conditional_preactivation","neuron_divergence","robust_quantiles","layer_error","synaptic_contributions","gradient_activation","layer_parameter_gradients","gradient_weight","spatial_features","input_sensitivity"))
-    psd_view=getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann")
+    psd_view=getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures")
     # A stable block schema is constructed independently of sample availability.
     spec=[]
     def add(n,size,metric="relative"):spec.append((n,size,metric))

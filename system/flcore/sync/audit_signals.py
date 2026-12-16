@@ -203,13 +203,13 @@ def extract(ex,c,data,t,r,version,kind):
     native_hist=use_hist(args,name,("raw_input","conditional_raw_input","pca_residual","reference_knn","robust_shape","reference_density","boundary_sensitivity","input_attribution"))
     if native_hist:
         sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric="comparison_hist"
-    if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):sizes[name]=16;metric="comparison_psd"
+    if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures"):sizes[name]=16;metric="comparison_psd"
     op=getattr(args,"sync_comparison","default")
     if name in ("hessian_spectrum","jacobian_spectrum") and op!="default":
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):sizes[name]=getattr(args,"sync_research_quantiles",21);metric="comparison_quantile_grid"
         else:sizes[name]=8;metric="comparison_hist"
-    if name=="precision_structure" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):metric="comparison_psd"
-    if name=="gauss_newton" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"):
+    if name=="precision_structure" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures"):metric="comparison_psd"
+    if name=="gauss_newton" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures"):
         sizes[name]=C*C;metric="comparison_psd"
     if name=="activation_graph":
         op=getattr(args,"sync_comparison","default")

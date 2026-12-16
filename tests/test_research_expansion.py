@@ -109,7 +109,7 @@ class ResearchSignals(unittest.TestCase):
         for entry,kind in zip(RESEARCH,RESEARCH_KINDS):
             i=int(entry["id"][1:]);ops=native_operators(i)
             ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2","lower_tail_quantile","upper_tail_quantile"))
-            grid=tuple(o for o in ops if o in ("quantile_w1","quantile_w2","lower_tail_quantile"))
+            grid=tuple(o for o in ops if o in ("quantile_w1","quantile_w2","lower_tail_quantile","upper_tail_quantile"))
             groups=[("default",)]
             if i in (102,136,138,154,159,169,170,171,172,177,178,184,188,191,192,194,199,200,202,203,205,209,210,212,218,219,220,230,231,232,237,243,246,247,250):groups.extend((op,) for op in ordinary)
             elif ordinary:groups.append(ordinary)

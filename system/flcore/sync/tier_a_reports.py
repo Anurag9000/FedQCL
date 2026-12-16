@@ -65,7 +65,7 @@ def valid_layout(report):
             if metric=="comparison_silhouette" and (n!=66 or (support and min(v)<0)):return False
             if metric=="comparison_resistance" and (math.isqrt(n)**2!=n or (support and min(v)<-1e-8)):return False
             if metric=="comparison_heat_trace" and (n!=5 or (support and any(x<0 or x>1+1e-7 for x in v))):return False
-            if support and (metric in ("comparison_psd","covmom","comparison_graph_diffusion","comparison_resistance") or (metric=="relative" and (report.kind=="tier_a_ext_class_adjusted_covariance" or op in ("principal_angles","chordal"))) or (metric=="cka" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann"))):
+            if support and (metric in ("comparison_psd","covmom","comparison_graph_diffusion","comparison_resistance") or (metric=="relative" and (report.kind=="tier_a_ext_class_adjusted_covariance" or op in ("principal_angles","chordal"))) or (metric=="cka" and op in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures"))):
                 if not valid_matrix(tuple(v),metric):return False
             if support==0 and any(v):return False
             if support and metric in ("unit_l1","optional_unit_l1") and any(x<0 or x>1 for x in v):return False

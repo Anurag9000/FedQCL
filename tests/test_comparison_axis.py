@@ -19,13 +19,13 @@ class ComparisonAxis(unittest.TestCase):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),5226)
+        self.assertEqual(len(alts),5472)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1999)
-        self.assertEqual(len(variants(False,True)),5998)
-        self.assertEqual(len(variants(True,True)),13994)
-        self.assertEqual(len(expected_ids(True,True)),38644)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),279865)
+        self.assertEqual(cat["pairs"],2081)
+        self.assertEqual(len(variants(False,True)),6244)
+        self.assertEqual(len(variants(True,True)),14568)
+        self.assertEqual(len(expected_ids(True,True)),39635)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),291345)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -55,19 +55,19 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],5997)
-        self.assertEqual(cat["screening_runs"],38644)
-        self.assertEqual(cat["methodology_screening_runs"],32645)
-        self.assertEqual(cat["hybrid_selectors"],13993)
-        self.assertEqual(cat["exhaustive_training_runs"],20150280)
+        self.assertEqual(cat["primary_selectors"],6243)
+        self.assertEqual(cat["screening_runs"],39635)
+        self.assertEqual(cat["methodology_screening_runs"],33390)
+        self.assertEqual(cat["hybrid_selectors"],14567)
+        self.assertEqual(cat["exhaustive_training_runs"],20976840)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),38644)
-            self.assertEqual(len(jobs),38651)
+            self.assertEqual(len(train),39635)
+            self.assertEqual(len(jobs),39642)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -79,8 +79,8 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),34475)
-            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),372)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),35466)
+            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),396)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),132)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
             self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))
@@ -216,7 +216,7 @@ class ComparisonAxis(unittest.TestCase):
             if i in COV_IDS:groups.append(("bures",MATRIX+("gaussian_ot","mahalanobis",*GAUSSIAN_DIVERGENCES)))
             if i in STANDARDIZED_IDS:groups.append(("standardized_max",("standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis")))
             if i==21:groups.append(("aitchison",("aitchison",)))
-            if i in PSD_IDS:groups.append(("bures",MATRIX))
+            if i in PSD_IDS or i in (86,91):groups.append(("bures",MATRIX+("shrinkage_bures",)))
             if i in SUBSPACE_IDS:groups.append(("principal_angles",SUBSPACE))
             if i in BINARY_IDS:groups.append(("hamming",BINARY))
             if i in TIME_IDS:groups.append(("dtw",TIME))

@@ -16,7 +16,7 @@ def supports_geometry_index(i,op):
     # Bregman right centers on covariance-only PSD views are exactly the
     # existing arithmetic matrix pool. Keep only distinct within-covariance
     # centers on reports containing first and second moments.
-    if op in ("directed_logdet","von_neumann"):return i in (1,10,11,12,16,35,81)
+    if op in ("directed_logdet","von_neumann"):return i in (1,10,11,12,16,35,81,169,170,171,172)
     return op in GEOMETRY_OPERATORS
 
 def transport_lp_center(values,w,cost,power=1,unbalanced=False):

@@ -404,6 +404,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -645,6 +646,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -721,6 +723,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -1198,6 +1201,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -1476,6 +1480,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -1810,6 +1815,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -1823,6 +1829,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -1866,6 +1873,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -2865,9 +2873,20 @@
       "comparisons": [
         "default",
         "gaussian_ot",
+        "mahalanobis",
         "angular",
         "bures",
-        "standardized_rms"
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "standardized_max",
+        "standardized_rms",
+        "shrinkage_bures",
+        "shrinkage_mahalanobis",
+        "directed_logdet",
+        "von_neumann",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -2876,9 +2895,20 @@
       "comparisons": [
         "default",
         "gaussian_ot",
+        "mahalanobis",
         "angular",
         "bures",
-        "standardized_rms"
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "standardized_max",
+        "standardized_rms",
+        "shrinkage_bures",
+        "shrinkage_mahalanobis",
+        "directed_logdet",
+        "von_neumann",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -2887,9 +2917,20 @@
       "comparisons": [
         "default",
         "gaussian_ot",
+        "mahalanobis",
         "angular",
         "bures",
-        "standardized_rms"
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "standardized_max",
+        "standardized_rms",
+        "shrinkage_bures",
+        "shrinkage_mahalanobis",
+        "directed_logdet",
+        "von_neumann",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -2898,9 +2939,20 @@
       "comparisons": [
         "default",
         "gaussian_ot",
+        "mahalanobis",
         "angular",
         "bures",
-        "standardized_rms"
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "standardized_max",
+        "standardized_rms",
+        "shrinkage_bures",
+        "shrinkage_mahalanobis",
+        "directed_logdet",
+        "von_neumann",
+        "gaussian_kl",
+        "gaussian_jeffreys"
       ]
     },
     {
@@ -3025,6 +3077,7 @@
         "anderson_darling",
         "w1",
         "w2",
+        "sinkhorn",
         "multiscale_mmd",
         "energy",
         "density_power",
@@ -3118,8 +3171,33 @@
       "signal": "feature_task_specialization",
       "comparisons": [
         "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "sinkhorn",
+        "multiscale_mmd",
+        "energy",
         "quantile_w1",
         "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence",
         "gaussian_mmd",
         "laplacian_mmd"
       ]
@@ -3284,7 +3362,9 @@
       "comparisons": [
         "default",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile"
       ]
     },
     {
@@ -3347,6 +3427,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -3582,6 +3663,7 @@
         "log_euclidean",
         "affine_invariant",
         "logdet",
+        "shrinkage_bures",
         "directed_logdet",
         "von_neumann"
       ]
@@ -3656,10 +3738,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1999,
-  "primary_selectors": 5997,
-  "screening_runs": 38644,
-  "hybrid_selectors": 13993,
-  "exhaustive_training_runs": 20150280,
-  "methodology_screening_runs": 32645
+  "pairs": 2081,
+  "primary_selectors": 6243,
+  "screening_runs": 39635,
+  "hybrid_selectors": 14567,
+  "exhaustive_training_runs": 20976840,
+  "methodology_screening_runs": 33390
 }

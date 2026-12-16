@@ -150,7 +150,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
         pair=groups.get(k);anchor=public(ex,c,k) if ref is not None else None
         size=4*d*d if i==12 else SIZES[name];q=None;n=0
         if i==3 and op!="default":size=d*d
-        if i==4 and op!="default":size=getattr(ex.args,"sync_research_quantiles",21) if op.startswith("quantile_") else 8
+        if i==4 and op!="default":size=getattr(ex.args,"sync_research_quantiles",21) if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile") else 8
         if i==4:
             if len(activity)==t+1 and t>=1:
                 a=torch.stack([activity[j] for j in range(t+1)]);good=a.sum(0)>1e-8
@@ -158,8 +158,8 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     p=a[:,good]/a[:,good].sum(0)
                     s=1+(p*p.clamp_min(1e-12).log()).sum(0)/math.log(t+1)
                     n=int(good.sum())
-                    if op.startswith("quantile_"):q=torch.quantile(p[k],torch.linspace(0,1,size,device=p.device))
-                    elif op in ("gaussian_mmd","laplacian_mmd"):
+                    if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):q=torch.quantile(p[k],torch.linspace(0,1,size,device=p.device))
+                    elif op!="default":
                         from .comparators import histogram_rows
                         q=histogram_rows((6*(p[k]-.5))[:,None])
                     else:q=torch.stack((p[k].mean(),(p[k]*s).mean(),s.mean()))
@@ -311,7 +311,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                             v.extend((*response(a,b,y),(a-b).square().mean().sqrt()))
                     q=torch.stack(v)
         if op!="default" and i==3:put(key,group,size,"comparison_psd",q,n if q is not None else 0)
-        elif op!="default" and i==4:put(key,group,size,"comparison_quantile_grid" if op.startswith("quantile_") else "comparison_hist",q,n if q is not None else 0)
+        elif op!="default" and i==4:put(key,group,size,"comparison_quantile_grid" if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile") else "comparison_hist",q,n if q is not None else 0)
         elif op!="default" and i in (6,14,15,17):
             # Fixed intervention and response units, never mixed on a curve.
             shapes={6:(3,2),14:(2,2,2),15:(2,4,2),17:(2,2,3)}

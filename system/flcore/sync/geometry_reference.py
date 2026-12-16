@@ -127,7 +127,10 @@ def weighted_median(values,w):
     return np.take_along_axis(sorted_values,np.argmax(cumulative>=.5,axis=0)[None,:],axis=0)[0]
 
 def probability_center(values,w):
-    # Minimize reverse KL on additively smoothed simplex coordinates.
+    # Reverse KL and squared CLR/Aitchison losses have the same weighted
+    # geometric center on this smoothed simplex. Each smoothed coordinate
+    # is >= floor and the sum of weighted geometric means is <= 1 (AM-GM),
+    # so closure preserves the floor in exact arithmetic.
     p=np.asarray(values,float);p=p/p.sum(1,keepdims=True)
     q=(p+EPS)/(1+EPS*p.shape[1])
     z=np.exp(np.average(np.log(q),axis=0,weights=w));z/=z.sum()

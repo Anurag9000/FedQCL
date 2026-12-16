@@ -20,6 +20,8 @@ class SignalExtractor:
         self.projection_cache={}
     def _probe(self,c,data,t,r):
         n=min(len(data),self.args.sync_observation_size)
+        if hasattr(self,"_effective_probe"):
+            self._effective_probe["local"]={"available":len(data),"cap":self.args.sync_observation_size,"sampled":n if n>=self.args.sync_min_observation else 0,"cap_binding":len(data)>n and n>=self.args.sync_min_observation}
         if n<self.args.sync_min_observation:return None
         idx=random.Random(seed(self.args.seed,"probe",c.id,t,r)).sample(range(len(data)),n)
         x,y=default_collate([data[i] for i in idx])
@@ -43,10 +45,23 @@ class SignalExtractor:
                 result.scatter_add_(0,index,v*sign)
         return result.tolist()
     def before(self,c,data,hist,t,r,version):
+        self._effective_probe={}
         report,cost=self._before(c,data,hist,t,r,version)
         if getattr(self.args,"sync_comparison","default")!="default":
             from .comparators import wrap
             start=time.monotonic();report=wrap(report,c,self.args);cost["seconds"]+=time.monotonic()-start
+        receipt=self._effective_probe;del self._effective_probe
+        receipt["report_present"]=report is not None
+        if report is not None:
+            receipt["payload_coordinates"]=len(report.counts)
+            if report.space.startswith("tier_a:"):
+                from .tier_a_reports import blocks
+                from collections import Counter
+                receipt["supported_block_widths"]=dict(Counter(f"{metric}:{n}" for _,_,n,metric,support,_ in blocks(report) if support>0))
+        compact=cost.get("quantile_compactor",{})
+        receipt["compactor_blocks"]=len(compact)
+        receipt["compacted_blocks"]=sum(v["retained"]<v["input"] for v in compact.values())
+        cost["effective_configuration"]=receipt
         return report,cost
     def _before(self,c,data,hist,t,r,version):
         kind=self.args.sync_signal

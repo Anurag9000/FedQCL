@@ -168,7 +168,9 @@ def trajectory(root,cfg,rounds=None,metrics=None):
         "fallback_fraction":sum(not v.get("informative") for v in detector)/len(detector),
         "effective_history":dict(__import__("collections").Counter(str(v.get("effective_history",0)) for v in detector)),
         "resets":dict(__import__("collections").Counter(v["reset"] for v in detector if v.get("reset")))} if detector else None
-    return {"scope":"descriptive within trajectory; no independent-round p-values","detector_availability":effective,
+    receipts=[v["effective_configuration"] for rr in rounds for v in rr.get("probe_cost",{}).values() if "effective_configuration" in v]
+    usage={"observations":len(receipts),"reports_present":sum(v["report_present"] for v in receipts),"cap_usage":{k:{"observed":sum(k in v for v in receipts),"binding":sum(bool(v.get(k,{}).get("cap_binding")) for v in receipts),"sampled":sum(v.get(k,{}).get("sampled",0) for v in receipts)} for k in ("local","replay")},"compactor_blocks":sum(v["compactor_blocks"] for v in receipts),"compacted_blocks":sum(v["compacted_blocks"] for v in receipts)} if receipts else None
+    return {"scope":"descriptive within trajectory; no independent-round p-values","detector_availability":effective,"effective_configuration":usage,
             "missing_distance_bounds":{k:float(np.mean([v[k] for v in bounds])) for k in ("lower_mean_bound","upper_mean_bound")} if bounds else None,
             "available_pair_fraction":sum(v["observed_pairs"] for v in bounds)/sum(v["possible_pairs"] for v in bounds) if bounds else None,
             "lead_lag":lead_lag(series,metrics),

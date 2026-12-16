@@ -219,6 +219,39 @@ def examples():
             "concept_accuracy_before_after":[1,0],"stationary_ar_marginal_variance":.36/(1-.8**2),
             "composition_loss_difference":.24,"nuisance_observability":"fixed projection can erase shift"}
 
+def screening_multivariate_panel(seed,count):
+    """Matched independent whole-path calibration at the ten-round screen horizon."""
+    from flcore.sync.shift_multivariate import MODES as MV,step
+    rng=np.random.default_rng(seed);h=10;d=16;onset=5
+    def sample(scenario):
+        a=rng.normal(0,.12,(count,h,d))
+        if scenario=="dependent":
+            for r in range(1,h):a[:,r]=.7*a[:,r-1]+.7*a[:,r]
+        if scenario=="sparse":a[:,onset:,1]+=.55
+        if scenario=="dense":a[:,onset:]+=.3
+        return np.clip(a,-1,1)
+    cal=sample("iid");tests={s:sample(s) for s in ("iid","dependent","sparse","dense","missing")}
+    def traces(a,mode,form,fit,missing=False):
+        out=np.full(a.shape[:2],-1.)
+        for i,path in enumerate(a):
+            state={}
+            for r,v in enumerate(path):
+                v=None if missing and r==4 else np.abs(v) if form=="magnitude" else v
+                score=step(state,v,r,0,mode,form,fit)
+                if score is not None:out[i,r]=score
+        return out
+    rows=[]
+    for mode in MV[1:]:
+        for form in ("magnitude","signed"):
+            for fit in (3,5):
+                threshold=alarm_threshold(traces(cal,mode,form,fit))
+                results={}
+                for s,a in tests.items():
+                    trace=traces(a,mode,form,fit,s=="missing")
+                    results[s]={**evaluate(trace,threshold,onset if s in ("sparse","dense") else None),"informative_fraction":float(np.mean(trace>=0))}
+                rows.append({"method":mode,"form":form,"fit":fit,"threshold":threshold,"results":results})
+    return {"horizon":h,"dimensions":d,"onset":onset,"methods":rows,"scope":"synthetic whole-path calibration; not adaptive FedCL error control"}
+
 def benchmark(seed=19031,count=64):
     # Calibration split is large enough for finite-horizon .05 order statistic.
     fit=get_paths("iid",count,seed);cal=get_paths("iid",count,seed+1)
@@ -242,7 +275,7 @@ def benchmark(seed=19031,count=64):
             a,_,b,_=stream(rng,scenario)
             paired.append({"test":name,"scenario":scenario,**permutation(name,a,b[-1],rng,39)})
     from shift_evidence import synthetic as evidence
-    return {"schema":1,"evidence_calibration":evidence(seed+3),"seed":seed,"paths_per_split":count,"horizon":20,"shift_onset":10,"sample_size":32,
+    return {"schema":1,"evidence_calibration":evidence(seed+3),"screening_multivariate":screening_multivariate_panel(seed+4,count),"seed":seed,"paths_per_split":count,"horizon":20,"shift_onset":10,"sample_size":32,
             "nulls":list(NULLS),"alternatives":list(ALTERNATIVES),"methods":results,"iid_permutation_examples":paired,
             "analytic_examples":examples(),"semantics":"Synthetic finite-horizon calibration under matched iid null; other stable streams stress-test transfer. Restricted run length is right-censored at H+1, not infinite-horizon ARL. No CIFAR performance or live FedCL guarantees."}
 def main():

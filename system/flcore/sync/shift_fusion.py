@@ -41,7 +41,7 @@ def extract(ex,c,groups,t,r,cost,put):
     ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
     for k in range(t+1):
         pair=groups.get(k);anchor=public(ex,c,k) if ref is not None else None
-        group="current" if k==t else "past";prefix={};n=0
+        group="current" if k==t else "past";prefix={};prefix_receipts={};n=0
         if pair is not None and anchor is not None:
             x,y=pair;rx,ry=anchor
             if len(x)>=4 and len(rx)>=2:
@@ -126,7 +126,8 @@ def extract(ex,c,groups,t,r,cost,put):
                     observed=combine(scores[:width],method,subfit)
                     null=[combine(v[:width],method,subfit) for v in null_rows]
                     prefix[j]=(1+sum(v<observed for v in null)+.5*sum(v==observed for v in null))/(len(null)+2)
-                cost.setdefault("fusion_acquisition",{})[str(k)]={"depth":depth,"gate":gate,"pilot":cut,"evaluation":n,"channel_scores":scores,"raw_fused_score":observed,"reference_resample_scores":null,"depth_adjusted_score":prefix[depth],"prefix_scores":prefix,"prefix_channels":{"0":["raw"],"1":["raw","feature_norm","entropy"],"2":["raw","feature_norm","entropy","gradient_norm","translation"]}}
+                    prefix_receipts[j]={"raw":observed,"reference_resamples":null,"rank":prefix[j],"incremental_rank":prefix[j]-prefix[j-1] if j else None}
+                cost.setdefault("fusion_acquisition",{})[str(k)]={"depth":depth,"gate":gate,"pilot":cut,"evaluation":n,"channel_scores":scores,"raw_fused_score":observed,"reference_resample_scores":null,"depth_adjusted_score":prefix[depth],"prefix_scores":prefix,"prefix_receipts":prefix_receipts,"prefix_channels":{"0":["raw"],"1":["raw","feature_norm","entropy"],"2":["raw","feature_norm","entropy","gradient_norm","translation"]}}
                 if mode=="cost_gain":cost["fusion_acquisition"][str(k)]["gain_proxy"]=gain_proxy
                 if fit is not None:cost["fusion_acquisition"][str(k)]["fusion_fit_scores"]=fit
         for j in range(3):

@@ -81,6 +81,9 @@ for _i,_ops in SEVENTH_AUDIT_PAIRS.items():
 EIGHTH_AUDIT_PAIRS={128:("profile_l1","profile_slope",),150:("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile",),153:("js","tv","hellinger",),155:("profile_l1","profile_slope",),156:("profile_l1","profile_slope",),163:("profile_l1","profile_slope",),193:("js","tv","hellinger",),198:("profile_l1","profile_slope",)}
 for _i,_ops in EIGHTH_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+NINTH_AUDIT_PAIRS={153:("kl","reverse_kl","jeffreys","triangular","renyi","pearson_chi2","neyman_chi2","density_power","chernoff","jensen_renyi","bhattacharyya",),193:("kl","reverse_kl","jeffreys","triangular","renyi","pearson_chi2","neyman_chi2","density_power","chernoff","jensen_renyi","bhattacharyya",),204:("profile_l1",),214:("profile_l1",),228:("profile_l1","profile_slope",),234:("robust_standardized_rms",)}
+for _i,_ops in NINTH_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -153,6 +156,11 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in NINTH_AUDIT_PAIRS.get(i,()):
+        if i==153:return metric=="comparison_probability_rows"
+        if i==193:return metric=="tv"
+        if i==234:return metric=="comparison_location_scale"
+        return metric=="comparison_profile"
     if op in EIGHTH_AUDIT_PAIRS.get(i,()):
         if i==150:return metric=="comparison_quantile_grid"
         if i==153:return metric=="comparison_probability_rows"

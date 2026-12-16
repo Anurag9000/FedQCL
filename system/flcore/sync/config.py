@@ -18,6 +18,7 @@ def add_arguments(parser):
     p.add_argument("--sync-shift-peer",choices=SHIFT_PEER_MODES,default="relative")
     from .shift_multivariate import MODES as MULTIVARIATE_MODES
     p.add_argument("--sync-shift-multivariate",choices=MULTIVARIATE_MODES,default="off")
+    p.add_argument("--sync-shift-vector",choices=("magnitude","signed"),default="magnitude")
     p.add_argument("--sync-shift-reference",choices=SHIFT_REFERENCE_MODES,default="last_sync")
     p.add_argument("--sync-local-reference",choices=["last_sync","previous","window"],default="last_sync")
     p.add_argument("--sync-research-center",choices=("arithmetic","aitchison","geometry"),default="arithmetic")
@@ -171,6 +172,7 @@ def validate(a):
     if shift_reference!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or (getattr(a,"sync_score_filter","instant")!="instant" and shift_reference not in ("fixed","dual"))):
         raise ValueError("shift reference variant requires standalone typed M1; sequential filters require fixed or dual reference")
     from .shift_multivariate import SUPPORTED_KINDS
+    if getattr(a,"sync_shift_vector","magnitude")=="signed" and getattr(a,"sync_shift_multivariate","off")=="off":raise ValueError("signed vector requires multivariate ranking")
     if getattr(a,"sync_shift_multivariate","off")!="off" and (shift_reference!="fixed" or getattr(a,"sync_score_filter","instant")!="instant" or getattr(a,"sync_comparison","default")!="default" or a.sync_signal not in SUPPORTED_KINDS):
         raise ValueError("multivariate ranking requires compatible fixed reference and native report")
     if getattr(a,"sync_score_calibration","fixed")=="warmup" and (getattr(a,"sync_score_filter","instant")=="instant" or (a.sync_policy=="own" and shift_reference not in ("fixed","dual"))):

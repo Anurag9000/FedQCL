@@ -13,10 +13,23 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),33390)
+        self.assertEqual(len(v),34054)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertFalse(any(x[0].startswith(("D08-","D36-")) for x in v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
+    def test_signed_multivariate_coordinates(self):
+        import numpy as np
+        from dataclasses import replace
+        from flcore.sync.policies import Report
+        from flcore.sync.tier_a_reports import make_layout
+        from flcore.sync.shift_multivariate import vector,step
+        a=Report(0,0,0,(0,1,2),(4.,0.,0.),kind="tier_a_gradients",space=make_layout([("a","current",2,"relative")],"fixed"),metric="tier_a",sample_count=4)
+        b=replace(a,counts=(4.,1.,-1.));c=replace(a,counts=(4.,-1.,1.))
+        np.testing.assert_allclose(vector(b,a),vector(c,a))
+        np.testing.assert_allclose(vector(b,a,"signed"),-vector(c,a,"signed"))
+        state={}
+        for r in range(3):self.assertIsNone(step(state,vector(b,a,"signed"),r,0,"mewma","signed"))
+        self.assertGreater(step(state,vector(c,a,"signed"),3,0,"mewma","signed"),0.)
     def test_adwin_horizon_degeneracy(self):
         import math
         from flcore.sync.sequential import extra_step

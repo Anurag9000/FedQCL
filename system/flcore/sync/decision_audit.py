@@ -100,7 +100,7 @@ def verify_decisions(config,rounds,decisions,events):
                 multi=config.get("sync_shift_multivariate","off")
                 if multi!="off":
                     from .shift_multivariate import observe
-                    scores[i],refs[i]=observe(shift_reference_state.setdefault(i,{}),x,r,float(tau),multi)
+                    scores[i],refs[i]=observe(shift_reference_state.setdefault(i,{}),x,r,float(tau),multi,config.get("sync_shift_vector","magnitude"))
                     continue
                 if shift_mode!="last_sync":
                     from .shift_references import update

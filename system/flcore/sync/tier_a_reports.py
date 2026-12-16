@@ -96,19 +96,26 @@ def support_summary(a,b):
     if a is None or b is None or a.metric!="tier_a" or b.metric!="tier_a" or not a.valid() or not b.valid() or (a.kind,a.space,a.task,a.labels)!=(b.kind,b.space,b.task,b.labels):
         return None
     op=json.loads(a.space.split(":",1)[1]).get("comparison")
-    from .comparison_registry import compatible_block
+    from .comparison_registry import compatible_block,SUBSPACE
+    from .comparators import native_distance
     totals={}
     for x,y in zip(blocks(a),blocks(b)):
-        _,group,_,metric,sa,_=x;sb=y[-2]
+        name,group,_,metric,sa,v=x;sb,w=y[-2:]
         if op and not compatible_block(op,metric,a.kind):continue
         if not sa and not sb:continue
-        row=totals.setdefault(group,{"union":0,"common":0,"min_support":None})
+        row=totals.setdefault(group,{"union":0,"observed_common":0,"common":0,"min_support":None})
         row["union"]+=1
-        if sa and sb or structural_absence(a):
+        if sa and sb:row["observed_common"]+=1
+        comparable=bool(sa and sb or structural_absence(a))
+        # Only these operators can be undefined on otherwise valid native
+        # observations. Do not solve expensive transport twice to count support.
+        if sa and sb and op in (*SUBSPACE,"rank_spearman","profile_slope","frequency_weighted_l1","phase_contrast"):
+            comparable=native_distance(op,name,metric,v,w,a.kind) is not None
+        if comparable:
             row["common"]+=1
             if sa and sb:row["min_support"]=min(sa,sb) if row["min_support"] is None else min(row["min_support"],sa,sb)
     u=sum(v["union"] for v in totals.values());c=sum(v["common"] for v in totals.values())
-    return {"union":u,"common":c,"fraction":c/u if u else 0.,"groups":totals}
+    return {"union":u,"observed_common":sum(v["observed_common"] for v in totals.values()),"common":c,"fraction":c/u if u else 0.,"groups":totals}
 
 def support_fraction(a,b):
     evidence=support_summary(a,b)

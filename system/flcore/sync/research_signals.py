@@ -530,6 +530,8 @@ def extract(ex,c,data,t,r,version,kind):
             else:vec(key,group,size,q,n if q is not None else 0)
     cost["seconds"]=time.monotonic()-start
     if not total:return None,cost
-    report=ex._vector(c,t,r,version,kind,make_layout(layout,f"research_v3:{name}:{ex.args.seed}:{d}"),values,total,"tier_a")
+    coordinate=f"research_v3:{name}:{ex.args.seed}:{d}"
+    if name=="reference_normalized_fusion" and getattr(ex.args,"sync_fusion_compare","common")=="cheap":coordinate+=":fusion_compare=cheap"
+    report=ex._vector(c,t,r,version,kind,make_layout(layout,coordinate),values,total,"tier_a")
     if cache is not None:report=replace(report,window=f"research_update:{cache['round']}",model_version=cache["start_version"])
     return report,cost

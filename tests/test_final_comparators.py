@@ -41,6 +41,11 @@ class FinalComparators(unittest.TestCase):
         self.assertEqual(support_summary(a,c)["common"],1)
         d=replace(a,client=3,counts=(4.,.1,4.,.1,4.,.4))
         self.assertEqual(nearest(0,(1,3),{0:a,1:b,3:d})[1],3)
+        space=make_layout(layout,"fixed:fusion_compare=cheap")
+        aa=replace(a,space=space);cc=replace(c,space=space)
+        self.assertEqual(distance(aa,cc),0.)
+        self.assertEqual(support_summary(aa,cc)["fraction"],1.)
+        self.assertEqual(support_summary(aa,cc)["fusion_common_depth"],{"task_0":0})
     def test_optional_channels(self):
         from flcore.sync.policies import Report,distance
         from flcore.sync.tier_a_reports import make_layout

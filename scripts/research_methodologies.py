@@ -164,10 +164,35 @@ def variants():
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
             for j,n in enumerate((11,41),1):
                 add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])
+    # Complete eligible scalar-filter crossings. Adaptive fusion and
+    # escalation have changing information sets; keep their existing
+    # descriptive short filters rather than multiply unqualified tests.
+    from flcore.sync.sequential import screening_horizon_ok
+    for x in [*rows,*comparison_entries(rows)]:
+        i=int(x["id"].split("-")[0][1:]);method=x["method"];op=x.get("comparison","default")
+        if method not in ("M1","M2") or i in (187,257):continue
+        modes=(*FILTERS,"page_hinkley","mosum","adwin","kswin","shiryaev_roberts","glr","variance_scan","edetector")
+        for j,mode in enumerate(modes,1):
+            if screening_horizon_ok(i,op,mode):add(f"D{j:02d}",x,["--sync-score-filter",mode])
+        extra=["--sync-shift-reference","fixed"] if method=="M1" else []
+        for j,mode in enumerate(modes,29):
+            if screening_horizon_ok(i,op,mode,True):add(f"D{j:02d}",x,[*extra,"--sync-score-filter",mode,"--sync-score-calibration","warmup"])
+        if method=="M1":
+            for j,(reference,mode) in enumerate(((reference,mode) for reference in ("fixed","dual") for mode in ("ewma","cusum","bocpd")),14):
+                if screening_horizon_ok(i,op,mode):add(f"D{j:02d}",x,["--sync-shift-reference",reference,"--sync-score-filter",mode])
+            if screening_horizon_ok(i,op,"conformal_power"):add("D28",x,["--sync-shift-reference","fixed","--sync-score-filter","conformal_power"])
+            if screening_horizon_ok(i,op,"conformal_power",True):add("D42",x,["--sync-shift-reference","fixed","--sync-score-filter","conformal_power","--sync-score-calibration","warmup"])
     # The bounded Hoeffding split cannot fire in ten rounds (even before
     # warm-up or reference resets). Preserve historical filter implementation,
     # but do not schedule D08/D36 in this fixed-horizon screen.
-    return [v for v in output if not v[0].startswith(("D08-","D36-"))]
+    def informative(v):
+        ident,_,_,_,flags=v
+        if "--sync-score-filter" not in flags:return True
+        mode=flags[flags.index("--sync-score-filter")+1]
+        i=int(ident.split("-")[1][1:])
+        op=flags[flags.index("--sync-comparison")+1] if "--sync-comparison" in flags else "default"
+        return screening_horizon_ok(i,op,mode,"--sync-score-calibration" in flags)
+    return [v for v in output if informative(v)]
 
 @lru_cache(maxsize=1)
 def _base_index():

@@ -5,6 +5,20 @@ MODES=("instant","ewma","cusum","velocity","bocpd","eprocess","page_hinkley","mo
 
 EXTRA_MODES=MODES[6:-1]
 
+# Prespecified ten-round screening contract. This is a necessary
+# optimistic availability bound, not a guarantee of sufficient power.
+PATH_OPERATORS=("functional","dtw","frechet","derivative_functional","sobolev_path")
+LATE_REPORTS=(7,33,93,94,111,125,127,134,135,151,158,163,193,240)
+LATER_REPORTS=(126,)
+MIN_HISTORY={"ewma":2,"cusum":2,"velocity":2,"bocpd":4,"eprocess":2,
+             "page_hinkley":2,"mosum":4,"kswin":4,"shiryaev_roberts":2,
+             "glr":2,"variance_scan":6,"edetector":2,"conformal_power":2}
+def screening_horizon_ok(i,op,mode,warmup=False,task_rounds=10):
+    if mode=="adwin":return False
+    delay=5 if op in PATH_OPERATORS else 2 if i in LATER_REPORTS else 1 if i in LATE_REPORTS else 0
+    return task_rounds-1-delay-(3 if warmup else 0)>=MIN_HISTORY[mode]
+
+
 def extra_step(mode,previous,score,baseline,allowance):
     """Causal bounded-score variants. Output is a ranking score, not a
     calibrated alarm; whole-history calibration is a separate experiment.

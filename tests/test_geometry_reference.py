@@ -51,6 +51,60 @@ class GeometryReference(unittest.TestCase):
             b=replace(v,client=1,counts=(4.,*x[1]))
             q=geometric_center([v,b],v)
             np.testing.assert_allclose(np.array(q.counts[1:]).reshape(2,64).sum(1),.5)
+    def test_reference_objective_descent(self):
+        from flcore.sync.geometry_reference import sinkhorn_center,hk_center
+        from flcore.sync.comparators import sinkhorn_cost,finite_mass_transport,matrix_distance,RIDGE
+        p=np.array([[.8,.15,.05],[.05,.25,.7],[.2,.7,.1]])
+        w=np.array([.2,.3,.5]);z=np.arange(3.);C=(z[:,None]-z[None,:])**2
+        center=sinkhorn_center(p,w,C,1.)
+        def loss(q):
+            return sum(a*(sinkhorn_cost(x,q,C)-.5*(sinkhorn_cost(x,x,C)+sinkhorn_cost(q,q,C))) for a,x in zip(w,p))
+        self.assertLessEqual(loss(center),loss(w@p)+1e-8)
+        self.assertAlmostEqual(center.sum(),1.)
+        h=np.zeros((3,8));h[0,2]=.25;h[1,3]=.7;h[2,2]=.4
+        q=hk_center(h,w)
+        hk=lambda z:sum(a*finite_mass_transport(x,z,"hellinger_kantorovich")**2 for a,x in zip(w,h))
+        self.assertLessEqual(hk(q),hk(w@h)+3e-5)
+        self.assertLessEqual(q.sum(),1.+1e-8)
+        A=np.array([[[1.,.4],[.4,3.]],[[4.,-.3],[-.3,1.]],[[2.,.7],[.7,2.]]])
+        shrink=lambda x:.8*x+(.2*np.trace(x)/2+RIDGE)*np.eye(2)
+        def bures_loss(q):
+            d=[matrix_distance("bures",np.zeros(2),shrink(x),np.zeros(2),shrink(q)) for x in A]
+            return sum(a*(v/(1-v))**2 for a,v in zip(w,d))
+        q=matrix_center(A,w,"shrinkage_bures")
+        self.assertLessEqual(bures_loss(q),bures_loss(np.einsum("i,ijk->jk",w,A))+1e-8)
+        self.assertGreaterEqual(np.linalg.eigvalsh(q).min(),-1e-9)
+    def test_all_registered_reference_views(self):
+        from flcore.sync.comparison_registry import native_operators,compatible_block,ORIGINAL_KINDS
+        from flcore.sync.expanded_registry import ALL_KINDS
+        from flcore.sync.geometry_reference import supports_geometry_index
+        from test_all_native_distances import fixtures
+        for i,kind in enumerate((*ORIGINAL_KINDS,*ALL_KINDS),1):
+            for op in native_operators(i):
+                if not supports_geometry_index(i,op):continue
+                with self.subTest(family=i,operator=op):
+                    seen=False
+                    for metric,x,y in fixtures(i,op):
+                        if not compatible_block(op,metric,kind):continue
+                        x=np.asarray(x,float);y=np.asarray(y,float);support=4
+                        if kind=="tier_a_functional":
+                            support=2
+                            x=(x.reshape(2,-1)/x.reshape(2,-1).sum(1,keepdims=True)).ravel()
+                            y=(y.reshape(2,-1)/y.reshape(2,-1).sum(1,keepdims=True)).ravel()
+                        if kind=="tier_a_ext_graylevel_cooccurrence":
+                            x=(.5*x.reshape(2,64)/x.reshape(2,64).sum(1,keepdims=True)).ravel()
+                            y=(.5*y.reshape(2,64)/y.reshape(2,64).sum(1,keepdims=True)).ravel()
+                        a=Report(0,0,0,tuple(range(len(x)+1)),(float(support),*x),kind=kind,space=make_layout([("task_0","current",len(x),metric)],"fixed"),metric="tier_a",sample_count=support)
+                        a=wrap(a,None,SimpleNamespace(sync_comparison=op,sync_comparison_view="native"))
+                        if a is None or not a.valid():continue
+                        b=replace(a,client=1,counts=(float(support),*y))
+                        if not b.valid():continue
+                        q=geometric_center([a,b],a)
+                        self.assertTrue(q.valid())
+                        for r in (a,b):
+                            v=distance(r,q);self.assertIsNotNone(v);self.assertTrue(np.isfinite(v) and 0<=v<=1)
+                        seen=True;break
+                    self.assertTrue(seen,"no compatible reference fixture exercised")
     def test_covmom_reconstruction(self):
         a=Report(0,0,0,(0,1,2),(2.,1.,2.),kind="tier_a_ext_joint_observables",space=make_layout([("cov","current",2,"covmom")],"fixed"),metric="tier_a",sample_count=2)
         a=wrap(a,None,SimpleNamespace(sync_comparison="bures",sync_comparison_view="native"))

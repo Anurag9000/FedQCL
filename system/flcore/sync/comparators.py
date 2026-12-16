@@ -514,7 +514,10 @@ def native_distance(op,name,metric,x,y,kind):
             return bounded(z.max() if op=="standardized_max" else np.sqrt(np.mean(z*z)))
         if op in ("shrinkage_bures","shrinkage_mahalanobis"):
             def shrink(c):
-                c=psd(c);return .8*c+.2*np.trace(c)/len(c)*np.eye(len(c))
+                c=psd(c)
+                # Bures reference optimizer uses exactly this ridge-conditioned
+                # shrinkage map; Mahalanobis applies its own ridge downstream.
+                return .8*c+(.2*np.trace(c)/len(c)+(RIDGE if op=="shrinkage_bures" else 0.))*np.eye(len(c))
             return matrix_distance(op.removeprefix("shrinkage_"),mu,shrink(a),nu,shrink(b))
         return matrix_distance(op,mu,a,nu,b)
     if op in SUBSPACE and kind in ("tier_a_ext_gradient_subspace","tier_a_ext_task_gradient_subspace_interference"):

@@ -171,9 +171,10 @@ def novelty_admit(ids, last, due, scores, threshold, k=None):
     return tuple(sorted(chosen))
 
 def nearest(i, selected, reports):
+    from .tier_a_reports import support_fraction
     options = [(distance(reports.get(i),reports.get(j)),j) for j in selected]
-    options = [(d,j) for d,j in options if d is not None]
-    return min(options) if options else (None,None)
+    options = [(1-support_fraction(reports.get(i),reports.get(j)),d,j) for d,j in options if d is not None]
+    return min(options)[1:] if options else (None,None)
 
 def coverage(ids, selected, reports, threshold):
     result = {}
@@ -201,18 +202,21 @@ def peer_select(ids, last, due, reports, threshold, k=None, solver="exact", obje
         total = 0
         missing = 0
         incomparable = 0
+        partial = 0.
+        from .tier_a_reports import support_fraction
         for i in ids:
             if i in s:
                 continue
             if reports.get(i) is None or not reports[i].valid():
                 missing += 1
                 continue
-            d,_ = nearest(i,s,reports)
+            d,j = nearest(i,s,reports)
             weight=reports[i].importance if weighted else 1
             if d is None:
                 incomparable+=weight;continue
+            partial+=weight*(1-support_fraction(reports.get(i),reports.get(j)))
             total += weight*(int(above_threshold(d,threshold)) if objective=="coverage" else d)
-        return missing,incomparable,total,tuple(sorted(priority(i,last) for i in s))
+        return missing,incomparable,partial,total,tuple(sorted(priority(i,last) for i in s))
     if solver == "greedy":
         selected = list(mandatory)
         while len(selected)<k:
@@ -292,15 +296,18 @@ def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",obj
     ids=tuple(sorted(ids))
     if solver=="greedy":
         return peer_select(ids,last,due,reports,threshold,k,solver,objective,weighted)
-    distances={}
+    from .tier_a_reports import support_fraction
+    distances={};support={}
     for i,j in combinations(ids,2):
         x,y=reports.get(i),reports.get(j)
         distances[i,j]=distance(x,y)
+        support[i,j]=support[j,i]=support_fraction(x,y)
         # KL is directed: omission cost is D(omitted || representative).
         from .comparators import asymmetric
         distances[j,i]=distance(y,x) if asymmetric(x) or asymmetric(y) else distances[i,j]
     def closest(i,s):
-        return min((distances[i,j] for j in s if i!=j and distances[i,j] is not None),default=None)
+        options=[(1-support[i,j],distances[i,j],j) for j in s if i!=j and distances[i,j] is not None]
+        return min(options) if options else (None,None,None)
     def subsets(mandatory,size):
         remaining=tuple(i for i in ids if i not in mandatory)
         for extra in combinations(remaining,size-len(mandatory)):
@@ -311,23 +318,24 @@ def central_peer_select(ids,last,due,reports,threshold,k=None,solver="exact",obj
         selected=list(due)
         for i in sorted(ids,key=lambda i:priority(i,last)):
             if i not in selected:
-                d=closest(i,selected)
+                _,d,_=closest(i,selected)
                 if d is None or above_threshold(d,threshold):
                     selected.append(i)
         return tuple(sorted(selected))
     k=min(k,len(ids));mandatory=tuple(due[:k])
     def cost(s):
-        missing=0;incomparable=0;total=0;omission=[]
+        missing=0;incomparable=0;partial=0.;total=0;omission=[]
         for i in ids:
             if i in s:continue
             if reports.get(i) is None or not reports[i].valid():
                 missing+=1;continue
-            d=closest(i,s);weight=reports[i].importance if weighted else 1
+            gap,d,_=closest(i,s);weight=reports[i].importance if weighted else 1
             if d is None:
                 incomparable+=weight;continue
+            partial+=weight*gap
             omission.append(float(d))
             total+=weight*(int(above_threshold(d,threshold)) if objective=="coverage" else d)
-        if objective=="minimax":return missing,incomparable,max(omission,default=0.),sum(omission),tie(s)
-        if objective=="rms":return missing,incomparable,sum(x*x for x in omission),sum(omission),tie(s)
-        return missing,incomparable,total,tie(s)
+        if objective=="minimax":return missing,incomparable,partial,max(omission,default=0.),sum(omission),tie(s)
+        if objective=="rms":return missing,incomparable,partial,sum(x*x for x in omission),sum(omission),tie(s)
+        return missing,incomparable,partial,total,tie(s)
     return min(subsets(mandatory,k),key=cost)

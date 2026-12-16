@@ -181,8 +181,13 @@ def coverage(ids, selected, reports, threshold):
     for i in ids:
         if i not in selected:
             d,j = nearest(i,selected,reports)
+            from .tier_a_reports import support_summary
+            evidence=support_summary(reports.get(i),reports.get(j))
+            observed=d is not None and not above_threshold(d,threshold)
             result[i] = {"representative":j,"distance":None if d is None else float(d),
-                         "covered":d is not None and not above_threshold(d,threshold)}
+                         "covered":observed and (evidence is None or evidence["fraction"]==1.)}
+            if evidence is not None:
+                result[i].update(observed_covered=observed,support_fraction=evidence["fraction"])
     return result
 
 def peer_select(ids, last, due, reports, threshold, k=None, solver="exact", objective="distance", weighted=False):

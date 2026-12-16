@@ -68,6 +68,23 @@ class FinalComparators(unittest.TestCase):
         a=np.ones(4)
         self.assertIsNone(native_distance("rank_spearman","a","relative",a,a,"tier_a_ext_class_selectivity"))
         self.assertIsNone(native_distance("rank_spearman","a","relative",a,np.arange(4),"tier_a_ext_class_selectivity"))
+    def test_undefined_rank_support_and_partial_coverage(self):
+        from flcore.sync.policies import Report,distance,coverage
+        from flcore.sync.tier_a_reports import make_layout,support_summary
+        from flcore.sync.comparators import wrap
+        from types import SimpleNamespace
+        from dataclasses import replace
+        layout=[("flat","current",3,"relative"),("vary","current",3,"relative")]
+        a=Report(0,0,0,tuple(range(8)),(4.,1.,1.,1.,4.,1.,2.,3.),kind="tier_a_ext_class_selectivity",metric="tier_a",space=make_layout(layout,"fixed"),sample_count=4)
+        a=wrap(a,None,SimpleNamespace(sync_comparison="rank_spearman",sync_comparison_view="native"))
+        b=replace(a,client=1)
+        e=support_summary(a,b)
+        self.assertEqual(e["observed_common"],2)
+        self.assertEqual(e["common"],1)
+        self.assertAlmostEqual(distance(a,b),0.)
+        c=coverage((0,1),(1,),{0:a,1:b},.1)[0]
+        self.assertTrue(c["observed_covered"]);self.assertFalse(c["covered"])
+        self.assertEqual(c["support_fraction"],.5)
     def test_procrustes_pool(self):
         from flcore.sync.policies import Report,distance,pooled
         from flcore.sync.tier_a_reports import make_layout

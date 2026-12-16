@@ -1,4 +1,4 @@
-> **Expanded typed comparison campaign:** 257 A-series signals with 1,999 retained signal–comparison pairs, 5,997 M1/M2/M3 selectors, 32657 separate decision variants and two controls = 38,656 fixed-budget screening trajectories. See [comparison axis](docs/STATISTICAL_COMPARISON_AXIS.md). The historical compact campaign remains available for continuity.
+> **Expanded typed comparison campaign:** 257 A-series signals with 1,999 retained signal–comparison pairs, 5,997 M1/M2/M3 selectors, 32645 separate decision variants and two controls = 38,644 fixed-budget screening trajectories. See [comparison axis](docs/STATISTICAL_COMPARISON_AXIS.md). The historical compact campaign remains available for continuity.
 
 > **Active A01–A95 matrix:** 285 statistical selectors (95 × M1/M2/M3), one shared random baseline, one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](docs/STATISTICAL_AUDIT_V2.md).
 
@@ -237,7 +237,7 @@ interventions and reuse the width-five baseline. The temporal-overlap mirror is 
 
 ### Opt-in research expansion (ResNet-18 / CIFAR-100)
 
-The comparison screen now includes A96–A257, 1,999 signal/comparator pairs and 32657 separate methodology variants: 38,656 planned training runs including two controls. Generate with `python scripts/build_job_ledger.py --suite comparisons`. The original compact and historical suites remain source-bound. See [Research expansion](docs/RESEARCH_EXPANSION.md) for estimators, scope, pooling semantics, validation and deferred items.
+The comparison screen now includes A96–A257, 1,999 signal/comparator pairs and 32645 separate methodology variants: 38,644 planned training runs including two controls. Generate with `python scripts/build_job_ledger.py --suite comparisons`. The original compact and historical suites remain source-bound. See [Research expansion](docs/RESEARCH_EXPANSION.md) for estimators, scope, pooling semantics, validation and deferred items.
 
 The distribution-shift expansion also provides the independent `--suite shift_domains` ledger (384 trajectories, including 96 control-setting trajectories) and `--stage shift-validation` synthetic calibration. See the research expansion document for limits.
 

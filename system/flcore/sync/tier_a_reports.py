@@ -146,7 +146,8 @@ def support_summary(a,b):
     if a is None or b is None or a.metric!="tier_a" or b.metric!="tier_a" or not a.valid() or not b.valid() or (a.kind,a.space,a.task,a.labels)!=(b.kind,b.space,b.task,b.labels):
         return None
     layout=json.loads(a.space.split(":",1)[1]);op=layout.get("comparison")
-    cheap=a.kind=="tier_a_ext_reference_normalized_fusion" and layout["coordinate"].endswith(":fusion_compare=cheap")
+    fusion_mode=layout["coordinate"].rsplit(":fusion_compare=",1)[-1] if ":fusion_compare=" in layout["coordinate"] else "common"
+    fixed_depth={"cheap":0,"medium":1,"full":2}.get(fusion_mode)
     from .comparison_registry import compatible_block,SUBSPACE
     from .comparators import native_distance
     totals={};depths={}
@@ -155,7 +156,7 @@ def support_summary(a,b):
         if a.kind=="tier_a_ext_reference_normalized_fusion":
             task,depth=name.rsplit(":fusion_",1)
             if sa and sb:depths[task]=max(int(depth),depths.get(task,-1))
-            if cheap and depth!="0":continue
+            if fixed_depth is not None and int(depth)!=fixed_depth:continue
         if op and not compatible_block(op,metric,a.kind):continue
         if not sa and not sb:continue
         row=totals.setdefault(group,{"union":0,"observed_common":0,"common":0,"min_support":None})
@@ -171,7 +172,7 @@ def support_summary(a,b):
             if sa and sb:row["min_support"]=min(sa,sb) if row["min_support"] is None else min(row["min_support"],sa,sb)
     u=sum(v["union"] for v in totals.values());c=sum(v["common"] for v in totals.values())
     out={"union":u,"observed_common":sum(v["observed_common"] for v in totals.values()),"common":c,"fraction":c/u if u else 0.,"groups":totals}
-    if a.kind=="tier_a_ext_reference_normalized_fusion":out.update(fusion_common_depth=depths,fusion_comparison="cheap" if cheap else "common")
+    if a.kind=="tier_a_ext_reference_normalized_fusion":out.update(fusion_common_depth=depths,fusion_comparison=fusion_mode)
     return out
 
 def support_fraction(a,b):
@@ -187,13 +188,15 @@ def report_distance(a,b):
         # Compare the deepest jointly acquired prefix per task. Never
         # compare a cheap rank with a full-ensemble rank or double-count
         # nested prefixes. The support contract above still applies.
-        cheap=json.loads(a.space.split(":",1)[1])["coordinate"].endswith(":fusion_compare=cheap")
+        coordinate=json.loads(a.space.split(":",1)[1])["coordinate"]
+        mode=coordinate.rsplit(":fusion_compare=",1)[-1] if ":fusion_compare=" in coordinate else "common"
+        fixed_depth={"cheap":0,"medium":1,"full":2}.get(mode)
         tasks={}
         for x,y in zip(blocks(a),blocks(b)):
             name,group,_,_,sa,v=x;sb,w=y[-2:]
             if sa and sb:
                 task,depth=name.rsplit(":fusion_",1)
-                if cheap and depth!="0":continue
+                if fixed_depth is not None and int(depth)!=fixed_depth:continue
                 old=tasks.get(task)
                 if old is None or int(depth)>old[0]:tasks[task]=(int(depth),group,abs(v[0]-w[0]))
         groups={}

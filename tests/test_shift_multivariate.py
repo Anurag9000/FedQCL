@@ -23,6 +23,19 @@ class Multivariate(unittest.TestCase):
         for i,x in enumerate([.10,.11,.12,.80,.81,.82]):
             out=step(state,[x,x],i,0,"graph_scan")
         self.assertGreater(out,0.)
+    def test_full_coordinates_and_fit_horizon(self):
+        from dataclasses import replace
+        a=Report(0,0,0,tuple(range(65)),(4.,*([0.]*64)),kind="tier_a_gradients",metric="tier_a",space=make_layout([("task_0","current",64,"relative")],"test"),sample_count=4)
+        z=np.zeros(64);z[1]=1.
+        b=replace(a,counts=(4.,*z))
+        self.assertEqual(np.count_nonzero(vector(b,a,"signed","legacy8")),0)
+        self.assertEqual(np.count_nonzero(vector(b,a,"signed","full")),1)
+        state={}
+        for r in range(5):self.assertIsNone(step(state,np.full(64,.1),r,0,"mewma","signed",5))
+        self.assertGreater(step(state,np.full(64,.9),5,0,"mewma","signed",5),0.)
+        self.assertLessEqual(state["empirical_rank"],4)
+        self.assertEqual(len(state["whiten_basis"]),5)
+
     def test_reference(self):
         a=report(0,(0.,1.,2.));b=report(1,(1.,1.,2.))
         self.assertTrue(np.allclose(vector(a,a),0.))

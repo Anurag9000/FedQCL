@@ -100,7 +100,7 @@ def verify_decisions(config,rounds,decisions,events):
                 multi=config.get("sync_shift_multivariate","off")
                 if multi!="off":
                     from .shift_multivariate import observe
-                    scores[i],refs[i]=observe(shift_reference_state.setdefault(i,{}),x,r,float(tau),multi,config.get("sync_shift_vector","magnitude"))
+                    scores[i],refs[i]=observe(shift_reference_state.setdefault(i,{}),x,r,float(tau),multi,config.get("sync_shift_vector","magnitude"),config.get("sync_shift_projection","full"),config.get("sync_shift_fit_rounds",3))
                     continue
                 if shift_mode!="last_sync":
                     from .shift_references import update
@@ -123,8 +123,14 @@ def verify_decisions(config,rounds,decisions,events):
             raw={str(i):None if v is None else float(v) for i,v in scores.items()}
             if raw!=normal(d["raw_scores"]) or d["score_filter"]!=filter_mode or d.get("score_calibration","fixed")!=config.get("sync_score_calibration","fixed"):
                 raise ValueError("recorded raw novelty differs from causal recomputation")
+            filter_diagnostics={}
             scores=update_scores(sequential_state,scores,refs,r,row["task"],("server" if config.get("sync_shift_reference","last_sync")=="dual" else policy),filter_mode,
-                config["sync_score_alpha"],config["sync_score_baseline"],config["sync_score_allowance"],config.get("seed",0),config.get("sync_score_calibration","fixed"))
+                config["sync_score_alpha"],config["sync_score_baseline"],config["sync_score_allowance"],config.get("seed",0),config.get("sync_score_calibration","fixed"),filter_diagnostics)
+            if "score_filter_diagnostics" in d and normal(filter_diagnostics)!=normal(d["score_filter_diagnostics"]):
+                raise ValueError("sequential history diagnostic mismatch")
+        if "multivariate_diagnostics" in d:
+            computed={i:shift_reference_state.get(i,{}).get("multivariate_diagnostic") for i in ids}
+            if normal(computed)!=normal(d["multivariate_diagnostics"]):raise ValueError("multivariate history diagnostic mismatch")
         scorelog={str(i):None if v is None else float(v) for i,v in scores.items()}
         if scorelog!=normal(d["scores"]):raise ValueError("recorded novelty differs from causal recomputation")
         if list(due)!=list(d["due"]) or float(tau)!=d["threshold"]:raise ValueError("due/threshold mismatch")

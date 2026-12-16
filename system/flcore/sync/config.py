@@ -19,6 +19,8 @@ def add_arguments(parser):
     from .shift_multivariate import MODES as MULTIVARIATE_MODES
     p.add_argument("--sync-shift-multivariate",choices=MULTIVARIATE_MODES,default="off")
     p.add_argument("--sync-shift-vector",choices=("magnitude","signed"),default="magnitude")
+    p.add_argument("--sync-shift-projection",choices=("full","legacy8"),default="full")
+    p.add_argument("--sync-shift-fit-rounds",type=int,choices=(3,5),default=3)
     p.add_argument("--sync-shift-reference",choices=SHIFT_REFERENCE_MODES,default="last_sync")
     p.add_argument("--sync-local-reference",choices=["last_sync","previous","window"],default="last_sync")
     p.add_argument("--sync-research-center",choices=("arithmetic","aitchison","geometry"),default="arithmetic")
@@ -52,7 +54,7 @@ def add_arguments(parser):
     p.add_argument("--sync-utility-shift",choices=("off","novelty","joint","harm_weighted","retention","delay"),default="off")
     p.add_argument("--sync-shift-acquisition",choices=("adaptive","cheap","medium","full","random","cost_gain"),default="adaptive")
     p.add_argument("--sync-shift-fusion",choices=("mean","max","top2","redundancy","rank_mean"),default="mean")
-    p.add_argument("--sync-fusion-compare",choices=("common","cheap"),default="common")
+    p.add_argument("--sync-fusion-compare",choices=("common","cheap","medium","full"),default="common")
     p.add_argument("--sync-utility-budget",type=float,default=0.,help="Prospective logical byte ceiling as fraction of dense full exchange reference")
     p.add_argument("--sync-utility-price",type=float,default=.015)
     p.add_argument("--sync-utility-past",type=float,default=1.)
@@ -174,9 +176,9 @@ def validate(a):
     shift_reference=getattr(a,"sync_shift_reference","last_sync")
     if shift_reference!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or (getattr(a,"sync_score_filter","instant")!="instant" and shift_reference not in ("fixed","dual"))):
         raise ValueError("shift reference variant requires standalone typed M1; sequential filters require fixed or dual reference")
-    from .shift_multivariate import SUPPORTED_KINDS
-    if getattr(a,"sync_shift_vector","magnitude")=="signed" and getattr(a,"sync_shift_multivariate","off")=="off":raise ValueError("signed vector requires multivariate ranking")
-    if getattr(a,"sync_shift_multivariate","off")!="off" and (shift_reference!="fixed" or getattr(a,"sync_score_filter","instant")!="instant" or getattr(a,"sync_comparison","default")!="default" or a.sync_signal not in SUPPORTED_KINDS):
+    from .shift_multivariate import supports_multivariate
+    if (getattr(a,"sync_shift_vector","magnitude")=="signed" or getattr(a,"sync_shift_projection","full")!="full" or getattr(a,"sync_shift_fit_rounds",3)!=3) and getattr(a,"sync_shift_multivariate","off")=="off":raise ValueError("vector controls require multivariate ranking")
+    if getattr(a,"sync_shift_multivariate","off")!="off" and (shift_reference!="fixed" or getattr(a,"sync_score_filter","instant")!="instant" or not supports_multivariate(a.sync_signal,getattr(a,"sync_comparison","default"))):
         raise ValueError("multivariate ranking requires compatible fixed reference and native report")
     if getattr(a,"sync_score_calibration","fixed")=="warmup" and (getattr(a,"sync_score_filter","instant")=="instant" or (a.sync_policy=="own" and shift_reference not in ("fixed","dual"))):
         raise ValueError("warm-up calibration requires a persistent causal score reference")

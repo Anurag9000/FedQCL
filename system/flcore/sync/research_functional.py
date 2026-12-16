@@ -127,7 +127,18 @@ def cache_influence(ex,c,start,t,r):
 
 def extract(name,ex,c,m,groups,t,r,cost,put,dim):
     ref=ex.anchor if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) else None
+    op=getattr(ex.args,"sync_comparison","default")
     def emit(k,size,q,n):
+        group="current" if k==t else "past"
+        if op!="default" and name in ("persistent_example_difficulty","activation_region_crossing","attribution_faithfulness","functional_low_rank_sensitivity","last_download_interpolation"):
+            if name=="persistent_example_difficulty":put(f"task_{k}:difficulty",group,getattr(ex.args,"sync_research_quantiles",21),"comparison_quantile_grid",q,n if q is not None else 0)
+            elif name=="activation_region_crossing":put(f"task_{k}:transition",group,16,"comparison_probability_rows",q,n if q is not None else 0)
+            elif name=="last_download_interpolation":put(f"task_{k}:curve",group,5,"comparison_profile",q,n if q is not None else 0)
+            elif name=="attribution_faithfulness":
+                for j,tag in enumerate(("ranked","random","low")):put(f"task_{k}:{tag}",group,3,"comparison_profile",q[3*j:3*j+3] if q is not None else None,n if q is not None else 0)
+            else:
+                for j,tag in enumerate(("loss","tv")):put(f"task_{k}:{tag}",group,4,"comparison_profile",q[j::2] if q is not None else None,n if q is not None else 0)
+            return
         if name=="intervention_dose_response" and getattr(ex.args,"sync_comparison","default") in ("profile_l1","profile_slope"):
             for j,tag in enumerate(("loss_delta","prediction_tv")):
                 put(f"task_{k}:{tag}","current" if k==t else "past",3,"comparison_profile",q[j::2] if q is not None else None,n if q is not None else 0)
@@ -204,7 +215,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
             if r>old["round"]:
                 old["sum"]+=v;old["count"]+=1;old["round"]=r;c.signal_history[tag]=old
             avg=old["sum"]/old["count"]
-            q=[avg.mean(),avg.std(unbiased=False),old["sum"].mean()]
+            q=torch.quantile(avg,torch.linspace(0,1,getattr(ex.args,"sync_research_quantiles",21),dtype=avg.dtype)) if op!="default" else [avg.mean(),avg.std(unbiased=False),old["sum"].mean()]
         elif name=="temporal_activation_turnover":
             with torch.no_grad():
                 z=m.bn1(m.conv1(x))[:,::8,::4,::4].detach().cpu()
@@ -228,7 +239,10 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
                 zs=[m.bn1(m.conv1(x+delta))[:,::8,::4,::4] for delta in (-.25,-.125,0.,.125,.25)]
                 v=torch.stack(zs)
                 transitions=((v[1:]>0)!=(v[:-1]>0)).float()
-                q=[transitions.mean(),transitions.sum(0).mean(),(transitions.sum(0)>0).float().mean()]
+                if op!="default":
+                    codes=2*(v[:-1]>0).long()+(v[1:]>0).long()
+                    q=torch.cat([torch.bincount(z.flatten(),minlength=4).float()/z.numel() for z in codes])
+                else:q=[transitions.mean(),transitions.sum(0).mean(),(transitions.sum(0)>0).float().mean()]
             cost["forward_examples"]+=5*n
         elif name=="intervention_dose_response":
             a=pred(m,x,k,batch,cost);l0=F.cross_entropy(a,y);q=[]
@@ -248,17 +262,19 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
             random=torch.rand(scores.shape,generator=rng).to(scores.device)
             q=[];base=F.cross_entropy(p.detach(),yy)
             for z in (scores,random,-scores):
-                ix=z.topk(count,dim=1).indices
-                masked=xx.detach().clone().flatten(2)
-                masked.scatter_(2,ix[:,None,:].expand(-1,masked.shape[1],-1),0.)
-                q.append(F.cross_entropy(pred(m,masked.reshape_as(xx),k,batch,cost),yy)-base)
+                for dose in ((.05,.1,.2) if op!="default" else (.1,)):
+                    count=max(1,int(scores.shape[1]*dose))
+                    ix=z.topk(count,dim=1).indices
+                    masked=xx.detach().clone().flatten(2)
+                    masked.scatter_(2,ix[:,None,:].expand(-1,masked.shape[1],-1),0.)
+                    q.append(F.cross_entropy(pred(m,masked.reshape_as(xx),k,batch,cost),yy)-base)
             n=len(xx)
         elif name=="functional_low_rank_sensitivity":
             tmp=copy.deepcopy(m);w=tmp.layer1[0].conv1.weight
             with torch.no_grad():
                 matrix=w.flatten(1);u,s,v=torch.linalg.svd(matrix,full_matrices=False)
                 a=pred(m,x,k,batch,cost);l0=F.cross_entropy(a,y);q=[]
-                for rank in (16,32):
+                for rank in ((8,16,32,48) if op!="default" else (16,32)):
                     rank=min(rank,len(s));w.copy_(((u[:,:rank]*s[:rank])@v[:rank]).reshape_as(w))
                     b=pred(tmp,x,k,batch,cost)
                     q.extend([F.cross_entropy(b,y)-l0,(a.softmax(-1)-b.softmax(-1)).abs().sum(1).mean()/2])
@@ -310,7 +326,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
                     tmp.load_state_dict({key:(state[key].to(v)*(1-a)+v*a) if v.is_floating_point() else v for key,v in local.items()})
                     ls.append(loss(tmp,pair,k,batch,cost))
                 excess=torch.stack([v-(1-a)*ls[0]-a*ls[-1] for a,v in zip((.25,.5,.75),ls[1:-1])])
-                q=[ls[0],ls[-1],excess.max().clamp_min(0),excess.mean()]
+                q=ls if op!="default" else [ls[0],ls[-1],excess.max().clamp_min(0),excess.mean()]
         else:raise ValueError(name)
         if q is not None and isinstance(q,list):q=torch.stack([torch.as_tensor(v).detach().cpu().reshape(()) for v in q])
         emit(k,size,q,n)

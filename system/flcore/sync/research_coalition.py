@@ -19,8 +19,9 @@ OBJECTIVES=("centroid_match","worst_task","ensemble_balanced","ensemble_retentio
 BARYCENTER_KINDS=("tier_a_distributions","tier_a_ext_confusion","tier_a_ext_mixture_occupancy","tier_a_ext_confusion_label_shift")
 CENTROID_IDS=(1,2,6,8,10,11,12,13,14,15,16,17,18,21,22,26,28,29,32,34,35,36,39,40,42,45,47,50,51,52,57,58,59,60,61,63,67,69,74,77,79,81,84,85,86,87,91,95,96,97,98,100,103,107,108,109,115,116,117,134,154,159,169,170,171,172,173,174,175,181,184,192,194,199,200,202,203,205,212,219,220,230,231,232,237,239,243,246,247,250,251,)
 WORST_TASK_IDS=(1,2,3,5,10,11,12,13,14,15,16,17,18,21,22,26,28,29,32,34,35,36,39,40,42,45,47,50,51,52,57,58,59,60,61,63,64,67,69,74,77,79,81,84,85,86,87,91,95,100,103,107,108,109,112,115,116,117,134,154,159,169,170,171,172,173,174,175,181,184,191,192,194,199,200,202,203,205,219,220,230,231,232,237,239,243,246,247,250,251,)
-def supports_centroid_index(i,op):return i in CENTROID_IDS
-def supports_worst_task_index(i,op):return i in WORST_TASK_IDS
+TYPED_PROFILE_IDS=(128,150,153,155,156,163,193,198,)
+def supports_centroid_index(i,op):return i in CENTROID_IDS or (i in TYPED_PROFILE_IDS and op!="default")
+def supports_worst_task_index(i,op):return i in WORST_TASK_IDS or (i in TYPED_PROFILE_IDS and op!="default")
 def supports_objective(kind,op,objective):
     from .comparison_registry import signal_index
     try:i=signal_index(kind)

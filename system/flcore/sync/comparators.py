@@ -327,7 +327,12 @@ def native_distance(op,name,metric,x,y,kind):
         grids={"tier_a_ext_intervention_dose_response":(.25,.5,.75),
                "tier_a_ext_subnetwork_sufficiency_frontier":(.25,.5,.75),
                "tier_a_ext_feature_necessity_frontier":(.1,.25,.5),
-               "tier_a_ext_fake_quantization_response":(4.,8.)}
+               "tier_a_ext_fake_quantization_response":(4.,8.),
+               "tier_a_ext_reference_interpolation_barrier":(0.,.25,.5,.75,1.),
+               "tier_a_ext_last_download_interpolation":(0.,.25,.5,.75,1.),
+               "tier_a_ext_attribution_faithfulness":(.05,.1,.2),
+               "tier_a_ext_functional_low_rank_sensitivity":(8.,16.,32.,48.),
+               "tier_a_ext_conformal_set_behavior":(.1,.2,.3)}
         g=np.asarray(grids[kind],float)
         if len(x)!=len(g):return None
         return bounded(np.mean(np.abs(np.diff(x-y)/np.diff(g))))

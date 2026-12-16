@@ -307,6 +307,7 @@ def extract(ex,c,data,t,r,version,kind):
                   "spatial_variogram_profile":6,"feature_split_half_reliability":3}.get(name)
             special={"persistence_landscape":(132,"comparison_persistence_landscape"),"betti_curve":(66,"comparison_betti"),"graph_heat_trace":(5,"comparison_heat_trace")}.get(op) if name in ("feature_rips_persistence","feature_graph_signal_energy") else None
             if name=="feature_rips_persistence" and op=="persistence_silhouette":special=(66,"comparison_silhouette")
+            if name=="reference_interpolation_barrier" and op!="default":special=(5,"comparison_profile")
             if name=="anchor_procrustes_geometry" and op=="orthogonal_procrustes":special=(4*d,"comparison_anchor_matrix")
             if name=="relu_hurdle" and op in ("hellinger_kantorovich","unbalanced_w1"):special=(8,"comparison_submass")
             if special:size=special[0]
@@ -356,7 +357,7 @@ def extract(ex,c,data,t,r,version,kind):
                             losses.append(F.cross_entropy(logits,y))
                     a,b=losses[0],losses[-1]
                     excess=torch.stack([v-((1-alpha)*a+alpha*b) for alpha,v in zip((.25,.5,.75),losses[1:-1])])
-                    q=[a,b,excess.max().clamp_min(0),excess.mean()]
+                    q=torch.stack(losses) if op!="default" else [a,b,excess.max().clamp_min(0),excess.mean()]
                     cost["forward_examples"]+=5*n
             elif name=="effective_receptive_field":
                 # Center activation of eight fixed channels in stage 2.

@@ -164,17 +164,20 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         q=histogram_rows((6*(p[k]-.5))[:,None])
                     else:q=torch.stack((p[k].mean(),(p[k]*s).mean(),s.mean()))
         elif i==5:
-            event=None
+            event=None;transition=None
             if anchor is not None:
                 h=features(m,anchor[0],batch);cost["forward_examples"]+=len(h)
                 active=(h[:,columns(h,d)]>1e-6).float().mean(0)>=.5
                 statekey=f"birth_death:{k}";old=c.signal_history.get(statekey)
-                if old is not None and old["round"]==r:event=old.get("event")
+                if old is not None and old["round"]==r:event=old.get("event");transition=old.get("transition")
                 elif old is not None and old["round"]==r-1:
                     prev=torch.tensor(old["active"],device=h.device,dtype=torch.bool)
                     event=[float((~prev&active).float().mean()),float((prev&~active).float().mean())]
-                c.signal_history[statekey]={"round":r,"active":active.cpu().tolist(),"event":event}
+                    code=2*prev.long()+active.long();transition=(torch.bincount(code,minlength=4).float()/len(code)).cpu().tolist()
+                c.signal_history[statekey]={"round":r,"active":active.cpu().tolist(),"event":event,"transition":transition}
                 q=active.float().mean().reshape(1);n=len(active)
+            if op!="default":
+                put(key+":transition",group,4,"tv",transition,n if transition is not None else 0);continue
             put(key+":events",group,2,"relative",event,n if event is not None else 0)
         elif i in (2,3):
             if t in geometry and k in geometry:
@@ -300,7 +303,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 elif i==10:
                     p=m.heads[k](h).softmax(1);rp=m.heads[k](rh).softmax(1)
                     s=1-rp.gather(1,ry[:,None]).flatten();v=[]
-                    for alpha in (.1,.2):
+                    for alpha in ((.1,.2,.3) if op!="default" else (.1,.2)):
                         sets=1-p<=conformal_threshold(s,alpha)
                         v.extend((sets.gather(1,y[:,None]).float().mean(),sets.float().mean(),(1-p.gather(1,y[:,None])).mean()))
                     q=torch.stack(v)
@@ -312,6 +315,8 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     q=torch.stack(v)
         if op!="default" and i==3:put(key,group,size,"comparison_psd",q,n if q is not None else 0)
         elif op!="default" and i==4:put(key,group,size,"comparison_quantile_grid" if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile") else "comparison_hist",q,n if q is not None else 0)
+        elif op!="default" and i==10:
+            for j,tag in enumerate(("coverage","relative_set_size")):put(key+":"+tag,group,3,"comparison_profile",q[j::3] if q is not None else None,n if q is not None else 0)
         elif op!="default" and i in (6,14,15,17):
             # Fixed intervention and response units, never mixed on a curve.
             shapes={6:(3,2),14:(2,2,2),15:(2,4,2),17:(2,2,3)}

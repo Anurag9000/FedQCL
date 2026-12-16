@@ -13,7 +13,7 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),34054)
+        self.assertEqual(len(v),124259)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertFalse(any(x[0].startswith(("D08-","D36-")) for x in v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
@@ -30,6 +30,15 @@ class Methodologies(unittest.TestCase):
         state={}
         for r in range(3):self.assertIsNone(step(state,vector(b,a,"signed"),r,0,"mewma","signed"))
         self.assertGreater(step(state,vector(c,a,"signed"),3,0,"mewma","signed"),0.)
+    def test_screening_horizon_eligibility(self):
+        from flcore.sync.sequential import screening_horizon_ok
+        self.assertTrue(screening_horizon_ok(33,"dtw","bocpd"))
+        self.assertFalse(screening_horizon_ok(33,"dtw","velocity",True))
+        self.assertFalse(screening_horizon_ok(33,"dtw","bocpd",True))
+        self.assertFalse(screening_horizon_ok(33,"dtw","variance_scan"))
+        self.assertTrue(screening_horizon_ok(33,"dtw","bocpd",True,task_rounds=20))
+        self.assertTrue(screening_horizon_ok(6,"default","variance_scan",True))
+        self.assertFalse(screening_horizon_ok(134,"quantile_w1","variance_scan",True))
     def test_adwin_horizon_degeneracy(self):
         import math
         from flcore.sync.sequential import extra_step

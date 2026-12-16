@@ -166,7 +166,9 @@ def validate(a):
     if min(a.sync_max_skip,a.sync_bank_age)<0:
         raise ValueError("invalid age")
     if a.sync_block_length<1 or a.sync_novelty_weight<0:raise ValueError("invalid scheduling setting")
-    if getattr(a,"sync_shift_peer","relative")!="relative" and (a.sync_policy!="peer" or a.sync_peer_transport!="central" or a.sync_peer_solver!="exact" or a.sync_mode!="fixed" or a.sync_peer_objective!="distance" or utility!="off" or a.sync_posttrain or a.sync_peer_loss or a.sync_signal not in ("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss")):
+    from .shift_peer import SUPPORTED_IDS as SHIFT_PEER_IDS
+    from .comparison_registry import signal_index
+    if getattr(a,"sync_shift_peer","relative")!="relative" and (a.sync_policy!="peer" or a.sync_peer_transport!="central" or a.sync_peer_solver!="exact" or a.sync_mode!="fixed" or a.sync_peer_objective!="distance" or utility!="off" or a.sync_posttrain or a.sync_peer_loss or not a.sync_signal.startswith("tier_a_") or signal_index(a.sync_signal) not in SHIFT_PEER_IDS):
         raise ValueError("historical M3 shift objectives require supported exact central reports")
     shift_reference=getattr(a,"sync_shift_reference","last_sync")
     if shift_reference!="last_sync" and (a.sync_policy!="own" or a.sync_local_reference!="last_sync" or utility!="off" or a.sync_dynamic_threshold or a.sync_posttrain or not a.sync_signal.startswith("tier_a_") or (getattr(a,"sync_score_filter","instant")!="instant" and shift_reference not in ("fixed","dual"))):
@@ -193,7 +195,8 @@ def validate(a):
     if a.sync_peer_objective in OBJECTIVES:
         allowed=CENTROID_KINDS if a.sync_peer_objective=="centroid_match" else WORST_TASK_KINDS if a.sync_peer_objective=="worst_task" else ENSEMBLE_KINDS
         op=getattr(a,"sync_comparison","default")
-        valid_kind=supports_multiway(a.sync_signal,op) if a.sync_peer_objective in MULTIWAY_OBJECTIVES else a.sync_signal in allowed and op=="default"
+        from .research_coalition import supports_objective
+        valid_kind=supports_objective(a.sync_signal,op,a.sync_peer_objective)
         if not valid_kind or a.sync_policy!="peer" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact" or a.sync_peer_transport!="central" or utility!="off":
             raise ValueError("research objective requires compatible default report and standalone exact central M3")
     if getattr(a,"sync_research_center","arithmetic")=="aitchison" and (a.sync_signal not in BARYCENTER_KINDS or a.sync_policy!="server" or a.sync_bank_reference!="aggregate" or a.sync_wire_format!="binary" or utility!="off" or getattr(a,"sync_comparison","default")!="default"):

@@ -11,6 +11,9 @@ from .tier_a_reports import make_layout
 def replay_groups(ex,c,t,r):
     selected=sample_replay({k:v for k,v in c.task_memories.items() if k<t},
                            ex.args.sync_observation_size,random.Random(seed(ex.args.seed,"tier_a_replay",c.id,t,r)))
+    if hasattr(ex,"_effective_probe"):
+        available=sum(len(v) for k,v in c.task_memories.items() if k<t)
+        ex._effective_probe["replay"]={"available":available,"cap":ex.args.sync_observation_size,"sampled":len(selected),"cap_binding":available>len(selected)}
     grouped={}
     for k,item in selected:grouped.setdefault(k,[]).append(item)
     out={}

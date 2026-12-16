@@ -128,6 +128,10 @@ def cache_influence(ex,c,start,t,r):
 def extract(name,ex,c,m,groups,t,r,cost,put,dim):
     ref=ex.anchor if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) else None
     def emit(k,size,q,n):
+        if name=="intervention_dose_response" and getattr(ex.args,"sync_comparison","default") in ("profile_l1","profile_slope"):
+            for j,tag in enumerate(("loss_delta","prediction_tv")):
+                put(f"task_{k}:{tag}","current" if k==t else "past",3,"comparison_profile",q[j::2] if q is not None else None,n if q is not None else 0)
+            return
         put(f"task_{k}","current" if k==t else "past",size,"comparison_psd" if name=="class_adjusted_covariance" and getattr(ex.args,"sync_comparison","default")!="default" else "relative",q,n if q is not None else 0)
     if name=="conv_bn_folded_drift":
         with torch.no_grad():

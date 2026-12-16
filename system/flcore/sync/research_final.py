@@ -152,12 +152,12 @@ def kronecker(w):
     if total<=1e-15:return None
     return torch.stack(((1-e[-1]/total).clamp_min(0).sqrt(),e[-1].sqrt()))
 
-def fisher_gap(h,p,y):
+def fisher_gap(h,p,y,matrices=False):
     h=h.double();p=p.double();e=F.one_hot(y,p.shape[1]).double()-p
     g=(e[:,:,None]*h[:,None,:]).flatten(1);E=g.T@g/len(h)
     C=torch.diag_embed(p)-p[:,:,None]*p[:,None,:]
     M=torch.einsum("nij,nab->iajb",C,h[:,:,None]*h[:,None,:]).reshape(E.shape)/len(h)
-    return torch.stack((relative(E,M),E.trace(),M.trace(),(E-M).norm()))
+    return (E,M) if matrices else torch.stack((relative(E,M),E.trace(),M.trace(),(E-M).norm()))
 
 def label_shift(conf,freq):
     # Minimize squared moment discrepancy plus ridge to uniform simplex.
@@ -201,7 +201,7 @@ def conditional_info(a,g,l,y):
 
 @torch.no_grad()
 def extract(name,ex,c,m,groups,t,r,cost,put,d):
-    i=NAMES.index(name);ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
+    i=NAMES.index(name);ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None;op=getattr(ex.args,"sync_comparison","default")
     if i==8:
         for stage in range(1,5):
             for j,b in enumerate(getattr(m,"layer"+str(stage))):
@@ -223,7 +223,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 with torch.enable_grad():er_step(v,{a:train[a]},a,c.batch_size,cost,float(getattr(ex.args,"local_learning_rate",.005)))
             for b in range(t+1):
                 q=[float(loss(v,test[b],b,c.batch_size,cost)-baseline[b])] if v is not None and b in test else None
-                put(f"source{a}:target{b}","current" if b==t else "past",1,"relative",q,len(test[b][0]) if q is not None else 0)
+                put(f"source{a}:target{b}","current" if b==t else "past",1,"comparison_profile" if op!="default" else "relative",q,len(test[b][0]) if q is not None else 0)
         return
     if i==7:
         # Source-specific pilot head-weight activation ranking. Test all
@@ -245,7 +245,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     for ix in (rank[:n],random[:n]):
                         z=h.clone();z[:,ix]=0;vals.append(F.cross_entropy(head(z),y)-base)
                     q=torch.stack(vals)
-                put(f"source{a}:target{b}","current" if b==t else "past",2,"relative",q,len(h) if q is not None else 0)
+                put(f"source{a}:target{b}","current" if b==t else "past",2,"comparison_profile" if op!="default" else "relative",q,len(h) if q is not None else 0)
         return
     for k in range(t+1):
         group="current" if k==t else "past";pair=groups.get(k);anchor=public(ex,c,k) if ref is not None else None
@@ -284,7 +284,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 encoder=ref if i==11 and ref is not None else m
                 h=features(encoder,x,c.batch_size);cost["forward_examples"]+=n;p=encoder.heads[k](h).softmax(1)
                 if i==6:q=necessity(m,h,y,k,gen)
-                elif i==10:q=fisher_gap(project(torch.cat((h,torch.ones_like(h[:,:1])),1),min(d,8),ex.args,"fisher_gap"),p,y)
+                elif i==10:q=fisher_gap(project(torch.cat((h,torch.ones_like(h[:,:1])),1),min(d,8),ex.args,"fisher_gap"),p,y,op!="default")
                 elif i==14:
                     g=(p-F.one_hot(y,p.shape[1])).norm(dim=1)*(h.square().sum(1)+1).sqrt();l=-p.gather(1,y[:,None]).clamp_min(1e-12).log().flatten()
                     q=conditional_info(h.norm(dim=1),g,l,y)
@@ -314,7 +314,12 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                                 v=torch.stack((sets[mask,y[mask]].float().mean(),sets[mask].float().sum(1).mean())) if mask.any() else None
                                 put(f"task{k}:alpha{alpha}:difficulty_{tag}",group,2,"relative",v,int(mask.sum()))
                         continue
-        if i==13:
+        if i==6 and op!="default":
+            for j,tag in enumerate(("ranked","random")):put(f"task_{k}:{tag}",group,3,"comparison_profile",q[j::2] if q is not None else None,n if q is not None else 0)
+        elif i==10 and op!="default":
+            width=(min(d,8)*c.classes_per_task)**2
+            for j,tag in enumerate(("empirical_fisher","model_fisher")):put(f"task_{k}:{tag}",group,width,"comparison_psd",q[j].flatten() if q is not None else None,n if q is not None else 0)
+        elif i==13:
             for alpha in (.1,.2):
                 for label in range(c.classes_per_task):put(f"task{k}:alpha{alpha}:class{label}",group,2,"relative",None,0)
                 for tag in ("low","high"):put(f"task{k}:alpha{alpha}:difficulty_{tag}",group,2,"relative",None,0)

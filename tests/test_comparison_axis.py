@@ -17,15 +17,15 @@ from campaign_matrix import variants,expected_ids,build
 class ComparisonAxis(unittest.TestCase):
     def test_inventory(self):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
-        self.assertEqual(len(OPERATORS),100)
+        self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),5055)
+        self.assertEqual(len(alts),5226)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],1942)
-        self.assertEqual(len(variants(False,True)),5827)
-        self.assertEqual(len(variants(True,True)),13595)
-        self.assertEqual(len(expected_ids(True,True)),37857)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),271885)
+        self.assertEqual(cat["pairs"],1999)
+        self.assertEqual(len(variants(False,True)),5998)
+        self.assertEqual(len(variants(True,True)),13994)
+        self.assertEqual(len(expected_ids(True,True)),38520)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),279865)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -55,19 +55,19 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],5826)
-        self.assertEqual(cat["screening_runs"],37857)
-        self.assertEqual(cat["methodology_screening_runs"],32029)
-        self.assertEqual(cat["hybrid_selectors"],13594)
-        self.assertEqual(cat["exhaustive_training_runs"],19575720)
+        self.assertEqual(cat["primary_selectors"],5997)
+        self.assertEqual(cat["screening_runs"],38520)
+        self.assertEqual(cat["methodology_screening_runs"],32521)
+        self.assertEqual(cat["hybrid_selectors"],13993)
+        self.assertEqual(cat["exhaustive_training_runs"],20150280)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),37857)
-            self.assertEqual(len(jobs),37864)
+            self.assertEqual(len(train),38520)
+            self.assertEqual(len(jobs),38527)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -79,8 +79,8 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),33688)
-            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),348)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),34351)
+            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),372)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),144)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
             self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))
@@ -126,6 +126,12 @@ class ComparisonAxis(unittest.TestCase):
             self.assertAlmostEqual(measure(op,a,b,z),expected/(1+expected))
         a=np.eye(64)[0];b=np.eye(64)[63]
         self.assertAlmostEqual(native_distance("copula_tail_coexceedance","x","tv",a,b,"tier_a_ext_copula"),1.)
+    def test_structured_profile_math(self):
+        a=np.array([0.,.1,.2]);b=np.array([0.,.2,.4])
+        self.assertAlmostEqual(native_distance("profile_l1","x","comparison_profile",a,b,"tier_a_ext_intervention_dose_response"),.1/1.1)
+        self.assertAlmostEqual(native_distance("profile_slope","x","comparison_profile",a,b,"tier_a_ext_intervention_dose_response"),.4/1.4)
+        self.assertAlmostEqual(native_distance("phase_contrast","x","comparison_profile",np.zeros(4),np.ones(4),"tier_a_ext_downsampling_phase_sensitivity"),0.)
+        self.assertGreater(native_distance("robust_standardized_rms","x","comparison_location_scale",[0.,1.],[1.,1.],"tier_a_ext_median_of_means_location"),0.)
     def test_probability_and_distribution(self):
         p=np.array([.7,.2,.1]);q=np.array([.2,.3,.5])
         for op in PROBABILITY:

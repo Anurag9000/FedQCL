@@ -314,6 +314,27 @@ def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
     if np.array_equal(x,y) and op not in (*SUBSPACE,"rank_spearman"):return 0.
+    if op=="profile_l1":return bounded(np.mean(np.abs(x-y)))
+    if op=="profile_slope":
+        # Fixed dose/retained fraction or bit-depth axis, not a time series.
+        grids={"tier_a_ext_intervention_dose_response":(.25,.5,.75),
+               "tier_a_ext_subnetwork_sufficiency_frontier":(.25,.5,.75),
+               "tier_a_ext_feature_necessity_frontier":(.1,.25,.5),
+               "tier_a_ext_fake_quantization_response":(4.,8.)}
+        g=np.asarray(grids[kind],float)
+        if len(x)!=len(g):return None
+        return bounded(np.mean(np.abs(np.diff(x-y)/np.diff(g))))
+    if op=="frequency_weighted_l1":
+        if len(x)!=2:return None
+        return bounded(np.dot(np.array([.25,.75]),np.abs(x-y)))
+    if op=="phase_contrast":
+        if len(x)!=4:return None
+        v=x-y
+        return bounded(np.sqrt(np.mean((v-v.mean())**2)))
+    if op in ("robust_standardized_rms","robust_standardized_max"):
+        n=len(x)//2
+        z=np.abs(x[:n]-y[:n])/np.sqrt((x[n:]**2+y[n:]**2)/2+.05**2)
+        return bounded(z.max() if op.endswith("max") else np.sqrt(np.mean(z*z)))
     if op in ("higher_criticism","berk_jones"):return float(np.mean(np.abs(x-y)))
     if op in ("distance_covariance_profile","conditional_distance_covariance"):return bounded(np.sqrt(np.mean((x-y)**2)))
     if op=="copula_tail_coexceedance":
@@ -489,7 +510,7 @@ def native_distance(op,name,metric,x,y,kind):
                 c=psd(c);return .8*c+.2*np.trace(c)/len(c)*np.eye(len(c))
             return matrix_distance(op.removeprefix("shrinkage_"),mu,shrink(a),nu,shrink(b))
         return matrix_distance(op,mu,a,nu,b)
-    if op in SUBSPACE and kind=="tier_a_ext_gradient_subspace":
+    if op in SUBSPACE and kind in ("tier_a_ext_gradient_subspace","tier_a_ext_task_gradient_subspace_interference"):
         p=math.isqrt(len(x));return subspace(op,x.reshape(p,p),y.reshape(p,p),min(3,p-1))
     if op in BINARY and kind=="tier_a_ext_paired_error_disagreement":return binary(op,x,y)
     if op in ("multiscale_mmd","conditional_mmd") and metric=="comparison_rff":return bounded(norm(x-y))

@@ -100,7 +100,13 @@
     "distance_covariance_profile",
     "conditional_distance_covariance",
     "higher_criticism",
-    "berk_jones"
+    "berk_jones",
+    "profile_l1",
+    "profile_slope",
+    "frequency_weighted_l1",
+    "phase_contrast",
+    "robust_standardized_rms",
+    "robust_standardized_max"
   ],
   "signal_families": [
     {
@@ -2743,7 +2749,9 @@
       "id": "A154",
       "signal": "intervention_dose_response",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
@@ -2855,28 +2863,44 @@
       "id": "A169",
       "signal": "uniform_target_gradient",
       "comparisons": [
-        "default"
+        "default",
+        "gaussian_ot",
+        "angular",
+        "bures",
+        "standardized_rms"
       ]
     },
     {
       "id": "A170",
       "signal": "entropy_gradient",
       "comparisons": [
-        "default"
+        "default",
+        "gaussian_ot",
+        "angular",
+        "bures",
+        "standardized_rms"
       ]
     },
     {
       "id": "A171",
       "signal": "teacher_disagreement_gradient",
       "comparisons": [
-        "default"
+        "default",
+        "gaussian_ot",
+        "angular",
+        "bures",
+        "standardized_rms"
       ]
     },
     {
       "id": "A172",
       "signal": "augmentation_consistency_gradient",
       "comparisons": [
-        "default"
+        "default",
+        "gaussian_ot",
+        "angular",
+        "bures",
+        "standardized_rms"
       ]
     },
     {
@@ -3032,7 +3056,9 @@
       "id": "A184",
       "signal": "reference_stein_features",
       "comparisons": [
-        "default"
+        "default",
+        "angular",
+        "profile_l1"
       ]
     },
     {
@@ -3082,14 +3108,20 @@
       "id": "A191",
       "signal": "task_gradient_subspace_interference",
       "comparisons": [
-        "default"
+        "default",
+        "principal_angles",
+        "chordal"
       ]
     },
     {
       "id": "A192",
       "signal": "feature_task_specialization",
       "comparisons": [
-        "default"
+        "default",
+        "quantile_w1",
+        "quantile_w2",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -3103,7 +3135,9 @@
       "id": "A194",
       "signal": "subnetwork_sufficiency_frontier",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
@@ -3169,14 +3203,18 @@
       "id": "A202",
       "signal": "orientation_frequency_response",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "frequency_weighted_l1"
       ]
     },
     {
       "id": "A203",
       "signal": "downsampling_phase_sensitivity",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "phase_contrast"
       ]
     },
     {
@@ -3190,7 +3228,9 @@
       "id": "A205",
       "signal": "fake_quantization_response",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
@@ -3242,7 +3282,9 @@
       "id": "A212",
       "signal": "singular_vector_leverage",
       "comparisons": [
-        "default"
+        "default",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -3292,14 +3334,21 @@
       "id": "A219",
       "signal": "pathway_restoration",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
       "id": "A220",
       "signal": "stimulus_noise_correlation",
       "comparisons": [
-        "default"
+        "default",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -3370,14 +3419,18 @@
       "id": "A230",
       "signal": "median_of_means_location",
       "comparisons": [
-        "default"
+        "default",
+        "robust_standardized_rms",
+        "robust_standardized_max"
       ]
     },
     {
       "id": "A231",
       "signal": "huber_reference_location",
       "comparisons": [
-        "default"
+        "default",
+        "robust_standardized_rms",
+        "robust_standardized_max"
       ]
     },
     {
@@ -3471,7 +3524,8 @@
       "id": "A243",
       "signal": "task_interference_matrix",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3492,14 +3546,17 @@
       "id": "A246",
       "signal": "feature_necessity_frontier",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
       "id": "A247",
       "signal": "circuit_transferability",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3520,7 +3577,13 @@
       "id": "A250",
       "signal": "empirical_model_fisher_gap",
       "comparisons": [
-        "default"
+        "default",
+        "bures",
+        "log_euclidean",
+        "affine_invariant",
+        "logdet",
+        "directed_logdet",
+        "von_neumann"
       ]
     },
     {
@@ -3593,10 +3656,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 1942,
-  "primary_selectors": 5826,
-  "screening_runs": 37857,
-  "hybrid_selectors": 13594,
-  "exhaustive_training_runs": 19575720,
-  "methodology_screening_runs": 32029
+  "pairs": 1999,
+  "primary_selectors": 5997,
+  "screening_runs": 38520,
+  "hybrid_selectors": 13993,
+  "exhaustive_training_runs": 20150280,
+  "methodology_screening_runs": 32521
 }

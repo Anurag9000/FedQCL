@@ -5,6 +5,7 @@ from .advanced import joint_peer_select
 from .shift_references import update
 from .tier_a_reports import blocks
 MODES=("relative","absolute","absolute_relative","global_weighted")
+SUPPORTED_IDS=(6,103,164,1,2,10,11,12,14,21,74,159,181,200,251,)
 
 def observe(state,ids,reports,r,threshold):
     scores={};refs={};matched=[]

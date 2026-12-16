@@ -132,6 +132,15 @@ def variants():
         if method=="M2":
             from flcore.sync.geometry_reference import supports_geometry_index
             if supports_geometry_index(int(family[1:]),op):add("U11",x,["--sync-research-center","geometry"])
+        i=int(family[1:])
+        if method=="M3":
+            from flcore.sync.research_coalition import supports_centroid_index,supports_worst_task_index
+            if supports_centroid_index(i,op):add("U03",x,["--sync-peer-objective","centroid_match"])
+            if supports_worst_task_index(i,op):add("U04",x,["--sync-peer-objective","worst_task"])
+            from flcore.sync.shift_peer import SUPPORTED_IDS,MODES as PEER_MODES
+            if i in SUPPORTED_IDS:
+                for j,mode in enumerate(PEER_MODES[1:],8):add(f"U{j:02d}",x,["--sync-shift-peer",mode])
+        if method=="M2" and op=="default" and i in (79,251):add("U07",x,["--sync-research-center","aitchison"])
         if method=="M3" and ((family in ("A02","A06","A21") and op=="default") or op=="js"):
             from flcore.sync.research_coalition import MULTIWAY_OBJECTIVES
             for j,objective in enumerate(MULTIWAY_OBJECTIVES,12):add(f"U{j:02d}",x,["--sync-peer-objective",objective])

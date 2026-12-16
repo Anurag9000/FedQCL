@@ -16,7 +16,33 @@ WORST_TASK_KINDS=("tier_a_replay_loss","tier_a_prototypes","tier_a_ext_bidirecti
 ENSEMBLE_KINDS=("tier_a_functional",)
 MULTIWAY_OBJECTIVES=("multiway_js_match","multiway_hellinger_match")
 OBJECTIVES=("centroid_match","worst_task","ensemble_balanced","ensemble_retention",*MULTIWAY_OBJECTIVES)
-BARYCENTER_KINDS=("tier_a_distributions","tier_a_ext_confusion")
+BARYCENTER_KINDS=("tier_a_distributions","tier_a_ext_confusion","tier_a_ext_mixture_occupancy","tier_a_ext_confusion_label_shift")
+CENTROID_IDS=(1,2,6,8,10,11,12,13,14,15,16,17,18,21,22,26,28,29,32,34,35,36,39,40,42,45,47,50,51,52,57,58,59,60,61,63,67,69,74,77,79,81,84,85,86,87,91,95,96,97,98,100,103,107,108,109,115,116,117,134,154,159,169,170,171,172,173,174,175,181,184,192,194,199,200,202,203,205,212,219,220,230,231,232,237,239,243,246,247,250,251,)
+WORST_TASK_IDS=(1,2,3,5,10,11,12,13,14,15,16,17,18,21,22,26,28,29,32,34,35,36,39,40,42,45,47,50,51,52,57,58,59,60,61,63,64,67,69,74,77,79,81,84,85,86,87,91,95,100,103,107,108,109,112,115,116,117,134,154,159,169,170,171,172,173,174,175,181,184,191,192,194,199,200,202,203,205,219,220,230,231,232,237,239,243,246,247,250,251,)
+def supports_centroid_index(i,op):return i in CENTROID_IDS
+def supports_worst_task_index(i,op):return i in WORST_TASK_IDS
+def supports_objective(kind,op,objective):
+    from .comparison_registry import signal_index
+    try:i=signal_index(kind)
+    except ValueError:return False
+    if objective=="centroid_match":return supports_centroid_index(i,op)
+    if objective=="worst_task":return supports_worst_task_index(i,op)
+    if objective in MULTIWAY_OBJECTIVES:return supports_multiway(kind,op)
+    return kind in ENSEMBLE_KINDS and op=="default"
+
+def population_support_gap(population,selected):
+    # Explicit population versus selected aggregation-weighted support
+    # fractions; never conflate a single available contributor with full
+    # population coverage.
+    total=sum(r.aggregation_weight for r in population)
+    weight=sum(r.aggregation_weight for r in selected)
+    chosen={r.client for r in selected};gaps=[]
+    for group in zip(*(blocks(r) for r in population)):
+        a=sum(r.aggregation_weight for r,b in zip(population,group) if b[-2]>0)
+        b=sum(r.aggregation_weight for r,z in zip(population,group) if z[-2]>0 and r.client in chosen)
+        if a:gaps.append(abs(a/total-b/weight))
+    return float(np.mean(gaps)) if gaps else 1.
+
 
 def weighted_centroid(records,template):
     # Every descriptor block is supported only by reports with observations.
@@ -45,7 +71,7 @@ def aitchison_center(records,template):
     counts=[]
     for group in zip(*(blocks(r) for r in records)):
         n=group[0][2];metric=group[0][3]
-        if metric!="js":raise ValueError("noncategorical barycenter block")
+        if metric not in ("js","tv"):raise ValueError("noncategorical barycenter block")
         valid=[(b[-2],np.asarray(b[-1],float)) for b in group if b[-2]>0]
         if not valid:counts.extend([0.]*(n+1));continue
         weights=[w for w,_ in valid];p=np.stack([v/v.sum() for _,v in valid]);active=(p>0).any(0)
@@ -59,12 +85,16 @@ def task_reports(r):
     groups={}
     for b in blocks(r):
         match=re.match(r"(?:task_|past_loss_)(\d+)(?:_|:|$)",b[0])
+        if match is None:match=re.match(r"source\d+:target(\d+)(?:_|:|$)",b[0])
         if match is None:raise ValueError("block without explicit task")
         groups.setdefault(int(match.group(1)),[]).append(b)
     out={}
     for k,bb in groups.items():
         v=tuple(z for b in bb for z in (b[-2],*b[-1]))
-        q=replace(r,labels=tuple(range(len(v))),counts=v,space=make_layout([b[:4] for b in bb],f"task:{k}:{r.space}"))
+        layout=json.loads(make_layout([b[:4] for b in bb],f"task:{k}:{r.space}").split(":",1)[1])
+        original=json.loads(r.space.split(":",1)[1])
+        if "comparison" in original:layout.update(comparison=original["comparison"],comparison_view=original["comparison_view"])
+        q=replace(r,labels=tuple(range(len(v))),counts=v,space="tier_a:"+json.dumps(layout,sort_keys=True,separators=(",",":")))
         if q.valid():out[k]=q
     return out
 
@@ -124,6 +154,11 @@ def multiway_match(population,selected,objective):
         all_rows=[(r.aggregation_weight,b[-1]) for r,b in zip(population,group) if b[-2]>0]
         subset=[(r.aggregation_weight,b[-1]) for r,b in zip(population,group) if b[-2]>0 and r.client in chosen]
         if not all_rows:continue
+        if population[0].kind=="tier_a_functional":
+            rows=int(next(b[-2] for b in group if b[-2]>0))
+            if rows<1 or n%rows:raise ValueError("unaligned prediction rows")
+            width=n//rows
+        elif population[0].kind=="tier_a_ext_graylevel_cooccurrence":width=64
         if not subset:missing+=1;continue
         # Match observed population support separately from probability geometry.
         missing+=abs(sum(w for w,_ in all_rows)/total_weight-sum(w for w,_ in subset)/selected_weight)
@@ -137,12 +172,11 @@ def multiway_match(population,selected,objective):
 
 def select(ids,last,due,reports,k,objective):
     from .policies import distance,priority
+    from .tier_a_reports import support_fraction
     ids=tuple(sorted(ids));k=min(k,len(ids));mandatory=tuple(due[:k])
     valid={i:r for i in ids if (r:=reports.get(i)) is not None and r.valid()}
     allowed=CENTROID_KINDS if objective=="centroid_match" else WORST_TASK_KINDS if objective=="worst_task" else ENSEMBLE_KINDS
-    if objective in MULTIWAY_OBJECTIVES:
-        if any(not supports_multiway(r.kind,json.loads(r.space.split(":",1)[1]).get("comparison","default")) for r in valid.values()):raise ValueError("incompatible multiway objective")
-    elif any(r.kind not in allowed for r in valid.values()):raise ValueError("incompatible research objective")
+    if any(not supports_objective(r.kind,json.loads(r.space.split(":",1)[1]).get("comparison","default"),objective) for r in valid.values()):raise ValueError("incompatible research objective")
     template=next(iter(valid.values()),None)
     if template is not None and any((r.kind,r.space,r.labels,r.task)!=(template.kind,template.space,template.labels,template.task) for r in valid.values()):
         raise ValueError("unaligned coalition reports")
@@ -153,25 +187,30 @@ def select(ids,last,due,reports,k,objective):
         unknown=sum(i not in s and i not in valid for i in ids)
         selected=[valid[i] for i in s if i in valid]
         tie=tuple(sorted(priority(i,last) for i in s))
-        if not selected:return (unknown,math.inf,math.inf,math.inf,tie) if objective=="worst_task" else (unknown,math.inf,math.inf,tie)
+        if not selected:
+            if objective=="worst_task":return unknown,math.inf,math.inf,math.inf,math.inf,tie
+            if objective=="centroid_match":return unknown,math.inf,math.inf,math.inf,tie
+            return unknown,math.inf,math.inf,tie
         if objective in MULTIWAY_OBJECTIVES:
             missing,value=multiway_match(list(valid.values()),selected,objective)
             return unknown,missing,value,tie
         if objective=="centroid_match":
             q=distance(target,weighted_centroid(selected,template))
-            return unknown,int(q is None),0. if q is None else q,tie
+            return unknown,population_support_gap(list(valid.values()),selected),int(q is None),0. if q is None else q,tie
         if objective=="worst_task":
-            errors=[];incomparable=0
+            errors=[];incomparable=0;partial=0.
             for t in task_ids:
                 ds=[]
                 for i in ids:
-                    if i in s or t not in tasks.get(i,{}):continue
-                    opts=[distance(tasks[i][t],tasks[j][t]) for j in s if t in tasks.get(j,{})]
-                    comparable=[v for v in opts if v is not None]
-                    if comparable:ds.append(min(comparable))
+                    if i in s or i not in valid:continue
+                    if t not in tasks.get(i,{}):incomparable+=1;continue
+                    opts=[(1-support_fraction(tasks[i][t],tasks[j][t]),distance(tasks[i][t],tasks[j][t])) for j in s if t in tasks.get(j,{})]
+                    comparable=[v for v in opts if v[1] is not None]
+                    if comparable:
+                        gap,value=min(comparable);partial+=gap;ds.append(value)
                     else:incomparable+=1
                 errors.append(sum(ds)/len(ds) if ds else 0.)
-            return unknown,incomparable,max(errors,default=0.),sum(errors),tie
+            return unknown,incomparable,partial,max(errors,default=0.),sum(errors),tie
         q=ensemble_score(selected,objective=="ensemble_retention")
         return unknown,math.inf if q is None else q,0.,tie
     rest=[i for i in ids if i not in mandatory]

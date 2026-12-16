@@ -109,13 +109,15 @@ def joint_peer_select(ids,last,due,reports,scores,threshold,k,solver="exact",nov
     ids=tuple(sorted(ids));k=min(k,len(ids));mandatory=tuple(due[:k])
     candidates=[i for i in ids if i not in mandatory]
     def cost(selected):
-        unknown=0;value=0.
+        from .tier_a_reports import support_fraction
+        unknown=0;partial=0.;value=0.
         for i in ids:
             if i in selected:continue
-            d,_=nearest(i,selected,reports);score=scores.get(i)
+            d,j=nearest(i,selected,reports);score=scores.get(i)
+            if d is not None:partial+=1-support_fraction(reports.get(i),reports.get(j))
             unknown+=int(score is None)+int(d is None)
             value+=(0. if d is None else float(d))+novelty_weight*(0. if score is None else float(score))
-        return unknown,value,tuple(sorted(priority(i,last) for i in selected))
+        return unknown,partial,value,tuple(sorted(priority(i,last) for i in selected))
     if solver=="greedy":
         selected=list(mandatory)
         while len(selected)<k:selected.append(min((i for i in candidates if i not in selected),key=lambda i:cost(selected+[i])))

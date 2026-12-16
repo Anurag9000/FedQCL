@@ -40,6 +40,16 @@ class Coalition(unittest.TestCase):
         b=report(1,"tier_a_distributions",[("current_labels","current","js",4,[.5,.5]),("past","past","js",0,[0.,0.])])
         missing,d=multiway_match([a,b],[a],"multiway_js_match")
         self.assertEqual(missing,.5);self.assertAlmostEqual(d,0.)
+    def test_native_task_slices_and_population_support(self):
+        from flcore.sync.research_coalition import population_support_gap
+        from flcore.sync.comparators import wrap
+        from types import SimpleNamespace
+        a=report(0,"tier_a_ext_true_class_margin",[("task_1","current","comparison_quantile_grid",4,list(np.linspace(0,1,21))),("task_0","past","comparison_quantile_grid",0,[0.]*21)])
+        b=report(1,"tier_a_ext_true_class_margin",[("task_1","current","comparison_quantile_grid",4,list(np.linspace(0,1,21))),("task_0","past","comparison_quantile_grid",4,list(np.linspace(0,1,21)))])
+        a=wrap(a,None,SimpleNamespace(sync_comparison="quantile_w1",sync_comparison_view="native"))
+        b=wrap(b,None,SimpleNamespace(sync_comparison="quantile_w1",sync_comparison_view="native"))
+        self.assertIn('"comparison":"quantile_w1"',task_reports(a)[1].space)
+        self.assertAlmostEqual(population_support_gap([a,b],[a]),.25)
     def test_ensemble(self):
         a=report(0,"tier_a_functional",[("task_1","current","js",2,[.9,.1,.1,.9])])
         b=report(1,"tier_a_functional",[("task_1","current","js",2,[.1,.9,.9,.1])])

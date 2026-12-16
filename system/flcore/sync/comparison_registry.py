@@ -84,6 +84,9 @@ for _i,_ops in EIGHTH_AUDIT_PAIRS.items():
 NINTH_AUDIT_PAIRS={153:("kl","reverse_kl","jeffreys","triangular","renyi","pearson_chi2","neyman_chi2","density_power","chernoff","jensen_renyi","bhattacharyya",),193:("kl","reverse_kl","jeffreys","triangular","renyi","pearson_chi2","neyman_chi2","density_power","chernoff","jensen_renyi","bhattacharyya",),204:("profile_l1",),214:("profile_l1",),228:("profile_l1","profile_slope",),234:("robust_standardized_rms",)}
 for _i,_ops in NINTH_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+TENTH_AUDIT_PAIRS={74:("gaussian_mmd","laplacian_mmd",),164:("profile_l1",),165:("angular","profile_l1",),173:("gaussian_mmd","laplacian_mmd",),174:("gaussian_mmd","laplacian_mmd",),175:("gaussian_mmd","laplacian_mmd",),176:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","pearson_chi2","neyman_chi2","density_power","chernoff","jensen_renyi","bhattacharyya","gaussian_mmd","laplacian_mmd",),195:("quantile_w1","quantile_w2",),217:("profile_l1","profile_slope",),242:("profile_l1",),252:("profile_l1","profile_slope",),253:("profile_l1","profile_slope",)}
+for _i,_ops in TENTH_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -156,6 +159,10 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in TENTH_AUDIT_PAIRS.get(i,()):
+        if i in (74,173,174,175,176):return metric=="tv"
+        if i==195:return metric=="comparison_quantile_grid"
+        return metric=="comparison_profile"
     if op in NINTH_AUDIT_PAIRS.get(i,()):
         if i==153:return metric=="comparison_probability_rows"
         if i==193:return metric=="tv"

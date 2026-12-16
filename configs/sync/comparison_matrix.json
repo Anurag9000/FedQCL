@@ -1596,6 +1596,8 @@
         "ball_divergence",
         "copula_w2",
         "copula_sinkhorn",
+        "gaussian_mmd",
+        "laplacian_mmd",
         "copula_tail_coexceedance"
       ]
     },
@@ -2862,14 +2864,17 @@
       "id": "A164",
       "signal": "composition_conditional_loss",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
       "id": "A165",
       "signal": "gradient_drift_factorization",
       "comparisons": [
-        "default"
+        "default",
+        "angular",
+        "profile_l1"
       ]
     },
     {
@@ -2999,7 +3004,9 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "lbp_hamming_w1"
+        "lbp_hamming_w1",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -3021,7 +3028,9 @@
         "jensen_renyi",
         "bhattacharyya",
         "glcm_w1",
-        "glcm_w2"
+        "glcm_w2",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -3044,14 +3053,32 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
-        "circular_w2"
+        "circular_w2",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
       "id": "A176",
       "signal": "activation_pattern_rarity",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -3262,7 +3289,9 @@
       "id": "A195",
       "signal": "sparse_reference_dictionary",
       "comparisons": [
-        "default"
+        "default",
+        "quantile_w1",
+        "quantile_w2"
       ]
     },
     {
@@ -3443,7 +3472,9 @@
       "id": "A217",
       "signal": "searched_decision_boundary",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
@@ -3645,7 +3676,8 @@
       "id": "A242",
       "signal": "module_formation_stability",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3741,14 +3773,18 @@
       "id": "A252",
       "signal": "calibration_slope_intercept",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
       "id": "A253",
       "signal": "conditional_conformal_coverage",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
@@ -3785,10 +3821,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 2128,
-  "primary_selectors": 6384,
-  "screening_runs": 150030,
-  "hybrid_selectors": 14896,
-  "exhaustive_training_runs": 21450600,
-  "methodology_screening_runs": 143644
+  "pairs": 2164,
+  "primary_selectors": 6492,
+  "screening_runs": 152776,
+  "hybrid_selectors": 15148,
+  "exhaustive_training_runs": 21813480,
+  "methodology_screening_runs": 146282
 }

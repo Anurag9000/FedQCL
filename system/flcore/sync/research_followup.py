@@ -283,7 +283,11 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         scale=fit.square().mean().sqrt().clamp_min(.05);D=fit_dictionary(fit/scale)
                         if D is not None:
                             a=sparse_codes(h/scale,D);b=sparse_codes(cal/scale,D)
-                            q=torch.cat((a.mean(0)-b.mean(0),(a>1e-6).float().mean(0)-(b>1e-6).float().mean(0),((h/scale-a@D).square().mean()-(cal/scale-b@D).square().mean()).reshape(1)))
+                            if op!="default":
+                                # Dictionary is fit on shared frozen reference, so
+                                # atom identity is common across client reports.
+                                q=torch.cat((a,(h/scale-a@D).square().mean(1,keepdim=True)),1).T
+                            else:q=torch.cat((a.mean(0)-b.mean(0),(a>1e-6).float().mean(0)-(b>1e-6).float().mean(0),((h/scale-a@D).square().mean()-(cal/scale-b@D).square().mean()).reshape(1)))
                 elif i in (9,11):
                     from .shift_signals import split_ref
                     a=project(h,d,ex.args,"stein_cf").double();b=project(rh,d,ex.args,"stein_cf").double()
@@ -313,7 +317,12 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         for b in (head(fake_quant(h,bits,rh.abs().amax())),F.linear(h,fake_quant(head.weight,bits,head.weight.abs().amax(1,keepdim=True)),head.bias)):
                             v.extend((*response(a,b,y),(a-b).square().mean().sqrt()))
                     q=torch.stack(v)
-        if op!="default" and i==16:
+        if op!="default" and i==7:
+            width=getattr(ex.args,"sync_research_quantiles",21)
+            for j,tag in enumerate(("atom0","atom1","reconstruction_error")):
+                v=q[j] if q is not None else None
+                put(key+":"+tag,group,width,"comparison_quantile_grid",torch.quantile(v,torch.linspace(0,1,width,device=v.device,dtype=v.dtype)) if v is not None else None,n if v is not None else 0)
+        elif op!="default" and i==16:
             for j,tag in enumerate(("diagonal_curvature","mixed_curvature")):
                 put(key+":"+tag,group,3,"comparison_profile",q[3*j:3*j+3] if q is not None else None,n if q is not None else 0)
         elif op!="default" and i==3:put(key,group,size,"comparison_psd",q,n if q is not None else 0)

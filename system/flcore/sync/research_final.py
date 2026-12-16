@@ -53,9 +53,10 @@ def community(a):
     z=torch.tensor([root(i) for i in range(n)],device=a.device)
     return z[:,None]==z[None,:],w
 
-def community_change(a,b):
+def community_change(a,b,profile=False):
     A,X=community(a);B,Y=community(b);ix=torch.triu_indices(len(A),len(A),1,device=a.device)
     x=A[ix[0],ix[1]];y=B[ix[0],ix[1]]
+    if profile:return torch.stack((y.double()-x.double(),Y[ix[0],ix[1]].double()-X[ix[0],ix[1]].double()))
     return torch.stack((x.double().mean(),y.double().mean(),(x!=y).double().mean(),(X!=Y).double().mean()))
 
 def shared_params(m):
@@ -170,7 +171,7 @@ def label_shift(conf,freq):
     s=np.linalg.svd(C,compute_uv=False)
     return z.x,np.linalg.norm(C@z.x-f),float(s[-1]),float(s[0]/max(s[-1],1e-8))
 
-def calibration(p,y,rp,ry):
+def calibration(p,y,rp,ry,profile=False):
     def vals(p,y):
         conf,pred=p.max(1);return torch.logit(conf.clamp(1e-5,1-1e-5)).double(),(pred==y).double()
     a,b=vals(rp,ry);x,z=vals(p,y)
@@ -181,6 +182,9 @@ def calibration(p,y,rp,ry):
         H=(X.T*(q*(1-q)))@X/len(a)+.02*torch.eye(2,device=X.device)
         w=w-torch.linalg.solve(H,g)
     Z=torch.stack((torch.ones_like(x),x),1);q=(Z@w).sigmoid()
+    if profile:
+        grid=x.new_tensor([.1,.3,.5,.7,.9])
+        return (w[0]+w[1]*torch.logit(grid)).sigmoid()
     return torch.stack((w[0],w[1],(q-z).mean(),((q-z)**2).mean()))
 
 def conditional_info(a,g,l,y):
@@ -274,7 +278,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 if old and old["round"]==r-1:a,ae=old["fit"].to(b),old["eval"].to(be)
                 if i==0:q=lineage(a,b,ae,be)
                 elif i==1:q=differentiation(a,b,ae,be)
-                else:q=community_change(ae,be)
+                else:q=community_change(ae,be,op!="default")
                 c.signal_history[key]={"round":r,"fit":b.cpu(),"eval":be.cpu()};n=len(x)
         elif pair is not None:
             x,y=pair;n=len(x)
@@ -296,10 +300,26 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                             z=label_shift(C,p.mean(0).cpu().numpy())
                             if z is not None:
                                 prior,res,smin,cond=z;q=[*prior,res,smin,math.log1p(cond)]
-                    elif i==12:q=calibration(p,y,rp,ry)
+                    elif i==12:q=calibration(p,y,rp,ry,op!="default")
                     else:
                         # Marginal threshold; per-class empirical coverage
                         # is descriptive, missing classes get support zero.
+                        if op!="default":
+                            scores=1-rp.gather(1,ry[:,None]).flatten()
+                            sets=[]
+                            for alpha in (.1,.2,.3):
+                                rank=math.ceil((len(scores)+1)*(1-alpha))
+                                threshold=float(scores.sort().values[rank-1]) if rank<=len(scores) else 1.
+                                sets.append(1-p<=threshold)
+                            cut=rp.max(1).values.median();confidence=p.max(1).values
+                            masks=[(f"class{label}",y==label) for label in range(p.shape[1])]+[("difficulty_low",confidence<=cut),("difficulty_high",confidence>cut)]
+                            for tag,mask in masks:
+                                support=int(mask.sum())
+                                coverage=torch.stack([v[mask,y[mask]].float().mean() for v in sets]) if support else None
+                                width=torch.stack([v[mask].float().mean() for v in sets]) if support else None
+                                put(f"task_{k}:{tag}:coverage",group,3,"comparison_profile",coverage,support)
+                                put(f"task_{k}:{tag}:relative_size",group,3,"comparison_profile",width,support)
+                            continue
                         for alpha in (.1,.2):
                             scores=1-rp.gather(1,ry[:,None]).flatten();rank=math.ceil((len(scores)+1)*(1-alpha));threshold=float(scores.sort().values[rank-1]) if rank<=len(scores) else 1.
                             sets=(1-p)<=threshold
@@ -314,7 +334,15 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                                 v=torch.stack((sets[mask,y[mask]].float().mean(),sets[mask].float().sum(1).mean())) if mask.any() else None
                                 put(f"task{k}:alpha{alpha}:difficulty_{tag}",group,2,"relative",v,int(mask.sum()))
                         continue
-        if i==6 and op!="default":
+        if i==2 and op!="default":
+            for j,tag in enumerate(("community_change","edge_change")):
+                put(f"task_{k}:{tag}",group,496,"comparison_profile",q[j] if q is not None else None,n if q is not None else 0)
+        elif i==12 and op!="default":
+            put(f"task_{k}:calibration_curve",group,5,"comparison_profile",q,n if q is not None else 0)
+        elif i==13 and op!="default":
+            for tag in [f"class{label}" for label in range(c.classes_per_task)]+["difficulty_low","difficulty_high"]:
+                for metric in ("coverage","relative_size"):put(f"task_{k}:{tag}:{metric}",group,3,"comparison_profile",None,0)
+        elif i==6 and op!="default":
             for j,tag in enumerate(("ranked","random")):put(f"task_{k}:{tag}",group,3,"comparison_profile",q[j::2] if q is not None else None,n if q is not None else 0)
         elif i==10 and op!="default":
             width=(min(d,8)*c.classes_per_task)**2

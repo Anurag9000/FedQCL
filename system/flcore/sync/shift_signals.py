@@ -17,7 +17,7 @@ SIZES=dict(zip(NAMES,[7,5,3,4,3,4,4,4,4,256,128,8,5,3,5,8,3,10,4,6,4,3,2]))
 def flat(v):
     return torch.stack([torch.as_tensor(x).detach().cpu().reshape(()) for x in v])
 
-def composition(y,l,ry,rl,classes):
+def composition(y,l,ry,rl,classes,profile=False):
     """Exact unconditioned mean-loss decomposition, including support changes.
 
     Common class means are defined only where both windows have samples.
@@ -27,23 +27,26 @@ def composition(y,l,ry,rl,classes):
     p=torch.bincount(y,minlength=classes).float()/len(y)
     q=torch.bincount(ry,minlength=classes).float()/len(ry)
     common=(p>0)&(q>0);enter=(p>0)&(q==0);exit=(p==0)&(q>0)
-    a=l.new_zeros(());b=l.new_zeros(())
+    parts=l.new_zeros((4,classes))
     for i in common.nonzero().flatten():
         mu=l[y==i].mean();nu=rl[ry==i].mean()
-        a+=(p[i]-q[i])*nu;b+=p[i]*(mu-nu)
-    en=sum((p[i]*l[y==i].mean() for i in enter.nonzero().flatten()),l.new_zeros(()))
-    ex=sum((-q[i]*rl[ry==i].mean() for i in exit.nonzero().flatten()),l.new_zeros(()))
+        parts[0,i]=(p[i]-q[i])*nu;parts[1,i]=p[i]*(mu-nu)
+    for i in enter.nonzero().flatten():parts[2,i]=p[i]*l[y==i].mean()
+    for i in exit.nonzero().flatten():parts[3,i]=-q[i]*rl[ry==i].mean()
+    a,b,en,ex=parts.sum(1)
     total=l.mean()-rl.mean()
     if not torch.allclose(a+b+en+ex,total,atol=1e-5,rtol=1e-4):raise ValueError("loss decomposition residual")
+    if profile:return parts
     return flat([a,b,en,ex,total,p[enter].sum(),q[exit].sum()])
 
-def factorization(a,e,b,f):
+def factorization(a,e,b,f,profile=False):
     ma=a.mean(0);me=e.mean(0);mb=b.mean(0);mf=f.mean(0)
     da=ma-mb;de=me-mf
     cov=lambda x,y:(y-y.mean(0)).T@(x-x.mean(0))/len(x)
     parts=[torch.outer(mf,da),torch.outer(de,mb),torch.outer(de,da),cov(a,e)-cov(b,f)]
     delta=e.T@a/len(a)-f.T@b/len(b)
     if not torch.allclose(sum(parts),delta,atol=2e-5,rtol=1e-4):raise ValueError("gradient factorization residual")
+    if profile:return torch.stack([v.flatten() for v in parts])
     return flat([v.norm() for v in parts]+[delta.norm()])
 
 def summary(x):
@@ -115,7 +118,7 @@ def ratio_ess(a,b,seed_value=0):
     error=F.binary_cross_entropy_with_logits(torch.cat((logits,current)),torch.cat((logits.new_zeros(n),current.new_ones(n))))
     return flat([ess(8),weights.std(unbiased=False)/weights.mean(),logits.abs().max(),error,ess(2),ess(4)])
 
-def pattern_rarity(h,rh,seed_value):
+def pattern_rarity(h,rh,seed_value,profile=False):
     # Multiple fixed common channel subsets; thresholds defined by reference
     # medians, avoiding the all-positive ReLU pattern degeneracy.
     rng=torch.Generator().manual_seed(seed_value);vals=[]
@@ -123,6 +126,13 @@ def pattern_rarity(h,rh,seed_value):
         ix=torch.randperm(h.shape[1],generator=rng)[:min(6,h.shape[1])].to(h.device)
         u,v=h[:,ix],rh[:,ix];med=v.median(0).values
         keep=v.max(0).values-v.min(0).values>1e-8
+        if profile:
+            # Keep fixed six-bit identities; reference-constant channels
+            # produce zero bits rather than changing the codebook.
+            weights=2**torch.arange(u.shape[1],device=h.device)
+            code=((u>med)&keep).long()@weights
+            vals.append(torch.bincount(code,minlength=64).float()/len(code))
+            continue
         if not keep.any():continue
         u=u[:,keep];v=v[:,keep];med=med[keep]
         weights=2**torch.arange(u.shape[1],device=h.device)
@@ -132,6 +142,7 @@ def pattern_rarity(h,rh,seed_value):
         vals.append(torch.stack((sur.mean(),torch.quantile(sur,.9),(counts[code]==0).float().mean())))
     if not vals:return None
     z=torch.stack(vals)
+    if profile:return z
     return flat([*z.mean(0),z[:,0].std(unbiased=False),z[:,2].max()])
 
 def coverage(a,b):
@@ -255,9 +266,9 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                     l=-p.gather(1,y[:,None]).clamp_min(1e-12).log()[:,0]
                     rl=-rp.gather(1,ry[:,None]).clamp_min(1e-12).log()[:,0]
                     a=project(h,d,ex.args,"shift_reference");b=project(rh,d,ex.args,"shift_reference")
-                    if name=="composition_conditional_loss":q=composition(y,l,ry,rl,C)
+                    if name=="composition_conditional_loss":q=composition(y,l,ry,rl,C,op!="default")
                     elif name=="gradient_drift_factorization":
-                        q=factorization(torch.cat((a,torch.ones_like(a[:,:1])),1),p-F.one_hot(y,C),torch.cat((b,torch.ones_like(b[:,:1])),1),rp-F.one_hot(ry,C))
+                        q=factorization(torch.cat((a,torch.ones_like(a[:,:1])),1),p-F.one_hot(y,C),torch.cat((b,torch.ones_like(b[:,:1])),1),rp-F.one_hot(ry,C),op!="default")
                     elif name=="class_prior_adjusted_prediction":
                         vals=[(p[y==j].mean(0)-rp[ry==j].mean(0)).abs().sum()/2 for j in range(C) if (y==j).any() and (ry==j).any()]
                         if vals:
@@ -269,7 +280,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                             if len(z)>=2 and (y==j).any():vals.append((p[y==j,j]-1-z.mean())/z.std(unbiased=False).clamp_min(.05))
                         if vals:q=summary(torch.cat(vals))
                     elif name=="activation_pattern_rarity":
-                        q=pattern_rarity(h,rh,seed(ex.args.seed,"pattern_rarity"))
+                        q=pattern_rarity(h,rh,seed(ex.args.seed,"pattern_rarity"),op!="default")
                     elif name=="density_ratio_ess":q=ratio_ess(b,a,seed(ex.args.seed,c.id,k,r,"density_ratio"))
                     elif name=="directional_reference_coverage":q=coverage(b,a)
                     else:
@@ -308,4 +319,12 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                                 coef=torch.linalg.solve(f.T@f+pen,f.T@rf)
                                 u=l-(design(a)@coef)[:,0];v=rc[:,0]-(design(bc)@coef)[:,0]
                                 q=flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
-        put(f"task_{k}",group,2 if op in ("higher_criticism","berk_jones") else size,metric,q,n if q is not None else 0)
+        if op!="default" and name=="composition_conditional_loss":
+            for j,tag in enumerate(("composition","conditional","entry","exit")):
+                put(f"task_{k}:{tag}",group,c.classes_per_task,"comparison_profile",q[j] if q is not None else None,n if q is not None else 0)
+        elif op!="default" and name=="gradient_drift_factorization":
+            for j,tag in enumerate(("feature_mean","residual_mean","interaction","cross_covariance")):
+                put(f"task_{k}:{tag}",group,c.classes_per_task*(d+1),"comparison_profile",q[j] if q is not None else None,n if q is not None else 0)
+        elif op!="default" and name=="activation_pattern_rarity":
+            for j in range(8):put(f"task_{k}:pattern{j}",group,64,"tv",q[j] if q is not None else None,n if q is not None else 0)
+        else:put(f"task_{k}",group,2 if op in ("higher_criticism","berk_jones") else size,metric,q,n if q is not None else 0)

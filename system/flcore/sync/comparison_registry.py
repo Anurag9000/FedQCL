@@ -66,6 +66,13 @@ for _i,_ops in FIFTH_AUDIT_PAIRS.items():
 SIXTH_AUDIT_PAIRS={1:("standardized_rms","shrinkage_bures","shrinkage_mahalanobis",),6:("aitchison",),11:("standardized_rms","shrinkage_bures","shrinkage_mahalanobis",),14:("lower_tail_quantile",),79:("aitchison",),84:("multiscale_mmd",),85:("multiscale_mmd",),96:("upper_tail_quantile","lower_tail_quantile",),107:("upper_tail_quantile",),108:("lower_tail_quantile",),109:("upper_tail_quantile","lower_tail_quantile",),115:("lower_tail_quantile",),116:("upper_tail_quantile","lower_tail_quantile",),117:("lower_tail_quantile",),134:("lower_tail_quantile",),181:("gaussian_mmd","laplacian_mmd","multiscale_mmd",),251:("aitchison",)}
 for _i,_ops in SIXTH_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+# Homogeneous ordered profiles, explicit projected gradient moments,
+# subspaces, robust location/scale, and separately retained covariance objects.
+STRUCTURED_OPERATORS=("profile_l1","profile_slope","frequency_weighted_l1","phase_contrast","robust_standardized_rms","robust_standardized_max",)
+STRUCTURED_PAIRS={154:("profile_l1","profile_slope",),169:("angular","standardized_rms","gaussian_ot","bures",),170:("angular","standardized_rms","gaussian_ot","bures",),171:("angular","standardized_rms","gaussian_ot","bures",),172:("angular","standardized_rms","gaussian_ot","bures",),184:("profile_l1","angular",),191:("principal_angles","chordal",),192:("quantile_w1","quantile_w2","gaussian_mmd","laplacian_mmd",),194:("profile_l1","profile_slope",),202:("profile_l1","frequency_weighted_l1",),203:("profile_l1","phase_contrast",),205:("profile_l1","profile_slope",),212:("quantile_w1","quantile_w2",),219:("profile_l1",),220:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),230:("robust_standardized_rms","robust_standardized_max",),231:("robust_standardized_rms","robust_standardized_max",),243:("profile_l1",),246:("profile_l1","profile_slope",),247:("profile_l1",),250:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",)}
+FOLLOWUP_OPERATORS+=STRUCTURED_OPERATORS
+for _i,_ops in STRUCTURED_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -138,6 +145,14 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in STRUCTURED_PAIRS.get(i,()):
+        if i in (169,170,171,172):return metric==("relative" if op=="angular" else "covmom")
+        if i==184:return metric=="relative" if op=="angular" else metric=="comparison_profile"
+        if i in (191,220,250):return metric=="comparison_psd"
+        if i==192:return metric=="comparison_quantile_grid" if op.startswith("quantile_") else metric=="comparison_hist"
+        if i==212:return metric=="comparison_quantile_grid"
+        if i in (230,231):return metric=="comparison_location_scale"
+        return metric=="comparison_profile"
     if op in SIXTH_AUDIT_PAIRS.get(i,()):
         if i in (1,11):return metric=="moments"
         if op=="aitchison":return metric in ("js","tv")

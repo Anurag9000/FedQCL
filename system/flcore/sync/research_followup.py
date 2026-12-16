@@ -114,7 +114,7 @@ def shift(x):
 
 @torch.no_grad()
 def extract(name,ex,c,m,groups,t,r,cost,put,d):
-    i=NAMES.index(name);batch=c.batch_size
+    i=NAMES.index(name);batch=c.batch_size;op=getattr(ex.args,"sync_comparison","default")
     ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
     if i==0 and getattr(ex.args,"sync_comparison","default")=="conditional_distance_covariance":
         for k in range(t+1):
@@ -149,13 +149,20 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
         group="current" if k==t else "past";key=f"task_{k}:pilot"
         pair=groups.get(k);anchor=public(ex,c,k) if ref is not None else None
         size=4*d*d if i==12 else SIZES[name];q=None;n=0
+        if i==3 and op!="default":size=d*d
+        if i==4 and op!="default":size=getattr(ex.args,"sync_research_quantiles",21) if op.startswith("quantile_") else 8
         if i==4:
             if len(activity)==t+1 and t>=1:
                 a=torch.stack([activity[j] for j in range(t+1)]);good=a.sum(0)>1e-8
                 if good.any():
                     p=a[:,good]/a[:,good].sum(0)
                     s=1+(p*p.clamp_min(1e-12).log()).sum(0)/math.log(t+1)
-                    q=torch.stack((p[k].mean(),(p[k]*s).mean(),s.mean()));n=int(good.sum())
+                    n=int(good.sum())
+                    if op.startswith("quantile_"):q=torch.quantile(p[k],torch.linspace(0,1,size,device=p.device))
+                    elif op in ("gaussian_mmd","laplacian_mmd"):
+                        from .comparators import histogram_rows
+                        q=histogram_rows((6*(p[k]-.5))[:,None])
+                    else:q=torch.stack((p[k].mean(),(p[k]*s).mean(),s.mean()))
         elif i==5:
             event=None
             if anchor is not None:
@@ -176,6 +183,11 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     u=a.mean(0);v=b.mean(0);lam=.01*H.diag().mean().clamp_min(1e-6)+1e-4
                     step=torch.linalg.solve(H+lam*torch.eye(len(H),device=H.device,dtype=H.dtype),u)
                     q=torch.stack((-v@step,u@step,step.norm()))
+                elif op!="default":
+                    g=b-b.mean(0);rank=min(3,d-1)
+                    _,s,v=torch.linalg.svd(g,full_matrices=False)
+                    if int((s>s.max().clamp_min(1e-12)*1e-6).sum())>=rank:
+                        u=v[:rank].T;q=(u@u.T).flatten();n=len(b)
                 elif k!=t:
                     s=subspace_overlap(a,b)
                     if s is not None:q=torch.stack((s,(a-a.mean(0)).square().sum(1).mean(),(b-b.mean(0)).square().sum(1).mean()))
@@ -200,7 +212,16 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 q=torch.cat(v)
             elif i==15:
                 lo=F.avg_pool2d(F.pad(x,(1,1,1,1),mode="reflect"),3,stride=1)
-                q=torch.cat([response(logits(m,u,k,batch,cost),logits(m,shift(u),k,batch,cost),y) for u in (x,lo)])
+                if op!="default":
+                    rows=[]
+                    for u in (x,lo):
+                        base=logits(m,u,k,batch,cost)
+                        pad=F.pad(u,(1,0,1,0),mode="reflect")
+                        for dy,dx in ((0,0),(0,1),(1,0),(1,1)):
+                            v=pad[...,1-dy:1-dy+u.shape[-2],1-dx:1-dx+u.shape[-1]]
+                            rows.append(response(base,logits(m,v,k,batch,cost),y))
+                    q=torch.stack(rows)
+                else:q=torch.cat([response(logits(m,u,k,batch,cost),logits(m,shift(u),k,batch,cost),y) for u in (x,lo)])
             elif i==16:
                 x=x[:4];y=y[:len(x)];n=len(x);eps=.03
                 def evaluate(gains):
@@ -289,7 +310,18 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         for b in (head(fake_quant(h,bits,rh.abs().amax())),F.linear(h,fake_quant(head.weight,bits,head.weight.abs().amax(1,keepdim=True)),head.bias)):
                             v.extend((*response(a,b,y),(a-b).square().mean().sqrt()))
                     q=torch.stack(v)
-        if i==12 and getattr(ex.args,"sync_comparison","default")!="default":
+        if op!="default" and i==3:put(key,group,size,"comparison_psd",q,n if q is not None else 0)
+        elif op!="default" and i==4:put(key,group,size,"comparison_quantile_grid" if op.startswith("quantile_") else "comparison_hist",q,n if q is not None else 0)
+        elif op!="default" and i in (6,14,15,17):
+            # Fixed intervention and response units, never mixed on a curve.
+            shapes={6:(3,2),14:(2,2,2),15:(2,4,2),17:(2,2,3)}
+            shape=shapes[i];v=q.reshape(shape) if q is not None else None
+            if i==6:profiles=[(tag,3,None if v is None else v[:,j]) for j,tag in enumerate(("ranked","random"))]
+            elif i in (14,15):
+                profiles=[(f"{a}:{tag}",shape[1],None if v is None else v[a,:,j]) for a in range(2) for j,tag in enumerate(("loss","tv"))]
+            else:profiles=[(f"{a}:{tag}",2,None if v is None else v[:,a,j]) for a in range(2) for j,tag in enumerate(("loss","tv","logit_rms"))]
+            for tag,width,v in profiles:put(key+":"+tag,group,width,"comparison_profile",v,n if v is not None else 0)
+        elif i==12 and getattr(ex.args,"sync_comparison","default")!="default":
             for region in range(4):
                 put(key+f":region{region}",group,d*d,"comparison_psd",None if q is None else q[region*d*d:(region+1)*d*d],n if q is not None else 0)
         else:put(key,group,size,"relative",q,n if q is not None else 0)

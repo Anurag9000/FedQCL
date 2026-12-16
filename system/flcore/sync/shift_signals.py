@@ -188,7 +188,9 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
     op=getattr(ex.args,"sync_comparison","default")
     for k in range(t+1):
         pair=groups.get(k);q=None;n=0
-        group="current" if k==t else "past";metric="relative"
+        group="current" if k==t else "past";metric="relative";size=SIZES[name]
+        if name in NAMES[5:9] and op!="default":size=d if op=="angular" else d+d*d;metric="relative" if op=="angular" else "covmom"
+        if name=="reference_stein_features" and op!="default":size=2*d;metric="relative" if op=="angular" else "comparison_profile"
         if name in ("local_binary_texture","graylevel_cooccurrence","edge_orientation","reference_pit"):metric="tv"
         if pair is not None:
             x,y=pair;n=len(x);C=c.classes_per_task
@@ -216,7 +218,11 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                     cost["forward_examples"]+=n;e=p-target
                 if e is not None:
                     a=project(torch.cat((h,torch.ones_like(h[:,:1])),1),d,ex.args,"shift_gradient")
-                    q=gradient_profile((e[:,:,None]*a[:,None,:]).flatten(1))
+                    g=(e[:,:,None]*a[:,None,:]).flatten(1)
+                    if op!="default":
+                        g=project(g,d,ex.args,"label_free_head_gradient");mu=g.mean(0)
+                        q=mu if op=="angular" else torch.cat((mu,(g.T@g/len(g)).flatten())) if len(g)>=2 else None
+                    else:q=gradient_profile(g)
             elif ref is not None and (anchor:=public(ex,c,k)) is not None:
                 rx,ry=anchor
                 # Data-shift probes measure BOTH windows with a fixed encoder.
@@ -285,7 +291,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                                 # not a calibrated KSD or omnibus test.
                                 def stein(v):return torch.cat(((v.cos()-v*v.sin()).mean(0),(-v.sin()-v*v.cos()).mean(0)))
                                 u=stein(z);v=stein(cal)
-                                q=flat([u.norm(),v.norm(),(u-v).norm(),(u-v).abs().max()])
+                                q=u-v if op!="default" else flat([u.norm(),v.norm(),(u-v).norm(),(u-v).abs().max()])
                             elif name=="conditional_quantile_residual":
                                 vals=[]
                                 for j in range(C):
@@ -302,4 +308,4 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                                 coef=torch.linalg.solve(f.T@f+pen,f.T@rf)
                                 u=l-(design(a)@coef)[:,0];v=rc[:,0]-(design(bc)@coef)[:,0]
                                 q=flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
-        put(f"task_{k}",group,2 if op in ("higher_criticism","berk_jones") else SIZES[name],metric,q,n if q is not None else 0)
+        put(f"task_{k}",group,2 if op in ("higher_criticism","berk_jones") else size,metric,q,n if q is not None else 0)

@@ -34,12 +34,12 @@ def canonical(block):
     outgoing=block.conv2.weight.detach()*scale[None,:,None,None]
     return incoming/safe[:,None],outgoing
 
-def leverage(w):
+def leverage(w,profile=False):
     u,s,v=torch.linalg.svd(w.double(),full_matrices=False)
     rank=min(3,int((s>s.max().clamp_min(1e-12)*1e-6).sum()))
     if not rank:return None
     a=u[:,:rank].square().sum(1)/rank;b=v[:rank].square().sum(0)/rank
-    return torch.stack((a.max(),a.square().sum(),b.max(),b.square().sum()))
+    return (a,b) if profile else torch.stack((a.max(),a.square().sum(),b.max(),b.square().sum()))
 
 def orthogonality(w):
     good=w.norm(dim=1)>1e-12
@@ -337,7 +337,7 @@ def persistence_image(h):
 
 @torch.no_grad()
 def extract(name,ex,c,m,groups,t,r,cost,put,d):
-    i=NAMES.index(name);ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
+    i=NAMES.index(name);ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None;op=getattr(ex.args,"sync_comparison","default")
     if i in (0,1,2,15):
         for stage in range(1,5):
             for j,block in enumerate(getattr(m,"layer"+str(stage))):
@@ -352,8 +352,13 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 else:
                     w=block.conv1.weight.detach().flatten(1);w=w[columns(w.T,16)]
                     n=len(w)
-                    q=leverage(w) if i==1 else orthogonality(w) if i==2 else sign_profile(w)
-                put(key,"current",SIZES[i],"relative",q,n if q is not None else 0)
+                    q=leverage(w,op!="default") if i==1 else orthogonality(w) if i==2 else sign_profile(w)
+                if i==1 and op!="default":
+                    width=getattr(ex.args,"sync_research_quantiles",21)
+                    for j,tag in enumerate(("left","right")):
+                        v=q[j] if q is not None else None
+                        put(key+":"+tag,"current",width,"comparison_quantile_grid",torch.quantile(v,torch.linspace(0,1,width,device=v.device,dtype=v.dtype)) if v is not None else None,len(v) if v is not None else 0)
+                else:put(key,"current",SIZES[i],"relative",q,n if q is not None else 0)
         return
     for k in range(t+1):
         group="current" if k==t else "past";q=None;n=0;pair=groups.get(k)
@@ -380,7 +385,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     noise=(hs-hs.mean(0)).reshape(-1,hs.shape[-1]);signal=hs.mean(0);signal=signal-signal.mean(0)
                     C=noise.T@noise/len(noise);B=signal.T@signal/len(signal)
                     u=F.normalize(noise,dim=0);R=u.T@u;R.fill_diagonal_(0.)
-                    q=torch.stack((C.trace(),B.trace(),R.abs().mean()))
+                    q=torch.stack((C,B)) if op!="default" else torch.stack((C.trace(),B.trace(),R.abs().mean()))
                 elif i==10:q=pid(h.norm(dim=1)>h.norm(dim=1).median(),g>g.median(),p.argmax(1)!=y) if n>=8 else None
                 elif i==11:q=tangent_geometry(h)
                 elif i==12:q=geodesic(h)
@@ -392,7 +397,9 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     q=torch.stack((off.mean(),off.abs().mean(),off.square().mean().sqrt()))
                 elif i==19:
                     v=mom(z,gen)
-                    if v is not None:q=v
+                    if v is not None:
+                        scale=1.4826*(z-z.median(0).values).abs().median(0).values
+                        q=torch.cat((v,scale)) if op!="default" else v
                 elif i==21 and n>=3:
                     C,shrink=oas(z)
                     q=C.flatten() if getattr(ex.args,"sync_comparison","default")!="default" else torch.stack((C.trace(),torch.linalg.eigvalsh(C).max(),C.norm(),shrink))
@@ -422,7 +429,8 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                             else:q=[gw(a,b),float(pairwise(a).mean()),float(pairwise(b).mean())]
                     elif i==20:
                         mu=rz.mean(0);sd=rz.std(0,unbiased=False).clamp_min(.05)
-                        q=huber((z-mu)/sd)
+                        u=(z-mu)/sd;q=huber(u)
+                        if op!="default":q=torch.cat((q,1.4826*(u-u.median(0).values).abs().median(0).values))
                     elif i==23:
                         a,b=split(z,y,gen);u,v=split(rz,ry,gen)
                         if min(len(a),len(b),len(u),len(v))>=2:
@@ -453,6 +461,13 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         b=project(features(encoder,x.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb,getattr(ex.args,"sync_comparison","default")=="cca_profile_l2")
+        if i==9 and op!="default":
+            for j,tag in enumerate(("noise","signal")):put(f"task_{k}:{tag}",group,d*d,"comparison_psd",q[j].flatten() if q is not None else None,n if q is not None else 0)
+            continue
+        if i in (19,20) and op!="default":
+            put(f"task_{k}:robust",group,2*d,"comparison_location_scale",q,n if q is not None else 0);continue
+        if i==8 and op!="default":
+            put(f"task_{k}:restoration",group,3,"comparison_profile",q,n if q is not None else 0);continue
         matrix=i==13 and getattr(ex.args,"sync_comparison","default")=="resistance_matrix"
         covview=i==21 and getattr(ex.args,"sync_comparison","default")!="default"
         put(f"task_{k}:remaining",group,d*d if matrix or covview else 2*min(4,d) if i==26 and getattr(ex.args,"sync_comparison","default")=="cca_profile_l2" else d if i in (19,20) else SIZES[i],"comparison_resistance" if matrix else "comparison_psd" if covview else "relative",q,n if q is not None else 0)

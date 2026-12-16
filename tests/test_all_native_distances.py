@@ -32,6 +32,9 @@ def fixtures(i,op):
     yield "js",p,q
     yield "comparison_probability_rows",p.reshape(2,4).ravel()/np.repeat(p.reshape(2,4).sum(1),4),q.reshape(2,4).ravel()/np.repeat(q.reshape(2,4).sum(1),4)
     yield "comparison_hist",p,q
+    width=2 if i in (202,205,247) else 4 if i==203 else 1 if i==243 else 3 if i in (154,194,219,246) else 8
+    yield "comparison_profile",np.linspace(.1,.6,width),np.linspace(.5,.2,width)
+    yield "comparison_location_scale",np.r_[mu,A.diagonal()],np.r_[nu,B.diagonal()]
     yield "comparison_psd",A.ravel(),B.ravel()
     yield "cka",A.ravel(),B.ravel()
     yield "covmom",np.r_[mu,(A+np.outer(mu,mu)).ravel()],np.r_[nu,(B+np.outer(nu,nu)).ravel()]

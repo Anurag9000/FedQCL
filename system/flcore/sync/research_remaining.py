@@ -110,14 +110,15 @@ def head_sharpness(h,head,y,cost):
             cost["backward_examples"]+=len(h);cost["forward_examples"]+=2*len(h)
     return torch.stack((best-base,rho,delta.norm()))
 
-def boundary(m,x,y,k,cost):
+def boundary(m,x,y,k,cost,profile=False):
     # Search only initially correctly classified examples; unsuccessful
     # searches are right-censored at maximum searched radius, not zero.
     x=x[:4];y=y[:len(x)];base=m(x,k);cost["forward_examples"]+=len(x)
     good=base.argmax(1)==y
-    if not good.any():return None
+    if not good.any():return (None,0) if profile else None
     x=x[good];y=y[good];n=len(x);maxrho=.5*math.sqrt(x[0].numel())
     found=torch.full((n,),maxrho,device=x.device);hit=torch.zeros(n,dtype=torch.bool,device=x.device)
+    survival=[]
     with torch.enable_grad():
         for frac in (.125,.25,.5,1.):
             rho=maxrho*frac;delta=torch.zeros_like(x)
@@ -131,6 +132,8 @@ def boundary(m,x,y,k,cost):
             with torch.no_grad():
                 crossed=m(x+delta,k).argmax(1)!=y;cost["forward_examples"]+=n
                 found=torch.where(crossed,torch.minimum(found,delta.flatten(1).norm(dim=1)),found);hit|=crossed
+                survival.append((~hit).float().mean())
+    if profile:return torch.stack(survival),n
     return torch.stack((found.mean()/maxrho,hit.float().mean(),good.float().mean()))
 
 def stages(m,x,k,cost,ablate=False,restore=None):
@@ -369,7 +372,9 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             if i in (3,4):
                 fixed=torch.Generator().manual_seed(seed(ex.args.seed,k,"stage_jvp"))
                 q=stage_transport(m,x,k,cost,fixed,i==4);n=1
-            elif i==6:q=boundary(m,x,y,k,cost);n=min(n,4)
+            elif i==6:
+                if op!="default":q,n=boundary(m,x,y,k,cost,True)
+                else:q=boundary(m,x,y,k,cost);n=min(n,4)
             elif i in (7,8):q=compensation(m,x,y,k,cost,i==8,gen);n=min(n,8)
             else:
                 encoder=ref if i in (14,17,18,19,20,21,23,24,25,26,27) and ref is not None else m
@@ -461,6 +466,8 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         b=project(features(encoder,x.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb,getattr(ex.args,"sync_comparison","default")=="cca_profile_l2")
+        if i==6 and op!="default":
+            put(f"task_{k}:search_survival",group,4,"comparison_profile",q,n if q is not None else 0);continue
         if i==3 and op!="default":
             for j,tag in enumerate(("composed","direct")):
                 put(f"task_{k}:{tag}",group,4,"comparison_profile",q[4*j:4*j+4] if q is not None else None,n if q is not None else 0)

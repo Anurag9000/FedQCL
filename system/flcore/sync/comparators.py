@@ -365,7 +365,10 @@ def native_distance(op,name,metric,x,y,kind):
                "tier_a_ext_attribution_faithfulness":(.05,.1,.2),
                "tier_a_ext_functional_low_rank_sensitivity":(8.,16.,32.,48.),
                "tier_a_ext_conformal_set_behavior":(.1,.2,.3),
-               "tier_a_ext_reference_partial_transport":(.5,.75,1.)}
+               "tier_a_ext_reference_partial_transport":(.5,.75,1.),
+               "tier_a_ext_searched_decision_boundary":(.125,.25,.5,1.),
+               "tier_a_ext_calibration_slope_intercept":(.1,.3,.5,.7,.9),
+               "tier_a_ext_conditional_conformal_coverage":(.1,.2,.3)}
         g=np.asarray(grids[kind],float)
         if len(x)!=len(g):return None
         return bounded(np.mean(np.abs(np.diff(x-y)/np.diff(g))))
@@ -487,6 +490,26 @@ def native_distance(op,name,metric,x,y,kind):
     if op in ("persistence_landscape","graph_heat_trace","graph_diffusion"):
         return bounded(np.sqrt(np.mean((x-y)**2)))
     if op=="betti_curve":return bounded(np.mean(np.abs(x-y)))
+    if op in ("gaussian_mmd","laplacian_mmd") and metric=="tv":
+        # Geometry-specific kernel on a fixed native grid; never use the
+        # arbitrary flattened bin index as the spatial/pattern coordinate.
+        if kind in ("tier_a_ext_local_binary_texture","tier_a_ext_activation_pattern_rarity"):
+            d=8 if kind=="tier_a_ext_local_binary_texture" else 6
+            if len(x)!=2**d:return None
+            z=((np.arange(2**d)[:,None]>>np.arange(d))&1)/math.sqrt(d)
+            return measure(op,x,y,z)
+        if kind=="tier_a_ext_graylevel_cooccurrence":
+            if len(x)!=128:return None
+            z=np.array([(i//8,i%8) for i in range(64)],float)/7
+            return float(np.mean([measure(op,a,b,z) for a,b in zip(x.reshape(2,64),y.reshape(2,64))]))
+        if kind=="tier_a_ext_edge_orientation":
+            theta=2*np.pi*np.arange(len(x))/len(x)
+            z=np.column_stack((np.cos(theta),np.sin(theta)))
+            return measure(op,x,y,z)
+        if kind=="tier_a_ext_copula":
+            if len(x)!=64:return None
+            z=np.array([(i%4,(i//4)%4,i//16) for i in range(64)],float)/4+.125
+            return measure(op,x,y,z)
     if op in ("w1","w2","energy","gaussian_mmd","laplacian_mmd","multiscale_mmd","sinkhorn") and metric=="tv":
         centers=((np.arange(len(x))+.5)/len(x))[:,None]
         return measure(op,x,y,centers)

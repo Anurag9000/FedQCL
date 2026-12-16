@@ -50,6 +50,10 @@ PROFILE_WIDTHS={
     "tier_a_ext_cross_stage_gain_curvature":3,
     "tier_a_ext_layer_jacobian_transport":4,
     "tier_a_ext_reference_partial_transport":3,
+    "tier_a_ext_searched_decision_boundary":4,
+    "tier_a_ext_module_formation_stability":496,
+    "tier_a_ext_calibration_slope_intercept":5,
+    "tier_a_ext_conditional_conformal_coverage":3,
 }
 def probability_row_width(kind,n,v):
     """Recover fixed public-row geometry independently of pooled support weights."""
@@ -85,9 +89,9 @@ def valid_layout(report):
             if metric=="comparison_profile":
                 width=PROFILE_WIDTHS.get(report.kind)
                 if width is not None and n!=width:return False
-                if support and report.kind=="tier_a_ext_conformal_set_behavior" and any(x<0 or x>1+1e-7 for x in v):return False
+                if support and report.kind in ("tier_a_ext_conformal_set_behavior","tier_a_ext_conditional_conformal_coverage","tier_a_ext_searched_decision_boundary","tier_a_ext_calibration_slope_intercept") and any(x<0 or x>1+1e-7 for x in v):return False
             if metric in ("js","tv") and support:
-                if report.kind=="tier_a_ext_copula" and (n!=64 or abs(sum(v)-1)>2e-5):return False
+                if report.kind in ("tier_a_ext_copula","tier_a_ext_activation_pattern_rarity") and (n!=64 or abs(sum(v)-1)>2e-5):return False
                 if report.kind=="tier_a_ext_feature_birth_death" and (n!=4 or abs(sum(v)-1)>2e-5):return False
                 if probability_row_width(report.kind,n,v) is None:return False
                 # Unpooled public probe support is the actual row count.

@@ -109,7 +109,7 @@ def transport_reference(values,w,op,metric):
         cost=np.sqrt(squared_dist(z,z))
     elif op.startswith("glcm_"):
         z=np.array([(i//8,i%8) for i in range(64)],float)/7;cost=np.sqrt(squared_dist(z,z))
-        return np.concatenate([transport_lp_center(values[:,j:j+64],w,cost,2 if op.endswith("w2") else 1) for j in range(0,n,64)])
+        return np.concatenate([.5*transport_lp_center(values[:,j:j+64],w,cost,2 if op.endswith("w2") else 1) for j in range(0,n,64)])
     else:
         z=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.]) if metric=="comparison_hist" else (np.arange(n)+.5)/n
         cost=np.abs(z[:,None]-z[None,:])
@@ -240,8 +240,20 @@ def geometric_center(records,template):
             q=transport_reference(v,w,op,metric)
         elif op in ("reverse_kl","aitchison","hellinger","js","tv"):
             width=8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else n
+            mass=1.
+            if template.kind=="tier_a_functional":
+                rows=int(active[0][0])
+                if rows<1 or n%rows or any(s!=rows for s,_ in active):
+                    raise ValueError("unaligned public prediction rows")
+                width=n//rows
+                if not np.allclose(v.reshape(len(v),rows,width).sum(-1),1.,atol=1e-6):
+                    raise ValueError("invalid public probability rows")
+            elif template.kind=="tier_a_ext_graylevel_cooccurrence":
+                if n!=128 or not np.allclose(v.reshape(len(v),2,64).sum(-1),.5,atol=1e-6):
+                    raise ValueError("invalid directional texture masses")
+                width=64;mass=.5
             center=(lambda x:probability_center(x,w)) if op in ("reverse_kl","aitchison") else (lambda x:simplex_center(x,w,op))
-            q=np.concatenate([center(v[:,j:j+width]) for j in range(0,n,width)])
+            q=np.concatenate([mass*center(v[:,j:j+width]) for j in range(0,n,width)])
         else:
             if metric=="covmom":
                 d=(int(np.sqrt(1+4*n))-1)//2;mu=v[:,:d]

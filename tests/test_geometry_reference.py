@@ -34,6 +34,23 @@ class GeometryReference(unittest.TestCase):
         a=np.array([[[1.]],[[9.]]])
         for op in ("directed_logdet","von_neumann"):
             self.assertAlmostEqual(matrix_center(a,[.5,.5],op)[0,0],5.)
+    def test_constrained_probability_centers(self):
+        from flcore.sync.geometry_reference import transport_reference
+        a=Report(0,0,0,tuple(range(5)),(2.,1.,0.,1.,0.),kind="tier_a_functional",space=make_layout([("task_0","current",4,"js")],"fixed"),metric="tier_a",sample_count=2)
+        for op in ("reverse_kl","tv","hellinger"):
+            v=wrap(a,None,SimpleNamespace(sync_comparison=op,sync_comparison_view="native"))
+            b=replace(v,client=1,counts=(2.,1.,0.,0.,1.))
+            q=geometric_center([v,b],v)
+            np.testing.assert_allclose(np.array(q.counts[1:]).reshape(2,2).sum(1),1.)
+        x=np.zeros((2,128));x[:,0]=.5;x[0,64]=.5;x[1,65]=.5
+        for op in ("glcm_w1","glcm_w2"):
+            np.testing.assert_allclose(transport_reference(x,[.75,.25],op,"tv").reshape(2,64).sum(1),.5)
+        a=Report(0,0,0,tuple(range(129)),(4.,*x[0]),kind="tier_a_ext_graylevel_cooccurrence",space=make_layout([("task_0","current",128,"tv")],"fixed"),metric="tier_a",sample_count=4)
+        for op in ("reverse_kl","js","hellinger"):
+            v=wrap(a,None,SimpleNamespace(sync_comparison=op,sync_comparison_view="native"))
+            b=replace(v,client=1,counts=(4.,*x[1]))
+            q=geometric_center([v,b],v)
+            np.testing.assert_allclose(np.array(q.counts[1:]).reshape(2,64).sum(1),.5)
     def test_covmom_reconstruction(self):
         a=Report(0,0,0,(0,1,2),(2.,1.,2.),kind="tier_a_ext_joint_observables",space=make_layout([("cov","current",2,"covmom")],"fixed"),metric="tier_a",sample_count=2)
         a=wrap(a,None,SimpleNamespace(sync_comparison="bures",sync_comparison_view="native"))

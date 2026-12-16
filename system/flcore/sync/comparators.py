@@ -96,7 +96,7 @@ def wasserstein(p,q,z,power):
 def squared_dist(x,y):
     return np.maximum(((x[:,None,:]-y[None,:,:])**2).sum(2),0.)
 
-def sinkhorn_cost(p,q,c,eps=1.):
+def sinkhorn_cost(p,q,c,eps=1.,return_duals=False):
     # Log-domain Sinkhorn, KL regularization against product marginals.
     from scipy.special import logsumexp
     a=p>0;b=q>0;p=p[a];q=q[b];c=c[np.ix_(a,b)]
@@ -108,7 +108,8 @@ def sinkhorn_cost(p,q,c,eps=1.):
         if max(np.abs(plan.sum(1)-p).max(),np.abs(plan.sum(0)-q).max())<1e-8:break
     if max(np.abs(plan.sum(1)-p).max(),np.abs(plan.sum(0)-q).max())>1e-5:
         raise ArithmeticError("Sinkhorn marginal tolerance not met")
-    return float(np.sum(plan*(c+eps*(u[:,None]+v[None,:]-c/eps))))
+    value=float(np.sum(plan*(c+eps*(u[:,None]+v[None,:]-c/eps))))
+    return (value,u,v) if return_duals else value
 
 def covariance(p,z):
     mu=p@z;u=z-mu
@@ -273,7 +274,7 @@ def discrete_transport(p,q,cost,power=1):
     if not fit.success or np.max(np.abs(A@fit.x-np.r_[p,q]))>1e-7:raise ArithmeticError("transport marginal constraints failed")
     return max(0.,float(fit.fun))**(1/power)
 
-def finite_mass_transport(p,q,mode):
+def finite_mass_transport(p,q,mode,return_target=False):
     """Subprobability masses on fixed signed-log bin support.
 
     Unbalanced W1 is the flat metric with unit destruction/creation cost.
@@ -283,7 +284,10 @@ def finite_mass_transport(p,q,mode):
     from scipy.optimize import linprog,minimize
     from scipy.special import xlogy
     p=np.asarray(p,float);q=np.asarray(q,float)
-    if p.sum()==0 or q.sum()==0:return float(np.sqrt(p.sum()+q.sum()) if mode=="hellinger_kantorovich" else p.sum()+q.sum())
+    if p.sum()==0 or q.sum()==0:
+        value=float(np.sqrt(p.sum()+q.sum()) if mode=="hellinger_kantorovich" else p.sum()+q.sum())
+        return (value,np.zeros_like(q)) if return_target else value
+    target=np.zeros_like(q)
     z=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])/4
     a,b=p>0,q>0;z1,z2=z[a],z[b];p,q=p[a],q[b];d=np.abs(z1[:,None]-z2[None,:]);m,n=d.shape
     if mode=="unbalanced_w1":
@@ -308,7 +312,10 @@ def finite_mass_transport(p,q,mode):
     dual=np.dot(p,1-np.exp(-u))+np.dot(q,1-np.exp(-v))
     primal=obj(fit.x)
     if primal-dual>2e-5:raise ArithmeticError("HK primal/dual tolerance not met")
-    return math.sqrt(max(0.,primal))
+    value=math.sqrt(max(0.,primal))
+    if return_target:
+        target[b]=T.sum(0);return value,target
+    return value
 
 def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)

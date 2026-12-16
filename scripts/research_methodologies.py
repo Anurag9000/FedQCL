@@ -130,8 +130,8 @@ def variants():
             for j,mode in enumerate(MODES[1:],9):
                 add(f"R{j:02d}",x,["--sync-shift-reference",mode])
         if method=="M2":
-            from flcore.sync.geometry_reference import GEOMETRY_OPERATORS
-            if op in GEOMETRY_OPERATORS:add("U11",x,["--sync-research-center","geometry"])
+            from flcore.sync.geometry_reference import supports_geometry_index
+            if supports_geometry_index(int(family[1:]),op):add("U11",x,["--sync-research-center","geometry"])
         if method=="M3" and ((family in ("A02","A06","A21") and op=="default") or op=="js"):
             from flcore.sync.research_coalition import MULTIWAY_OBJECTIVES
             for j,objective in enumerate(MULTIWAY_OBJECTIVES,12):add(f"U{j:02d}",x,["--sync-peer-objective",objective])

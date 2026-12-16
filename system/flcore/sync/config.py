@@ -197,8 +197,9 @@ def validate(a):
     if getattr(a,"sync_research_center","arithmetic")=="aitchison" and (a.sync_signal not in BARYCENTER_KINDS or a.sync_policy!="server" or a.sync_bank_reference!="aggregate" or a.sync_wire_format!="binary" or utility!="off" or getattr(a,"sync_comparison","default")!="default"):
         raise ValueError("Aitchison reference requires native categorical aggregate M2")
     if getattr(a,"sync_research_center","arithmetic")=="geometry":
-        from .geometry_reference import GEOMETRY_OPERATORS
-        if a.sync_policy!="server" or a.sync_bank_reference!="aggregate" or a.sync_wire_format!="binary" or utility!="off" or a.sync_comparison not in GEOMETRY_OPERATORS:
+        from .geometry_reference import supports_geometry_index
+        from .comparison_registry import signal_index
+        if a.sync_policy!="server" or a.sync_bank_reference!="aggregate" or a.sync_wire_format!="binary" or utility!="off" or not supports_geometry_index(signal_index(a.sync_signal),a.sync_comparison):
             raise ValueError("geometry reference requires supported native aggregate M2")
     if a.sync_peer_objective in ("minimax","rms") and (a.sync_policy!="peer" or a.sync_mode!="fixed" or a.sync_peer_solver!="exact" or a.sync_coverage_weight!="equal" or utility!="off"):
         raise ValueError("tail-risk objectives require exact equal-weight fixed-count central M3")

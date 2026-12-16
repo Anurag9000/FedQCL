@@ -153,7 +153,7 @@ def variants():
             for j,n in enumerate((32,64),3):add(f"R{j:02d}",x,["--sync-observation-size",str(n),"--sync-min-observation",str(min(32,n))])
         if op=="default" and family in ("A01","A08","A10","A12","A15","A16","A19","A35","A67","A159","A200","A232","A237",):
             for j,n in enumerate((2,4) if family in ("A10","A15","A16","A35","A67") else (4,8),5):add(f"R{j:02d}",x,["--sync-sketch-dim",str(n)])
-        if op in ("quantile_w1","quantile_w2") and family in ("A96","A97","A98","A100","A103","A107","A108","A109","A115","A116","A117","A134",):
+        if op in ("quantile_w1","quantile_w2") and family in ("A96","A98","A100","A103","A107","A108","A109","A115","A116","A117","A134",):
             for j,mode in ((36,"compact16"),(37,"compact32")):add(f"R{j:02d}",x,["--sync-research-quantile-estimator",mode])
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
             for j,n in enumerate((11,41),1):

@@ -24,7 +24,7 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(cat["pairs"],2081)
         self.assertEqual(len(variants(False,True)),6244)
         self.assertEqual(len(variants(True,True)),14568)
-        self.assertEqual(len(expected_ids(True,True)),134689)
+        self.assertEqual(len(expected_ids(True,True)),146688)
         self.assertEqual(len(expected_ids(True,False,("S14",42))),291345)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
@@ -56,8 +56,8 @@ class ComparisonAxis(unittest.TestCase):
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
         self.assertEqual(cat["primary_selectors"],6243)
-        self.assertEqual(cat["screening_runs"],134689)
-        self.assertEqual(cat["methodology_screening_runs"],128444)
+        self.assertEqual(cat["screening_runs"],146688)
+        self.assertEqual(cat["methodology_screening_runs"],140443)
         self.assertEqual(cat["hybrid_selectors"],14567)
         self.assertEqual(cat["exhaustive_training_runs"],20976840)
 
@@ -66,8 +66,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),134689)
-            self.assertEqual(len(jobs),134696)
+            self.assertEqual(len(train),146688)
+            self.assertEqual(len(jobs),146695)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -79,9 +79,9 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),117591)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),129171)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),396)
-            self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),132)
+            self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),264)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
             self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))
             self.assertTrue(all(j["config"]["selection_mode"]=="fixed" for j in train))

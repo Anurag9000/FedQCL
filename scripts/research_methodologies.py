@@ -168,8 +168,19 @@ def variants():
             for j,n in enumerate((32,64),3):add(f"R{j:02d}",x,["--sync-observation-size",str(n),"--sync-min-observation",str(min(32,n))])
         if op=="default" and family in ("A01","A08","A10","A12","A15","A16","A19","A35","A67","A159","A200","A232","A237",):
             for j,n in enumerate((2,4) if family in ("A10","A15","A16","A35","A67") else (4,8),5):add(f"R{j:02d}",x,["--sync-sketch-dim",str(n)])
-        if op in ("quantile_w1","quantile_w2") and family in ("A96","A98","A100","A103","A107","A108","A109","A115","A116","A117","A134",):
+        if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile") and family in ("A96","A98","A100","A103","A107","A108","A109","A115","A116","A117","A134",):
             for j,mode in ((36,"compact16"),(37,"compact32")):add(f"R{j:02d}",x,["--sync-research-quantile-estimator",mode])
+        i=int(family[1:])
+        if method=="M1" and i in (2,8,10,11,12,15,16,17,18,22,26,29,35,50,57,58,59,60,69,79,81,84,85,91,97,98,100,107,108,109,115,116,117,134,169,170,171,172,173,174,175,181,184,192,200,212,220,230,231,237,239,250,251,):
+            from flcore.sync.shift_references import MODES
+            for j,mode in enumerate(MODES[1:],9):add(f"R{j:02d}",x,["--sync-shift-reference",mode])
+        if op!="default" and i in (10,11,12,14,19,21,57,58,74,159,173,174,175,200,232,235,237,251,100,101,103,106,107,109,118,133,):
+            for j,n in enumerate((32,64),3):add(f"R{j:02d}",x,["--sync-observation-size",str(n),"--sync-min-observation",str(min(32,n))])
+        if op!="default" and i in (1,8,10,12,15,16,19,35,67,159,200,232,237,):
+            for j,n in enumerate((2,4) if i in (10,15,16,35,67) else (4,8),5):add(f"R{j:02d}",x,["--sync-sketch-dim",str(n)])
+        if op!="default" and i in (164,165,166,176,178,181,183,184,186,187,):
+            for j,n in enumerate((16,64),23):add(f"R{j:02d}",x,["--sync-observation-size",str(n),"--sync-min-observation",str(min(32,n))])
+        if family=="A187" and op=="default":add("R38",x,["--sync-fusion-compare","cheap"])
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
             for j,n in enumerate((11,41),1):
                 add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])

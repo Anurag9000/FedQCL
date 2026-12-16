@@ -105,6 +105,31 @@ class GeometryReference(unittest.TestCase):
                             v=distance(r,q);self.assertIsNotNone(v);self.assertTrue(np.isfinite(v) and 0<=v<=1)
                         seen=True;break
                     self.assertTrue(seen,"no compatible reference fixture exercised")
+    def test_hk_sparse_boundary_and_symmetry(self):
+        from flcore.sync.comparators import finite_mass_transport
+        from flcore.sync.geometry_reference import hk_center
+        p=np.zeros(8);p[2]=.25
+        q=np.zeros(8);q[3]=.7;q[7]=1e-10
+        d=finite_mass_transport(p,q,"hellinger_kantorovich")
+        self.assertAlmostEqual(d,finite_mass_transport(q,p,"hellinger_kantorovich"),places=4)
+        self.assertAlmostEqual(finite_mass_transport(p,np.zeros(8),"hellinger_kantorovich"),.5)
+        with self.assertRaises(ValueError):finite_mass_transport(p,-q,"hellinger_kantorovich")
+        center=hk_center([p,q],[.4,.6])
+        self.assertTrue(np.isfinite(center).all())
+        self.assertLessEqual(center.sum(),1.+1e-8)
+
+    def test_structured_report_validation(self):
+        def report(kind,metric,values,support=2):
+            n=len(values)
+            return Report(0,0,0,tuple(range(n+1)),(float(support),*values),kind=kind,
+                space=make_layout([("task_0","current",n,metric)],"fixed"),metric="tier_a",sample_count=support)
+        self.assertFalse(report("tier_a_functional","js",[.8,.7,.2,.3]).valid())
+        self.assertTrue(report("tier_a_functional","js",[.8,.2,.2,.8]).valid())
+        self.assertFalse(report("tier_a_features","moments",[2.,1.]).valid())
+        self.assertFalse(report("tier_a_ext_sliced_wasserstein","comparison_quantiles",[2.,1.,0.,3.,4.,5.,6.,7.,8.,9.]).valid())
+        p=np.zeros(128);p[0]=.8;p[64]=.2
+        self.assertFalse(report("tier_a_ext_graylevel_cooccurrence","tv",p).valid())
+
     def test_covmom_reconstruction(self):
         a=Report(0,0,0,(0,1,2),(2.,1.,2.),kind="tier_a_ext_joint_observables",space=make_layout([("cov","current",2,"covmom")],"fixed"),metric="tier_a",sample_count=2)
         a=wrap(a,None,SimpleNamespace(sync_comparison="bures",sync_comparison_view="native"))

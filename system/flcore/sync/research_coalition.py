@@ -156,9 +156,10 @@ def multiway_match(population,selected,objective):
         subset=[(r.aggregation_weight,b[-1]) for r,b in zip(population,group) if b[-2]>0 and r.client in chosen]
         if not all_rows:continue
         if population[0].kind=="tier_a_functional":
-            rows=int(next(b[-2] for b in group if b[-2]>0))
-            if rows<1 or n%rows:raise ValueError("unaligned prediction rows")
-            width=n//rows
+            from .tier_a_reports import probability_row_width
+            widths=[probability_row_width(population[0].kind,n,v) for _,v in all_rows]
+            if widths[0] is None or any(z!=widths[0] for z in widths):raise ValueError("unaligned prediction rows")
+            width=widths[0]
         elif population[0].kind=="tier_a_ext_graylevel_cooccurrence":width=64
         if not subset:missing+=1;continue
         # Match observed population support separately from probability geometry.

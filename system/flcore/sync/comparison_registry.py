@@ -62,6 +62,10 @@ FIFTH_AUDIT_PAIRS={1:("gaussian_mmd","laplacian_mmd","conditional_energy",),14:(
 FOLLOWUP_OPERATORS+=FIFTH_AUDIT_OPERATORS
 for _i,_ops in FIFTH_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+# Complete retained moment, composition and quantile-tail views.
+SIXTH_AUDIT_PAIRS={1:("standardized_rms","shrinkage_bures","shrinkage_mahalanobis",),6:("aitchison",),11:("standardized_rms","shrinkage_bures","shrinkage_mahalanobis",),14:("lower_tail_quantile",),79:("aitchison",),84:("multiscale_mmd",),85:("multiscale_mmd",),96:("upper_tail_quantile","lower_tail_quantile",),107:("upper_tail_quantile",),108:("lower_tail_quantile",),109:("upper_tail_quantile","lower_tail_quantile",),115:("lower_tail_quantile",),116:("upper_tail_quantile","lower_tail_quantile",),117:("lower_tail_quantile",),134:("lower_tail_quantile",),181:("gaussian_mmd","laplacian_mmd","multiscale_mmd",),251:("aitchison",)}
+for _i,_ops in SIXTH_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -134,6 +138,12 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in SIXTH_AUDIT_PAIRS.get(i,()):
+        if i in (1,11):return metric=="moments"
+        if op=="aitchison":return metric in ("js","tv")
+        if i==181:return metric=="tv"
+        if op=="multiscale_mmd":return metric=="comparison_hist"
+        return metric=="comparison_quantile_grid"
     if op in FIFTH_AUDIT_PAIRS.get(i,()):
         if op in ("gaussian_mmd","laplacian_mmd","conditional_energy"):return metric=="comparison_hist"
         if op=="copula_tail_coexceedance":return metric=="tv"

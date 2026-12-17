@@ -205,6 +205,19 @@ def extract(ex,c,data,t,r,version,kind):
         sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric="comparison_hist"
     if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures"):sizes[name]=16;metric="comparison_psd"
     op=getattr(args,"sync_comparison","default")
+    from .comparison_registry import TWELFTH_AUDIT_PAIRS
+    quantile_ops=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
+    calibration_profile=name=="calibration_errors" and op=="profile_l1"
+    calibration_mass=name=="calibration_errors" and op in TWELFTH_AUDIT_PAIRS[65] and not calibration_profile
+    density_typed=name=="density_conditioned_loss" and op in TWELFTH_AUDIT_PAIRS[80]
+    if name=="loss_conditioned_gradient" and op in TWELFTH_AUDIT_PAIRS[62]:metric="moments"
+    if calibration_mass:sizes[name]=4;metric="tv"
+    if calibration_profile:
+        labels=tuple((label,j) for label in (None,*range(C)) for j in range(4));sizes[name]=1;metric="comparison_profile"
+    if density_typed:
+        if op in quantile_ops:sizes[name]=getattr(args,"sync_research_quantiles",21);metric="comparison_quantile_grid"
+        elif op in ("gaussian_kl","gaussian_jeffreys","gaussian_ot","standardized_rms"):metric="moments"
+        else:sizes[name]=8;metric="comparison_hist"
     if name in ("hessian_spectrum","jacobian_spectrum") and op!="default":
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):sizes[name]=getattr(args,"sync_research_quantiles",21);metric="comparison_quantile_grid"
         else:sizes[name]=8;metric="comparison_hist"
@@ -386,13 +399,19 @@ def extract(ex,c,data,t,r,version,kind):
                     if len(a):result[label]=(flat(a.mean(0),a.square().mean(0)),len(a))
             elif name=="calibration_errors":
                 for label in labels:
-                    mask=torch.ones_like(y,dtype=torch.bool) if label is None else y==label
+                    cls,j=label if calibration_profile else (label,None)
+                    mask=torch.ones_like(y,dtype=torch.bool) if cls is None else y==cls
                     if not mask.any():continue
                     prob=p[mask];truth=y[mask];conf,pred=prob.max(1);ok=(pred==truth).float()
                     bins=torch.bucketize(conf,conf.new_tensor([.25,.5,.75]));vals=[]
-                    for i in range(4):
-                        m=bins==i;vals.extend([m.float().mean(),(conf*m).mean(),(ok*m).mean()])
-                    result[label]=(flat(vals,(prob-F.one_hot(truth,C)).square().sum(1).mean(),loss[mask].mean(),(1-ok).mean()),int(mask.sum()))
+                    if calibration_profile:
+                        m=bins==j
+                        if m.any():result[label]=((conf[m]-ok[m]).mean().reshape(1),int(m.sum()))
+                    elif calibration_mass:result[label]=(torch.bincount(bins,minlength=4).float()/len(conf),len(conf))
+                    else:
+                        for i in range(4):
+                            m=bins==i;vals.extend([m.float().mean(),(conf*m).mean(),(ok*m).mean()])
+                        result[label]=(flat(vals,(prob-F.one_hot(truth,C)).square().sum(1).mean(),loss[mask].mean(),(1-ok).mean()),int(mask.sum()))
             elif name=="gradient_loss_tail":
                 a=ranks(gn);b=ranks(loss);top=a>=.75;other=b>=.75
                 result[None]=(flat(corr(a,b),(top&other).float().mean(),(top&other).sum()/top.sum().clamp_min(1),((a<=.25)&(b<=.25)).float().mean(),(gn*loss).mean()),n)
@@ -448,7 +467,9 @@ def extract(ex,c,data,t,r,version,kind):
                     b=torch.bucketize(torch.cdist(z,centers).min(1).values,cut)
                     for label in labels:
                         a=loss[b==label]
-                        if len(a):result[label]=(flat(a.mean(),a.square().mean()),len(a))
+                        if len(a):
+                            q=torch.quantile(a,torch.linspace(0,1,sizes[name],device=a.device)) if metric=="comparison_quantile_grid" else histogram_rows(a[:,None]) if metric=="comparison_hist" else flat(a.mean(),a.square().mean())
+                            result[label]=(q,len(a))
             elif name=="output_covariance":
                 result[None]=(moments(logits-logits.mean(1,keepdim=True)),n)
             elif name=="natural_gradient":

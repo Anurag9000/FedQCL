@@ -19,13 +19,13 @@ class ComparisonAxis(unittest.TestCase):
         cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),5775)
+        self.assertEqual(len(alts),6288)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],2182)
-        self.assertEqual(len(variants(False,True)),6547)
-        self.assertEqual(len(variants(True,True)),15275)
-        self.assertEqual(len(expected_ids(True,True)),154999)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),305485)
+        self.assertEqual(cat["pairs"],2353)
+        self.assertEqual(len(variants(False,True)),7060)
+        self.assertEqual(len(variants(True,True)),16472)
+        self.assertEqual(len(expected_ids(True,True)),168286)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),329425)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -55,19 +55,19 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],6546)
-        self.assertEqual(cat["screening_runs"],154999)
-        self.assertEqual(cat["methodology_screening_runs"],148451)
-        self.assertEqual(cat["hybrid_selectors"],15274)
-        self.assertEqual(cat["exhaustive_training_runs"],21994920)
+        self.assertEqual(cat["primary_selectors"],7059)
+        self.assertEqual(cat["screening_runs"],168286)
+        self.assertEqual(cat["methodology_screening_runs"],161225)
+        self.assertEqual(cat["hybrid_selectors"],16471)
+        self.assertEqual(cat["exhaustive_training_runs"],23718600)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),154999)
-            self.assertEqual(len(jobs),155006)
+            self.assertEqual(len(train),168286)
+            self.assertEqual(len(jobs),168293)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -79,8 +79,8 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),137482)
-            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),456)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),150615)
+            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),588)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),276)
             from research_outcome_analysis import ALL_SUBSET_SELECTORS
             self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))
@@ -222,6 +222,14 @@ class ComparisonAxis(unittest.TestCase):
             if i in TIME_IDS:groups.append(("dtw",TIME))
             if i in QUANTILE_IDS:groups.append(("sliced_wasserstein",QUANTILE_OPS))
             if i in RFF_IDS:groups.append(("multiscale_mmd",("multiscale_mmd","conditional_mmd")))
+            from flcore.sync.comparison_registry import TWELFTH_AUDIT_PAIRS
+            if i in TWELFTH_AUDIT_PAIRS:
+                if i in (14,29):groups.append(("quantile_w1",TWELFTH_AUDIT_PAIRS[i]))
+                elif i==49:groups.extend((("quantile_w1",("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")),("kl",PROBABILITY+CHI_OPERATORS+INFORMATION_OPERATORS)))
+                elif i==80:
+                    groups.extend((("gaussian_kl",("gaussian_kl","gaussian_jeffreys","gaussian_ot","standardized_rms")),("quantile_w1",("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")),("kl",tuple(o for o in TWELFTH_AUDIT_PAIRS[i] if o not in ("gaussian_kl","gaussian_jeffreys","gaussian_ot","standardized_rms","quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")))))
+                elif i==65:groups.extend((("kl",tuple(o for o in TWELFTH_AUDIT_PAIRS[i] if o!="profile_l1")),("profile_l1",("profile_l1",))))
+                else:groups.append((TWELFTH_AUDIT_PAIRS[i][0],TWELFTH_AUDIT_PAIRS[i]))
             for representative,ops in groups:
                 ops=[op for op in ops if op in native_operators(i)]
                 if not ops:continue

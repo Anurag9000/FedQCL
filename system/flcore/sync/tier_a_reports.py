@@ -104,6 +104,10 @@ def valid_layout(report):
                 if report.kind in ("tier_a_ext_copula","tier_a_ext_activation_pattern_rarity") and (n!=64 or abs(sum(v)-1)>2e-5):return False
                 if report.kind=="tier_a_ext_feature_birth_death" and (n!=4 or abs(sum(v)-1)>2e-5):return False
                 if report.kind=="tier_a_ext_searched_decision_boundary" and (n!=5 or abs(sum(v)-1)>2e-5):return False
+                fixed={"tier_a_ext_local_binary_texture":256,"tier_a_ext_edge_orientation":8,"tier_a_ext_reference_pit":10,"tier_a_ext_calibration_errors":4,"tier_a_ext_weight_sign_magnitude_coupling":3}.get(report.kind)
+                if fixed is not None and (n!=fixed or abs(sum(v)-1)>2e-5):return False
+                if report.kind=="tier_a_ext_activation_patterns" and (n<2 or n>256 or n&(n-1) or abs(sum(v)-1)>2e-5):return False
+                if report.kind=="tier_a_ext_activation_spectrum" and abs(sum(v)-1)>2e-5:return False
                 if probability_row_width(report.kind,n,v) is None:return False
                 # Unpooled public probe support is the actual row count.
                 if report.kind=="tier_a_functional" and report.client>=0 and report.window not in ("ew_reference","pooled"):

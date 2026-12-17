@@ -10,6 +10,20 @@ from types import SimpleNamespace
 from dataclasses import replace
 
 class GeometryReference(unittest.TestCase):
+    def test_default_geometry_and_projected_occupancy(self):
+        from flcore.sync.geometry_reference import geometric_center,supports_geometry_index
+        from flcore.sync.policies import Report
+        from flcore.sync.tier_a_reports import make_layout
+        from dataclasses import replace
+        for i in (2,6,18,50,74,79,96,97,98,100,103,107,108,109,115,116,117,134,173,174,175,181,21):self.assertTrue(supports_geometry_index(i,"default"))
+        p=(1.,0.,0.,0.,0.,0.,0.,1.)
+        q=(0.,1.,0.,0.,0.,0.,1.,0.)
+        a=Report(0,0,0,tuple(range(9)),(3.,*p),kind="tier_a_ext_support_coverage",space=make_layout([("task_0","current",8,"tv")],"fixed"),metric="tier_a",sample_count=3)
+        b=replace(a,client=1,counts=(1.,*q))
+        center=geometric_center([a,b],a)
+        self.assertTrue(center.valid())
+        np.testing.assert_allclose(center.counts[1:],p,atol=1e-7)
+
     def test_scalar_centers(self):
         a=np.array([[[1.]],[[9.]]]);w=[.5,.5]
         self.assertAlmostEqual(matrix_center(a,w,"bures")[0,0],4.,places=4)

@@ -99,6 +99,13 @@ def extract(ex,c,data,t,r,version,kind):
     from .comparators import histogram_rows,use_hist
     native_hist=use_hist(ex.args,name,("preactivation","conditional_preactivation","neuron_divergence","robust_quantiles","layer_error","synaptic_contributions","gradient_activation","layer_parameter_gradients","gradient_weight","spatial_features","input_sensitivity"))
     psd_view=getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures")
+    op=getattr(ex.args,"sync_comparison","default")
+    from .comparison_registry import PROBABILITY,CHI_OPERATORS,INFORMATION_OPERATORS
+    grid_view=op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
+    grid_width=getattr(ex.args,"sync_research_quantiles",21)
+    spectrum_mass=name=="activation_spectrum" and op in (*PROBABILITY,*CHI_OPERATORS,*INFORMATION_OPERATORS)
+    spectrum_grid=name=="activation_spectrum" and grid_view
+    robust_grid=name=="robust_quantiles" and grid_view
     # A stable block schema is constructed independently of sample availability.
     spec=[]
     def add(n,size,metric="relative"):spec.append((n,size,metric))
@@ -119,6 +126,11 @@ def extract(ex,c,data,t,r,version,kind):
                       "neuron_divergence":8*p,"coactivation":p+p*p,"activation_patterns":2**p,
                       "robust_quantiles":5*p,"activation_spectrum":p+3,"spatial_features":4*p,
                       "spatial_gram":p*p,"spatial_frequency":5*p,"activation_gram":p+p*p}[name]
+                if robust_grid:
+                    for j in range(p):add(n+f":quantile_{j}",grid_width,"comparison_quantile_grid")
+                    continue
+                if spectrum_mass:add(n,p,"tv");continue
+                if spectrum_grid:add(n,grid_width,"comparison_quantile_grid");continue
                 if native_hist:size=8*p
                 if psd_view and name=="coactivation":size=p*p
                 add(n if label is None else f"{n}:class{label}",size,"comparison_hist" if native_hist else "tv" if name in ("neuron_divergence","activation_patterns") else "covmom" if name=="activation_gram" else "comparison_psd" if psd_view and name in ("coactivation","spatial_gram") else "relative")
@@ -286,10 +298,20 @@ def extract(ex,c,data,t,r,version,kind):
                                 elif name=="activation_patterns":
                                     code=((a>0).long()*(2**torch.arange(p,device=a.device))).sum(1)
                                     q=torch.bincount(code,minlength=2**p).float()/len(code)
-                                elif name=="robust_quantiles":q=quant(a.relu())
+                                elif name=="robust_quantiles":
+                                    if robust_grid:
+                                        for j in range(p):
+                                            q=torch.quantile(a[:,j].relu(),torch.linspace(0,1,grid_width,device=a.device))
+                                            result[key+f":quantile_{j}"]=(q,count)
+                                        continue
+                                    q=quant(a.relu())
                                 elif name=="activation_spectrum":
                                     eig=torch.linalg.eigvalsh(cov(a.relu())).clamp_min(0);w=eig/eig.sum().clamp_min(1e-12)
-                                    q=flat(w,eig.sum(),torch.where(eig.sum()>0,torch.exp(-(w*w.clamp_min(1e-12).log()).sum()),eig.sum()),eig.sum()/eig.max().clamp_min(1e-12))
+                                    if spectrum_mass:
+                                        if eig.sum()<=0:continue
+                                        q=w
+                                    elif spectrum_grid:q=torch.quantile(eig,torch.linspace(0,1,grid_width,device=eig.device))
+                                    else:q=flat(w,eig.sum(),torch.where(eig.sum()>0,torch.exp(-(w*w.clamp_min(1e-12).log()).sum()),eig.sum()),eig.sum()/eig.max().clamp_min(1e-12))
                                 elif name=="spatial_features":
                                     u=channels(zz.relu(),d).flatten(2)
                                     q=flat(u.mean(-1).mean(0),u.var(-1,unbiased=False).mean(0),u.amax(-1).mean(0),(u==0).float().mean((0,2)))

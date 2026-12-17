@@ -422,8 +422,8 @@ def native_distance(op,name,metric,x,y,kind):
         return bounded(np.mean([discrete_transport(a,b,C,power) for a,b in zip(x.reshape(2,64),y.reshape(2,64))]))
     if op=="lbp_hamming_w1":
         # Neighbor-pattern labels are bit strings, not ordinal integers.
-        bits=6 if kind=="tier_a_ext_activation_pattern_rarity" else 8
-        if len(x)!=2**bits or len(y)!=2**bits:return None
+        bits=6 if kind=="tier_a_ext_activation_pattern_rarity" else int(math.log2(len(x))) if kind=="tier_a_ext_activation_patterns" else 8
+        if not 1<=bits<=8 or len(x)!=2**bits or len(y)!=2**bits:return None
         z=((np.arange(2**bits)[:,None]>>np.arange(bits))&1).astype(float)
         C=np.abs(z[:,None,:]-z[None,:,:]).mean(2)
         return bounded(discrete_transport(x,y,C))
@@ -488,6 +488,27 @@ def native_distance(op,name,metric,x,y,kind):
     if op in ("characteristic_l2","characteristic_weighted_l2"):return bounded(norm(x-y)/np.sqrt(len(x)/2))
     if op=="persistence_image_l1":return bounded(np.mean(np.abs(x-y)))
     if op=="persistence_image_l2":return bounded(np.sqrt(np.mean((x-y)**2)))
+    if op in ("ks","cvm","anderson_darling","w1","w2","energy","ball_divergence","multiscale_mmd","gaussian_mmd","laplacian_mmd") and metric=="comparison_probability_rows" and kind=="tier_a_ext_support_coverage":
+        # Four ordered projected occupancy bins, each direction normalized separately.
+        z=np.array([-.375,-.125,.125,.375])[:,None]
+        return float(np.mean([measure(op,a,b,z) for a,b in zip(x.reshape(-1,4),y.reshape(-1,4))]))
+    if op in ("energy","ball_divergence","multiscale_mmd","gaussian_mmd","laplacian_mmd") and metric=="tv":
+        if kind in ("tier_a_ext_local_binary_texture","tier_a_ext_activation_pattern_rarity","tier_a_ext_activation_patterns"):
+            bits=int(math.log2(len(x)))
+            if not 1<=bits<=8 or len(x)!=2**bits:return None
+            z=((np.arange(len(x))[:,None]>>np.arange(bits))&1)/math.sqrt(bits)
+            return measure(op,x,y,z)
+        if kind=="tier_a_ext_graylevel_cooccurrence":
+            if len(x)!=128:return None
+            z=np.array([(i//8,i%8) for i in range(64)],float)/7
+            return float(np.mean([measure(op,a,b,z) for a,b in zip(x.reshape(2,64),y.reshape(2,64))]))
+        if kind=="tier_a_ext_edge_orientation":
+            theta=2*np.pi*np.arange(len(x))/len(x);z=np.column_stack((np.cos(theta),np.sin(theta)))
+            return measure(op,x,y,z)
+        if kind=="tier_a_ext_copula":
+            if len(x)!=64:return None
+            z=np.array([(i%4,(i//4)%4,i//16) for i in range(64)],float)/4+.125
+            return measure(op,x,y,z)
     if op=="ball_divergence" and metric=="tv":
         z=np.array([(i%4,(i//4)%4,i//16) for i in range(64)],float)/4+.125 if kind=="tier_a_ext_copula" else ((np.arange(len(x))+.5)/len(x))[:,None]
         return measure(op,x,y,z)

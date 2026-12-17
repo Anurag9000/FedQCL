@@ -20,17 +20,32 @@ def supports_multivariate(kind,op):
     try:return op in TYPED_VIEWS.get(signal_index(kind),())
     except ValueError:return False
 
+# Support-aware projections preserve explicit presence changes while
+# retaining a fixed-dimensional geometry on reference-supported blocks.
+SUPPORT_AWARE_VIEWS={1:("kl","gaussian_ot",),14:("kl","quantile_w1",),42:("kl",),58:("kl",),62:("gaussian_kl",),65:("js","profile_l1",),80:("kl","gaussian_kl","quantile_w1",),102:("hurdle_quantile_w1",),159:("bures",),164:("robust_standardized_rms","standardized_rms",),167:("js","quantile_w1",),168:("js","profile_l1",),185:("js","quantile_w1",),189:("profile_l1",),226:("quantile_w1",),253:("profile_l1",)}
+def supports_support_aware(kind,op):
+    from .comparison_registry import signal_index
+    try:return op in SUPPORT_AWARE_VIEWS.get(signal_index(kind),()) and supports_multivariate(kind,op)
+    except ValueError:return False
+
 def vector(cur,ref,form="magnitude",projection="full"):
-    if form not in ("magnitude","signed") or projection not in ("full","legacy8"):raise ValueError("invalid vector form/projection")
+    if form not in ("magnitude","signed") or projection not in ("full","legacy8","support_aware"):raise ValueError("invalid vector form/projection")
     if cur is None or ref is None or not cur.valid() or not ref.valid() or (cur.kind,cur.space,cur.task,cur.labels,cur.schema,cur.metric,cur.histogram_distance)!=(ref.kind,ref.space,ref.task,ref.labels,ref.schema,ref.metric,ref.histogram_distance):return None
     out=[]
     for a,b in zip(blocks(cur),blocks(ref)):
         name,group,n,metric,sa,x=a;sb,y=b[-2:]
         if group!="current":continue
-        if not sb:continue # fixed reference defines the coordinate mask
-        if not sa:return None
+        if projection=="support_aware":
+            change=float(bool(sa))-float(bool(sb))
+            out.append(abs(change) if form=="magnitude" else change)
+        if not sb:continue # fixed reference defines the geometry mask
+        if not sa:
+            if projection!="support_aware":return None
+            # No geometry estimate is available. A zero placeholder is
+            # distinguished by the explicit negative presence indicator.
+            x=y
         x=np.asarray(x,float);y=np.asarray(y,float)
-        if metric=="comparison_submass" and projection=="full":
+        if metric=="comparison_submass" and projection!="legacy8":
             # Explicitly retain zero activation mass, including all-zero windows.
             v=np.r_[max(0.,1-x.sum()),x]-np.r_[max(0.,1-y.sum()),y]
         elif metric in ("js","tv","comparison_hist","comparison_probability_rows"):
@@ -44,17 +59,17 @@ def vector(cur,ref,form="magnitude",projection="full"):
             v=(x/x.sum(1,keepdims=True)-y/y.sum(1,keepdims=True)).ravel()
         elif metric=="unit_l1":v=x-y
         else:
-            if projection=="full" and metric=="covmom":
+            if projection!="legacy8" and metric=="covmom":
                 d=(int(np.sqrt(1+4*n))-1)//2
                 def native(z):
                     mu=z[:d];C=z[d:].reshape(d,d)-np.outer(mu,mu)
                     return np.r_[mu,C[np.triu_indices(d)]]
                 x,y=native(x),native(y)
-            elif projection=="full" and metric=="moments":
+            elif projection!="legacy8" and metric=="moments":
                 d=n//2
                 x=np.r_[x[:d],np.maximum(0.,x[d:]-x[:d]**2)]
                 y=np.r_[y[:d],np.maximum(0.,y[d:]-y[:d]**2)]
-            elif projection=="full" and metric=="comparison_psd":
+            elif projection!="legacy8" and metric=="comparison_psd":
                 d=int(np.sqrt(n));ix=np.triu_indices(d)
                 x,y=x.reshape(d,d)[ix],y.reshape(d,d)[ix]
             v=(x-y)/(np.abs(x)+np.abs(y)+.05)
@@ -64,7 +79,7 @@ def vector(cur,ref,form="magnitude",projection="full"):
         out.extend(v.tolist())
     return np.asarray(out,float) if out else None
 
-def step(state,x,r,task,mode,form="magnitude",fit_rounds=3):
+def step(state,x,r,task,mode,form="magnitude",fit_rounds=3,random_seed=2027):
     if fit_rounds not in (3,5):raise ValueError("unsupported fit horizon")
     if mode not in MODES[1:]:raise ValueError(mode)
     if x is None:
@@ -84,7 +99,7 @@ def step(state,x,r,task,mode,form="magnitude",fit_rounds=3):
         if m<2:return None
         h=h[-2*m:];d=pairwise(h)
         if np.max(d)==0:return 0.
-        ix=np.random.default_rng(2027+r).permutation(2*m)
+        ix=np.random.default_rng(random_seed+r).permutation(2*m)
         y=np.repeat([False,True],m)[ix]
         effect=mixing(mst_edges(d[np.ix_(ix,ix)]),y)
         z=max(0.,-float(effect[1])) if effect is not None else 0.

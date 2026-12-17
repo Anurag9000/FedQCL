@@ -57,7 +57,16 @@ class SignalExtractor:
             if report.space.startswith("tier_a:"):
                 from .tier_a_reports import blocks
                 from collections import Counter
-                receipt["supported_block_widths"]=dict(Counter(f"{metric}:{n}" for _,_,n,metric,support,_ in blocks(report) if support>0))
+                native_blocks=list(blocks(report))
+                receipt["supported_block_widths"]=dict(Counter(f"{metric}:{n}" for _,_,n,metric,support,_ in native_blocks if support>0))
+                # Actual per-block estimator support can count examples,
+                # channels, matched pairs, or retained samples; it is not
+                # an independent-sample effective sample size.
+                by_metric={}
+                for _,_,_,metric,support,_ in native_blocks:by_metric.setdefault(metric,[]).append(support)
+                receipt["native_support"]={m:{"observed_blocks":sum(s>0 for s in ss),"missing_blocks":sum(s==0 for s in ss),"min_positive":min((s for s in ss if s>0),default=0.),"max":max(ss),"sum":sum(ss)} for m,ss in by_metric.items()}
+        if "estimator_observations" in cost:receipt["estimator_observations"]=cost["estimator_observations"]
+        if "boundary_support" in cost:receipt["boundary_support"]=cost["boundary_support"]
         compact=cost.get("quantile_compactor",{})
         receipt["compactor_blocks"]=len(compact)
         receipt["compacted_blocks"]=sum(v["retained"]<v["input"] for v in compact.values())

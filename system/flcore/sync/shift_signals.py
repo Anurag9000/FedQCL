@@ -353,7 +353,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                                 q=u-v.mean() if op!="default" else flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
         key=f"task_{k}"
         if op!="default" and name in ("reference_conditioned_residual","reference_surprisal"):
-            put_distribution(put,key,group,q,op,ex.args)
+            put_distribution(put,key,group,q,op,ex.args,cost=cost)
         elif op!="default" and name in ("standardized_predictive_residual","conditional_quantile_residual"):
             for j in range(c.classes_per_task):
                 put_distribution(put,key+f":class_{j}",group,(q or {}).get(j),op,ex.args,pit=name=="conditional_quantile_residual")
@@ -369,7 +369,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
         elif op!="default" and name=="density_ratio_ess":
             if op in ("profile_l1","profile_slope"):put(key+":clipping",group,3,"comparison_profile",q,min(n,len(anchor[0])) if q is not None else 0)
             else:
-                for j,tag in enumerate(("reference_logratio","local_logratio")):put_distribution(put,key+":"+tag,group,q[j] if q is not None else None,op,ex.args)
+                for j,tag in enumerate(("reference_logratio","local_logratio")):put_distribution(put,key+":"+tag,group,q[j] if q is not None else None,op,ex.args,cost=cost)
         elif op!="default" and name=="directional_reference_coverage":
             for j,tag in enumerate(("local_outside_reference","reference_outside_local")):put(key+":"+tag,group,3,"comparison_profile",q[0][j] if q is not None else None,q[1] if q is not None else 0)
         elif name=="composition_conditional_loss" and op in prob_ops:

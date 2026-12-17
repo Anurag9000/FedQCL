@@ -312,6 +312,7 @@ def extract(ex,c,data,t,r,version,kind):
                     b=virtual(model,train,k,[(t,(u[j:],v[j:]))],[.005],cost)[0][0]
                     result[None]=(flat(a,b),min(len(test[0]),len(u)-j))
         elif name=="hessian_spectrum":
+            cost["estimator_observations"][str(k)].update(primary_observations=1,primary_internal_cap=1)
             result[None]=((hvp_spectral_hist(model,x[:1],y[:1],k,cost,args) if metric in ("comparison_hist","comparison_quantile_grid") else hvp_summary(model,x[:1],y[:1],k,cost,args)),1)
         elif name in ("gauss_newton","neural_tangent"):
             if name=="gauss_newton":
@@ -333,6 +334,7 @@ def extract(ex,c,data,t,r,version,kind):
                 result[None]=(flat(g) if metric=="comparison_psd" else flat(g/g.norm().clamp_min(1e-12),g.trace()),4)
         elif name in ("boundary_sensitivity","jacobian_spectrum","input_attribution"):
             xx=x[:2].detach().requires_grad_(True);yy=y[:2];m=len(xx)
+            cost["estimator_observations"][str(k)].update(primary_observations=m,primary_internal_cap=2)
             logits=model(xx,k);cost["forward_examples"]+=m
             if name=="boundary_sensitivity":
                 alt=logits.detach().clone();alt.scatter_(1,yy[:,None],-torch.inf)

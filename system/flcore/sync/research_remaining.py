@@ -125,6 +125,7 @@ def boundary(m,x,y,k,cost,profile=False):
     # searches are right-censored at maximum searched radius, not zero.
     x=x[:4];y=y[:len(x)];base=m(x,k);cost["forward_examples"]+=len(x)
     good=base.argmax(1)==y
+    cost.setdefault("boundary_support",{})[str(k)]={"attempted":len(x),"initial_correct":int(good.sum())}
     if not good.any():return (None,0) if profile else None
     x=x[good];y=y[good];n=len(x);maxrho=.5*math.sqrt(x[0].numel())
     found=torch.full((n,),maxrho,device=x.device);hit=torch.zeros(n,dtype=torch.bool,device=x.device)
@@ -375,9 +376,9 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 elif i==15 and op!="default":
                     values=w.flatten()
                     if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
-                        width=getattr(ex.args,"sync_research_quantiles",21)
+                        from .distribution_views import put_distribution
                         for tag,v in (("positive",values[values>0]),("negative",-values[values<0])):
-                            put(key+":"+tag,"current",width,"comparison_quantile_grid",torch.quantile(v,torch.linspace(0,1,width,device=v.device,dtype=v.dtype)) if len(v) else None,len(v))
+                            put_distribution(put,key+":"+tag,"current",v,op,ex.args,cost=cost)
                     else:
                         mass=torch.stack(((values<0).float().mean(),(values==0).float().mean(),(values>0).float().mean()))
                         put(key+":sign_mass","current",3,"tv",mass,len(values))
@@ -395,7 +396,10 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             elif i==6:
                 if op!="default":q,n=boundary(m,x,y,k,cost,True)
                 else:q=boundary(m,x,y,k,cost);n=min(n,4)
-            elif i in (7,8):q=compensation(m,x,y,k,cost,i==8,gen);n=min(n,8)
+            elif i in (7,8):
+                q=compensation(m,x,y,k,cost,i==8,gen);n=min(n,8)
+                consumed=n;n=n-n//2 if i==8 else n
+                cost.setdefault("estimator_observations",{})[str(k)]={"consumed_after_cap":consumed,"evaluation":n,"internal_cap":8}
             else:
                 encoder=ref if i in (14,17,18,19,20,21,23,24,25,26,27) and ref is not None else m
                 h=features(encoder,x,c.batch_size);cost["forward_examples"]+=n
@@ -412,7 +416,9 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     u=F.normalize(noise,dim=0);R=u.T@u;R.fill_diagonal_(0.)
                     q=torch.stack((C,B)) if op!="default" else torch.stack((C.trace(),B.trace(),R.abs().mean()))
                 elif i==10:q=pid(h.norm(dim=1)>h.norm(dim=1).median(),g>g.median(),p.argmax(1)!=y) if n>=8 else None
-                elif i==11:q=tangent_geometry(h,op!="default");n=min(n,24)
+                elif i==11:
+                    q=tangent_geometry(h,op!="default");n=min(n,24)
+                    cost.setdefault("estimator_observations",{})[str(k)]={"consumed_after_cap":n,"internal_cap":24}
                 elif i==12:q=geodesic(h)
                 elif i==13:q=resistance(z,getattr(ex.args,"sync_comparison","default")=="resistance_matrix")
                 elif i==16:

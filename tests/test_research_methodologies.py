@@ -13,7 +13,7 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),182000)
+        self.assertEqual(len(v),185530)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertFalse(any(x[0].startswith(("D08-","D36-")) for x in v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
@@ -70,6 +70,15 @@ class Methodologies(unittest.TestCase):
                 self.assertEqual(flags[flags.index("--sync-observation-size")+1],str(n))
         for i in (166,167,168,179,180,182,183,185,186):
             for j in range(9,17):self.assertIn(f"R{j:02d}-A{i:02d}-M1",index)
+
+    def test_new_effective_controls(self):
+        index={v[0]:v[-1] for v in variants()}
+        self.assertEqual(index["R03-A62-M1~gaussian_kl"][-3:],["8","--sync-min-observation","8"])
+        self.assertIn("R05-A50-M2~lbp_hamming_w1",index)
+        self.assertIn("R36-A195-M3~quantile_w1",index)
+        self.assertIn("R37-A226-M1~quantile_w2",index)
+        self.assertIn("D57-A167-M1~js",index)
+        self.assertIn("D58-A102-M1~hurdle_quantile_w1",index)
 
     def test_observation_minimum(self):
         for ident,_,_,_,flags in variants():

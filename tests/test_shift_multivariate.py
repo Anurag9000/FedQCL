@@ -70,6 +70,16 @@ class Multivariate(unittest.TestCase):
             observe(state,None,5,.1,"mewma")
             self.assertEqual(state["multivariate_diagnostic"]["reset"],"missing")
 
+    def test_support_aware_projection_keeps_explicit_missingness(self):
+        from dataclasses import replace
+        a=Report(0,0,0,tuple(range(4)),(4.,.1,0.,0.),kind="tier_a_ext_composition_conditional_loss",metric="tier_a",space=make_layout([("task_0:first","current",1,"relative"),("task_0:second","current",1,"relative")],"test"),sample_count=4)
+        b=replace(a,round=1,counts=(0.,0.,4.,.5))
+        self.assertIsNone(vector(b,a,"signed","full"))
+        np.testing.assert_allclose(vector(b,a,"signed","support_aware"),[-1.,0.,1.])
+        np.testing.assert_allclose(vector(a,a,"signed","support_aware"),[0.,0.,0.])
+        c=replace(a,round=2,counts=(4.,.1,4.,.7))
+        np.testing.assert_allclose(vector(c,a,"signed","support_aware"),[0.,0.,1.])
+
     def test_reference(self):
         a=report(0,(0.,1.,2.));b=report(1,(1.,1.,2.))
         self.assertTrue(np.allclose(vector(a,a),0.))

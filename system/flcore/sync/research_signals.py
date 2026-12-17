@@ -319,7 +319,10 @@ def extract(ex,c,data,t,r,version,kind):
                     put(key+"_zero",group,1,"unit_l1")
                     if op in ("hurdle_quantile_w1","hurdle_quantile_w2"):hist(key+"_positive",group,None)
                     else:put(key+"_positive",group,8,"tv")
-                elif name=="uncertainty_adjusted_margin":put(key,group,2,"uncertain_mean")
+                elif name=="uncertainty_adjusted_margin":
+                    if op=="default":put(key,group,2,"uncertain_mean")
+                    elif op=="standardized_rms":put(key,group,2,"moments")
+                    else:hist(key,group,None)
                 else:vec(key,group,size,None,0)
                 continue
             x,y=pair;n=len(x);q=None
@@ -491,7 +494,8 @@ def extract(ex,c,data,t,r,version,kind):
                 elif name=="uncertainty_adjusted_margin":
                     alt=logits.clone();alt.scatter_(1,y[:,None],-torch.inf)
                     margin=torch.tanh(logits.gather(1,y[:,None])[:,0]-alt.max(1).values)
-                    put(key,group,2,"uncertain_mean",torch.stack((margin.mean(),margin.square().mean())) if n>=2 else None,n if n>=2 else 0)
+                    if op in ("default","standardized_rms"):put(key,group,2,"uncertain_mean" if op=="default" else "moments",torch.stack((margin.mean(),margin.square().mean())) if n>=2 else None,n if n>=2 else 0)
+                    else:hist(key,group,margin)
                     continue
                 elif name=="feature_split_half_reliability":
                     if n>=8:

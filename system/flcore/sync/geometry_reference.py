@@ -12,7 +12,9 @@ from .tier_a_reports import blocks,pooled_report
 from .comparison_registry import compatible_block,signal_index
 GEOMETRY_OPERATORS=("bures","log_euclidean","affine_invariant","quantile_w1","sliced_wasserstein","aitchison","reverse_kl","hellinger","js","tv",
                     "shrinkage_bures","directed_logdet","von_neumann","w1","w2","sinkhorn","circular_w1","circular_w2","copula_w1","copula_w2","copula_sinkhorn","glcm_w1","glcm_w2","unbalanced_w1","hellinger_kantorovich","lbp_hamming_w1")
+DEFAULT_GEOMETRY={**dict.fromkeys((2,6,21),"js"),**dict.fromkeys((18,50,74,79,96,97,98,100,103,107,108,109,115,116,117,134,173,174,175,181),"tv")}
 def supports_geometry_index(i,op):
+    if op=="default":return i in DEFAULT_GEOMETRY
     # Bregman right centers on covariance-only PSD views are exactly the
     # existing arithmetic matrix pool. Keep only distinct within-covariance
     # centers on reports containing first and second moments.
@@ -108,7 +110,7 @@ def hamming_center(values,w):
     p=np.asarray(values,float);p=p/p.sum(1,keepdims=True)
     w=np.asarray(w,float);w=w/w.sum()
     m,n=p.shape;bits=int(np.log2(n))
-    if n!=2**bits or bits not in (6,8):raise ValueError("invalid Hamming codebook")
+    if n!=2**bits or not 1<=bits<=8:raise ValueError("invalid Hamming codebook")
     src=np.repeat(np.arange(n),bits)
     dst=(np.arange(n)[:,None]^(1<<np.arange(bits))).ravel()
     ne=len(src);rows=[];cols=[];data=[]
@@ -127,6 +129,8 @@ def hamming_center(values,w):
 
 def transport_reference(values,w,op,metric):
     n=values.shape[1]
+    if metric=="comparison_probability_rows":
+        return np.concatenate([transport_reference(values[:,j:j+4],w,op,"tv") for j in range(0,n,4)])
     if op=="lbp_hamming_w1":return hamming_center(values,w)
     if op in ("unbalanced_w1","hellinger_kantorovich"):
         if op=="hellinger_kantorovich":return hk_center(values,w)
@@ -259,13 +263,15 @@ def matrix_center(values,w,op):
 
 def geometric_center(records,template):
     ordinary=pooled_report(records,template,True)
-    op=json.loads(template.space.split(":",1)[1]).get("comparison")
-    if not supports_geometry_index(signal_index(template.kind),op):raise ValueError("unsupported reference geometry")
+    selected=json.loads(template.space.split(":",1)[1]).get("comparison","default")
+    index=signal_index(template.kind)
+    if not supports_geometry_index(index,selected):raise ValueError("unsupported reference geometry")
+    op=DEFAULT_GEOMETRY[index] if selected=="default" else selected
     result=[]
     for group,baseline in zip(zip(*(blocks(r) for r in records)),blocks(ordinary)):
         name,_,n,metric,s,default=baseline
         active=[(b[-2],b[-1]) for b in group if b[-2]>0]
-        if not active or not compatible_block(op,metric,template.kind):
+        if not active or not (metric==op if selected=="default" else compatible_block(op,metric,template.kind)):
             result.extend((s,*default));continue
         w=np.asarray([a for a,_ in active]);v=np.asarray([b for _,b in active]);w=w/w.sum()
         if op in ("quantile_w1","sliced_wasserstein"):q=weighted_median(v,w)
@@ -274,7 +280,7 @@ def geometric_center(records,template):
         elif op in ("reverse_kl","aitchison","hellinger","js","tv"):
             width=8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else n
             mass=1.
-            if template.kind=="tier_a_functional":
+            if template.kind in ("tier_a_functional","tier_a_ext_support_coverage"):
                 from .tier_a_reports import probability_row_width
                 widths=[probability_row_width(template.kind,n,row) for row in v]
                 if widths[0] is None or any(z!=widths[0] for z in widths):

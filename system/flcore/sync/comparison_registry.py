@@ -90,6 +90,10 @@ for _i,_ops in TENTH_AUDIT_PAIRS.items():
 ELEVENTH_AUDIT_PAIRS={164:("robust_standardized_rms",),176:("lbp_hamming_w1",),195:("upper_tail_quantile","lower_tail_quantile",),217:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","density_power","pearson_chi2","neyman_chi2","chernoff","jensen_renyi","bhattacharyya",)}
 for _i,_ops in ELEVENTH_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+# Native distribution, moment and fixed-ground-geometry completion.
+TWELFTH_AUDIT_PAIRS={14:("quantile_w1","quantile_w2",),18:("ks","cvm","anderson_darling","w1","w2","energy","ball_divergence","multiscale_mmd","gaussian_mmd","laplacian_mmd",),29:("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile",),49:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","density_power","pearson_chi2","neyman_chi2","chernoff","jensen_renyi","bhattacharyya","quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile",),50:("lbp_hamming_w1","energy","ball_divergence","multiscale_mmd","gaussian_mmd","laplacian_mmd",),62:("gaussian_kl","gaussian_jeffreys","gaussian_ot","standardized_rms","mahalanobis","standardized_max","shrinkage_mahalanobis","bures","shrinkage_bures","log_euclidean","logdet","directed_logdet","von_neumann",),65:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","density_power","pearson_chi2","neyman_chi2","chernoff","jensen_renyi","bhattacharyya","ks","cvm","anderson_darling","w1","w2","profile_l1",),74:("energy","multiscale_mmd",),80:("gaussian_kl","gaussian_jeffreys","gaussian_ot","standardized_rms","kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","density_power","pearson_chi2","neyman_chi2","chernoff","jensen_renyi","bhattacharyya","ks","cvm","anderson_darling","w1","w2","energy","ball_divergence","multiscale_mmd","gaussian_mmd","laplacian_mmd","quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile",),140:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","density_power","pearson_chi2","neyman_chi2","chernoff","jensen_renyi","bhattacharyya","ks","cvm","anderson_darling","w1","w2","energy","ball_divergence","multiscale_mmd","gaussian_mmd","laplacian_mmd","quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile","standardized_rms",),173:("energy","ball_divergence","multiscale_mmd",),174:("energy","ball_divergence","multiscale_mmd",),175:("energy","ball_divergence","multiscale_mmd",),176:("energy","ball_divergence","multiscale_mmd",),217:("ks","cvm","anderson_darling","w1","w2",),226:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","density_power","pearson_chi2","neyman_chi2","chernoff","jensen_renyi","bhattacharyya","quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile",)}
+for _i,_ops in TWELFTH_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -162,6 +166,17 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in TWELFTH_AUDIT_PAIRS.get(i,()):
+        if i in (14,29):return metric=="comparison_quantile_grid"
+        if i==18:return metric=="comparison_probability_rows"
+        if i in (49,226):return metric==("comparison_quantile_grid" if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile") else "tv")
+        if i==62:return metric=="moments"
+        if i==65:return metric==("comparison_profile" if op=="profile_l1" else "tv")
+        if i in (80,140):
+            if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):return metric=="comparison_quantile_grid"
+            if op in ("gaussian_kl","gaussian_jeffreys","gaussian_ot","standardized_rms"):return metric=="moments"
+            return metric=="comparison_hist"
+        return metric=="tv"
     if op in ELEVENTH_AUDIT_PAIRS.get(i,()):
         return metric==("comparison_location_scale" if i==164 else "comparison_quantile_grid" if i==195 else "tv")
     if op in TENTH_AUDIT_PAIRS.get(i,()):

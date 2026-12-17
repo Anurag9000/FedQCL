@@ -370,6 +370,15 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     for j,tag in enumerate(("left","right")):
                         v=q[j] if q is not None else None
                         put(key+":"+tag,"current",width,"comparison_quantile_grid",torch.quantile(v,torch.linspace(0,1,width,device=v.device,dtype=v.dtype)) if v is not None else None,len(v) if v is not None else 0)
+                elif i==15 and op!="default":
+                    values=w.flatten()
+                    if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
+                        width=getattr(ex.args,"sync_research_quantiles",21)
+                        for tag,v in (("positive",values[values>0]),("negative",-values[values<0])):
+                            put(key+":"+tag,"current",width,"comparison_quantile_grid",torch.quantile(v,torch.linspace(0,1,width,device=v.device,dtype=v.dtype)) if len(v) else None,len(v))
+                    else:
+                        mass=torch.stack(((values<0).float().mean(),(values==0).float().mean(),(values>0).float().mean()))
+                        put(key+":sign_mass","current",3,"tv",mass,len(values))
                 else:put(key,"current",SIZES[i],"relative",q,n if q is not None else 0)
         return
     for k in range(t+1):

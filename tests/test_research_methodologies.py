@@ -13,7 +13,7 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),148451)
+        self.assertEqual(len(v),161225)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertFalse(any(x[0].startswith(("D08-","D36-")) for x in v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
@@ -59,6 +59,17 @@ class Methodologies(unittest.TestCase):
             self.assertNotIn(f"D20-A{i:02d}-M1",index)
         self.assertIn("D20-A169-M1~angular",index)
         self.assertIn("D20-A217-M1~js",index)
+
+    def test_default_geometry_and_effective_control_registration(self):
+        index={v[0]:v[-1] for v in variants()}
+        for i in (2,6,18,21,50,74,79,96,97,98,100,103,107,108,109,115,116,117,134,173,174,175,181):
+            self.assertIn(f"U11-A{i:02d}-M2",index)
+        for i,counts in ((10,(4,6)),(57,(8,16)),(58,(8,16)),(74,(8,16))):
+            for j,n in zip((3,4),counts):
+                flags=index[f"R{j:02d}-A{i:02d}-M1"]
+                self.assertEqual(flags[flags.index("--sync-observation-size")+1],str(n))
+        for i in (166,167,168,179,180,182,183,185,186):
+            for j in range(9,17):self.assertIn(f"R{j:02d}-A{i:02d}-M1",index)
 
     def test_observation_minimum(self):
         for ident,_,_,_,flags in variants():

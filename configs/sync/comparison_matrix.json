@@ -3001,6 +3001,21 @@
       "signal": "composition_conditional_loss",
       "comparisons": [
         "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "standardized_rms",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
         "profile_l1",
         "robust_standardized_rms"
       ]
@@ -3018,21 +3033,94 @@
       "id": "A166",
       "signal": "reference_conditioned_residual",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "sinkhorn",
+        "multiscale_mmd",
+        "energy",
+        "quantile_w1",
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
       "id": "A167",
       "signal": "standardized_predictive_residual",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "sinkhorn",
+        "multiscale_mmd",
+        "energy",
+        "quantile_w1",
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
       "id": "A168",
       "signal": "class_prior_adjusted_prediction",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "profile_l1"
       ]
     },
     {
@@ -3253,7 +3341,8 @@
       "id": "A179",
       "signal": "cross_layer_drift_amplification",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3298,14 +3387,74 @@
       "id": "A182",
       "signal": "reference_surprisal",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "sinkhorn",
+        "multiscale_mmd",
+        "energy",
+        "quantile_w1",
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
       "id": "A183",
       "signal": "density_ratio_ess",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "sinkhorn",
+        "multiscale_mmd",
+        "energy",
+        "quantile_w1",
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
@@ -3321,14 +3470,45 @@
       "id": "A185",
       "signal": "conditional_quantile_residual",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "sinkhorn",
+        "multiscale_mmd",
+        "energy",
+        "quantile_w1",
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
       "id": "A186",
       "signal": "directional_reference_coverage",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1",
+        "profile_slope"
       ]
     },
     {
@@ -3350,7 +3530,8 @@
       "id": "A189",
       "signal": "nonlinear_predictive_moments",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3450,7 +3631,8 @@
       "id": "A196",
       "signal": "conditional_residual_utilization",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3610,7 +3792,8 @@
       "id": "A215",
       "signal": "restricted_dynamical_isometry",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3682,14 +3865,57 @@
       "id": "A221",
       "signal": "discrete_pid_imin",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya"
       ]
     },
     {
       "id": "A222",
       "signal": "local_tangent_geometry",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "sinkhorn",
+        "multiscale_mmd",
+        "energy",
+        "quantile_w1",
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -3743,7 +3969,8 @@
       "id": "A227",
       "signal": "rate_matched_synchrony",
       "comparisons": [
-        "default"
+        "default",
+        "profile_l1"
       ]
     },
     {
@@ -3851,14 +4078,72 @@
       "id": "A240",
       "signal": "feature_lineage",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "sinkhorn",
+        "multiscale_mmd",
+        "energy",
+        "quantile_w1",
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
       "id": "A241",
       "signal": "feature_differentiation",
       "comparisons": [
-        "default"
+        "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "ks",
+        "cvm",
+        "anderson_darling",
+        "w1",
+        "w2",
+        "sinkhorn",
+        "multiscale_mmd",
+        "energy",
+        "quantile_w1",
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
+        "ball_divergence",
+        "gaussian_mmd",
+        "laplacian_mmd"
       ]
     },
     {
@@ -4010,10 +4295,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 2353,
-  "primary_selectors": 7059,
-  "screening_runs": 168286,
-  "hybrid_selectors": 16471,
-  "exhaustive_training_runs": 23718600,
-  "methodology_screening_runs": 161225
+  "pairs": 2638,
+  "primary_selectors": 7914,
+  "screening_runs": 189916,
+  "hybrid_selectors": 18466,
+  "exhaustive_training_runs": 26591400,
+  "methodology_screening_runs": 182000
 }

@@ -260,11 +260,13 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     z=((z-mu)/sd).cos();rz=((rz-mu)/sd).cos()
                     p=m.heads[k](h).softmax(1);rp=m.heads[k](rh).softmax(1)
                     e=F.one_hot(y,p.shape[1])-p;re=F.one_hot(ry,p.shape[1])-rp;vals=[]
+                    conditional={}
                     for j in y.unique():
                         if (ry==j).any():
                             u=e[y==j].T@z[y==j]/(y==j).sum();v=re[ry==j].T@rz[ry==j]/(ry==j).sum()
-                            vals.append((u-v).flatten())
-                    if vals:
+                            vals.append((u-v).flatten());conditional[int(j)]=(vals[-1],min(int((y==j).sum()),int((ry==j).sum())))
+                    if op!="default":q=conditional
+                    elif vals:
                         a=torch.cat(vals);q=torch.stack((a.mean(),a.square().mean().sqrt(),a.abs().max(),a.new_tensor(len(vals)/p.shape[1])))
                 elif i==6:
                     head=m.heads[k];a=head(h);v=[]
@@ -317,7 +319,14 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         for b in (head(fake_quant(h,bits,rh.abs().amax())),F.linear(h,fake_quant(head.weight,bits,head.weight.abs().amax(1,keepdim=True)),head.bias)):
                             v.extend((*response(a,b,y),(a-b).square().mean().sqrt()))
                     q=torch.stack(v)
-        if op!="default" and i==7:
+        if op!="default" and i==1:
+            for j in range(c.classes_per_task):
+                v,s=(q or {}).get(j,(None,0))
+                put(f"task_{k}:class_{j}:cross_moment",group,d*c.classes_per_task,"comparison_profile",v,s)
+        elif op!="default" and i==8:
+            for j,tag in enumerate(("signed_class_balanced","absolute_effect")):
+                put(key+":"+tag,group,4,"comparison_profile",q[j::2] if q is not None else None,n if q is not None else 0)
+        elif op!="default" and i==7:
             width=getattr(ex.args,"sync_research_quantiles",21)
             for j,tag in enumerate(("atom0","atom1","reconstruction_error")):
                 v=q[j] if q is not None else None

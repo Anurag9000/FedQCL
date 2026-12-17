@@ -371,7 +371,9 @@ def native_distance(op,name,metric,x,y,kind):
                "tier_a_ext_reference_partial_transport":(.5,.75,1.),
                "tier_a_ext_searched_decision_boundary":(.125,.25,.5,1.),
                "tier_a_ext_calibration_slope_intercept":(.1,.3,.5,.7,.9),
-               "tier_a_ext_conditional_conformal_coverage":(.1,.2,.3)}
+               "tier_a_ext_conditional_conformal_coverage":(.1,.2,.3),
+               "tier_a_ext_density_ratio_ess":(2.,4.,8.),
+               "tier_a_ext_directional_reference_coverage":(.5,.75,.9)}
         g=np.asarray(grids[kind],float)
         if len(x)!=len(g):return None
         return bounded(np.mean(np.abs(np.diff(x-y)/np.diff(g))))
@@ -382,7 +384,7 @@ def native_distance(op,name,metric,x,y,kind):
         if len(x)!=4:return None
         v=x-y
         return bounded(np.sqrt(np.mean((v-v.mean())**2)))
-    if op in ("robust_standardized_rms","robust_standardized_max"):
+    if op in ("robust_standardized_rms","robust_standardized_max") or (op=="standardized_rms" and metric=="comparison_location_scale"):
         n=len(x)//2
         z=np.abs(x[:n]-y[:n])/np.sqrt((x[n:]**2+y[n:]**2)/2+.05**2)
         return bounded(z.max() if op.endswith("max") else np.sqrt(np.mean(z*z)))

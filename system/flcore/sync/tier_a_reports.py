@@ -54,6 +54,11 @@ PROFILE_WIDTHS={
     "tier_a_ext_module_formation_stability":496,
     "tier_a_ext_calibration_slope_intercept":5,
     "tier_a_ext_conditional_conformal_coverage":3,
+    "tier_a_ext_cross_layer_drift_amplification":32,
+    "tier_a_ext_density_ratio_ess":3,
+    "tier_a_ext_directional_reference_coverage":3,
+    "tier_a_ext_conditional_residual_utilization":4,
+    "tier_a_ext_restricted_dynamical_isometry":4,
 }
 def probability_row_width(kind,n,v):
     """Recover fixed public-row geometry independently of pooled support weights."""
@@ -104,7 +109,7 @@ def valid_layout(report):
                 if report.kind in ("tier_a_ext_copula","tier_a_ext_activation_pattern_rarity") and (n!=64 or abs(sum(v)-1)>2e-5):return False
                 if report.kind=="tier_a_ext_feature_birth_death" and (n!=4 or abs(sum(v)-1)>2e-5):return False
                 if report.kind=="tier_a_ext_searched_decision_boundary" and (n!=5 or abs(sum(v)-1)>2e-5):return False
-                fixed={"tier_a_ext_local_binary_texture":256,"tier_a_ext_edge_orientation":8,"tier_a_ext_reference_pit":10,"tier_a_ext_calibration_errors":4,"tier_a_ext_weight_sign_magnitude_coupling":3}.get(report.kind)
+                fixed={"tier_a_ext_local_binary_texture":256,"tier_a_ext_edge_orientation":8,"tier_a_ext_reference_pit":10,"tier_a_ext_calibration_errors":4,"tier_a_ext_weight_sign_magnitude_coupling":3,"tier_a_ext_conditional_quantile_residual":10,"tier_a_ext_discrete_pid_imin":4}.get(report.kind)
                 if fixed is not None and (n!=fixed or abs(sum(v)-1)>2e-5):return False
                 if report.kind=="tier_a_ext_activation_patterns" and (n<2 or n>256 or n&(n-1) or abs(sum(v)-1)>2e-5):return False
                 if report.kind=="tier_a_ext_activation_spectrum" and abs(sum(v)-1)>2e-5:return False

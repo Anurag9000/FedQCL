@@ -64,6 +64,9 @@ def probability_row_width(kind,n,v):
         width=n//rows
         if width<2 or any(abs(sum(v[j:j+width])-1)>2e-5 for j in range(0,n,width)):return None
         return width
+    if kind=="tier_a_ext_support_coverage":
+        if n%4 or any(abs(sum(v[j:j+4])-1)>2e-5 for j in range(0,n,4)):return None
+        return 4
     if kind=="tier_a_ext_graylevel_cooccurrence":
         if n!=128 or any(abs(sum(v[j:j+64])-.5)>2e-5 for j in (0,64)):return None
         return 64

@@ -44,6 +44,18 @@ class Coalition(unittest.TestCase):
             if "js" in native_operators(i) and i not in (2,6,21):
                 self.assertEqual(ops,["js"],kind)
                 self.assertTrue(any(compatible_block("js",m,kind) for m in ("js","tv","comparison_hist","comparison_probability_rows")))
+    def test_hurdle_multiway_zero_mass(self):
+        from flcore.sync.research_coalition import multiway_match
+        from flcore.sync.comparators import wrap
+        from types import SimpleNamespace
+        a=report(0,"tier_a_ext_relu_hurdle",[("task_1","current","comparison_submass",4,[0.]*8)])
+        b=report(1,"tier_a_ext_relu_hurdle",[("task_1","current","comparison_submass",4,[1.,*([0.]*7)])])
+        args=SimpleNamespace(sync_comparison="hellinger_kantorovich",sync_comparison_view="native")
+        a,b=[wrap(v,None,args) for v in (a,b)]
+        for op in ("multiway_js_match","multiway_hellinger_match"):
+            self.assertEqual(multiway_match([a,b],[a,b],op),(0.,0.))
+            self.assertGreater(multiway_match([a,b],[a],op)[1],0.)
+
     def test_multiway_partial_support(self):
         from flcore.sync.research_coalition import multiway_match
         a=report(0,"tier_a_distributions",[("current_labels","current","js",4,[.5,.5]),("past","past","js",4,[.5,.5])])

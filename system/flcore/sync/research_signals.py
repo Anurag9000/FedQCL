@@ -105,7 +105,7 @@ def extract(ex,c,data,t,r,version,kind):
         else:values.extend([0.]*(size+1))
     def hist(key,group,v):
         if v is not None:v=v.flatten()
-        if op in ("quantile_w1","quantile_w2","lower_tail_quantile","upper_tail_quantile"):
+        if op in ("quantile_w1","quantile_w2","lower_tail_quantile","upper_tail_quantile","hurdle_quantile_w1","hurdle_quantile_w2"):
             resolution=getattr(ex.args,"sync_research_quantiles",21)
             mode=getattr(ex.args,"sync_research_quantile_estimator","exact")
             if v is not None and len(v) and mode!="exact":
@@ -317,7 +317,7 @@ def extract(ex,c,data,t,r,version,kind):
                 elif name=="activation_statistic_heterogeneity":hist(key+"_means",group,None);hist(key+"_variances",group,None)
                 elif name=="relu_hurdle":
                     put(key+"_zero",group,1,"unit_l1")
-                    if op in ("hurdle_quantile_w1","hurdle_quantile_w2"):put(key+"_positive",group,21,"comparison_quantile_grid")
+                    if op in ("hurdle_quantile_w1","hurdle_quantile_w2"):hist(key+"_positive",group,None)
                     else:put(key+"_positive",group,8,"tv")
                 elif name=="uncertainty_adjusted_margin":put(key,group,2,"uncertain_mean")
                 else:vec(key,group,size,None,0)
@@ -481,7 +481,7 @@ def extract(ex,c,data,t,r,version,kind):
                         put(key,group,8,"comparison_submass",q,n);continue
                     put(key+"_zero",group,1,"unit_l1",(a<=0).float().mean(),n)
                     if op in ("hurdle_quantile_w1","hurdle_quantile_w2"):
-                        put(key+"_positive",group,21,"comparison_quantile_grid",torch.quantile(positive,torch.linspace(0,1,21,device=positive.device)) if len(positive) else None,len(positive))
+                        hist(key+"_positive",group,positive)
                     else:put(key+"_positive",group,8,"tv",histogram_rows(positive[:,None]) if len(positive) else None,len(positive))
                     continue
                 elif name=="feature_rips_persistence":q=advanced.persistence_curves(h,op) if special else advanced.persistence_profile(h)

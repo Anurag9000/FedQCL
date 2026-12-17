@@ -154,6 +154,15 @@ class ResearchSignals(unittest.TestCase):
                         self.assertGreaterEqual(cost["forward_examples"],0);continue
                     self.assertIsNotNone(a);self.assertTrue(a.valid())
                     self.assertGreaterEqual(cost["seconds"],0)
+                    if i==102 and op in ("hurdle_quantile_w1","hurdle_quantile_w2"):
+                        from flcore.sync.tier_a_reports import blocks
+                        for width,mode in ((11,"exact"),(41,"compact16")):
+                            args.sync_research_quantiles=width;args.sync_research_quantile_estimator=mode
+                            z,receipt=ex.before(c,data,None,1,2,0)
+                            self.assertIsNotNone(z);self.assertTrue(z.valid())
+                            self.assertTrue(all(n==width for _,_,n,metric,_,_ in blocks(z) if metric=="comparison_quantile_grid"))
+                            if mode!="exact":self.assertIn("quantile_compactor",receipt)
+                        args.sync_research_quantiles=21;args.sync_research_quantile_estimator="exact"
                     if i==187 and op=="default":
                         for ac,fm in (("cost_gain","mean"),("full","redundancy"),("full","rank_mean")):
                             args.sync_shift_acquisition=ac;args.sync_shift_fusion=fm

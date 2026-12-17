@@ -36,6 +36,25 @@ class Multivariate(unittest.TestCase):
         self.assertLessEqual(state["empirical_rank"],4)
         self.assertEqual(len(state["whiten_basis"]),5)
 
+    def test_typed_native_view_eligibility(self):
+        from flcore.sync.shift_multivariate import supports_multivariate
+        for kind,op in (("tier_a_ext_copula","copula_mmd"),("tier_a_ext_class_adjusted_covariance","bures"),("tier_a_ext_regional_channel_covariance","bures")):
+            self.assertTrue(supports_multivariate(kind,op))
+            self.assertFalse(supports_multivariate(kind,"default"))
+        self.assertTrue(supports_multivariate("tier_a_ext_relu_hurdle","hellinger_kantorovich"))
+        self.assertTrue(supports_multivariate("tier_a_ext_relu_hurdle","hurdle_quantile_w1"))
+        self.assertTrue(supports_multivariate("tier_a_ext_uniform_target_gradient","angular"))
+        self.assertTrue(supports_multivariate("tier_a_ext_uniform_target_gradient","standardized_rms"))
+
+    def test_submass_retains_zero_atom(self):
+        from dataclasses import replace
+        from flcore.sync.comparators import wrap
+        from types import SimpleNamespace
+        a=Report(0,0,0,tuple(range(9)),(4.,*([0.]*8)),kind="tier_a_ext_relu_hurdle",metric="tier_a",space=make_layout([("task_0","current",8,"comparison_submass")],"test"),sample_count=4)
+        a=wrap(a,None,SimpleNamespace(sync_comparison="hellinger_kantorovich",sync_comparison_view="native"))
+        b=replace(a,counts=(4.,.5,*([0.]*7)))
+        np.testing.assert_allclose(vector(b,a,"signed"),[-.5,.5,*([0.]*7)])
+
     def test_reference(self):
         a=report(0,(0.,1.,2.));b=report(1,(1.,1.,2.))
         self.assertTrue(np.allclose(vector(a,a),0.))

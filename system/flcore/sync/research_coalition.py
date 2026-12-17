@@ -20,8 +20,8 @@ BARYCENTER_KINDS=("tier_a_distributions","tier_a_ext_confusion","tier_a_ext_mixt
 CENTROID_IDS=(1,2,6,8,10,11,12,13,14,15,16,17,18,21,22,26,28,29,32,34,35,36,39,40,42,45,47,50,51,52,57,58,59,60,61,63,67,69,74,77,79,81,84,85,86,87,91,95,96,97,98,100,103,107,108,109,115,116,117,134,154,159,169,170,171,172,173,174,175,181,184,192,194,199,200,202,203,205,212,219,220,230,231,232,237,239,243,246,247,250,251,)
 WORST_TASK_IDS=(1,2,3,5,10,11,12,13,14,15,16,17,18,21,22,26,28,29,32,34,35,36,39,40,42,45,47,50,51,52,57,58,59,60,61,63,64,67,69,74,77,79,81,84,85,86,87,91,95,100,103,107,108,109,112,115,116,117,134,154,159,169,170,171,172,173,174,175,181,184,191,192,194,199,200,202,203,205,219,220,230,231,232,237,239,243,246,247,250,251,)
 TYPED_PROFILE_IDS=(128,150,153,155,156,163,164,165,176,193,195,198,204,214,217,228,234,242,252,253,)
-def supports_centroid_index(i,op):return i in CENTROID_IDS or (i in TYPED_PROFILE_IDS and op!="default")
-def supports_worst_task_index(i,op):return i in WORST_TASK_IDS or (i in TYPED_PROFILE_IDS and op!="default")
+def supports_centroid_index(i,op):return i in CENTROID_IDS or i in TYPED_PROFILE_IDS
+def supports_worst_task_index(i,op):return i in WORST_TASK_IDS or i in TYPED_PROFILE_IDS
 def supports_objective(kind,op,objective):
     from .comparison_registry import signal_index
     try:i=signal_index(kind)
@@ -129,6 +129,9 @@ def supports_multiway(kind,op):
     try:i=signal_index(kind)
     except ValueError:return False
     if i in (2,6,21):return op=="default"
+    # The hurdle native object contains a finite positive submeasure;
+    # append its zero atom to recover the full activation distribution.
+    if i==102:return op=="hellinger_kantorovich"
     # JS is the canonical selector for the histogram/probability native
     # view, not an independent hyperparameter of the coalition objective.
     return op=="js" and op in native_operators(i) and any(
@@ -155,11 +158,15 @@ def multiway_match(population,selected,objective):
     selected_weight=sum(r.aggregation_weight for r in selected)
     for group in zip(*(blocks(r) for r in population)):
         _,label,n,metric,_,_=group[0]
-        if metric not in ("js","tv","comparison_hist","comparison_probability_rows"):continue
+        if metric not in ("js","tv","comparison_hist","comparison_probability_rows","comparison_submass"):continue
         width=8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else n
         all_rows=[(r.aggregation_weight,b[-1]) for r,b in zip(population,group) if b[-2]>0]
         subset=[(r.aggregation_weight,b[-1]) for r,b in zip(population,group) if b[-2]>0 and r.client in chosen]
         if not all_rows:continue
+        if metric=="comparison_submass":
+            def with_zero(items):
+                return [(w,np.r_[max(0.,1-sum(v)),v]) for w,v in items]
+            all_rows=with_zero(all_rows);subset=with_zero(subset);width=n+1
         if population[0].kind=="tier_a_functional":
             from .tier_a_reports import probability_row_width
             widths=[probability_row_width(population[0].kind,n,v) for _,v in all_rows]

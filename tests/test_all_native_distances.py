@@ -16,7 +16,7 @@ def fixtures(i,op):
     A=np.diag([1.,2.,4.,8.]);B=np.diag([8.,4.,2.,1.])
     mu=np.array([.2,.3,.4,.5]);nu=np.array([.8,.5,.2,.1])
     v=np.arange(1.,9.);w=np.r_[v[2:],v[:2]]
-    tvn=3 if i==226 else 4 if i==65 else 5 if i==217 else 4 if i==193 else 256 if i==173 else 128 if i==174 else 64 if i in (74,176) else 10 if i==181 else 20 if i==251 else 8
+    tvn=10 if i==185 else 4 if i==221 else 3 if i==226 else 4 if i==65 else 5 if i==217 else 4 if i==193 else 256 if i==173 else 128 if i==174 else 64 if i in (74,176) else 10 if i==181 else 20 if i==251 else 8
     p2=np.arange(1.,tvn+1);p2/=p2.sum();q2=p2[::-1].copy()
     if i==174:
         p2=(.5*p2.reshape(2,64)/p2.reshape(2,64).sum(1,keepdims=True)).ravel()
@@ -38,7 +38,7 @@ def fixtures(i,op):
     yield "js",p,q
     yield "comparison_probability_rows",p.reshape(2,4).ravel()/np.repeat(p.reshape(2,4).sum(1),4),q.reshape(2,4).ravel()/np.repeat(q.reshape(2,4).sum(1),4)
     yield "comparison_hist",p,q
-    width=496 if i==242 else 5 if i in (128,163,252) else 2 if i in (202,205,247) else 4 if i in (156,203,214,217) else 1 if i==243 else 3 if i in (154,155,194,198,204,219,228,246,253) else 8
+    width=496 if i==242 else 5 if i in (128,163,252) else 2 if i in (202,205,247) else 4 if i in (156,203,214,217) else 1 if i==243 else 3 if i in (154,155,183,186,194,198,204,219,228,246,253) else 8
     yield "comparison_profile",np.linspace(.1,.6,width),np.linspace(.5,.2,width)
     yield "comparison_location_scale",np.r_[mu,A.diagonal()],np.r_[nu,B.diagonal()]
     yield "comparison_psd",A.ravel(),B.ravel()

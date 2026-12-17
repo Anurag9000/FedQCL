@@ -111,7 +111,21 @@ class ResearchSignals(unittest.TestCase):
             ordinary=tuple(o for o in ops if o not in ("quantile_w1","quantile_w2","lower_tail_quantile","upper_tail_quantile"))
             grid=tuple(o for o in ops if o in ("quantile_w1","quantile_w2","lower_tail_quantile","upper_tail_quantile"))
             groups=[("default",)]
-            if i in (102,136,138,154,159,164,169,170,171,172,177,178,184,188,191,192,194,199,200,202,203,205,209,210,212,217,218,219,220,230,231,232,237,243,246,247,250,252,140,226):groups.extend((op,) for op in ordinary)
+            from flcore.sync.comparison_registry import THIRTEENTH_AUDIT_PAIRS,PROBABILITY,CHI_OPERATORS,INFORMATION_OPERATORS
+            if i in THIRTEENTH_AUDIT_PAIRS:
+                prob=(*PROBABILITY,*CHI_OPERATORS,*INFORMATION_OPERATORS)
+                # Group operators only when they consume an identical native
+                # representation; robust and conventional location differ.
+                if i==164:
+                    groups.extend((o,) for o in ordinary if o not in prob)
+                    groups.append(tuple(o for o in ordinary if o in prob))
+                elif i in (168,183,186):
+                    for o in ("profile_l1","profile_slope"):
+                        if o in ordinary:groups.append((o,))
+                    same=tuple(o for o in ordinary if o not in ("profile_l1","profile_slope"))
+                    if same:groups.append(same)
+                elif ordinary:groups.append(ordinary)
+            elif i in (102,136,138,154,159,164,169,170,171,172,177,178,184,188,191,192,194,199,200,202,203,205,209,210,212,217,218,219,220,230,231,232,237,243,246,247,250,252,140,226):groups.extend((op,) for op in ordinary)
             elif ordinary:groups.append(ordinary)
             if grid:groups.append(grid)
             for group in groups:
@@ -150,7 +164,7 @@ class ResearchSignals(unittest.TestCase):
                         if entry["name"]=="historical_update_influence":a,cost=ex.before(c,data,None,1,1,0)
                         else:
                             for r in range(2 if entry["name"] in ("anchor_forgetting_events","anchor_margin_erosion","anchor_learning_latency","temporal_activation_turnover","feature_birth_death") else 1):a,cost=ex.before(c,data,None,1,r,0)
-                    if a is None and (i in (240,241,244,249,252,254,255,256,257) or (i==191 and op in ("principal_angles","chordal"))):
+                    if a is None and (i in (240,241,244,249,252,254,255,256,257) or (i==221 and op!="default") or (i==191 and op in ("principal_angles","chordal"))):
                         self.assertGreaterEqual(cost["forward_examples"],0);continue
                     self.assertIsNotNone(a);self.assertTrue(a.valid())
                     self.assertGreaterEqual(cost["seconds"],0)

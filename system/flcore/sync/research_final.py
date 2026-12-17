@@ -21,25 +21,30 @@ def normalized_columns(a):
     a=a.double()-a.double().mean(0)
     return F.normalize(a,dim=0),a.norm(dim=0)>1e-10
 
-def lineage(a,b,ae,be):
+def lineage(a,b,ae,be,profile=False):
     from scipy.optimize import linear_sum_assignment
     u,valid=normalized_columns(a);v,other=normalized_columns(b)
     ia=valid.nonzero().flatten();ib=other.nonzero().flatten()
     if len(ia)<2 or len(ib)<2:return None
     M=u[:,ia].T@v[:,ib];i,j=linear_sum_assignment(-M.cpu().numpy())
     i=ia[i];j=ib[j]
-    x,_=normalized_columns(ae);y,_=normalized_columns(be)
-    held=(x[:,i]*y[:,j]).sum(0)
+    x,live_x=normalized_columns(ae);y,live_y=normalized_columns(be)
+    keep=live_x[i]&live_y[j];i=i[keep];j=j[keep]
+    if not len(i):return None
+    held=(x[:,i]*y[:,j]).sum(0).clamp(-1,1)
+    if profile:return held
     # Candidate split/merge, not uniquely identifiable feature ancestry.
     return torch.stack((held.mean(),(held>.8).double().mean(),(M>.8).sum(1).gt(1).double().mean(),(M>.8).sum(0).gt(1).double().mean(),held.new_tensor(len(i)/max(a.shape[1],b.shape[1]))))
 
-def differentiation(a,b,ae,be):
-    u,valid=normalized_columns(a);v,_=normalized_columns(ae);w,_=normalized_columns(be)
+def differentiation(a,b,ae,be,profile=False):
+    u,valid=normalized_columns(a);v,lv=normalized_columns(ae);w,lw=normalized_columns(be)
     C=u.T@u;mask=torch.triu(valid[:,None]&valid[None,:],1)
     if not mask.any():return None
     ij=mask.nonzero();q=C[mask];ix=q.argsort(descending=True,stable=True)[:max(1,len(q)//10)];i,j=ij[ix].T
+    keep=lv[i]&lv[j]&lw[i]&lw[j];i=i[keep];j=j[keep]
+    if not len(i):return None
     x=(v[:,i]*v[:,j]).sum(0);y=(w[:,i]*w[:,j]).sum(0)
-    return torch.stack((x.mean(),y.mean(),(y-x).mean()))
+    return y-x if profile else torch.stack((x.mean(),y.mean(),(y-x).mean()))
 
 def community(a):
     # Deterministic connected communities of a fixed correlation graph;
@@ -281,8 +286,8 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 # Use previous observed anchor state only when consecutive;
                 # otherwise use original bootstrap reference.
                 if old and old["round"]==r-1:a,ae=old["fit"].to(b),old["eval"].to(be)
-                if i==0:q=lineage(a,b,ae,be)
-                elif i==1:q=differentiation(a,b,ae,be)
+                if i==0:q=lineage(a,b,ae,be,op!="default")
+                elif i==1:q=differentiation(a,b,ae,be,op!="default")
                 else:q=community_change(ae,be,op!="default")
                 c.signal_history[key]={"round":r,"fit":b.cpu(),"eval":be.cpu()};n=len(x)
         elif pair is not None:
@@ -341,7 +346,10 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                                 v=torch.stack((sets[mask,y[mask]].float().mean(),sets[mask].float().mean())) if mask.any() else None
                                 put(f"task_{k}:alpha{alpha}:difficulty_{tag}",group,2,"relative",v,int(mask.sum()))
                         continue
-        if i==2 and op!="default":
+        if i in (0,1) and op!="default":
+            from .distribution_views import put_distribution
+            put_distribution(put,f"task_{k}:heldout_correlation",group,q,op,ex.args)
+        elif i==2 and op!="default":
             for j,tag in enumerate(("community_change","edge_change")):
                 put(f"task_{k}:{tag}",group,496,"comparison_profile",q[j] if q is not None else None,n if q is not None else 0)
         elif i==12 and op!="default":

@@ -39,7 +39,7 @@ def composition(y,l,ry,rl,classes,profile=False):
     if profile:return parts
     return flat([a,b,en,ex,total,p[enter].sum(),q[exit].sum()])
 
-def conditional_loss_effects(y,l,ry,rl,classes):
+def conditional_loss_effects(y,l,ry,rl,classes,robust=False):
     """Signed within-class mean-loss effects and descriptive pooled scales.
 
     Class identities stay fixed, and missing/undersampled classes have no
@@ -49,8 +49,13 @@ def conditional_loss_effects(y,l,ry,rl,classes):
     for j in range(classes):
         a=l[y==j];b=rl[ry==j];n=min(len(a),len(b))
         if n<2:out.append((None,0));continue
-        scale=((a.var(unbiased=False)+b.var(unbiased=False))/2).sqrt()
-        out.append((torch.stack((a.mean()-b.mean(),scale)),n))
+        if robust:
+            ma,mb=a.median(),b.median()
+            sa=1.4826*(a-ma).abs().median();sb=1.4826*(b-mb).abs().median()
+            effect=ma-mb;scale=((sa.square()+sb.square())/2).sqrt()
+        else:
+            effect=a.mean()-b.mean();scale=((a.var(unbiased=False)+b.var(unbiased=False))/2).sqrt()
+        out.append((torch.stack((effect,scale)),n))
     return out
 
 def factorization(a,e,b,f,profile=False):
@@ -102,7 +107,7 @@ def split_ref(x,y):
         fit.extend(idx[:m].tolist());cal.extend(idx[m:].tolist())
     return x[fit],y[fit],x[cal],y[cal]
 
-def ratio_ess(a,b,seed_value=0):
+def ratio_ess(a,b,seed_value=0,view="default"):
     """Two-fold cross-fitting with equal domain priors and matched sizes.
 
     Every held-out logit is computed by a model fitted on the other fold.
@@ -128,6 +133,8 @@ def ratio_ess(a,b,seed_value=0):
     def ess(cap):
         v=logits.clamp(-cap,cap).exp()
         return v.sum().square()/v.square().sum()/len(v)
+    if view=="distribution":return logits,current
+    if view=="profile":return torch.stack((ess(2),ess(4),ess(8)))
     weights=logits.clamp(-8,8).exp()
     error=F.binary_cross_entropy_with_logits(torch.cat((logits,current)),torch.cat((logits.new_zeros(n),current.new_ones(n))))
     return flat([ess(8),weights.std(unbiased=False)/weights.mean(),logits.abs().max(),error,ess(2),ess(4)])
@@ -159,17 +166,19 @@ def pattern_rarity(h,rh,seed_value,profile=False):
     if profile:return z
     return flat([*z.mean(0),z[:,0].std(unbiased=False),z[:,2].max()])
 
-def coverage(a,b):
+def coverage(a,b,profile=False):
     # Match both reference and current sizes. Each threshold is a leave-one-
     # out radius quantile for that population, not literal support.
     n=min(len(a),len(b),32)
     if n<4:return None
     a=a[:n];b=b[:n]
-    def threshold(z):
+    def threshold(z,p):
         d=torch.cdist(z,z);d.fill_diagonal_(float("inf"))
-        return torch.quantile(d.min(1).values,.9)
+        return torch.quantile(d.min(1).values,p)
     d=torch.cdist(a,b)
-    return flat([(d.min(0).values>threshold(a)).float().mean(),(d.min(1).values>threshold(b)).float().mean()])
+    if profile:
+        return torch.stack([torch.stack([(v>threshold(z,p)).float().mean() for p in (.5,.75,.9)]) for v,z in ((d.min(0).values,a),(d.min(1).values,b))]),n
+    return flat([(d.min(0).values>threshold(a,.9)).float().mean(),(d.min(1).values>threshold(b,.9)).float().mean()])
 
 def channel_stats(m,x,batch):
     layers=[]
@@ -211,6 +220,9 @@ def sparse_reference_effect(local,reference,labels,mode,op,seed_value):
 def extract(name,ex,c,model,groups,t,r,cost,put,d):
     ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
     op=getattr(ex.args,"sync_comparison","default")
+    from .comparison_registry import PROBABILITY,CHI_OPERATORS,INFORMATION_OPERATORS
+    from .distribution_views import put_distribution
+    prob_ops=(*PROBABILITY,*CHI_OPERATORS,*INFORMATION_OPERATORS)
     for k in range(t+1):
         pair=groups.get(k);q=None;n=0
         group="current" if k==t else "past";metric="relative";size=SIZES[name]
@@ -272,7 +284,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                     elif name=="sparse_neuron_drift":
                         v=torch.cat(ds);mass=v.sum()
                         q=flat([v.mean(),v.median(),v.max(),torch.quantile(v,.9),v.topk(max(1,len(v)//10)).values.sum()/mass.clamp_min(1e-12)])
-                    else:q=flat([z for v in ds for z in (v.mean(),v.max())])
+                    else:q=torch.stack(ds) if op!="default" else flat([z for v in ds for z in (v.mean(),v.max())])
                 else:
                     h=features(m,x,c.batch_size);rh=features(m,rx,c.batch_size)
                     cost["forward_examples"]+=n+len(rx)
@@ -281,23 +293,27 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                     rl=-rp.gather(1,ry[:,None]).clamp_min(1e-12).log()[:,0]
                     a=project(h,d,ex.args,"shift_reference");b=project(rh,d,ex.args,"shift_reference")
                     if name=="composition_conditional_loss":
-                        q=conditional_loss_effects(y,l,ry,rl,C) if op=="robust_standardized_rms" else composition(y,l,ry,rl,C,op!="default")
+                        if op in ("robust_standardized_rms","standardized_rms"):q=conditional_loss_effects(y,l,ry,rl,C,op=="robust_standardized_rms")
+                        elif op in prob_ops:q=torch.bincount(y,minlength=C).float()/len(y)
+                        else:q=composition(y,l,ry,rl,C,op!="default")
                     elif name=="gradient_drift_factorization":
                         q=factorization(torch.cat((a,torch.ones_like(a[:,:1])),1),p-F.one_hot(y,C),torch.cat((b,torch.ones_like(b[:,:1])),1),rp-F.one_hot(ry,C),op!="default")
                     elif name=="class_prior_adjusted_prediction":
-                        vals=[(p[y==j].mean(0)-rp[ry==j].mean(0)).abs().sum()/2 for j in range(C) if (y==j).any() and (ry==j).any()]
-                        if vals:
-                            v=torch.stack(vals);q=flat([v.mean(),v.max(),len(vals)/C])
+                        pairs={j:(p[y==j].mean(0),rp[ry==j].mean(0),int((y==j).sum()),int((ry==j).sum())) for j in range(C) if (y==j).any() and (ry==j).any()}
+                        if op!="default":q=pairs
+                        elif pairs:
+                            v=torch.stack([(u-v).abs().sum()/2 for u,v,_,_ in pairs.values()]);q=flat([v.mean(),v.max(),len(v)/C])
                     elif name=="standardized_predictive_residual":
-                        vals=[]
+                        vals={}
                         for j in range(C):
                             z=(rp[ry==j,j]-1)
-                            if len(z)>=2 and (y==j).any():vals.append((p[y==j,j]-1-z.mean())/z.std(unbiased=False).clamp_min(.05))
-                        if vals:q=summary(torch.cat(vals))
+                            if len(z)>=2 and (y==j).any():vals[j]=(p[y==j,j]-1-z.mean())/z.std(unbiased=False).clamp_min(.05)
+                        if op!="default":q=vals
+                        elif vals:q=summary(torch.cat(list(vals.values())))
                     elif name=="activation_pattern_rarity":
                         q=pattern_rarity(h,rh,seed(ex.args.seed,"pattern_rarity"),op!="default")
-                    elif name=="density_ratio_ess":q=ratio_ess(b,a,seed(ex.args.seed,c.id,k,r,"density_ratio"))
-                    elif name=="directional_reference_coverage":q=coverage(b,a)
+                    elif name=="density_ratio_ess":q=ratio_ess(b,a,seed(ex.args.seed,c.id,k,r,"density_ratio"),"default" if op=="default" else "profile" if op in ("profile_l1","profile_slope") else "distribution")
+                    elif name=="directional_reference_coverage":q=coverage(b,a,op!="default")
                     else:
                         # Stratified split of the reserved reference rows.
                         bf,by,bc,cy=split_ref(b,ry)
@@ -309,7 +325,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                             elif name=="reference_surprisal":
                                 v=.5*(z.square()+2*sd.log()+math.log(2*math.pi)).sum(1)
                                 vc=.5*(cal.square()+2*sd.log()+math.log(2*math.pi)).sum(1)
-                                q=summary(v-vc.mean())
+                                q=v-vc.mean() if op!="default" else summary(v-vc.mean())
                             elif name=="reference_stein_features":
                                 # Standardized diagonal Gaussian score -z.
                                 # Test functions sin(z), cos(z); divergence
@@ -319,12 +335,13 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                                 u=stein(z);v=stein(cal)
                                 q=u-v if op!="default" else flat([u.norm(),v.norm(),(u-v).norm(),(u-v).abs().max()])
                             elif name=="conditional_quantile_residual":
-                                vals=[]
+                                vals={}
                                 for j in range(C):
                                     u=l[y==j];v=rl[ry==j]
-                                    if len(u) and len(v)>=2:vals.append(pit(u[:,None],v[:,None]).flatten())
-                                if vals:
-                                    u=torch.cat(vals);q=flat([u.mean(),(u<.1).float().mean(),(u>.9).float().mean()])
+                                    if len(u) and len(v)>=2:vals[j]=pit(u[:,None],v[:,None]).flatten()
+                                if op!="default":q=vals
+                                elif vals:
+                                    u=torch.cat(list(vals.values()));q=flat([u.mean(),(u<.1).float().mean(),(u>.9).float().mean()])
                             elif name=="reference_conditioned_residual":
                                 # Fit ridge loss regression on reference-fit
                                 # rows, estimate bias on untouched reference-cal rows.
@@ -333,8 +350,31 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                                 f=design(bf);pen=torch.eye(f.shape[1],device=f.device);pen[0,0]=1e-6
                                 coef=torch.linalg.solve(f.T@f+pen,f.T@rf)
                                 u=l-(design(a)@coef)[:,0];v=rc[:,0]-(design(bc)@coef)[:,0]
-                                q=flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
-        if op=="robust_standardized_rms" and name=="composition_conditional_loss":
+                                q=u-v.mean() if op!="default" else flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
+        key=f"task_{k}"
+        if op!="default" and name in ("reference_conditioned_residual","reference_surprisal"):
+            put_distribution(put,key,group,q,op,ex.args)
+        elif op!="default" and name in ("standardized_predictive_residual","conditional_quantile_residual"):
+            for j in range(c.classes_per_task):
+                put_distribution(put,key+f":class_{j}",group,(q or {}).get(j),op,ex.args,pit=name=="conditional_quantile_residual")
+        elif op!="default" and name=="class_prior_adjusted_prediction":
+            for j in range(c.classes_per_task):
+                u,v,sa,sb=(q or {}).get(j,(None,None,0,0))
+                if op=="profile_l1":put(key+f":class_{j}:difference",group,c.classes_per_task,"comparison_profile",u-v if sa and sb else None,min(sa,sb))
+                else:
+                    put(key+f":class_{j}:local",group,c.classes_per_task,"tv",u,sa)
+                    put(key+f":class_{j}:reference",group,c.classes_per_task,"tv",v,sb)
+        elif op!="default" and name=="cross_layer_drift_amplification":
+            for j in range(4):put(key+f":stage_{j+1}",group,32,"comparison_profile",q[j] if q is not None else None,n if q is not None else 0)
+        elif op!="default" and name=="density_ratio_ess":
+            if op in ("profile_l1","profile_slope"):put(key+":clipping",group,3,"comparison_profile",q,min(n,len(anchor[0])) if q is not None else 0)
+            else:
+                for j,tag in enumerate(("reference_logratio","local_logratio")):put_distribution(put,key+":"+tag,group,q[j] if q is not None else None,op,ex.args)
+        elif op!="default" and name=="directional_reference_coverage":
+            for j,tag in enumerate(("local_outside_reference","reference_outside_local")):put(key+":"+tag,group,3,"comparison_profile",q[0][j] if q is not None else None,q[1] if q is not None else 0)
+        elif name=="composition_conditional_loss" and op in prob_ops:
+            put(key+":class_mass",group,c.classes_per_task,"tv",q,n if q is not None else 0)
+        elif op in ("robust_standardized_rms","standardized_rms") and name=="composition_conditional_loss":
             for j in range(c.classes_per_task):
                 v,s=q[j] if q is not None else (None,0)
                 put(f"task_{k}:class_{j}:conditional_loss",group,2,"comparison_location_scale",v,s)

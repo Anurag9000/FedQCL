@@ -53,7 +53,7 @@ def sign_profile(w):
     q=w.new_tensor([.25,.5,.75])
     return torch.cat((torch.quantile(a,q)-torch.quantile(b,q),torch.stack(((w>0).float().mean(),(w==0).float().mean()))))
 
-def stage_transport(m,x,k,cost,gen,isometry):
+def stage_transport(m,x,k,cost,gen,isometry,profile=False):
     # Four orthonormal Rademacher/normal directions in the selected input
     # tangent subspace. JVP uses autodiff; no full Jacobian materialization.
     x=x[:1].detach()
@@ -73,6 +73,7 @@ def stage_transport(m,x,k,cost,gen,isometry):
     mats=[torch.stack([row[j] for row in values]) for j in range(4)]
     if isometry:
         s=torch.linalg.eigvalsh(mats[-1].double()@mats[-1].double().T).clamp_min(0).sqrt()
+        if profile:return s
         live=s>1e-8
         return torch.stack((s.mean(),s.max(),live.double().mean(),s[live].log().square().mean() if live.any() else s.new_tensor(0.)))
     # Direct stage JVPs use independent orthonormal directions in each
@@ -191,7 +192,7 @@ def pid(a,b,y):
         A+=weight*u;B+=weight*v;J+=weight*w;R+=weight*min(u,v)
     return np.maximum(0.,[R,A-R,B-R,J-A-B+R])
 
-def tangent_geometry(h):
+def tangent_geometry(h,profile=False):
     if len(h)<8:return None
     h=h[:24].double();dist=torch.cdist(h,h);dist.fill_diagonal_(float("inf"))
     ix=dist.argsort(dim=1,stable=True)[:,:5];bases=[];ranks=[];anis=[]
@@ -201,6 +202,7 @@ def tangent_geometry(h):
         if rank<2:return None
         bases.append(v[:2]);ranks.append(s.square().sum()/s[0].square());anis.append(s[1]/s[0])
     overlap=torch.stack([(bases[i]@bases[int(j[0])].T).square().sum()/2 for i,j in enumerate(ix)])
+    if profile:return torch.stack((torch.stack(ranks),torch.stack(anis),overlap))
     return torch.stack((torch.stack(ranks).mean(),torch.stack(anis).mean(),overlap.mean(),overlap.std(unbiased=False)))
 
 def geodesic(h):
@@ -389,7 +391,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             x,y=pair;n=len(x)
             if i in (3,4):
                 fixed=torch.Generator().manual_seed(seed(ex.args.seed,k,"stage_jvp"))
-                q=stage_transport(m,x,k,cost,fixed,i==4);n=1
+                q=stage_transport(m,x,k,cost,fixed,i==4,i==4 and op!="default");n=1
             elif i==6:
                 if op!="default":q,n=boundary(m,x,y,k,cost,True)
                 else:q=boundary(m,x,y,k,cost);n=min(n,4)
@@ -410,14 +412,14 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     u=F.normalize(noise,dim=0);R=u.T@u;R.fill_diagonal_(0.)
                     q=torch.stack((C,B)) if op!="default" else torch.stack((C.trace(),B.trace(),R.abs().mean()))
                 elif i==10:q=pid(h.norm(dim=1)>h.norm(dim=1).median(),g>g.median(),p.argmax(1)!=y) if n>=8 else None
-                elif i==11:q=tangent_geometry(h)
+                elif i==11:q=tangent_geometry(h,op!="default");n=min(n,24)
                 elif i==12:q=geodesic(h)
                 elif i==13:q=resistance(z,getattr(ex.args,"sync_comparison","default")=="resistance_matrix")
                 elif i==16:
                     a=(h[:,columns(h,d)]>1e-6).double();rate=a.mean(0);v=a.T@a/n-rate[:,None]*rate[None,:]
                     ix=torch.triu_indices(len(rate),len(rate),1,device=h.device)
                     off=v[ix[0],ix[1]]
-                    q=torch.stack((off.mean(),off.abs().mean(),off.square().mean().sqrt()))
+                    q=off if op!="default" else torch.stack((off.mean(),off.abs().mean(),off.square().mean().sqrt()))
                 elif i==19:
                     v=mom(z,gen)
                     if v is not None:
@@ -484,6 +486,19 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         b=project(features(encoder,x.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb,getattr(ex.args,"sync_comparison","default")=="cca_profile_l2")
+        if i==4 and op!="default":
+            put(f"task_{k}:singular_spectrum",group,4,"comparison_profile",q,n if q is not None else 0);continue
+        if i==10 and op!="default":
+            total=float(np.sum(q)) if q is not None else 0.
+            put(f"task_{k}:pid_composition",group,4,"tv",q/total if total>1e-12 else None,n if total>1e-12 else 0)
+            put(f"task_{k}:pid_information",group,1,"relative",[total] if q is not None else None,n if q is not None else 0)
+            continue
+        if i==11 and op!="default":
+            from .distribution_views import put_distribution
+            for j,tag in enumerate(("rank","anisotropy","neighbor_overlap")):put_distribution(put,f"task_{k}:tangent_{tag}",group,q[j] if q is not None else None,op,ex.args)
+            continue
+        if i==16 and op!="default":
+            put(f"task_{k}:synchrony_pairs",group,d*(d-1)//2,"comparison_profile",q,n if q is not None else 0);continue
         if i==6 and op!="default":
             if op in ("profile_l1","profile_slope"):
                 put(f"task_{k}:search_survival",group,4,"comparison_profile",q,n if q is not None else 0)

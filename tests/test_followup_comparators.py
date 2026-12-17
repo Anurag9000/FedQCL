@@ -24,6 +24,7 @@ class FollowupComparators(unittest.TestCase):
           ("neyman_chi2","reference_pit","tv",np.arange(10.)+1),
           ("circular_w1","edge_orientation","tv",np.arange(8.)+1)):
             kind="tier_a_ext_"+kind
+            if metric=="tv":x=x/x.sum()
             a=Report(0,0,0,tuple(range(len(x)+1)),(16.,*x),kind=kind,metric="tier_a",space=make_layout([("x","current",len(x),metric)],"test"),sample_count=16)
             b=Report(1,0,0,tuple(range(len(x)+1)),(16.,*x[::-1]),kind=kind,metric="tier_a",space=a.space,sample_count=16)
             # Identity 2x2 flattened is palindromic; use distinct PSD kernel.

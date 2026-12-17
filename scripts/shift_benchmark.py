@@ -279,13 +279,13 @@ def screening_multivariate_panel(seed,count):
         if scenario=="dense":a[:,onset:]+=.3
         return np.clip(a,-1,1)
     cal=sample("iid");tests={s:sample(s) for s in ("iid","dependent","sparse","dense","missing")}
-    def traces(a,mode,form,fit,missing=False):
+    def traces(a,mode,form,fit,missing=False,split=0):
         out=np.full(a.shape[:2],-1.)
         for i,path in enumerate(a):
             state={}
             for r,v in enumerate(path):
                 v=None if missing and r==4 else np.abs(v) if form=="magnitude" else v
-                score=step(state,v,r,0,mode,form,fit)
+                score=step(state,v,r,0,mode,form,fit,random_seed=int(np.random.SeedSequence([seed,split,i]).generate_state(1)[0]))
                 if score is not None:out[i,r]=score
         return out
     rows=[]
@@ -294,8 +294,8 @@ def screening_multivariate_panel(seed,count):
             for fit in (3,5):
                 threshold=alarm_threshold(traces(cal,mode,form,fit))
                 results={}
-                for s,a in tests.items():
-                    trace=traces(a,mode,form,fit,s=="missing")
+                for split,(s,a) in enumerate(tests.items(),1):
+                    trace=traces(a,mode,form,fit,s=="missing",split)
                     results[s]={**evaluate(trace,threshold,onset if s in ("sparse","dense") else None),"informative_fraction":float(np.mean(trace>=0))}
                 rows.append({"method":mode,"form":form,"fit":fit,"threshold":threshold,"results":results})
     return {"horizon":h,"dimensions":d,"onset":onset,"methods":rows,"scope":"synthetic whole-path calibration; not adaptive FedCL error control"}

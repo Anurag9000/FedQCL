@@ -192,8 +192,21 @@ def variants():
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile","hurdle_quantile_w1","hurdle_quantile_w2"):
             for j,n in enumerate((11,41),1):
                 add(f"R{j:02d}",x,["--sync-research-quantiles",str(n)])
+        # Explicitly qualified effective controls, excluding fixed public
+        # anchors, single-example Jacobian probes and nonbinding dimensions.
+        if i in (29,49,62,65,80,222,140,167,168,179,182,185,189,196,221,227,):
+            for j,n in enumerate((8,16) if i in (29,49,62,65,80,222,) else (32,64),3):
+                add(f"R{j:02d}",x,["--sync-observation-size",str(n),"--sync-min-observation",str(min(32,n))])
+        if i in (29,49,50,62,80,166,182,183,186,189,227,):
+            for j,n in enumerate((4,6) if i in (29,49,50,62,80,) else (4,8),5):
+                add(f"R{j:02d}",x,["--sync-sketch-dim",str(n)])
+        if i in (166,182,183,195,226,) and op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):
+            for j,mode in ((36,"compact16"),(37,"compact32")):add(f"R{j:02d}",x,["--sync-research-quantile-estimator",mode])
         if method=="M1":
-            from flcore.sync.shift_multivariate import TYPED_VIEWS,MODES as MV
+            from flcore.sync.shift_multivariate import TYPED_VIEWS,MODES as MV,SUPPORT_AWARE_VIEWS
+            if op in SUPPORT_AWARE_VIEWS.get(i,()):
+                for j,mode in enumerate(("mewma","kernel_scan"),57):
+                    add(f"D{j:02d}",x,["--sync-shift-reference","fixed","--sync-shift-multivariate",mode,"--sync-shift-vector","signed","--sync-shift-projection","support_aware"])
             if op in TYPED_VIEWS.get(i,()):
                 for j,mode in enumerate(MV[1:]):
                     extra=["--sync-shift-reference","fixed","--sync-shift-multivariate",mode]

@@ -327,10 +327,9 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             for j,tag in enumerate(("signed_class_balanced","absolute_effect")):
                 put(key+":"+tag,group,4,"comparison_profile",q[j::2] if q is not None else None,n if q is not None else 0)
         elif op!="default" and i==7:
-            width=getattr(ex.args,"sync_research_quantiles",21)
+            from .distribution_views import put_distribution
             for j,tag in enumerate(("atom0","atom1","reconstruction_error")):
-                v=q[j] if q is not None else None
-                put(key+":"+tag,group,width,"comparison_quantile_grid",torch.quantile(v,torch.linspace(0,1,width,device=v.device,dtype=v.dtype)) if v is not None else None,n if v is not None else 0)
+                put_distribution(put,key+":"+tag,group,q[j] if q is not None else None,op,ex.args,cost=cost)
         elif op!="default" and i==16:
             for j,tag in enumerate(("diagonal_curvature","mixed_curvature")):
                 put(key+":"+tag,group,3,"comparison_profile",q[3*j:3*j+3] if q is not None else None,n if q is not None else 0)

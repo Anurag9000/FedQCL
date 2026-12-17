@@ -219,6 +219,54 @@ def examples():
             "concept_accuracy_before_after":[1,0],"stationary_ar_marginal_variance":.36/(1-.8**2),
             "composition_loss_difference":.24,"nuisance_observability":"fixed projection can erase shift"}
 
+def screening_scalar_panel(seed,count):
+    """Independent synthetic bounded-score paths at the real 10-round
+    screening horizon. The first round initializes a causal reference;
+    missing observations and reference refreshes reset scalar state.
+    Calibration is on whole null paths, never on evaluation observations.
+    """
+    from flcore.sync.sequential import screening_horizon_ok
+    h=10;onset=5
+    def sample(scenario,split):
+        rng=np.random.default_rng(np.random.SeedSequence([seed,split]))
+        a=rng.beta(2,18,(count,h))
+        if scenario=="dependent":
+            for r in range(1,h):a[:,r]=.7*a[:,r-1]+.3*a[:,r]
+        if scenario=="persistent":a[:,onset:]=rng.beta(8,12,(count,h-onset))
+        if scenario=="transient":a[:,onset:onset+1]=rng.beta(8,12,(count,1))
+        return a
+    scenarios=("iid","dependent","persistent","transient","missing","reference_reset")
+    cal=sample("iid",0);test={s:sample(s,j+1) for j,s in enumerate(scenarios)}
+    def trace(a,mode,calibration,scenario):
+        out=np.full(a.shape,-1.)
+        for i,path in enumerate(a):
+            state={}
+            for r,v in enumerate(path):
+                ref="fixed" if scenario!="reference_reset" or r<4 else "refreshed"
+                value=None if r==0 or (scenario=="missing" and r==4) else float(v)
+                score=update_scores(state,{0:value},{0:ref},r,0,"own",mode,
+                                    baseline=.1,allowance=.05,calibration=calibration,random_seed=seed+i)[0]
+                if score is not None:out[i,r]=score
+        return out
+    records=[]
+    for mode in MODES:
+        for calibration in ("fixed","warmup"):
+            if mode=="instant":
+                if calibration!="fixed":continue
+            elif not screening_horizon_ok(6,"default",mode,calibration=="warmup",h):continue
+            fit=trace(cal,mode,calibration,"iid")
+            threshold=alarm_threshold(fit) if np.any(fit>=0) else None
+            results={}
+            for scenario,a in test.items():
+                z=trace(a,mode,calibration,scenario)
+                results[scenario]={**evaluate(z,threshold,onset if scenario in ("persistent","transient") else None),
+                    "informative_fraction":float(np.mean(z>=0)),
+                    "paths_with_score":int(np.sum(np.any(z>=0,axis=1)))}
+            records.append({"method":mode,"calibration":calibration,"threshold":threshold,
+                            "calibration_paths_with_score":int(np.sum(np.any(fit>=0,axis=1))),"results":results})
+    return {"horizon":h,"onset":onset,"methods":records,
+            "scope":"synthetic bounded scalar scores; whole-path calibration under iid null only, not trained FedCL error control"}
+
 def screening_multivariate_panel(seed,count):
     """Matched independent whole-path calibration at the ten-round screen horizon."""
     from flcore.sync.shift_multivariate import MODES as MV,step
@@ -275,7 +323,7 @@ def benchmark(seed=19031,count=64):
             a,_,b,_=stream(rng,scenario)
             paired.append({"test":name,"scenario":scenario,**permutation(name,a,b[-1],rng,39)})
     from shift_evidence import synthetic as evidence
-    return {"schema":1,"evidence_calibration":evidence(seed+3),"screening_multivariate":screening_multivariate_panel(seed+4,count),"seed":seed,"paths_per_split":count,"horizon":20,"shift_onset":10,"sample_size":32,
+    return {"schema":1,"evidence_calibration":evidence(seed+3),"screening_multivariate":screening_multivariate_panel(seed+4,count),"screening_scalar":screening_scalar_panel(seed+5,count),"seed":seed,"paths_per_split":count,"horizon":20,"shift_onset":10,"sample_size":32,
             "nulls":list(NULLS),"alternatives":list(ALTERNATIVES),"methods":results,"iid_permutation_examples":paired,
             "analytic_examples":examples(),"semantics":"Synthetic finite-horizon calibration under matched iid null; other stable streams stress-test transfer. Restricted run length is right-censored at H+1, not infinite-horizon ARL. No CIFAR performance or live FedCL guarantees."}
 def main():

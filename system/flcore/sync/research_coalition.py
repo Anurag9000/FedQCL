@@ -125,14 +125,19 @@ def ensemble_score(records,retention):
     return (cur+past)/2
 
 def supports_multiway(kind,op):
-    from .comparison_registry import signal_index,native_operators
+    from .comparison_registry import signal_index,native_operators,compatible_block
     try:i=signal_index(kind)
     except ValueError:return False
-    return (op=="default" and i in (2,6,21)) or (op=="js" and op in native_operators(i))
+    if i in (2,6,21):return op=="default"
+    # JS is the canonical selector for the histogram/probability native
+    # view, not an independent hyperparameter of the coalition objective.
+    return op=="js" and op in native_operators(i) and any(
+        compatible_block(op,m,kind) for m in ("js","tv","comparison_hist","comparison_probability_rows"))
 
 def multiway_probability(records,width,objective,normalizer):
     w=np.asarray([r[0] for r in records],float);w/=w.sum()
     p=np.asarray([r[1] for r in records],float).reshape(len(records),-1,width)
+    if not np.isfinite(p).all() or np.any(p<0) or np.any(p.sum(-1)<=0):raise ValueError("invalid multiway probability rows")
     p=p/p.sum(-1,keepdims=True)
     mean=np.einsum("i,ijk->jk",w,p)
     if objective=="multiway_js_match":

@@ -57,6 +57,7 @@ PROFILE_WIDTHS={
 }
 def probability_row_width(kind,n,v):
     """Recover fixed public-row geometry independently of pooled support weights."""
+    if n!=len(v) or n<1 or any(not math.isfinite(x) or x<0 for x in v) or sum(v)<=0:return None
     if kind=="tier_a_functional":
         rows=round(sum(v))
         if rows<1 or n%rows or abs(sum(v)-rows)>2e-5*max(1,rows):return None

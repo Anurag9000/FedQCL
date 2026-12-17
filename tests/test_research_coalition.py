@@ -34,6 +34,16 @@ class Coalition(unittest.TestCase):
         for op in ("multiway_js_match","multiway_hellinger_match"):
             self.assertEqual(multiway_match(list(rs.values()),list(rs.values()),op),(0,0.))
             self.assertEqual(central_peer_select(tuple(rs),{},(),rs,.1,1,objective=op),(1,))
+    def test_multiway_canonical_eligibility(self):
+        from flcore.sync.research_coalition import supports_multiway
+        from flcore.sync.comparison_registry import ORIGINAL_KINDS,native_operators,compatible_block
+        from flcore.sync.expanded_registry import ALL_KINDS
+        for i,kind in enumerate((*ORIGINAL_KINDS,*ALL_KINDS),1):
+            ops=[op for op in ("default",*native_operators(i)) if supports_multiway(kind,op)]
+            self.assertLessEqual(len(ops),1,kind)
+            if "js" in native_operators(i) and i not in (2,6,21):
+                self.assertEqual(ops,["js"],kind)
+                self.assertTrue(any(compatible_block("js",m,kind) for m in ("js","tv","comparison_hist","comparison_probability_rows")))
     def test_multiway_partial_support(self):
         from flcore.sync.research_coalition import multiway_match
         a=report(0,"tier_a_distributions",[("current_labels","current","js",4,[.5,.5]),("past","past","js",4,[.5,.5])])

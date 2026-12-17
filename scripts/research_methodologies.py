@@ -141,9 +141,12 @@ def variants():
             if i in SUPPORTED_IDS:
                 for j,mode in enumerate(PEER_MODES[1:],8):add(f"U{j:02d}",x,["--sync-shift-peer",mode])
         if method=="M2" and op=="default" and i in (79,251):add("U07",x,["--sync-research-center","aitchison"])
-        if method=="M3" and ((family in ("A02","A06","A21") and op=="default") or op=="js"):
-            from flcore.sync.research_coalition import MULTIWAY_OBJECTIVES
-            for j,objective in enumerate(MULTIWAY_OBJECTIVES,12):add(f"U{j:02d}",x,["--sync-peer-objective",objective])
+        if method=="M3":
+            from flcore.sync.research_coalition import MULTIWAY_OBJECTIVES,supports_multiway
+            from flcore.sync.comparison_registry import ORIGINAL_KINDS
+            from flcore.sync.expanded_registry import ALL_KINDS
+            if supports_multiway((*ORIGINAL_KINDS,*ALL_KINDS)[i-1],op):
+                for j,objective in enumerate(MULTIWAY_OBJECTIVES,12):add(f"U{j:02d}",x,["--sync-peer-objective",objective])
         # Qualified descriptive warm-up panel; stable references prevent
         # selection-induced M1 resets from erasing the three-point fit.
         if method in ("M1","M2") and family in ("A01","A02","A06","A10","A14","A17","A21","A26","A33","A50","A58","A74","A85","A96","A102","A103","A159","A175","A181","A200","A232","A251",):

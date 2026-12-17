@@ -34,6 +34,7 @@ def vector(cur,ref,form="magnitude",projection="full"):
             from .tier_a_reports import probability_row_width
             width=(8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else probability_row_width(cur.kind,n,x))
             if not width or n%width:return None
+            if metric in ("js","tv") and width!=probability_row_width(ref.kind,n,y):return None
             if projection=="legacy8":width=n
             x=x.reshape(-1,width);y=y.reshape(-1,width)
             if np.any(x.sum(1)<=0) or np.any(y.sum(1)<=0):return None

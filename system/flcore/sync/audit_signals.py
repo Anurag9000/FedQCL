@@ -242,6 +242,7 @@ def extract(ex,c,data,t,r,version,kind):
                 continue
             pair=current
         x,y=pair;x,y=x[:32],y[:32];n=len(x)
+        cost.setdefault("estimator_observations",{})[str(k)]={"consumed_after_cap":n,"internal_cap":32}
         if not n:
             for label in labels:put(k,label,None,0)
             continue

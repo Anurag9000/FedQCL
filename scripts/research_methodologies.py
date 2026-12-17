@@ -232,7 +232,19 @@ def variants():
         i=int(ident.split("-")[1][1:])
         op=flags[flags.index("--sync-comparison")+1] if "--sync-comparison" in flags else "default"
         return screening_horizon_ok(i,op,mode,"--sync-score-calibration" in flags)
-    return [v for v in output if informative(v)]
+    def effective_resolution(v):
+        ident,signal,method,policy,flags=v
+        i=int(ident.split("-")[1][1:])
+        # Distinct private estimator sizes below the internal extractor cap.
+        # These are the requested sample counts, not guaranteed realized support.
+        if ident.startswith(("R03-","R04-")) and i in (10,57,58,74):
+            n=(4,6) if i==10 else (8,16)
+            cap=str(n[ident.startswith("R04-")]);flags=list(flags)
+            flags[flags.index("--sync-observation-size")+1]=cap
+            if "--sync-min-observation" in flags:flags[flags.index("--sync-min-observation")+1]=cap
+            else:flags.extend(("--sync-min-observation",cap))
+        return ident,signal,method,policy,flags
+    return [effective_resolution(v) for v in output if informative(v)]
 
 @lru_cache(maxsize=1)
 def _base_index():

@@ -1,6 +1,7 @@
 import unittest
 import subprocess
 import sys
+import time
 from unittest.mock import patch
 
 import experiments.task_il_pdf_six_5seed.dispatch_host as dispatch_host
@@ -37,6 +38,10 @@ class ProcessAdoption(unittest.TestCase):
         ])
         try:
             ticks = process_start_ticks(process.pid)
+            # Popen may return while /proc/cmdline is still transitioning through exec.
+            deadline = time.monotonic() + 1.0
+            while not process_matches_job(process.pid, ticks, "synthetic-run") and process.poll() is None and time.monotonic() < deadline:
+                time.sleep(.01)
             self.assertTrue(process_matches_job(process.pid, ticks, "synthetic-run"))
             self.assertFalse(process_matches_job(process.pid, ticks, "different-run"))
             self.assertFalse(process_matches_job(process.pid, ticks + 1, "synthetic-run"))

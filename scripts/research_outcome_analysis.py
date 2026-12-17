@@ -173,6 +173,91 @@ def detector_availability(decisions):
         "effective_history":dict(Counter(str(v.get("effective_history",0)) for v in detector)),
         "resets":dict(Counter(v["reset"] for v in detector if v.get("reset")))}
 
+def decision_agreement(candidate,reference):
+    """Matched realized decisions, not counterfactual policy equivalence."""
+    def index(seq):
+        result={}
+        for d in seq:
+            k=(d["round"],d.get("task"),tuple(sorted(map(int,d["available"]))))
+            if k in result:raise ValueError("duplicate decision identity")
+            result[k]=d
+        return result
+    a,b=index(candidate),index(reference)
+    matches=sorted(a.keys()&b.keys(),key=lambda k:k[0])
+    jaccard=[];exact=0;mask_total=mask_equal=common=0;rank=[]
+    for k in matches:
+        x,y=a[k],b[k]
+        if k[0]==0:continue
+        # Both policies' mandatory clients are excluded from the voluntary comparison.
+        due=set(map(int,x.get("due",[])))|set(map(int,y.get("due",[])))
+        sx=set(map(int,x["selected"]))-due;sy=set(map(int,y["selected"]))-due
+        jaccard.append(len(sx&sy)/len(sx|sy) if sx|sy else 1.)
+        exact+=int(sx==sy)
+        xx=[];yy=[]
+        for i in set(k[2])-due:
+            u=x.get("scores",{}).get(str(i),x.get("scores",{}).get(i))
+            v=y.get("scores",{}).get(str(i),y.get("scores",{}).get(i))
+            ux=u is not None and math.isfinite(float(u));vy=v is not None and math.isfinite(float(v))
+            mask_total+=1;mask_equal+=int(ux==vy)
+            if ux and vy:xx.append(float(u));yy.append(float(v));common+=1
+        rho=association(xx,yy)["spearman"]
+        if rho is not None:rank.append(rho)
+    n=len(jaccard)
+    return {"scope":"realized matched-round descriptive agreement; not causal equivalence",
+        "matched_nonbootstrap_rounds":n,"unmatched_rounds":len(a.keys()^b.keys()),
+        "voluntary_exact_fraction":exact/n if n else None,
+        "voluntary_mean_jaccard":float(np.mean(jaccard)) if n else None,
+        "score_mask_agreement":mask_equal/mask_total if mask_total else None,
+        "common_finite_scores":common,"rank_rounds":len(rank),
+        "mean_within_round_spearman":float(np.mean(rank)) if rank else None}
+
+def native_report_replay(rounds):
+    """Bounded fixed-object replay of inexpensive registered comparators.
+
+    Reuse only valid logged pre-admission reports and compare identical block
+    eligibility masks. No raw data, future reference, or alternative extractor.
+    One eligible round per task; both directions are retained.
+    """
+    from types import SimpleNamespace
+    from flcore.sync.decision_audit import report
+    from flcore.sync.comparators import wrap
+    from flcore.sync.policies import distance
+    from flcore.sync.tier_a_reports import blocks
+    from flcore.sync.comparison_registry import native_operators,compatible_block,ORIGINAL_KINDS
+    from flcore.sync.expanded_registry import ALL_KINDS
+    kinds=(*ORIGINAL_KINDS,*ALL_KINDS);seen=set();out=[]
+    panel=("tv","js","kl","hellinger","neyman_chi2","ks","quantile_w1","quantile_w2","gaussian_kl","gaussian_ot","profile_l1","standardized_rms")
+    for rr in rounds:
+        task=rr["task"]
+        if task in seen:continue
+        values=[report(v) for v in rr["sampled_reports"].values() if v is not None]
+        values=[v for v in values if v.valid() and v.metric=="tier_a" and v.round==rr["round"] and v.task==task]
+        if len(values)<2:continue
+        x=values[0]
+        if x.kind not in kinds or any(v.kind!=x.kind or v.space!=x.space for v in values):continue
+        layout=json.loads(x.space.split(":",1)[1]);source=layout.get("comparison","default")
+        metrics=[m for _,_,_,m,_,_ in blocks(x)]
+        mask=tuple(True for _ in metrics) if source=="default" else tuple(compatible_block(source,m,x.kind) for m in metrics)
+        ops=[o for o in panel if o!=source and o in native_operators(kinds.index(x.kind)+1) and tuple(compatible_block(o,m,x.kind) for m in metrics)==mask]
+        if not ops:continue
+        pairs=[(i,j) for i in range(len(values)) for j in range(len(values)) if i!=j]
+        base=[distance(values[i],values[j]) for i,j in pairs]
+        for op in ops:
+            converted=[wrap(v,None,SimpleNamespace(sync_comparison=op,sync_comparison_view="native")) for v in values]
+            alt=[distance(converted[i],converted[j]) for i,j in pairs]
+            both=[(float(a),float(b)) for a,b in zip(base,alt) if a is not None and b is not None]
+            xx=[a for a,b in both];yy=[b for a,b in both]
+            out.append({"task":task,"round":rr["round"],"source":source,"alternative":op,
+                        "directed_pairs":len(pairs),"common_pairs":len(both),
+                        "availability_agreement":sum((a is None)==(b is None) for a,b in zip(base,alt))/len(pairs),
+                        "mean_absolute_difference":float(np.mean(np.abs(np.asarray(xx)-np.asarray(yy)))) if both else None,
+                        **association(xx,yy)})
+        seen.add(task)
+    return out
+
+def matched_key(cfg,selector):
+    return (selector,*(cfg.get(k) for k in ("setting_id","partition_seed","stream_spec_sha256","clients","mechanism","selection_mode","k","threshold","learning_rate","max_skip")))
+
 def trajectory(root,cfg,rounds=None,metrics=None):
     from flcore.sync.decision_audit import report
     from flcore.sync.policies import distance
@@ -208,14 +293,25 @@ def trajectory(root,cfg,rounds=None,metrics=None):
             "public_brier":{k:float(np.mean([v[k] for v in brier])) for k in brier[0]} if brier else None,
             "public_brier_blocks":len(brier),
             "acquisition_survival":{f"task_{k}:{name}":km(v) for (k,name),v in events.items()},
-            "excluded_noninitial_anchor_histories":excluded}
+            "excluded_noninitial_anchor_histories":excluded,"native_report_replay":native_report_replay(rounds)}
 
 def diagnostics(train,out):
+    import re
+    from functools import lru_cache
+    defaults={matched_key(j["config"],j["config"]["selector_id"]):Path(j["artifacts"][0]).parent for j in train if re.fullmatch(r"A\\d+-M[123]",j["config"]["selector_id"])}
+    @lru_cache(maxsize=32)
+    def decisions(root):
+        path=root/"decisions.jsonl"
+        return rows(path) if path.is_file() else None
     with (Path(out)/"research_outcomes.jsonl").open("w") as stream,(Path(out)/"research_coalition_attribution.jsonl").open("w") as attribution_file:
         for job in train:
             cfg=job["config"];root=Path(job["artifacts"][0]).parent
             common={k:cfg[k] for k in ("experiment_id","selector_id","setting_id","partition_seed")}
             result=trajectory(root,cfg)
+            match=re.search(r"A\\d+-M[123]",cfg["selector_id"])
+            ref=defaults.get(matched_key(cfg,match.group(0))) if match and match.group(0)!=cfg["selector_id"] else None
+            a,b=decisions(root),decisions(ref) if ref is not None else None
+            result["matched_default_agreement"]=decision_agreement(a,b) if a is not None and b is not None else None
             stream.write(json.dumps({**common,**result},allow_nan=False)+"\n")
             if cfg.get("all_subsets"):
                 cf=rows(root/"counterfactuals.jsonl")

@@ -76,6 +76,23 @@ class AllNativeDistances(unittest.TestCase):
             self.assertAlmostEqual(native_distance(op,"task_0","tv",a.ravel(),b.ravel(),"tier_a_ext_graylevel_cooccurrence"),expected,places=12,msg=op)
         self.assertIsNone(native_distance("kl","task_0","js",[.8,.7,.2,.3],[.5,.5,.5,.5],"tier_a_functional"))
 
+    def test_projected_occupancy_transport_ground(self):
+        a=np.array([1.,0.,0.,0.,1.,0.,0.,0.])
+        b=np.array([0.,1.,0.,0.,1.,0.,0.,0.])
+        self.assertAlmostEqual(native_distance("w1","task_0","comparison_probability_rows",a,b,"tier_a_ext_support_coverage"),.1)
+
+    def test_hamming_transport_ground(self):
+        a=np.eye(8)[0];b=np.eye(8)[4];c=np.eye(8)[7]
+        kind="tier_a_ext_activation_patterns"
+        self.assertAlmostEqual(native_distance("lbp_hamming_w1","task_0","tv",a,b,kind),.25)
+        self.assertAlmostEqual(native_distance("lbp_hamming_w1","task_0","tv",a,c,kind),.5)
+
+    def test_circular_energy_rotation(self):
+        a=np.eye(8)[0];b=np.eye(8)[1];kind="tier_a_ext_edge_orientation"
+        d=native_distance("energy","task_0","tv",a,b,kind)
+        self.assertGreater(d,0.)
+        self.assertAlmostEqual(d,native_distance("energy","task_0","tv",np.roll(a,7),np.roll(b,7),kind))
+
     def test_every_pair_nonidentical(self):
         for i,kind in enumerate((*ORIGINAL_KINDS,*ALL_KINDS),1):
             for op in native_operators(i):

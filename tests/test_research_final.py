@@ -35,6 +35,32 @@ class FinalMath(unittest.TestCase):
         self.assertNotAlmostEqual(float(a[2]),float(b[2]))
         self.assertIsNone(calibration(p,ry,rp,torch.zeros_like(ry),"local"))
 
+    def test_calibration_layouts_do_not_mix_estimands(self):
+        from flcore.sync.tier_a_reports import make_layout
+        from flcore.sync.policies import Report,distance
+        from flcore.sync.comparators import wrap
+        from types import SimpleNamespace
+        from dataclasses import replace
+        kind="tier_a_ext_calibration_slope_intercept"
+        layout=[("task_0:calibration_curve","current",5,"comparison_profile"),
+                ("task_0:calibration_signed_residual","current",1,"comparison_profile"),
+                ("task_0:calibration_squared_residual","current",1,"comparison_profile")]
+        values=(4.,.1,.2,.3,.4,.5,8.,-.25,8.,.25)
+        a=Report(0,0,1,tuple(range(len(values))),values,kind=kind,metric="tier_a",space=make_layout(layout,"fixed"),sample_count=20)
+        args=SimpleNamespace(sync_comparison="profile_l1",sync_comparison_view="native")
+        a=wrap(a,None,args)
+        self.assertTrue(a.valid())
+        b=replace(a,client=1,counts=(4.,.1,.2,.3,.4,.5,8.,.25,8.,.25))
+        self.assertGreater(distance(a,b),0.)
+        self.assertFalse(replace(a,counts=(4.,.1,.2,.3,.4,.5,8.,-1.1,8.,.25)).valid())
+        self.assertFalse(replace(a,counts=(4.,.1,.2,.3,.4,.5,8.,-.25,8.,-.1)).valid())
+        args.sync_comparison="profile_slope"
+        self.assertFalse(wrap(a,None,args).valid())
+        c=replace(a,counts=values[:6],labels=tuple(range(6)),space=make_layout(layout[:1],"fixed"))
+        c=wrap(c,None,args)
+        self.assertTrue(c.valid())
+        self.assertAlmostEqual(distance(c,c),0.)
+
     def test_conditional_info(self):
         from flcore.sync.research_final import conditional_info
         a=torch.arange(32).float();g=a.clone();l=(a%2);y=torch.zeros(32,dtype=torch.long)

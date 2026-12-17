@@ -352,7 +352,10 @@ def finite_mass_transport(p,q,mode,return_target=False):
 def native_distance(op,name,metric,x,y,kind):
     x,y=np.asarray(x),np.asarray(y)
     if not compatible_block(op,metric,kind):return None
-    if np.array_equal(x,y) and op not in (*SUBSPACE,"rank_spearman"):return 0.
+    # Validate a fixed slope axis before the equality shortcut: identical
+    # malformed or singleton arrays still do not define a slope.
+    if op=="profile_slope" and len(x)!=len(y):return None
+    if np.array_equal(x,y) and op not in (*SUBSPACE,"rank_spearman","profile_slope"):return 0.
     if op=="profile_l1":return bounded(np.mean(np.abs(x-y)))
     if op=="profile_slope":
         # Fixed dose/retained fraction or bit-depth axis, not a time series.

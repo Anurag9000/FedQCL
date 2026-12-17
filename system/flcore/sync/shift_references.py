@@ -8,8 +8,9 @@ from dataclasses import replace
 import math
 MODES=("last_sync","fixed","rolling","dual","ew_reference","gated","regime_bank","age_aware","multiscale")
 
-def update(state,cur,r,mode,threshold=.1):
+def update(state,cur,r,mode,threshold=.1,*,compare_fixed=True):
     if mode not in MODES[1:]:raise ValueError(mode)
+    if not compare_fixed and mode!="fixed":raise ValueError("scalar-free update requires fixed reference")
     if cur is None or not cur.valid():return None,None
     if state.get("task")!=cur.task:
         state.clear();state.update(task=cur.task,history=[],fixed=None,gated=None,regimes=[],ew=None)
@@ -20,7 +21,7 @@ def update(state,cur,r,mode,threshold=.1):
     def mean_reference(rows):
         rows=[v for v in rows if compare(v) is not None]
         return pooled(rows,cur,weighted=True) if rows else None
-    if mode=="fixed":score,refs=compare(fixed),record(fixed)
+    if mode=="fixed":score,refs=(compare(fixed) if compare_fixed else None),record(fixed)
     elif mode=="rolling":score,refs=compare(prev),record(prev)
     elif mode=="dual":
         a,b=compare(fixed),compare(prev);vs=[v for v in (a,b) if v is not None]

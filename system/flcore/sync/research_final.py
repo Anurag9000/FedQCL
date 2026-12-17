@@ -184,7 +184,12 @@ def calibration(p,y,rp,ry,profile=False):
     Z=torch.stack((torch.ones_like(x),x),1);q=(Z@w).sigmoid()
     if profile:
         grid=x.new_tensor([.1,.3,.5,.7,.9])
-        return (w[0]+w[1]*torch.logit(grid)).sigmoid()
+        curve=(w[0]+w[1]*torch.logit(grid)).sigmoid()
+        if profile=="local":
+            # Anchor-fitted calibration and genuinely held-out local
+            # outcomes are distinct estimands. Do not mix their support.
+            return curve,(q-z).mean(),((q-z)**2).mean()
+        return curve
     return torch.stack((w[0],w[1],(q-z).mean(),((q-z)**2).mean()))
 
 def conditional_info(a,g,l,y):
@@ -300,7 +305,9 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                             z=label_shift(C,p.mean(0).cpu().numpy())
                             if z is not None:
                                 prior,res,smin,cond=z;q=[*prior,res,smin,math.log1p(cond)]
-                    elif i==12:q=calibration(p,y,rp,ry,op!="default")
+                    elif i==12:
+                        q=calibration(p,y,rp,ry,"local" if op=="profile_l1" else op!="default")
+                        calibration_support=len(ry)
                     else:
                         # Marginal threshold; per-class empirical coverage
                         # is descriptive, missing classes get support zero.
@@ -338,7 +345,11 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             for j,tag in enumerate(("community_change","edge_change")):
                 put(f"task_{k}:{tag}",group,496,"comparison_profile",q[j] if q is not None else None,n if q is not None else 0)
         elif i==12 and op!="default":
-            put(f"task_{k}:calibration_curve",group,5,"comparison_profile",q,n if q is not None else 0)
+            curve=q[0] if q is not None and op=="profile_l1" else q
+            put(f"task_{k}:calibration_curve",group,5,"comparison_profile",curve,calibration_support if q is not None else 0)
+            if op=="profile_l1":
+                for j,tag in enumerate(("calibration_signed_residual","calibration_squared_residual"),1):
+                    put(f"task_{k}:{tag}",group,1,"comparison_profile",q[j] if q is not None else None,n if q is not None else 0)
         elif i==13 and op!="default":
             for tag in [f"class{label}" for label in range(c.classes_per_task)]+["difficulty_low","difficulty_high"]:
                 for metric in ("coverage","relative_size"):put(f"task_{k}:{tag}:{metric}",group,3,"comparison_profile",None,0)

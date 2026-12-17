@@ -1,7 +1,6 @@
 """Fixed-reference multivariate sequential ranking. Descriptive, not p-values."""
 import numpy as np
 from .tier_a_reports import blocks
-from .policies import distance
 SUPPORTED_KINDS=("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss","tier_a_ext_gradient_drift_factorization",*("tier_a_ext_reference_conditioned_residual","tier_a_ext_standardized_predictive_residual","tier_a_ext_class_prior_adjusted_prediction","tier_a_ext_uniform_target_gradient","tier_a_ext_entropy_gradient","tier_a_ext_teacher_disagreement_gradient","tier_a_ext_augmentation_consistency_gradient","tier_a_ext_reference_channel_exceedance","tier_a_ext_sparse_neuron_drift","tier_a_ext_cross_layer_drift_amplification","tier_a_ext_neighborhood_hubness","tier_a_ext_reference_surprisal","tier_a_ext_density_ratio_ess","tier_a_ext_reference_stein_features","tier_a_ext_conditional_quantile_residual","tier_a_ext_directional_reference_coverage","tier_a_ext_median_of_means_location","tier_a_ext_huber_reference_location","tier_a_ext_multiscale_observation_monitor",))
 from .comparison_registry import ORIGINAL_KINDS
 from .expanded_registry import ALL_KINDS
@@ -20,7 +19,7 @@ def supports_multivariate(kind,op):
 
 def vector(cur,ref,form="magnitude",projection="full"):
     if form not in ("magnitude","signed") or projection not in ("full","legacy8"):raise ValueError("invalid vector form/projection")
-    if cur is None or ref is None or not cur.valid() or not ref.valid() or (cur.kind,cur.space,cur.task,cur.labels)!=(ref.kind,ref.space,ref.task,ref.labels):return None
+    if cur is None or ref is None or not cur.valid() or not ref.valid() or (cur.kind,cur.space,cur.task,cur.labels,cur.schema,cur.metric,cur.histogram_distance)!=(ref.kind,ref.space,ref.task,ref.labels,ref.schema,ref.metric,ref.histogram_distance):return None
     out=[]
     for a,b in zip(blocks(cur),blocks(ref)):
         name,group,n,metric,sa,x=a;sb,y=b[-2:]
@@ -138,13 +137,22 @@ def observe(state,cur,r,threshold,mode,form="magnitude",projection="full",fit_ro
     from .shift_references import update
     ref=state.get("fixed")
     if cur is None or ref is None or ref.task!=cur.task:ref=None
-    _,identity=update(state,cur,r,"fixed",threshold)
+    # Native vector detectors do not consume the scalar comparator.
+    _,identity=update(state,cur,r,"fixed",threshold,compare_fixed=False)
     v=vector(cur,ref,form,projection) if cur is not None and ref is not None else None
     task=cur.task if cur is not None else state.get("task")
     multi=state.setdefault("multivariate",{})
+    if v is None:reset="missing" if cur is None or not cur.valid() else "reference_initialization" if ref is None else "incomparable"
+    elif not multi:reset="initial"
+    elif multi.get("task")!=task:reset="task"
+    elif multi.get("round")!=r-1:reset="gap"
+    elif multi.get("dim")!=len(v):reset="dimension"
+    elif multi.get("form")!=form or multi.get("fit_rounds")!=fit_rounds:reset="configuration"
+    else:reset=None
     score=step(multi,v,r,task,mode,form,fit_rounds)
+    fit_count=len(multi.get("fit",[]));streak=multi.get("streak",0)
     state["multivariate_diagnostic"]={"projection":projection,"observed":v is not None,"informative":score is not None,
-        "dimension":len(v) if v is not None else None,"fit_count":len(multi.get("fit",[])),
-        "fit_required":fit_rounds,"effective_history":multi.get("streak",0),
-        "empirical_rank":multi.get("empirical_rank")}
+        "dimension":len(v) if v is not None else None,"fit_count":fit_count,
+        "fit_required":fit_rounds,"effective_history":max(0,streak-fit_count),
+        "observed_streak":streak,"reset":reset,"empirical_rank":multi.get("empirical_rank")}
     return score,identity

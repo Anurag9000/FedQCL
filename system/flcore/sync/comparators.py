@@ -467,11 +467,15 @@ def native_distance(op,name,metric,x,y,kind):
         res=linprog(C.ravel(),A_eq=A,b_eq=np.r_[u,v],bounds=(0,None),method="highs")
         if not res.success:raise ArithmeticError("copula transport failed")
         return bounded(res.fun)
-    if op in CHI_OPERATORS:
-        if metric in ("comparison_hist","comparison_probability_rows"):
-            width=8 if metric=="comparison_hist" else 4
-            return float(np.mean([prob_distance(op,a,b) for a,b in zip(x.reshape(-1,width),y.reshape(-1,width))]))
-        return prob_distance(op,x,y)
+    if op in (*PROBABILITY,*INFORMATION_OPERATORS,*CHI_OPERATORS) and metric in ("js","tv","comparison_hist","comparison_probability_rows"):
+        from .tier_a_reports import probability_row_width
+        if metric=="comparison_hist":width=8
+        elif metric=="comparison_probability_rows":width=4
+        else:
+            width=probability_row_width(kind,len(x),x)
+            if width is None or width!=probability_row_width(kind,len(y),y):return None
+        if len(x)!=len(y) or len(x)%width:return None
+        return float(np.mean([prob_distance(op,a,b) for a,b in zip(x.reshape(-1,width),y.reshape(-1,width))]))
     if op=="circular_w1":
         # Cycle graph earth mover distance with unit circumference.
         flow=np.cumsum(probability(x)-probability(y))
@@ -557,9 +561,6 @@ def native_distance(op,name,metric,x,y,kind):
         # 8 fixed bins per channel; equally weighted channels.
         centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
         return np.mean([measure(op,a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])
-    if op in PROBABILITY+INFORMATION_OPERATORS and metric in ("js","tv"):return prob_distance(op,x,y)
-    if op in PROBABILITY+INFORMATION_OPERATORS and metric=="comparison_probability_rows":
-        return np.mean([prob_distance(op,a,b) for a,b in zip(x.reshape(-1,4),y.reshape(-1,4))])
     if op in MATRIX+GAUSSIAN_DIVERGENCES+("gaussian_ot","mahalanobis","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis"):
         if metric=="covmom":
             p=(math.isqrt(1+4*len(x))-1)//2

@@ -18,6 +18,12 @@ def fixtures(i,op):
     v=np.arange(1.,9.);w=np.r_[v[2:],v[:2]]
     tvn=4 if i==193 else 256 if i==173 else 128 if i==174 else 64 if i in (74,176) else 10 if i==181 else 20 if i==251 else 8
     p2=np.arange(1.,tvn+1);p2/=p2.sum();q2=p2[::-1].copy()
+    if i==174:
+        p2=(.5*p2.reshape(2,64)/p2.reshape(2,64).sum(1,keepdims=True)).ravel()
+        q2=(.5*q2.reshape(2,64)/q2.reshape(2,64).sum(1,keepdims=True)).ravel()
+    if i==2:
+        p=(p.reshape(2,4)/p.reshape(2,4).sum(1,keepdims=True)).ravel()
+        q=(q.reshape(2,4)/q.reshape(2,4).sum(1,keepdims=True)).ravel()
     yield "relative",*( (A.ravel(),B.ravel()) if op in ("principal_angles","chordal") else
          (np.arange(1.,37.),np.arange(36.,0.,-1.)) if op=="itakura_saito" else
          (np.array([.2,-1.]),np.array([.6,1.])) if op=="exact_crossmatch" else
@@ -53,6 +59,23 @@ def fixtures(i,op):
     yield "comparison_resistance",A.ravel(),B.ravel()
 
 class AllNativeDistances(unittest.TestCase):
+    def test_probability_rows_preserve_conditioning(self):
+        from flcore.sync.comparators import prob_distance
+        from flcore.sync.comparison_registry import PROBABILITY,INFORMATION_OPERATORS,CHI_OPERATORS
+        a=np.array([[.5,.5],[.99,.01]])
+        b=np.array([[.5,.5],[.01,.99]])
+        for op in (*PROBABILITY,*INFORMATION_OPERATORS,*CHI_OPERATORS):
+            if op not in native_operators(2):continue
+            expected=np.mean([prob_distance(op,x,y) for x,y in zip(a,b)])
+            self.assertAlmostEqual(native_distance(op,"task_0","js",a.ravel(),b.ravel(),"tier_a_functional"),expected,places=12,msg=op)
+        a=np.zeros((2,64));b=np.zeros_like(a)
+        a[0,0]=b[0,0]=.5;a[1,0]=.5;b[1,63]=.5
+        for op in (*PROBABILITY,*INFORMATION_OPERATORS,*CHI_OPERATORS):
+            if op not in native_operators(174):continue
+            expected=np.mean([prob_distance(op,x,y) for x,y in zip(a,b)])
+            self.assertAlmostEqual(native_distance(op,"task_0","tv",a.ravel(),b.ravel(),"tier_a_ext_graylevel_cooccurrence"),expected,places=12,msg=op)
+        self.assertIsNone(native_distance("kl","task_0","js",[.8,.7,.2,.3],[.5,.5,.5,.5],"tier_a_functional"))
+
     def test_every_pair_nonidentical(self):
         for i,kind in enumerate((*ORIGINAL_KINDS,*ALL_KINDS),1):
             for op in native_operators(i):

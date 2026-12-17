@@ -96,3 +96,7 @@ Eleventh audit: full native-coordinate multivariate vectors replace the lossy ei
 ### Effective-use and short-horizon validation receipts
 
 The extractor records realized local/replay cap binding, sampled counts, report payload width, supported block widths, and actual compaction, rather than inferring use from requested flags. Outcome analysis aggregates these observations; zero realized use is a screening warning, not proof of global equivalence. Fusion prefixes retain matched resamples and incremental ranks separately. The synthetic benchmark additionally calibrates all multivariate modes at the actual ten-round horizon on independent null paths, with signed/magnitude forms, three/five-observation fits, sparse/dense alternatives, dependence and missingness stress. These are model-specific diagnostics, not a theorem of adaptive FedCL significance or a substitute for completed real-data runs.
+
+### Conditional probability comparison contract
+
+All registered categorical divergences now operate on the actual native simplex rows before their nonlinear bounded transforms. Public predictions preserve per-probe rows, co-occurrence preserves horizontal/vertical distributions, and histogram and transition profiles retain their fixed conditional row sizes. Multiway selector eligibility uses the same native representation contract, with a single canonical selector per object rather than crossing identical objectives with unused scalar operators.

@@ -87,6 +87,9 @@ for _i,_ops in NINTH_AUDIT_PAIRS.items():
 TENTH_AUDIT_PAIRS={74:("gaussian_mmd","laplacian_mmd",),164:("profile_l1",),165:("angular","profile_l1",),173:("gaussian_mmd","laplacian_mmd",),174:("gaussian_mmd","laplacian_mmd",),175:("gaussian_mmd","laplacian_mmd",),176:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","pearson_chi2","neyman_chi2","density_power","chernoff","jensen_renyi","bhattacharyya","gaussian_mmd","laplacian_mmd",),195:("quantile_w1","quantile_w2",),217:("profile_l1","profile_slope",),242:("profile_l1",),252:("profile_l1","profile_slope",),253:("profile_l1","profile_slope",)}
 for _i,_ops in TENTH_AUDIT_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
+ELEVENTH_AUDIT_PAIRS={164:("robust_standardized_rms",),176:("lbp_hamming_w1",),195:("upper_tail_quantile","lower_tail_quantile",),217:("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","density_power","pearson_chi2","neyman_chi2","chernoff","jensen_renyi","bhattacharyya",)}
+for _i,_ops in ELEVENTH_AUDIT_PAIRS.items():
+    FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
 ALL_OPERATORS=PROBABILITY+CDF+TRANSPORT+KERNEL+VECTOR+MATRIX+SUBSPACE+BINARY+SUPPORT+TIME+COMPOSITION+RESEARCH_COMPARATORS+SHIFT_COMPARATORS+FOLLOWUP_OPERATORS
 OPERATORS=tuple(op for op in ALL_OPERATORS if op not in RETIRED_OPERATORS)
 DIRECT=("angular","canberra","bray_curtis")
@@ -159,6 +162,8 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in ELEVENTH_AUDIT_PAIRS.get(i,()):
+        return metric==("comparison_location_scale" if i==164 else "comparison_quantile_grid" if i==195 else "tv")
     if op in TENTH_AUDIT_PAIRS.get(i,()):
         if i in (74,173,174,175,176):return metric=="tv"
         if i==195:return metric=="comparison_quantile_grid"

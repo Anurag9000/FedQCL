@@ -91,9 +91,11 @@ def valid_layout(report):
                 width=PROFILE_WIDTHS.get(report.kind)
                 if width is not None and n!=width:return False
                 if support and report.kind in ("tier_a_ext_conformal_set_behavior","tier_a_ext_conditional_conformal_coverage","tier_a_ext_searched_decision_boundary","tier_a_ext_calibration_slope_intercept") and any(x<0 or x>1+1e-7 for x in v):return False
+                if support and (name.endswith(":search_survival") or (report.kind in ("tier_a_ext_conformal_set_behavior","tier_a_ext_conditional_conformal_coverage") and name.endswith((":coverage",":relative_size")))) and any(b>a+1e-7 for a,b in zip(v,v[1:])):return False
             if metric in ("js","tv") and support:
                 if report.kind in ("tier_a_ext_copula","tier_a_ext_activation_pattern_rarity") and (n!=64 or abs(sum(v)-1)>2e-5):return False
                 if report.kind=="tier_a_ext_feature_birth_death" and (n!=4 or abs(sum(v)-1)>2e-5):return False
+                if report.kind=="tier_a_ext_searched_decision_boundary" and (n!=5 or abs(sum(v)-1)>2e-5):return False
                 if probability_row_width(report.kind,n,v) is None:return False
                 # Unpooled public probe support is the actual row count.
                 if report.kind=="tier_a_functional" and report.client>=0 and report.window not in ("ew_reference","pooled"):

@@ -39,6 +39,20 @@ def composition(y,l,ry,rl,classes,profile=False):
     if profile:return parts
     return flat([a,b,en,ex,total,p[enter].sum(),q[exit].sum()])
 
+def conditional_loss_effects(y,l,ry,rl,classes):
+    """Signed within-class mean-loss effects and descriptive pooled scales.
+
+    Class identities stay fixed, and missing/undersampled classes have no
+    estimand. The scale is within-window dispersion, not a standard error.
+    """
+    out=[]
+    for j in range(classes):
+        a=l[y==j];b=rl[ry==j];n=min(len(a),len(b))
+        if n<2:out.append((None,0));continue
+        scale=((a.var(unbiased=False)+b.var(unbiased=False))/2).sqrt()
+        out.append((torch.stack((a.mean()-b.mean(),scale)),n))
+    return out
+
 def factorization(a,e,b,f,profile=False):
     ma=a.mean(0);me=e.mean(0);mb=b.mean(0);mf=f.mean(0)
     da=ma-mb;de=me-mf
@@ -266,7 +280,8 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                     l=-p.gather(1,y[:,None]).clamp_min(1e-12).log()[:,0]
                     rl=-rp.gather(1,ry[:,None]).clamp_min(1e-12).log()[:,0]
                     a=project(h,d,ex.args,"shift_reference");b=project(rh,d,ex.args,"shift_reference")
-                    if name=="composition_conditional_loss":q=composition(y,l,ry,rl,C,op!="default")
+                    if name=="composition_conditional_loss":
+                        q=conditional_loss_effects(y,l,ry,rl,C) if op=="robust_standardized_rms" else composition(y,l,ry,rl,C,op!="default")
                     elif name=="gradient_drift_factorization":
                         q=factorization(torch.cat((a,torch.ones_like(a[:,:1])),1),p-F.one_hot(y,C),torch.cat((b,torch.ones_like(b[:,:1])),1),rp-F.one_hot(ry,C),op!="default")
                     elif name=="class_prior_adjusted_prediction":
@@ -319,7 +334,11 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                                 coef=torch.linalg.solve(f.T@f+pen,f.T@rf)
                                 u=l-(design(a)@coef)[:,0];v=rc[:,0]-(design(bc)@coef)[:,0]
                                 q=flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
-        if op!="default" and name=="composition_conditional_loss":
+        if op=="robust_standardized_rms" and name=="composition_conditional_loss":
+            for j in range(c.classes_per_task):
+                v,s=q[j] if q is not None else (None,0)
+                put(f"task_{k}:class_{j}:conditional_loss",group,2,"comparison_location_scale",v,s)
+        elif op!="default" and name=="composition_conditional_loss":
             for j,tag in enumerate(("composition","conditional","entry","exit")):
                 put(f"task_{k}:{tag}",group,c.classes_per_task,"comparison_profile",q[j] if q is not None else None,n if q is not None else 0)
         elif op!="default" and name=="gradient_drift_factorization":

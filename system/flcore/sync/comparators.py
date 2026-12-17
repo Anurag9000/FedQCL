@@ -419,7 +419,9 @@ def native_distance(op,name,metric,x,y,kind):
         return bounded(np.mean([discrete_transport(a,b,C,power) for a,b in zip(x.reshape(2,64),y.reshape(2,64))]))
     if op=="lbp_hamming_w1":
         # Neighbor-pattern labels are bit strings, not ordinal integers.
-        z=((np.arange(256)[:,None]>>np.arange(8))&1).astype(float)
+        bits=6 if kind=="tier_a_ext_activation_pattern_rarity" else 8
+        if len(x)!=2**bits or len(y)!=2**bits:return None
+        z=((np.arange(2**bits)[:,None]>>np.arange(bits))&1).astype(float)
         C=np.abs(z[:,None,:]-z[None,:,:]).mean(2)
         return bounded(discrete_transport(x,y,C))
     if op in ("hellinger_kantorovich","unbalanced_w1"):

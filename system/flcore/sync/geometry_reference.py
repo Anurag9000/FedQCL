@@ -11,7 +11,7 @@ from .comparators import EPS,RIDGE,psd,sym_fn,squared_dist,sinkhorn_cost,finite_
 from .tier_a_reports import blocks,pooled_report
 from .comparison_registry import compatible_block,signal_index
 GEOMETRY_OPERATORS=("bures","log_euclidean","affine_invariant","quantile_w1","sliced_wasserstein","aitchison","reverse_kl","hellinger","js","tv",
-                    "shrinkage_bures","directed_logdet","von_neumann","w1","w2","sinkhorn","circular_w1","circular_w2","copula_w1","copula_w2","copula_sinkhorn","glcm_w1","glcm_w2","unbalanced_w1","hellinger_kantorovich")
+                    "shrinkage_bures","directed_logdet","von_neumann","w1","w2","sinkhorn","circular_w1","circular_w2","copula_w1","copula_w2","copula_sinkhorn","glcm_w1","glcm_w2","unbalanced_w1","hellinger_kantorovich","lbp_hamming_w1")
 def supports_geometry_index(i,op):
     # Bregman right centers on covariance-only PSD views are exactly the
     # existing arithmetic matrix pool. Keep only distinct within-covariance
@@ -96,8 +96,38 @@ def hk_center(values,w):
         q,value,nxt=nxt,v,target
     return q
 
+def hamming_center(values,w):
+    """Exact W1 Frechet center on a binary hypercube via edge flows.
+
+    Shortest-path distance with edge cost 1/bits equals normalized
+    Hamming ground distance. A sparse shared-target LP avoids the dense
+    state-by-state couplings of the 256-cell texture codebook.
+    """
+    from scipy.optimize import linprog
+    from scipy.sparse import coo_matrix
+    p=np.asarray(values,float);p=p/p.sum(1,keepdims=True)
+    w=np.asarray(w,float);w=w/w.sum()
+    m,n=p.shape;bits=int(np.log2(n))
+    if n!=2**bits or bits not in (6,8):raise ValueError("invalid Hamming codebook")
+    src=np.repeat(np.arange(n),bits)
+    dst=(np.arange(n)[:,None]^(1<<np.arange(bits))).ravel()
+    ne=len(src);rows=[];cols=[];data=[]
+    for i in range(m):
+        ix=n+i*ne+np.arange(ne)
+        rows.extend((i*n+src).tolist());cols.extend(ix.tolist());data.extend([1.]*ne)
+        rows.extend((i*n+dst).tolist());cols.extend(ix.tolist());data.extend([-1.]*ne)
+        rows.extend((i*n+np.arange(n)).tolist());cols.extend(range(n));data.extend([1.]*n)
+    rows.extend([m*n]*n);cols.extend(range(n));data.extend([1.]*n)
+    A=coo_matrix((data,(rows,cols)),shape=(m*n+1,n+m*ne)).tocsr()
+    rhs=np.r_[p.ravel(),1.]
+    objective=np.r_[np.zeros(n),np.repeat(w/bits,ne)]
+    fit=linprog(objective,A_eq=A,b_eq=rhs,bounds=(0,None),method="highs")
+    if not fit.success or np.max(np.abs(A@fit.x-rhs))>1e-7:raise ArithmeticError("Hamming center flow constraints")
+    q=np.maximum(0.,fit.x[:n]);return q/q.sum()
+
 def transport_reference(values,w,op,metric):
     n=values.shape[1]
+    if op=="lbp_hamming_w1":return hamming_center(values,w)
     if op in ("unbalanced_w1","hellinger_kantorovich"):
         if op=="hellinger_kantorovich":return hk_center(values,w)
         z=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])/4
@@ -239,7 +269,7 @@ def geometric_center(records,template):
             result.extend((s,*default));continue
         w=np.asarray([a for a,_ in active]);v=np.asarray([b for _,b in active]);w=w/w.sum()
         if op in ("quantile_w1","sliced_wasserstein"):q=weighted_median(v,w)
-        elif op in ("w1","w2","sinkhorn","circular_w1","circular_w2","copula_w1","copula_w2","copula_sinkhorn","glcm_w1","glcm_w2","unbalanced_w1","hellinger_kantorovich"):
+        elif op in ("w1","w2","sinkhorn","circular_w1","circular_w2","copula_w1","copula_w2","copula_sinkhorn","glcm_w1","glcm_w2","unbalanced_w1","hellinger_kantorovich","lbp_hamming_w1"):
             q=transport_reference(v,w,op,metric)
         elif op in ("reverse_kl","aitchison","hellinger","js","tv"):
             width=8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else n

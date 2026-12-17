@@ -325,14 +325,14 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                             sets=(1-p)<=threshold
                             for label in range(p.shape[1]):
                                 mask=y==label;v=None
-                                if mask.any():v=torch.stack((sets[mask,label].float().mean(),sets[mask].float().sum(1).mean()))
-                                put(f"task{k}:alpha{alpha}:class{label}",group,2,"relative",v,int(mask.sum()))
+                                if mask.any():v=torch.stack((sets[mask,label].float().mean(),sets[mask].float().mean()))
+                                put(f"task_{k}:alpha{alpha}:class{label}",group,2,"relative",v,int(mask.sum()))
                             # Difficulty is stratified by frozen reference confidence,
                             # not selected after inspecting local labels or coverage.
                             cut=rp.max(1).values.median();confidence=p.max(1).values
                             for tag,mask in (("low",confidence<=cut),("high",confidence>cut)):
-                                v=torch.stack((sets[mask,y[mask]].float().mean(),sets[mask].float().sum(1).mean())) if mask.any() else None
-                                put(f"task{k}:alpha{alpha}:difficulty_{tag}",group,2,"relative",v,int(mask.sum()))
+                                v=torch.stack((sets[mask,y[mask]].float().mean(),sets[mask].float().mean())) if mask.any() else None
+                                put(f"task_{k}:alpha{alpha}:difficulty_{tag}",group,2,"relative",v,int(mask.sum()))
                         continue
         if i==2 and op!="default":
             for j,tag in enumerate(("community_change","edge_change")):
@@ -349,8 +349,8 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             for j,tag in enumerate(("empirical_fisher","model_fisher")):put(f"task_{k}:{tag}",group,width,"comparison_psd",q[j].flatten() if q is not None else None,n if q is not None else 0)
         elif i==13:
             for alpha in (.1,.2):
-                for label in range(c.classes_per_task):put(f"task{k}:alpha{alpha}:class{label}",group,2,"relative",None,0)
-                for tag in ("low","high"):put(f"task{k}:alpha{alpha}:difficulty_{tag}",group,2,"relative",None,0)
+                for label in range(c.classes_per_task):put(f"task_{k}:alpha{alpha}:class{label}",group,2,"relative",None,0)
+                for tag in ("low","high"):put(f"task_{k}:alpha{alpha}:difficulty_{tag}",group,2,"relative",None,0)
         elif i==11 and getattr(ex.args,"sync_comparison","default")!="default":
             put(f"task_{k}:prior",group,c.classes_per_task,"tv",q[:c.classes_per_task] if q is not None else None,n if q is not None else 0)
         else:put(f"task_{k}:final",group,c.classes_per_task+3 if i==11 else SIZES[i],"relative",q,n if q is not None else 0)

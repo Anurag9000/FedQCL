@@ -110,6 +110,15 @@ def head_sharpness(h,head,y,cost):
             cost["backward_examples"]+=len(h);cost["forward_examples"]+=2*len(h)
     return torch.stack((best-base,rho,delta.norm()))
 
+def search_outcome_mass(survival):
+    """Five mutually exclusive outcomes: first observed crossing at each
+    of four attempted radii, or no crossing by the final attempted radius.
+    These are algorithm-specific search outcomes, not exact boundary radii.
+    """
+    if survival is None:return None
+    import torch
+    return torch.cat((1-survival[:1],survival[:-1]-survival[1:],survival[-1:]))
+
 def boundary(m,x,y,k,cost,profile=False):
     # Search only initially correctly classified examples; unsuccessful
     # searches are right-censored at maximum searched radius, not zero.
@@ -467,7 +476,11 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                         rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb,getattr(ex.args,"sync_comparison","default")=="cca_profile_l2")
         if i==6 and op!="default":
-            put(f"task_{k}:search_survival",group,4,"comparison_profile",q,n if q is not None else 0);continue
+            if op in ("profile_l1","profile_slope"):
+                put(f"task_{k}:search_survival",group,4,"comparison_profile",q,n if q is not None else 0)
+            else:
+                put(f"task_{k}:search_outcomes",group,5,"tv",search_outcome_mass(q),n if q is not None else 0)
+            continue
         if i==3 and op!="default":
             for j,tag in enumerate(("composed","direct")):
                 put(f"task_{k}:{tag}",group,4,"comparison_profile",q[4*j:4*j+4] if q is not None else None,n if q is not None else 0)

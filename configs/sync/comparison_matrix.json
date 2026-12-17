@@ -2865,7 +2865,8 @@
       "signal": "composition_conditional_loss",
       "comparisons": [
         "default",
-        "profile_l1"
+        "profile_l1",
+        "robust_standardized_rms"
       ]
     },
     {
@@ -3077,6 +3078,7 @@
         "chernoff",
         "jensen_renyi",
         "bhattacharyya",
+        "lbp_hamming_w1",
         "gaussian_mmd",
         "laplacian_mmd"
       ]
@@ -3291,7 +3293,9 @@
       "comparisons": [
         "default",
         "quantile_w1",
-        "quantile_w2"
+        "quantile_w2",
+        "upper_tail_quantile",
+        "lower_tail_quantile"
       ]
     },
     {
@@ -3473,6 +3477,20 @@
       "signal": "searched_decision_boundary",
       "comparisons": [
         "default",
+        "kl",
+        "reverse_kl",
+        "jeffreys",
+        "js",
+        "tv",
+        "hellinger",
+        "triangular",
+        "renyi",
+        "density_power",
+        "pearson_chi2",
+        "neyman_chi2",
+        "chernoff",
+        "jensen_renyi",
+        "bhattacharyya",
         "profile_l1",
         "profile_slope"
       ]
@@ -3821,10 +3839,10 @@
     "M2",
     "M3"
   ],
-  "pairs": 2164,
-  "primary_selectors": 6492,
-  "screening_runs": 153434,
-  "hybrid_selectors": 15148,
-  "exhaustive_training_runs": 21813480,
-  "methodology_screening_runs": 146940
+  "pairs": 2182,
+  "primary_selectors": 6546,
+  "screening_runs": 154789,
+  "hybrid_selectors": 15274,
+  "exhaustive_training_runs": 21994920,
+  "methodology_screening_runs": 148241
 }

@@ -23,6 +23,18 @@ class FinalMath(unittest.TestCase):
         from flcore.sync.research_final import fisher_gap
         h=torch.ones(2,1);p=torch.full((2,2),.5);y=torch.tensor([0,1])
         self.assertAlmostEqual(float(fisher_gap(h,p,y)[0]),0.)
+    def test_calibration_local_residual_detects_label_shift(self):
+        from flcore.sync.research_final import calibration
+        rp=torch.tensor([[.9,.1],[.8,.2],[.7,.3],[.6,.4]])
+        ry=torch.tensor([0,0,1,1])
+        p=rp.clone()
+        a=calibration(p,torch.zeros(4,dtype=torch.long),rp,ry,"local")
+        b=calibration(p,torch.ones(4,dtype=torch.long),rp,ry,"local")
+        torch.testing.assert_close(a[0],b[0])
+        self.assertAlmostEqual(float(b[1]-a[1]),1.)
+        self.assertNotAlmostEqual(float(a[2]),float(b[2]))
+        self.assertIsNone(calibration(p,ry,rp,torch.zeros_like(ry),"local"))
+
     def test_conditional_info(self):
         from flcore.sync.research_final import conditional_info
         a=torch.arange(32).float();g=a.clone();l=(a%2);y=torch.zeros(32,dtype=torch.long)

@@ -12,6 +12,31 @@ class AuditMath(unittest.TestCase):
         return Report(i,0,0,tuple(range(len(values))),tuple(values),kind=kind,
                       space=make_layout([("x","current",len(values)-1,metric)],"audit_test"),
                       sample_count=int(values[0]),metric="tier_a")
+    def test_nested_fusion_coverage_is_task_level(self):
+        from flcore.sync.tier_a_reports import make_layout,support_summary
+        from flcore.sync.policies import Report,distance
+        def r(client,mode,depths):
+            layout=[];counts=[]
+            for k,depth in enumerate(depths):
+                for j in range(3):
+                    layout.append((f"task_{k}:fusion_{j}","current" if k==1 else "past",1,"unit_l1" if j==0 else "optional_unit_l1"))
+                    counts.extend((4.,.2+.1*client) if j<=depth else (0.,0.))
+            return Report(client,1,1,tuple(range(len(counts))),tuple(counts),kind="tier_a_ext_reference_normalized_fusion",metric="tier_a",space=make_layout(layout,"test:fusion_compare="+mode),sample_count=4)
+        a,b=r(0,"common",[2,2]),r(1,"common",[0,0])
+        e=support_summary(a,b)
+        self.assertEqual(e["fraction"],1.)
+        self.assertEqual(e["fusion_compared_depth"],{"task_0":0,"task_1":0})
+        self.assertEqual(e["fusion_prefix_overlap"],{"common":2,"union":6})
+        self.assertAlmostEqual(distance(a,b),.1)
+        a,b=r(0,"full",[0,2]),r(1,"full",[0,2])
+        e=support_summary(a,b)
+        self.assertEqual(e["fraction"],.5)
+        self.assertEqual(e["fusion_compared_depth"],{"task_1":2})
+        self.assertAlmostEqual(distance(a,b),.1)
+        a,b=r(0,"full",[0,2]),r(1,"full",[0,0])
+        self.assertEqual(support_summary(a,b)["fraction"],0.)
+        self.assertIsNone(distance(a,b))
+
     def test_exact_population_covariance(self):
         # Local constants -1 and +1: within-client covariance is zero, pooled
         # covariance is one; sufficient statistics retain between-client spread.

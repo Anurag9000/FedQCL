@@ -92,8 +92,13 @@ def valid_layout(report):
                 if any(v[j*d+k]>v[(j+1)*d+k]+1e-7 for j in range(4) for k in range(d)):return False
             if metric=="comparison_profile":
                 width=PROFILE_WIDTHS.get(report.kind)
+                signed=False
+                if report.kind=="tier_a_ext_calibration_slope_intercept":
+                    if name.endswith((":calibration_signed_residual",":calibration_squared_residual")):
+                        if op!="profile_l1":return False
+                        width=1;signed=name.endswith(":calibration_signed_residual")
                 if width is not None and n!=width:return False
-                if support and report.kind in ("tier_a_ext_conformal_set_behavior","tier_a_ext_conditional_conformal_coverage","tier_a_ext_searched_decision_boundary","tier_a_ext_calibration_slope_intercept") and any(x<0 or x>1+1e-7 for x in v):return False
+                if support and report.kind in ("tier_a_ext_conformal_set_behavior","tier_a_ext_conditional_conformal_coverage","tier_a_ext_searched_decision_boundary","tier_a_ext_calibration_slope_intercept") and any(x<(-1-1e-7 if signed else 0) or x>1+1e-7 for x in v):return False
                 if support and (name.endswith(":search_survival") or (report.kind in ("tier_a_ext_conformal_set_behavior","tier_a_ext_conditional_conformal_coverage") and name.endswith((":coverage",":relative_size")))) and any(b>a+1e-7 for a,b in zip(v,v[1:])):return False
             if metric in ("js","tv") and support:
                 if report.kind in ("tier_a_ext_copula","tier_a_ext_activation_pattern_rarity") and (n!=64 or abs(sum(v)-1)>2e-5):return False
@@ -142,6 +147,38 @@ def structural_absence(report):
     # maximal statistical discrepancy.
     return report.kind=="tier_a_distributions"
 
+def fusion_support(a,b,mode):
+    """One evidence unit per task, not one per nested acquired prefix.
+
+    A fixed-depth comparison must count tasks observed at cheaper depths
+    even when neither report acquired the requested depth.
+    """
+    fixed={"cheap":0,"medium":1,"full":2}.get(mode)
+    tasks={}
+    for x,y in zip(blocks(a),blocks(b)):
+        name,group,_,_,sa,_=x;sb=y[-2]
+        task,depth=name.rsplit(":fusion_",1)
+        tasks.setdefault(task,(group,{}))[1][int(depth)]=(sa,sb)
+    totals={};depths={};compared={};prefix_union=prefix_common=0
+    for task,(group,prefix) in tasks.items():
+        if not any(sa or sb for sa,sb in prefix.values()):continue
+        row=totals.setdefault(group,{"union":0,"observed_common":0,"common":0,"min_support":None})
+        row["union"]+=1
+        prefix_union+=sum(bool(sa or sb) for sa,sb in prefix.values())
+        shared=[j for j,(sa,sb) in prefix.items() if sa and sb]
+        prefix_common+=len(shared)
+        if shared:depths[task]=max(shared)
+        chosen=fixed if fixed is not None else max(shared,default=-1)
+        if chosen not in shared:continue
+        compared[task]=chosen
+        row["observed_common"]+=1;row["common"]+=1
+        sa,sb=prefix[chosen]
+        row["min_support"]=min(sa,sb) if row["min_support"] is None else min(row["min_support"],sa,sb)
+    u=sum(v["union"] for v in totals.values());c=sum(v["common"] for v in totals.values())
+    return {"union":u,"observed_common":c,"common":c,"fraction":c/u if u else 0.,"groups":totals,
+            "fusion_common_depth":depths,"fusion_compared_depth":compared,"fusion_comparison":mode,
+            "fusion_prefix_overlap":{"common":prefix_common,"union":prefix_union}}
+
 def support_summary(a,b):
     """Available-coordinate coverage; not a confidence interval or divergence.
 
@@ -153,16 +190,12 @@ def support_summary(a,b):
         return None
     layout=json.loads(a.space.split(":",1)[1]);op=layout.get("comparison")
     fusion_mode=layout["coordinate"].rsplit(":fusion_compare=",1)[-1] if ":fusion_compare=" in layout["coordinate"] else "common"
-    fixed_depth={"cheap":0,"medium":1,"full":2}.get(fusion_mode)
+    if a.kind=="tier_a_ext_reference_normalized_fusion":return fusion_support(a,b,fusion_mode)
     from .comparison_registry import compatible_block,SUBSPACE
     from .comparators import native_distance
-    totals={};depths={}
+    totals={}
     for x,y in zip(blocks(a),blocks(b)):
         name,group,_,metric,sa,v=x;sb,w=y[-2:]
-        if a.kind=="tier_a_ext_reference_normalized_fusion":
-            task,depth=name.rsplit(":fusion_",1)
-            if sa and sb:depths[task]=max(int(depth),depths.get(task,-1))
-            if fixed_depth is not None and int(depth)!=fixed_depth:continue
         if op and not compatible_block(op,metric,a.kind):continue
         if not sa and not sb:continue
         row=totals.setdefault(group,{"union":0,"observed_common":0,"common":0,"min_support":None})
@@ -178,7 +211,6 @@ def support_summary(a,b):
             if sa and sb:row["min_support"]=min(sa,sb) if row["min_support"] is None else min(row["min_support"],sa,sb)
     u=sum(v["union"] for v in totals.values());c=sum(v["common"] for v in totals.values())
     out={"union":u,"observed_common":sum(v["observed_common"] for v in totals.values()),"common":c,"fraction":c/u if u else 0.,"groups":totals}
-    if a.kind=="tier_a_ext_reference_normalized_fusion":out.update(fusion_common_depth=depths,fusion_comparison=fusion_mode)
     return out
 
 def support_fraction(a,b):

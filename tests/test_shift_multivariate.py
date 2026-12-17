@@ -55,6 +55,21 @@ class Multivariate(unittest.TestCase):
         b=replace(a,counts=(4.,.5,*([0.]*7)))
         np.testing.assert_allclose(vector(b,a,"signed"),[-.5,.5,*([0.]*7)])
 
+    def test_vector_reference_does_not_run_scalar_comparator(self):
+        from unittest.mock import patch
+        state={}
+        with patch("flcore.sync.shift_references.distance",side_effect=AssertionError("unused scalar comparator")):
+            for r in range(5):
+                v,_=observe(state,report(r,(1.,2.,3.)),r,.1,"mewma")
+                d=state["multivariate_diagnostic"]
+                self.assertEqual(d["effective_history"],max(0,r-3))
+                self.assertEqual(d["fit_count"],min(r,3))
+            self.assertEqual(v,0.)
+            self.assertTrue(d["informative"])
+            self.assertEqual(d["observed_streak"],4)
+            observe(state,None,5,.1,"mewma")
+            self.assertEqual(state["multivariate_diagnostic"]["reset"],"missing")
+
     def test_reference(self):
         a=report(0,(0.,1.,2.));b=report(1,(1.,1.,2.))
         self.assertTrue(np.allclose(vector(a,a),0.))

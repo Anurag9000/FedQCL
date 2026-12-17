@@ -52,7 +52,9 @@ jobs:
       - run: python scripts/run_campaign.py --ledger /tmp/fedqcl-ci/task_il_joint/job_ledger.jsonl --estimate-only
   real-data-preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Multiple real CIFAR-100 domain/intervention preparations must finish;
+    # previous 20-minute jobs were cancelled during DS01 generation.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

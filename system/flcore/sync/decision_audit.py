@@ -130,7 +130,15 @@ def verify_decisions(config,rounds,decisions,events):
                 raise ValueError("sequential history diagnostic mismatch")
         if "multivariate_diagnostics" in d:
             computed={i:shift_reference_state.get(i,{}).get("multivariate_diagnostic") for i in ids}
-            if normal(computed)!=normal(d["multivariate_diagnostics"]):raise ValueError("multivariate history diagnostic mismatch")
+            recorded=d["multivariate_diagnostics"]
+            # Older receipts counted warm-up observations as effective history
+            # and had no reset/observed-streak fields. Reproduce that receipt
+            # schema explicitly; never relax the comparison of current receipts.
+            for i,v in computed.items():
+                prior=recorded.get(str(i),recorded.get(i))
+                if v is not None and isinstance(prior,dict) and "observed_streak" not in prior and "reset" not in prior:
+                    computed[i]={**{k:x for k,x in v.items() if k not in ("observed_streak","reset")},"effective_history":v["observed_streak"]}
+            if normal(computed)!=normal(recorded):raise ValueError("multivariate history diagnostic mismatch")
         scorelog={str(i):None if v is None else float(v) for i,v in scores.items()}
         if scorelog!=normal(d["scores"]):raise ValueError("recorded novelty differs from causal recomputation")
         if list(due)!=list(d["due"]) or float(tau)!=d["threshold"]:raise ValueError("due/threshold mismatch")

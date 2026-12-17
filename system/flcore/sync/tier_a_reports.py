@@ -95,7 +95,7 @@ def valid_layout(report):
                 signed=False
                 if report.kind=="tier_a_ext_calibration_slope_intercept":
                     if name.endswith((":calibration_signed_residual",":calibration_squared_residual")):
-                        if op!="profile_l1":return False
+                        if op not in (None,"profile_l1"):return False
                         width=1;signed=name.endswith(":calibration_signed_residual")
                 if width is not None and n!=width:return False
                 if support and report.kind in ("tier_a_ext_conformal_set_behavior","tier_a_ext_conditional_conformal_coverage","tier_a_ext_searched_decision_boundary","tier_a_ext_calibration_slope_intercept") and any(x<(-1-1e-7 if signed else 0) or x>1+1e-7 for x in v):return False

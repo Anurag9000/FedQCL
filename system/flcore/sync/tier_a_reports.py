@@ -132,6 +132,14 @@ def valid_layout(report):
             if support and metric in ("unit_l1","optional_unit_l1") and any(x<0 or x>1 for x in v):return False
             if support and metric in ("js","tv") and (min(v)<0 or sum(v)<=0):return False
             available|=support>0 and (op is None or compatible_block(op,metric,report.kind))
+        if report.kind=="tier_a_ext_reference_normalized_fusion":
+            tasks={}
+            for name,group,n,metric,support,v in blocks(report):
+                task,depth=name.rsplit(":fusion_",1);j=int(depth)
+                if j not in (0,1,2) or n!=1 or metric!=("unit_l1" if j==0 else "optional_unit_l1"):return False
+                tasks.setdefault(task,{})[j]=support
+            for row in tasks.values():
+                if set(row)!={0,1,2} or (row[2] and not row[1]) or (row[1] and not row[0]):return False
         return available
     except (ValueError,TypeError,KeyError,IndexError,ArithmeticError):return False
 
@@ -148,7 +156,10 @@ def structural_absence(report):
     return report.kind=="tier_a_distributions"
 
 def fusion_support(a,b,mode):
-    """One evidence unit per task, not one per nested acquired prefix.
+    """One discrepancy unit per task, with separate information-depth overlap.
+
+    Common-depth coverage is the mean within-task prefix overlap, not
+    a global prefix count that weights deeply acquired tasks more heavily.
 
     A fixed-depth comparison must count tasks observed at cheaper depths
     even when neither report acquired the requested depth.
@@ -160,13 +171,16 @@ def fusion_support(a,b,mode):
         task,depth=name.rsplit(":fusion_",1)
         tasks.setdefault(task,(group,{}))[1][int(depth)]=(sa,sb)
     totals={};depths={};compared={};prefix_union=prefix_common=0
+    depth_sum=0.
     for task,(group,prefix) in tasks.items():
         if not any(sa or sb for sa,sb in prefix.values()):continue
         row=totals.setdefault(group,{"union":0,"observed_common":0,"common":0,"min_support":None})
         row["union"]+=1
-        prefix_union+=sum(bool(sa or sb) for sa,sb in prefix.values())
+        acquired=sum(bool(sa or sb) for sa,sb in prefix.values())
+        prefix_union+=acquired
         shared=[j for j,(sa,sb) in prefix.items() if sa and sb]
         prefix_common+=len(shared)
+        depth_sum+=len(shared)/acquired
         if shared:depths[task]=max(shared)
         chosen=fixed if fixed is not None else max(shared,default=-1)
         if chosen not in shared:continue
@@ -175,7 +189,10 @@ def fusion_support(a,b,mode):
         sa,sb=prefix[chosen]
         row["min_support"]=min(sa,sb) if row["min_support"] is None else min(row["min_support"],sa,sb)
     u=sum(v["union"] for v in totals.values());c=sum(v["common"] for v in totals.values())
-    return {"union":u,"observed_common":c,"common":c,"fraction":c/u if u else 0.,"groups":totals,
+    task_fraction=c/u if u else 0.
+    depth_fraction=depth_sum/u if u else 0.
+    return {"union":u,"observed_common":c,"common":c,"fraction":depth_fraction if fixed is None else task_fraction,"groups":totals,
+            "fusion_task_fraction":task_fraction,"fusion_depth_fraction":depth_fraction,
             "fusion_common_depth":depths,"fusion_compared_depth":compared,"fusion_comparison":mode,
             "fusion_prefix_overlap":{"common":prefix_common,"union":prefix_union}}
 

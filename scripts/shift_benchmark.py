@@ -237,7 +237,7 @@ def screening_scalar_panel(seed,count):
         return a
     scenarios=("iid","dependent","persistent","transient","missing","reference_reset")
     cal=sample("iid",0);test={s:sample(s,j+1) for j,s in enumerate(scenarios)}
-    def trace(a,mode,calibration,scenario):
+    def trace(a,mode,calibration,scenario,split):
         out=np.full(a.shape,-1.)
         for i,path in enumerate(a):
             state={}
@@ -245,7 +245,7 @@ def screening_scalar_panel(seed,count):
                 ref="fixed" if scenario!="reference_reset" or r<4 else "refreshed"
                 value=None if r==0 or (scenario=="missing" and r==4) else float(v)
                 score=update_scores(state,{0:value},{0:ref},r,0,"own",mode,
-                                    baseline=.1,allowance=.05,calibration=calibration,random_seed=seed+i)[0]
+                                    baseline=.1,allowance=.05,calibration=calibration,random_seed=int(np.random.SeedSequence([seed,split,i]).generate_state(1)[0]))[0]
                 if score is not None:out[i,r]=score
         return out
     records=[]
@@ -254,11 +254,11 @@ def screening_scalar_panel(seed,count):
             if mode=="instant":
                 if calibration!="fixed":continue
             elif not screening_horizon_ok(6,"default",mode,calibration=="warmup",h):continue
-            fit=trace(cal,mode,calibration,"iid")
+            fit=trace(cal,mode,calibration,"iid",0)
             threshold=alarm_threshold(fit) if np.any(fit>=0) else None
             results={}
-            for scenario,a in test.items():
-                z=trace(a,mode,calibration,scenario)
+            for split,(scenario,a) in enumerate(test.items(),1):
+                z=trace(a,mode,calibration,scenario,split)
                 results[scenario]={**evaluate(z,threshold,onset if scenario in ("persistent","transient") else None),
                     "informative_fraction":float(np.mean(z>=0)),
                     "paths_with_score":int(np.sum(np.any(z>=0,axis=1)))}

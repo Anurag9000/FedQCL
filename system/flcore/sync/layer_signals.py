@@ -173,6 +173,7 @@ def extract(ex,c,data,t,r,version,kind):
             limit=8 if name in (*PARAM,*ERROR) else 32
             x,y=x[:limit],y[:limit]
             nobs=len(x)
+            cost.setdefault("estimator_observations",{})[str(k)]={"consumed_after_cap":nobs,"internal_cap":limit}
             if name in ("activation_gram","robust_quantiles"):
                 if ex.anchor is None or not getattr(ex,"tier_a_anchor_ready",False):nobs=0
                 active=ex.anchor

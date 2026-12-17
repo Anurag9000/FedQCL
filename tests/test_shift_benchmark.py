@@ -20,6 +20,23 @@ class ShiftBenchmark(unittest.TestCase):
         a=np.random.default_rng(4).normal(size=(24,4))
         v=permutation("mmd_u",a,a+2,np.random.default_rng(9),19)
         self.assertTrue(0<v["p"]<=1)
+    def test_scalar_screening_horizon(self):
+        from shift_benchmark import screening_scalar_panel
+        panel=screening_scalar_panel(17,20)
+        self.assertEqual(panel["horizon"],10)
+        lookup={(v["method"],v["calibration"]):v for v in panel["methods"]}
+        self.assertNotIn(("adwin","fixed"),lookup)
+        self.assertNotIn(("instant","warmup"),lookup)
+        self.assertIn(("ewma","fixed"),lookup)
+        self.assertIn(("ewma","warmup"),lookup)
+        for row in panel["methods"]:
+            self.assertEqual(row["calibration_paths_with_score"],20)
+            self.assertIsNotNone(row["threshold"])
+            self.assertLessEqual(row["results"]["iid"]["informative_fraction"],.9)
+        a=lookup["ewma","warmup"]["results"]
+        self.assertLess(a["missing"]["informative_fraction"],a["iid"]["informative_fraction"])
+        self.assertLess(a["reference_reset"]["informative_fraction"],a["iid"]["informative_fraction"])
+
     def test_fusion(self):
         x=np.random.default_rng(7).random((4,6,11))
         for m in ("mean","max","topk","robust","whitened"):

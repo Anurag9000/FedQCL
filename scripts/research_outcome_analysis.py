@@ -132,6 +132,47 @@ def survival(history,start):
         events[name]=[(int(first[i])+1,True) if found[i] else (len(vals),False) for i in range(vals.shape[1])]
     return events
 
+def detector_availability(decisions):
+    """Distinguish absent novelty from actual nonmandatory selections.
+
+    No bootstrap or mandatory selection is attributed to a fallback.
+    The observed selection counts are descriptive, not causal attribution
+    of what would have been selected under a different policy.
+    """
+    from collections import Counter
+    detector=[];eligible=eligible_unscored=selected=selected_unscored=mandatory_unscored=0
+    for dec in decisions:
+        if "score_filter_diagnostics" in dec:diagnostics=dec["score_filter_diagnostics"]
+        elif "multivariate_diagnostics" in dec:diagnostics=dec["multivariate_diagnostics"]
+        else:continue
+        if dec["round"]==0:continue
+        due=set(map(int,dec.get("due",[])));chosen=set(map(int,dec["selected"]))
+        scores=dec["scores"]
+        for raw_id in dec["available"]:
+            i=int(raw_id);d=diagnostics.get(str(i),diagnostics.get(i)) or {}
+            d=dict(d)
+            # Normalize legacy multivariate receipt semantics for analysis.
+            if "fit_count" in d and "observed_streak" not in d:
+                d["effective_history"]=max(0,d.get("effective_history",0)-d["fit_count"])
+            detector.append(d)
+            unknown=scores.get(str(i),scores.get(i)) is None
+            if i in due:
+                mandatory_unscored+=int(i in chosen and unknown)
+                continue
+            eligible+=1;eligible_unscored+=int(unknown)
+            selected+=int(i in chosen);selected_unscored+=int(i in chosen and unknown)
+    if not detector:return None
+    return {"opportunities":len(detector),"observed":sum(bool(v.get("observed")) for v in detector),
+        "informative":sum(bool(v.get("informative")) for v in detector),
+        "uninformative_fraction":sum(not v.get("informative") for v in detector)/len(detector),
+        "nonmandatory_opportunities":eligible,"nonmandatory_unscored":eligible_unscored,
+        "nonmandatory_unscored_fraction":eligible_unscored/eligible if eligible else None,
+        "nonmandatory_selected":selected,"nonmandatory_selected_without_score":selected_unscored,
+        "nonmandatory_selected_without_score_fraction":selected_unscored/selected if selected else None,
+        "mandatory_selected_without_score":mandatory_unscored,
+        "effective_history":dict(Counter(str(v.get("effective_history",0)) for v in detector)),
+        "resets":dict(Counter(v["reset"] for v in detector if v.get("reset")))}
+
 def trajectory(root,cfg,rounds=None,metrics=None):
     from flcore.sync.decision_audit import report
     from flcore.sync.policies import distance
@@ -157,17 +198,7 @@ def trajectory(root,cfg,rounds=None,metrics=None):
         if z is None:excluded+=1;continue
         for key,val in z.items():events[k,key].extend(val)
     decision_path=root/"decisions.jsonl"
-    detector=[]
-    if decision_path.is_file():
-        for dec in rows(decision_path):
-            diagnostics=dec.get("score_filter_diagnostics",dec.get("multivariate_diagnostics",{}))
-            detector.extend(v for v in diagnostics.values() if v is not None)
-    effective={"opportunities":len(detector),
-        "observed":sum(bool(v.get("observed")) for v in detector),
-        "informative":sum(bool(v.get("informative")) for v in detector),
-        "fallback_fraction":sum(not v.get("informative") for v in detector)/len(detector),
-        "effective_history":dict(__import__("collections").Counter(str(v.get("effective_history",0)) for v in detector)),
-        "resets":dict(__import__("collections").Counter(v["reset"] for v in detector if v.get("reset")))} if detector else None
+    effective=detector_availability(rows(decision_path)) if decision_path.is_file() else None
     receipts=[v["effective_configuration"] for rr in rounds for v in rr.get("probe_cost",{}).values() if "effective_configuration" in v]
     usage={"observations":len(receipts),"reports_present":sum(v["report_present"] for v in receipts),"cap_usage":{k:{"observed":sum(k in v for v in receipts),"binding":sum(bool(v.get(k,{}).get("cap_binding")) for v in receipts),"sampled":sum(v.get(k,{}).get("sampled",0) for v in receipts)} for k in ("local","replay")},"compactor_blocks":sum(v["compactor_blocks"] for v in receipts),"compacted_blocks":sum(v["compacted_blocks"] for v in receipts)} if receipts else None
     return {"scope":"descriptive within trajectory; no independent-round p-values","detector_availability":effective,"effective_configuration":usage,

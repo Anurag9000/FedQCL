@@ -24,6 +24,23 @@ class Outcomes(unittest.TestCase):
         a=missing_bounds([.2,.6],4)
         self.assertAlmostEqual(a["lower_mean_bound"],.2)
         self.assertAlmostEqual(a["upper_mean_bound"],.7)
+    def test_detector_availability_does_not_count_due_or_deferred_as_fallback(self):
+        from research_outcome_analysis import detector_availability
+        rows=[{"round":0,"available":[0,1,2],"due":[],"selected":[0,1,2],"scores":{},
+               "score_filter_diagnostics":{}},
+              {"round":1,"available":[0,1,2,3],"due":[0],"selected":[0,1,3],
+               "scores":{"0":None,"1":None,"2":None,"3":.8},
+               "score_filter_diagnostics":{"0":{"observed":False,"informative":False},
+                   "1":{"observed":True,"informative":False},"2":None,"3":{"observed":True,"informative":True}}}]
+        z=detector_availability(rows)
+        self.assertEqual(z["opportunities"],4)
+        self.assertEqual(z["uninformative_fraction"],.75)
+        self.assertEqual(z["mandatory_selected_without_score"],1)
+        self.assertEqual(z["nonmandatory_unscored"],2)
+        self.assertEqual(z["nonmandatory_selected_without_score"],1)
+        self.assertEqual(z["nonmandatory_selected_without_score_fraction"],.5)
+        self.assertNotIn("fallback_fraction",z)
+
     def test_censor(self):
         v=survival({0:np.array([True,False]),1:np.array([True,False]),3:np.array([True,True])},0)
         self.assertEqual(v["sustained_two"],[(2,True),(2,False)])

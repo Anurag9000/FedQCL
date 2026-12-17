@@ -5,17 +5,17 @@ from .policies import distance
 SUPPORTED_KINDS=("tier_a_distributions","tier_a_ext_true_class_margin","tier_a_ext_composition_conditional_loss","tier_a_ext_gradient_drift_factorization",*("tier_a_ext_reference_conditioned_residual","tier_a_ext_standardized_predictive_residual","tier_a_ext_class_prior_adjusted_prediction","tier_a_ext_uniform_target_gradient","tier_a_ext_entropy_gradient","tier_a_ext_teacher_disagreement_gradient","tier_a_ext_augmentation_consistency_gradient","tier_a_ext_reference_channel_exceedance","tier_a_ext_sparse_neuron_drift","tier_a_ext_cross_layer_drift_amplification","tier_a_ext_neighborhood_hubness","tier_a_ext_reference_surprisal","tier_a_ext_density_ratio_ess","tier_a_ext_reference_stein_features","tier_a_ext_conditional_quantile_residual","tier_a_ext_directional_reference_coverage","tier_a_ext_median_of_means_location","tier_a_ext_huber_reference_location","tier_a_ext_multiscale_observation_monitor",))
 from .comparison_registry import ORIGINAL_KINDS
 from .expanded_registry import ALL_KINDS
-EXTRA_IDS=(2,8,10,12,15,17,18,21,22,29,50,57,59,60,69,74,79,100,108,109,115,116,117,159,181,192,200,220,232,251,)
+EXTRA_IDS=(2,8,10,12,15,17,18,21,22,29,50,57,59,60,69,79,100,108,109,115,116,117,181,192,220,232,251,)
 SUPPORTED_KINDS=tuple(dict.fromkeys((*SUPPORTED_KINDS,*((*ORIGINAL_KINDS,*ALL_KINDS)[i-1] for i in EXTRA_IDS))))
 MODES=("off","mewma","mcusum","kernel_scan","hotelling","covariance_scan","multiscale_kernel_scan","innovation","graph_scan")
 
 # One canonical scalar selector per native object; vector detectors do not
 # consume that scalar and must not be multiplied across equivalent operators.
-TYPED_VIEWS={74:"copula_mmd",128:"profile_l1",150:"quantile_w1",153:"js",154:"profile_l1",155:"profile_l1",156:"profile_l1",159:"bures",163:"profile_l1",164:"profile_l1",165:"profile_l1",169:"standardized_rms",170:"standardized_rms",171:"standardized_rms",172:"standardized_rms",176:"js",192:"quantile_w1",193:"js",195:"quantile_w1",198:"profile_l1",200:"bures",204:"profile_l1",212:"quantile_w1",214:"profile_l1",217:"profile_l1",220:"bures",228:"profile_l1",232:"bures",234:"robust_standardized_rms",242:"profile_l1",252:"profile_l1",253:"profile_l1"}
+TYPED_VIEWS={74:("copula_mmd",),102:("hellinger_kantorovich","hurdle_quantile_w1",),128:("profile_l1",),150:("quantile_w1",),153:("js",),154:("profile_l1",),155:("profile_l1",),156:("profile_l1",),159:("bures",),163:("profile_l1",),164:("profile_l1","robust_standardized_rms",),165:("profile_l1",),169:("standardized_rms","angular",),170:("standardized_rms","angular",),171:("standardized_rms","angular",),172:("standardized_rms","angular",),176:("js",),192:("quantile_w1","js",),193:("js",),195:("quantile_w1",),198:("profile_l1",),200:("bures",),204:("profile_l1",),212:("quantile_w1",),214:("profile_l1",),217:("profile_l1","js",),220:("bures",),228:("profile_l1",),232:("bures",),234:("robust_standardized_rms",),242:("profile_l1",),252:("profile_l1",),253:("profile_l1",)}
 def supports_multivariate(kind,op):
     from .comparison_registry import signal_index
     if op=="default":return kind in SUPPORTED_KINDS
-    try:return TYPED_VIEWS.get(signal_index(kind))==op
+    try:return op in TYPED_VIEWS.get(signal_index(kind),())
     except ValueError:return False
 
 def vector(cur,ref,form="magnitude",projection="full"):
@@ -28,7 +28,10 @@ def vector(cur,ref,form="magnitude",projection="full"):
         if not sb:continue # fixed reference defines the coordinate mask
         if not sa:return None
         x=np.asarray(x,float);y=np.asarray(y,float)
-        if metric in ("js","tv","comparison_hist","comparison_probability_rows"):
+        if metric=="comparison_submass" and projection=="full":
+            # Explicitly retain zero activation mass, including all-zero windows.
+            v=np.r_[max(0.,1-x.sum()),x]-np.r_[max(0.,1-y.sum()),y]
+        elif metric in ("js","tv","comparison_hist","comparison_probability_rows"):
             from .tier_a_reports import probability_row_width
             width=(8 if metric=="comparison_hist" else 4 if metric=="comparison_probability_rows" else probability_row_width(cur.kind,n,x))
             if not width or n%width:return None

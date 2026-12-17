@@ -13,7 +13,7 @@ from flcore.sync.protocol import Controller
 class Methodologies(unittest.TestCase):
     def test_inventory(self):
         v=variants()
-        self.assertEqual(len(v),148241)
+        self.assertEqual(len(v),148451)
         self.assertEqual(len(set(x[0] for x in v)),len(v))
         self.assertFalse(any(x[0].startswith(("D08-","D36-")) for x in v))
         self.assertTrue(all(x[2] in ("M1","M2","M3") for x in v))
@@ -47,6 +47,18 @@ class Methodologies(unittest.TestCase):
         state=None
         for value in [0.]*5+[1.]*5:state,score=extra_step("adwin",state,value,.1,.05)
         self.assertEqual(score,0.)
+
+    def test_hurdle_controls_and_distinct_vector_views(self):
+        index={v[0]:v[-1] for v in variants()}
+        for method in ("M1","M2","M3"):
+            for op in ("hurdle_quantile_w1","hurdle_quantile_w2"):
+                for j,flag,value in ((1,"--sync-research-quantiles","11"),(2,"--sync-research-quantiles","41"),(36,"--sync-research-quantile-estimator","compact16"),(37,"--sync-research-quantile-estimator","compact32")):
+                    flags=index[f"R{j:02d}-A102-{method}~{op}"]
+                    self.assertEqual(flags[flags.index(flag)+1],value)
+        for i in (74,159,200):
+            self.assertNotIn(f"D20-A{i:02d}-M1",index)
+        self.assertIn("D20-A169-M1~angular",index)
+        self.assertIn("D20-A217-M1~js",index)
 
     def test_observation_minimum(self):
         for ident,_,_,_,flags in variants():

@@ -10,7 +10,7 @@ MODES=("last_sync","fixed","rolling","dual","ew_reference","gated","regime_bank"
 
 def update(state,cur,r,mode,threshold=.1):
     if mode not in MODES[1:]:raise ValueError(mode)
-    if cur is None:return None,None
+    if cur is None or not cur.valid():return None,None
     if state.get("task")!=cur.task:
         state.clear();state.update(task=cur.task,history=[],fixed=None,gated=None,regimes=[],ew=None)
     history=state["history"]

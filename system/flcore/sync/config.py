@@ -247,9 +247,13 @@ def validate(a):
         raise ValueError("research requires current-shard-weighted full-state FedAvg and uniform task-balanced replay")
     if getattr(a,"sync_research_acquisition","adaptive")!="adaptive" and a.sync_signal!="tier_a_ext_adaptive_brightness_acquisition":
         raise ValueError("acquisition control requires the adaptive brightness report")
-    if getattr(a,"sync_research_quantiles",21)!=21 and (getattr(a,"sync_comparison","default") not in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile") or not a.sync_signal.startswith("tier_a_ext_")):
+    quantile_ops=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
+    hurdle_ops=("hurdle_quantile_w1","hurdle_quantile_w2")
+    op=getattr(a,"sync_comparison","default")
+    hurdle=a.sync_signal=="tier_a_ext_relu_hurdle" and op in hurdle_ops
+    if getattr(a,"sync_research_quantiles",21)!=21 and not (hurdle or (op in quantile_ops and a.sync_signal.startswith("tier_a_ext_"))):
         raise ValueError("quantile resolution requires a research quantile comparison")
-    if getattr(a,"sync_research_quantile_estimator","exact")!="exact" and (a.sync_signal not in ("tier_a_ext_weight_distribution","tier_a_ext_filter_coherence","tier_a_ext_population_activity","tier_a_ext_true_class_margin","tier_a_ext_neighborhood_purity","tier_a_ext_twonn_geometry","tier_a_ext_spatial_autocorrelation","tier_a_ext_activation_statistic_heterogeneity","tier_a_ext_activation_correlation_profile","tier_a_ext_representation_anisotropy","tier_a_ext_anchor_margin_erosion",) or a.sync_comparison not in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")):raise ValueError("quantile compactor requires effective supported quantile view")
+    if getattr(a,"sync_research_quantile_estimator","exact")!="exact" and not hurdle and (a.sync_signal not in ("tier_a_ext_weight_distribution","tier_a_ext_filter_coherence","tier_a_ext_population_activity","tier_a_ext_true_class_margin","tier_a_ext_neighborhood_purity","tier_a_ext_twonn_geometry","tier_a_ext_spatial_autocorrelation","tier_a_ext_activation_statistic_heterogeneity","tier_a_ext_activation_correlation_profile","tier_a_ext_representation_anisotropy","tier_a_ext_anchor_margin_erosion",) or a.sync_comparison not in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")):raise ValueError("quantile compactor requires effective supported quantile view")
     if (getattr(a,"sync_monitor_mode","hybrid")!="hybrid" or getattr(a,"sync_label_delay",2)!=2) and a.sync_signal!="tier_a_ext_label_availability_monitor":raise ValueError("label delay requires A255")
     if getattr(a,"sync_monitor_window","adaptive")!="adaptive" and a.sync_signal!="tier_a_ext_multiscale_observation_monitor":raise ValueError("window mode requires A256")
     if getattr(a,"sync_diagnostic_escalation","gated")!="gated" and a.sync_signal!="tier_a_ext_diagnostic_escalation":raise ValueError("escalation mode requires A257")

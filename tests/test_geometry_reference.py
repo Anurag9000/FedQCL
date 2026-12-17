@@ -51,6 +51,13 @@ class GeometryReference(unittest.TestCase):
             b=replace(v,client=1,counts=(4.,*x[1]))
             q=geometric_center([v,b],v)
             np.testing.assert_allclose(np.array(q.counts[1:]).reshape(2,64).sum(1),.5)
+    def test_sparse_hamming_reference(self):
+        from flcore.sync.geometry_reference import hamming_center
+        for bits in (6,8):
+            p=np.eye(2**bits)[[0,1,2**bits-1]]
+            q=hamming_center(p,[.2,.6,.2])
+            np.testing.assert_allclose(q,p[1],atol=1e-8)
+
     def test_reference_objective_descent(self):
         from flcore.sync.geometry_reference import sinkhorn_center,hk_center
         from flcore.sync.comparators import sinkhorn_cost,finite_mass_transport,matrix_distance,RIDGE

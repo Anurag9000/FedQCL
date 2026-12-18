@@ -2,6 +2,14 @@
 
 # Active synchronization campaign: 101 runs (seed 42)
 
+**Selector naming:** A/M identifiers in historical tables below are legacy
+aliases. New job names spell out the signal, descriptor mode, reference mode,
+comparison operator, policy, and variant separately. Result directories have
+canonical semantic names; old paths remain as compatibility symlinks. Use the
+[full signal/comparison catalog](SIGNAL_COMPARISON_CATALOG.md) and its
+[old-to-new run map](CANONICAL_RUN_NAME_MAP.jsonl) to resolve legacy codes. Existing result
+paths are retained as provenance aliases.
+
 The authoritative current plan is [CONTROLLED_CAMPAIGN.md](CONTROLLED_CAMPAIGN.md). The older material below is historical design context, not the default executable matrix. Default `core` is staged: 27 screening runs then 74 validation-selected runs, 24 generated/verified datasets, six neural streams, 151 total jobs after expansion. The former 35,208-trajectory factorial is available only as `exhaustive`; the original 24-selector single-stream pilot and legacy extended suite remain explicit opt-ins. Do not infer multi-seed robustness or neural results on dataset-only streams.
 
 # Active controlled-stream campaign

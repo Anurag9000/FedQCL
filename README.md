@@ -1,6 +1,6 @@
-> **Expanded typed comparison campaign:** 257 A-series signals with 2,182 retained signal–comparison pairs, 6,546 M1/M2/M3 selectors, 148451 separate decision variants and two controls = 154,999 fixed-budget screening trajectories. See [comparison axis](docs/STATISTICAL_COMPARISON_AXIS.md). The historical compact campaign remains available for continuity.
+> **Expanded typed comparison campaign:** 257 signal families, 106 comparison operators, 2,638 compatible signal/operator pairings and three explicit reference modes. The current configuration plans 193,446 narrow-screen trajectories and 26,591,400 exhaustive training trajectories; these are plans, not completion counts. See the [complete signal/operator catalog](docs/SIGNAL_COMPARISON_CATALOG.md) and [comparison axis](docs/STATISTICAL_COMPARISON_AXIS.md). The historical compact campaign remains available for continuity.
 
-> **Active A01–A95 matrix:** 285 statistical selectors (95 × M1/M2/M3), one shared random baseline, one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](docs/STATISTICAL_AUDIT_V2.md).
+> **Active signal/reference matrix:** 95 signal families × three explicit reference modes = 285 selectors, plus one shared random baseline and one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](docs/STATISTICAL_AUDIT_V2.md).
 
 > **M3 protocol migration:** New M3 runs use one client report to the server and one server-side coalition election; see [central M3 specification](docs/M3_CENTRAL_PROTOCOL.md). Historical peer-fanout artifacts retain their original source commit and byte totals. Do not combine them with new M3 runs as if they used the same protocol.
 
@@ -17,8 +17,8 @@ The default ledger is **360 primary five-client runs + 22 paired ten-client scal
 **24 training runs, 27 total jobs** on a shared controlled dynamic stream.
 Five regimes recur within every task; exact researcher-only ground truth and ten
 counterfactual checkpoints are required for completion. Eight independent high-priority statistical
-signals crossed with M1 (last successful sync), M2 (server aggregate), M3
-(direct peer selection). See [ledger](configs/sync/core_signal_ledger.jsonl)
+signals crossed with client-history, server-aggregate-history, and peer-report
+reference modes. M1/M2/M3 are legacy aliases. See [ledger](configs/sync/core_signal_ledger.jsonl)
 and [runbook](docs/EXPERIMENT_LEDGER.md).
 ```bash
 python scripts/build_job_ledger.py
@@ -237,7 +237,7 @@ interventions and reuse the width-five baseline. The temporal-overlap mirror is 
 
 ### Opt-in research expansion (ResNet-18 / CIFAR-100)
 
-The comparison screen now includes A96–A257, 2,182 signal/comparator pairs and 148451 separate methodology variants: 154,999 planned training runs including two controls. Generate with `python scripts/build_job_ledger.py --suite comparisons`. The original compact and historical suites remain source-bound. See [Research expansion](docs/RESEARCH_EXPANSION.md) for estimators, scope, pooling semantics, validation and deferred items.
+The comparison screen uses explicit signal, descriptor, reference-mode, comparison-operator, selection-policy, and methodology-variant axes. Generate it with `python scripts/build_job_ledger.py --suite comparisons`; use `--suite comparison_exhaustive` for the 26,591,400-trajectory plan. New semantic job names spell out these axes and retain previous A/M names as aliases. The original compact and historical suites remain source-bound. See the [signal/operator catalog](docs/SIGNAL_COMPARISON_CATALOG.md) and [Research expansion](docs/RESEARCH_EXPANSION.md) for details and limits.
 
 The distribution-shift expansion also provides the independent `--suite shift_domains` ledger (384 trajectories, including 96 control-setting trajectories) and `--stage shift-validation` synthetic calibration. See the research expansion document for limits.
 

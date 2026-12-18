@@ -8,31 +8,43 @@ from itertools import product
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"system"))
 from core_suite import CORE_RUNTIME_FLAGS,PUBLIC_PROBE_PER_CLASS,read_core_signal_entries
+from selector_naming import canonical_selector_name,selector_dimensions
 from flcore.sync.bandwidth import ARTIFACTS
 from flcore.sync.backbone import BACKBONE
 ARCHIVE=ROOT/"research_results/compact-65ced6195777/analysis"
 EXPECTED_LR=.01
-FINALISTS={"M1":"A03-M1","M2":"A03-M2","M3":"A05-M3"}
+_FINALIST_LEGACY_ALIASES={"client_history_last_sync":"A03-M1","server_aggregate_history":"A03-M2","peer_reports":"A05-M3"}
+FINALISTS={}
+for _reference,_legacy in _FINALIST_LEGACY_ALIASES.items():
+    _entry=next(x for x in read_core_signal_entries() if x["id"]==_legacy)
+    FINALISTS[_reference]=canonical_selector_name(_legacy,_entry["signal"],_entry["method"],_entry["policy"],_entry["flags"])
 MODES={"local":"own","server":"server","peer":"peer","loss":"own","balanced":"random","random":"random"}
 OUTPUTS=("matrix.json","matrix.csv","paired_comparisons.csv","oracle_diagnostics.csv","learning_vs_bytes.jsonl","equal_bytes.jsonl","pareto_front.csv","target_accuracy_bytes.jsonl","report.md")
 
 def cases():
     rows=[]
-    def add(stage,sid,seed,name,mode="off",policy=None,k=3,budget=0.,fresh=True,options=(),source=None):
+    def add(stage,sid,seed,name,mode="off",policy=None,k=3,budget=0.,fresh=True,options=(),source=None,legacy_name=None,selector_axes=None):
         n=10 if sid=="S14N10" else 5
-        rows.append(dict(stage=stage,setting_id=sid,seed=seed,name=name,mode=mode,policy=policy or MODES[mode],k=k,budget=budget,fresh=fresh,options=list(options),source=source,clients=n))
+        row=dict(stage=stage,setting_id=sid,seed=seed,name=name,mode=mode,policy=policy or MODES[mode],k=k,budget=budget,fresh=fresh,options=list(options),source=source,clients=n)
+        if legacy_name is not None:row["legacy_name"]=legacy_name
+        if selector_axes is not None:row["selector_axes"]=selector_axes
+        rows.append(row)
     for sid in ("S04","S14"):
         for mode in ("random","balanced","loss","local","server","peer"):
             add("development",sid,42,mode,mode)
         add("development",sid,42,"full",policy="full",k=5)
         add("aggregation",sid,42,"stale-random",policy="random",fresh=False)
         add("aggregation",sid,42,"delta-random",policy="random",fresh=False,options=["--sync-delta-aggregation"])
-        for mech,selector in FINALISTS.items():
-            entry=next(x for x in read_core_signal_entries() if x["id"]==selector)
-            add("aggregation",sid,42,"fresh-"+selector,policy=entry["policy"],options=entry["flags"])
+        for reference,canonical in FINALISTS.items():
+            entry=next(x for x in read_core_signal_entries() if canonical_selector_name(x["id"],x["signal"],x["method"],x["policy"],x["flags"])==canonical)
+            selector=entry["id"]
+            canonical=canonical_selector_name(selector,entry["signal"],entry["method"],entry["policy"],entry["flags"])
+            axes=selector_dimensions(selector,entry["signal"],entry["method"],entry["policy"],entry["flags"])
+            axes["canonical_selector_name"]=canonical
+            add("aggregation",sid,42,"fresh__"+canonical,policy=entry["policy"],options=entry["flags"],legacy_name="fresh-"+selector,selector_axes=axes)
             # The archive is a historical reference, but rerun matched stale controls
             # to avoid relying on different source revisions or incomplete artifacts.
-            if mech=="M2":
+            if reference=="server_aggregate_history":
                 add("aggregation",sid,42,"stale-"+selector,policy=entry["policy"],fresh=False,options=entry["flags"])
                 add("aggregation",sid,42,"delta-"+selector,policy=entry["policy"],fresh=False,options=[*entry["flags"],"--sync-delta-aggregation"])
         for budget in (.4,.6):
@@ -66,15 +78,35 @@ def cases():
     for sid,n in (("S04",5),("S14",5),("S14N10",10)):
         for k,entry in product(range(1,n+1),read_core_signal_entries(True)):
             if not entry["flags"][1].startswith("tier_a_ext_"):continue
-            add("expanded_statistics",sid,42,f"fixed-{entry['id']}-k{k}",policy=entry["policy"],k=k,options=entry["flags"])
+            canonical=canonical_selector_name(entry["id"],entry["signal"],entry["method"],entry["policy"],entry["flags"])
+            axes=selector_dimensions(entry["id"],entry["signal"],entry["method"],entry["policy"],entry["flags"])
+            axes["canonical_selector_name"]=canonical
+            add("expanded_statistics",sid,42,f"fixed__{canonical}__k-{k}",policy=entry["policy"],k=k,options=entry["flags"],legacy_name=f"fixed-{entry['id']}-k{k}",selector_axes=axes)
     return rows
+
+def training_id(case):
+    """Canonical utility trajectory identifier, including protocol and budget."""
+    sid,seed,k=case["setting_id"],case["seed"],case["k"]
+    name=case["name"]
+    selector_name=name if case.get("selector_axes") is not None else f"selection-{name}"
+    selection_mode="matched-count" if case["source"] else "threshold" if case["budget"] else "fixed"
+    start_mode="fresh-start" if case["fresh"] else "retained-start"
+    budget_part=f"__communication-budget-{round(case['budget']*100)}pct" if case["budget"] else ""
+    return f"{sid}__seed-{seed}__k-{k}__mode-{selection_mode}__{start_mode}{budget_part}__{selector_name}"
 
 def build(output):
     commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     generator=hashlib.sha256(b"".join((ROOT/p).read_bytes() for p in ("scripts/generate_streams.py","scripts/stream_design.py","scripts/validate_streams.py","scripts/build_ground_truth.py"))).hexdigest()[:12]
     lr=json.loads((ARCHIVE/"calibration.json").read_text())
     shortlist=json.loads((ARCHIVE/"shortlist.json").read_text())
-    if lr["learning_rate"]!=EXPECTED_LR or shortlist["finalists"]!=FINALISTS:raise ValueError("archive reference contract")
+    from selector_naming import REFERENCE_MODES
+    archived=shortlist["finalists"]
+    archived_canonical={}
+    for reference,value in archived.items():
+        mode=REFERENCE_MODES.get(reference,reference)
+        entry=next((x for x in read_core_signal_entries() if x["id"]==value),None)
+        archived_canonical[mode]=canonical_selector_name(value,entry["signal"],entry["method"],entry["policy"],entry["flags"]) if entry is not None else value
+    if lr["learning_rate"]!=EXPECTED_LR or archived_canonical!=FINALISTS:raise ValueError("archive reference contract")
     jobs=[];root=ROOT/"research_results"/("utility-"+commit[:12])
     def add(stage,kind,ident,cfg,cmd,deps,artifacts):
         identity={k:v for k,v in cfg.items() if k not in ("data_root","source_output","expected_flags","source_jobs")}
@@ -98,8 +130,10 @@ def build(output):
     for case in cases():
         sid,seed,name=case["setting_id"],case["seed"],case["name"]
         folder,dep,dcfg,spec=data[sid,seed];n=case["clients"];k=case["k"]
-        ident=f"{sid}-seed{seed}-{name}";out=root/ident
+        legacy_ident=f"{sid}-seed{seed}-{case.get('legacy_name',name)}"
+        canonical_job_name=name if case.get("selector_axes") is not None else f"selection-{name}"
         mode=case["mode"];budget=case["budget"]
+        ident=training_id(case);out=root/ident
         flags=[*CORE_RUNTIME_FLAGS,"--sync-utility",mode,"--sync-sketch-dim","1024","--sync-observation-size","64","--sync-min-observation","1","--sync-utility-budget",str(budget)]
         if n==5:flags+=["--sync-all-subsets"]
         if case["fresh"]:flags+=["--sync-fresh-start"]
@@ -124,7 +158,11 @@ def build(output):
                 field=arg[2:].replace("-","_")
                 if field in bools:resolved[field]=True
                 else:resolved[field]=cmd[i+1]
-        cfg={**dcfg,**case,"experiment_id":ident,"selector_id":name,"training_seed":seed,"partition_seed":seed,"memory":2500//n,"replay_batch":13,"rounds":50,"tasks":5,"counterfactual_rounds":spec["counterfactual_rounds"],"all_subsets":n==5,"selection_mode":"matched_count" if source_out else "threshold" if budget else "fixed","source_output":str(source_out) if source_out else None,"expected_flags":resolved,"learning_rate":EXPECTED_LR,"backbone":BACKBONE}
+        cfg={**dcfg,**case,"experiment_id":ident,"legacy_experiment_id":legacy_ident,"selector_id":canonical_job_name,"canonical_selector_name":canonical_job_name,"selection_policy":case["policy"],"training_seed":seed,"partition_seed":seed,"memory":2500//n,"replay_batch":13,"rounds":50,"tasks":5,"counterfactual_rounds":spec["counterfactual_rounds"],"all_subsets":n==5,"selection_mode":"matched_count" if source_out else "threshold" if budget else "fixed","source_output":str(source_out) if source_out else None,"expected_flags":resolved,"learning_rate":EXPECTED_LR,"backbone":BACKBONE}
+        if case.get("selector_axes") is not None:
+            cfg.update(case["selector_axes"])
+        else:
+            cfg["canonical_selector_name"]=canonical_job_name
         artifacts=[out/x for x in ("final_summary.json","status.json","config.json","provenance.json","rounds.jsonl","decisions.jsonl","communication_events.jsonl","server_metrics.jsonl","report_arrivals.jsonl","server.pt","counterfactuals.jsonl","heldout_test_metrics.json","analysis/ground_truth_comparison.json",*ARTIFACTS,*["ground_truth/"+x for x in ("dataset_manifest.json","validation_receipt.json","distributions.npz","specification.json","allocation_index.npz")])]
         key=add(case["stage"],"train",ident,cfg,cmd,dependencies,artifacts);training.append(key);source_jobs[sid,seed,name]=(key,out)
     add("postprocess","analysis","utility-analysis",{"scope":"utility_analysis","expected_training":len(training)},[sys.executable,"scripts/utility_campaign.py","--analyze","--ledger",str(output.resolve()),"--output",str(root/"analysis")],[archive_key,*training],[root/"analysis"/x for x in OUTPUTS])

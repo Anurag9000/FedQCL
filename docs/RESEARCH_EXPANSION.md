@@ -4,6 +4,11 @@ This opt-in comparison campaign retains the existing vanilla SGD + ER, task head
 full-state FedAvg, controlled stream, validation/test isolation and M1/M2/M3
 mechanisms. Historical compact and extended suites keep their original definitions.
 
+**Naming note:** A/M codes used throughout this historical expansion are legacy
+aliases. Current selector names and generated job IDs separate the measured
+signal, descriptor mode, reference mode, comparison operator, and methodology
+variant. See [the complete signal/comparison catalog](SIGNAL_COMPARISON_CATALOG.md).
+
 ## Source and scope
 
 Derived from *Quantitative Analysis of Neural Networks* (chapters 1–4, 7–9,

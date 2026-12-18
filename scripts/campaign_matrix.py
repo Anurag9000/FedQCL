@@ -3,6 +3,7 @@ import hashlib,json,sys,subprocess
 from pathlib import Path
 from itertools import product
 from core_suite import read_core_signal_entries,CORE_RUNTIME_FLAGS,PUBLIC_PROBE_PER_CLASS,CORE_SIGNAL_COUNT,SCREEN_COUNT,COMPACT_PRIMARY_COUNT,COMPACT_TRAIN_COUNT,COMPACT_JOB_COUNT,EXHAUSTIVE_TRAIN_COUNT
+from selector_naming import canonical_selector_name,selector_dimensions
 ROOT=Path(__file__).resolve().parents[1]
 CATALOG=ROOT/"configs/sync/campaign.json"
 BASELINES={"B-RANDOM":"random","B-OLDEST":"oldest","B-FULL":"full"}
@@ -40,26 +41,42 @@ def variants(include_hybrids=False,comparison_axis=False):
     selectors=[(x["id"],x["signal"],x["method"],x["policy"],x["flags"]) for x in rows]
     return [*selectors,("B-RANDOM","none","baseline","random",[])]
 
+def _selector_parts(selector):
+    if isinstance(selector,tuple):return selector
+    if selector=="B-FULL":return (selector,"none","baseline","full",[])
+    if selector=="B-RANDOM":return (selector,"none","baseline","random",[])
+    from research_methodologies import resolve_selector
+    row=resolve_selector(selector)
+    if row is None:raise ValueError(f"cannot resolve legacy selector {selector}")
+    return row["id"],row["signal"],row["method"],row["policy"],row["flags"]
+
+def canonical_selector(selector):
+    """Resolve either a legacy selector alias or canonical selector name."""
+    return canonical_selector_name(*_selector_parts(selector))
+
 def experiment_id(setting,seed,k,selector):
-    return f"{setting}-seed{seed}-k{k}-{selector}"
+    selector,signal,mechanism,policy,flags=_selector_parts(selector)
+    name=canonical_selector_name(selector,signal,mechanism,policy,flags)
+    return f"{setting}__seed-{seed}__k-{k}__{name}"
 
 def threshold_id(setting,seed,tau,selector):
-    return f"{setting}-seed{seed}-t{round(tau*100):02d}-{selector}"
+    selector,signal,mechanism,policy,flags=_selector_parts(selector)
+    name=canonical_selector_name(selector,signal,mechanism,policy,flags)
+    return f"{setting}__seed-{seed}__threshold-{round(tau*100):02d}__{name}"
 
 def primary_ids(comparison_axis=False,comparison_screen=False,comparison_shard=None):
     c=read_catalog()
     if comparison_screen:
         from research_methodologies import variants as methodology_variants
-        return {experiment_id("S14",42,3,x[0]) for x in [*variants(False,True),*methodology_variants()]}|{experiment_id("S14",42,5,"B-FULL")}
+        return {experiment_id("S14",42,3,x) for x in [*variants(False,True),*methodology_variants()]}|{experiment_id("S14",42,5,"B-FULL")}
     settings,seeds=comparison_scope(c,comparison_shard)
-    return {experiment_id(s["id"],seed,k,x[0]) for s,seed,k,x in product(settings,seeds,c["budgets"],variants(True,comparison_axis))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(settings,seeds)}|{threshold_id(s["id"],seed,tau,x[0]) for s,seed,tau,x in product(settings,seeds,c["thresholds"],variants(True,comparison_axis)[:-1])}
+    return {experiment_id(s["id"],seed,k,x) for s,seed,k,x in product(settings,seeds,c["budgets"],variants(True,comparison_axis))}|{experiment_id(s["id"],seed,5,"B-FULL") for s,seed in product(settings,seeds)}|{threshold_id(s["id"],seed,tau,x) for s,seed,tau,x in product(settings,seeds,c["thresholds"],variants(True,comparison_axis)[:-1])}
 
 def expected_ids(comparison_axis=False,comparison_screen=False,comparison_shard=None):
     base=primary_ids(comparison_axis,comparison_screen,comparison_shard)
     if comparison_screen:return base
-    selectors={x[0] for x in variants(True,comparison_axis)[:-1]}
-    sources={x for x in base if '-'.join(x.split('-')[-2:]) in selectors}
-    return base|{x+"-B-BYTES" for x in sources}|{x+"-B-COUNT" for x in sources if "-t" in x}
+    sources={x for x in base if "__signal-" in x}
+    return base|{x+"__selection-random__control-matched-bytes" for x in sources}|{x+"__selection-random__control-matched-count" for x in sources if "__threshold-" in x}
 
 def comparison_scope(c,shard):
     if shard is None:return c["settings"],c["seeds"]
@@ -116,18 +133,24 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
     shortlist_key=None;calibration_key=None;learning_rate=.005
     def add_case(sid,seed,mode,k,tau,selector,signal,mechanism,policy,options,stage=None,slot=None,calibration_lr=None):
             folder,dep,dcfg,spec=data[sid,seed]
-            ident=experiment_id(sid,seed,k,selector) if mode=="fixed" else threshold_id(sid,seed,slot if slot is not None else tau,selector)
+            legacy_ident=f"{sid}-seed{seed}-k{k}-{selector}" if mode=="fixed" else f"{sid}-seed{seed}-t{round((slot if slot is not None else tau)*100):02d}-{selector}"
+            selector_row=(selector,signal,mechanism,policy,options)
+            ident=experiment_id(sid,seed,k,selector_row) if mode=="fixed" else threshold_id(sid,seed,slot if slot is not None else tau,selector_row)
             n=spec["clients"];memory=2500//n
-            if calibration_lr is not None:ident+=f"-LR{calibration_lr:g}"
+            if calibration_lr is not None:
+                legacy_ident+=f"-LR{calibration_lr:g}"
+                ident+=f"__learning-rate-{calibration_lr:g}"
             active_runtime=[x for x in runtime if x!="--sync-all-subsets" or (n==5 and calibration_lr is None)]
-            from research_outcome_analysis import ALL_SUBSET_SELECTORS
-            if comparison_screen and n==5 and selector in ALL_SUBSET_SELECTORS:active_runtime=[*active_runtime,"--sync-all-subsets"]
+            from research_outcome_analysis import all_subset_selectors
+            if comparison_screen and n==5 and canonical_selector_name(*selector_row) in all_subset_selectors():active_runtime=[*active_runtime,"--sync-all-subsets"]
             forward_audit=comparison_screen and selector in ("B-FULL","B-RANDOM") and (not shift_domain_screen or intervention_screen and sid in ("IS24","IS25","IS26"))
             complementarity_audit=comparison_screen and selector=="B-RANDOM" and (not shift_domain_screen or intervention_screen and sid in ("IS00","IS09","IS10","IS18"))
             if forward_audit:active_runtime.append("--sync-forward-transfer-audit")
             if complementarity_audit:active_runtime.append("--sync-complementarity-audit")
             flags=[*options,*active_runtime]
-            cfg={**dcfg,"experiment_id":ident,"selector_id":selector,"signal":signal,"mechanism":mechanism,"policy":policy,"k":k,"selection_mode":mode,"threshold":tau,"max_skip":4,
+            dimensions=selector_dimensions(selector,signal,mechanism,policy,options)
+            canonical_selector=canonical_selector_name(selector,signal,mechanism,policy,options)
+            cfg={**dcfg,"experiment_id":ident,"legacy_experiment_id":legacy_ident,"canonical_selector_name":canonical_selector,**dimensions,"selector_id":canonical_selector,"signal":signal,"mechanism":mechanism,"policy":policy,"k":k,"selection_mode":mode,"threshold":tau,"max_skip":4,
                  "backbone":BACKBONE,"memory":memory,"replay_batch":13,"training_seed":seed,"learning_rate":learning_rate if calibration_lr is None else calibration_lr,"evaluation_split":"validation",
                  "tasks":5,"rounds":50,"flags":flags,"selection_timing":"pretrain","public_probe_per_class":PUBLIC_PROBE_PER_CLASS,
                  "counterfactual_rounds":spec["counterfactual_rounds"]}
@@ -198,9 +221,12 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
         modes=["matched_bytes"]+(["matched_count"] if source_cfg["selection_mode"]=="threshold" else [])
         for mode in modes:
             suffix="B-BYTES" if mode=="matched_bytes" else "B-COUNT"
-            ident=source_id+"-"+suffix;out=source_out.with_name(ident)
+            ident=source_id+("__selection-random__control-matched-bytes" if mode=="matched_bytes" else "__selection-random__control-matched-count");out=source_out.with_name(ident)
             active_runtime=[x for x in runtime if x!="--sync-all-subsets" or source_cfg.get("all_subsets")]
-            cfg={**source_cfg,"experiment_id":ident,"selector_id":suffix+"-"+source_cfg["selector_id"],"signal":"none","mechanism":"baseline","policy":"random","selection_mode":mode,"source_selection_mode":source_cfg["selection_mode"],"source_experiment_id":source_id,"source_selector_id":source_cfg["selector_id"],"source_output":str(source_out),"comparison":None,"flags":list(active_runtime)}
+            baseline_selector=suffix+"-"+source_cfg.get("legacy_selector_id",source_cfg["selector_id"])
+            dimensions=selector_dimensions(baseline_selector,"none","baseline","random",[])
+            canonical_selector=canonical_selector_name(baseline_selector,"none","baseline","random",[])
+            cfg={**source_cfg,"experiment_id":ident,"legacy_experiment_id":source_id+"-"+suffix,"canonical_selector_name":canonical_selector,**dimensions,"selector_id":canonical_selector,"signal":"none","mechanism":"baseline","policy":"random","selection_mode":mode,"source_selection_mode":source_cfg["selection_mode"],"source_experiment_id":source_id,"source_selector_id":source_cfg.get("legacy_selector_id",source_cfg["selector_id"]),"source_canonical_selector_id":source_cfg["selector_id"],"source_output":str(source_out),"comparison":None,"flags":list(active_runtime)}
             cmd=source_cmd[:source_cmd.index("--sync-eval-split")+2]+list(active_runtime)
             for flag,value in (("--sync-policy","random"),("--sync-mode","fixed"),("--sync-output",str(out))):cmd[cmd.index(flag)+1]=value
             cmd += ["--sync-count-schedule",str(source_out/("participation_schedule.json" if mode=="matched_count" else "matched_byte_count_schedule.json"))]

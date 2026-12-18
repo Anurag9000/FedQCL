@@ -35,7 +35,7 @@ def truth_stats(root):
 
 def flatten(job,summary,audit,truth):
     c=job["config"]
-    row={k:c[k] for k in ("experiment_id","selector_id","setting_id","setting_name","partition_seed","training_seed","k","signal","mechanism","policy","stream_spec_sha256")}
+    row={k:c[k] for k in ("experiment_id","selector_id","canonical_selector_name","legacy_experiment_id","legacy_selector_id","signal_name","descriptor_mode","reference_mode","comparison_operator","signal_operator_pair","selection_baseline","selection_policy","selector_variant","setting_id","setting_name","partition_seed","training_seed","k","signal","mechanism","policy","stream_spec_sha256") if k in c}
     row["comparison"]=c.get("comparison","default")
     row["score_filter"]=c.get("score_filter","instant")
     row["peer_objective"]=c.get("peer_objective","distance")
@@ -116,8 +116,8 @@ def plot(out,summary):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    settings=sorted({r["setting_id"] for r in summary});selectors=sorted({r["selector_id"] for r in summary if r["selector_id"].startswith(("A","D","U","R"))})
-    idx={(r["setting_id"],r["k"],r["selector_id"]):r["final_accuracy_delta_vs_random_mean"] for r in summary if r["selector_id"].startswith(("A","D","U","R")) and r["selection_mode"]=="fixed"}
+    settings=sorted({r["setting_id"] for r in summary});selectors=sorted({r.get("canonical_selector_name",r["selector_id"]) for r in summary if r.get("signal_name") not in (None,"none")})
+    idx={(r["setting_id"],r["k"],r.get("canonical_selector_name",r["selector_id"])):r["final_accuracy_delta_vs_random_mean"] for r in summary if r.get("signal_name") not in (None,"none") and r["selection_mode"]=="fixed"}
     values=[np.array([[idx.get((s,k,a),np.nan) for s in settings] for a in selectors]) for k in (1,2,3,4)]
     scale=max(1e-9,max(float(np.nanmax(np.abs(x))) if np.isfinite(x).any() else 0. for x in values))
     # Unobserved factorial cells must never look like measured zero effects.
@@ -132,12 +132,13 @@ def plot_threshold(out,rows):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    methods=[m for m in ("M1","M2","M3","M12","M13","M23","M123") if any(x["selector_id"].split("~")[0].endswith("-"+m) for x in rows)]
-    if not methods:methods=["M1","M2","M3"]
+    from selector_naming import REFERENCE_MODES
+    methods=[REFERENCE_MODES[m] for m in ("M1","M2","M3","M12","M13","M23","M123") if any(x.get("reference_mode")==REFERENCE_MODES[m] for x in rows)]
+    if not methods:methods=[REFERENCE_MODES[m] for m in ("M1","M2","M3")]
     fig,axes=plt.subplots(1,len(methods),figsize=(4*len(methods),4),layout="constrained",squeeze=False)
     for ax,method in zip(axes[0],methods):
         for tau in (.05,.1,.2,.35):
-            points=[x for x in rows if (x.get("threshold_slot") if x.get("threshold_slot") is not None else x["threshold"])==tau and x["selector_id"].split("~")[0].endswith("-"+method)]
+            points=[x for x in rows if (x.get("threshold_slot") if x.get("threshold_slot") is not None else x["threshold"])==tau and x.get("reference_mode")==method]
             ax.scatter([x["byte_savings_fraction_vs_full_mean"] for x in points],[x["final_accuracy_delta_vs_full_mean"] for x in points],s=9,alpha=.4,label=str(tau))
         ax.set(title=method,xlabel="Fraction of full-baseline bytes saved",ylabel="Accuracy difference vs full");ax.legend(title="Threshold")
     fig.savefig(out/"threshold_tradeoff.png",dpi=150);plt.close(fig)

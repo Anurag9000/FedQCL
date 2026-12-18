@@ -1,6 +1,6 @@
 > **Pruned typed comparison campaign:** 95 A-series signals × retained compatible comparisons = 813 signal–comparison pairs (including defaults), 2,439 M1/M2/M3 selectors plus shared random/full controls = 2,441 fixed-budget screening trajectories. See [comparison axis and pruning policy](docs/STATISTICAL_COMPARISON_AXIS.md). The original compact campaign remains available for continuity.
 
-> **Active A01–A95 matrix:** 285 statistical selectors (95 × M1/M2/M3), one shared random baseline, one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](docs/STATISTICAL_AUDIT_V2.md).
+> **Active signal/reference matrix:** 95 signal families × three explicit reference modes = 285 selectors, plus one shared random baseline and one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](docs/STATISTICAL_AUDIT_V2.md).
 
 > **M3 protocol migration:** New M3 runs use one client report to the server and one server-side coalition election; see [central M3 specification](docs/M3_CENTRAL_PROTOCOL.md). Historical peer-fanout artifacts retain their original source commit and byte totals. Do not combine them with new M3 runs as if they used the same protocol.
 
@@ -17,8 +17,8 @@ The default ledger is **101 primary five-client runs + 22 paired ten-client scal
 **24 training runs, 27 total jobs** on a shared controlled dynamic stream.
 Five regimes recur within every task; exact researcher-only ground truth and ten
 counterfactual checkpoints are required for completion. Eight independent high-priority statistical
-signals crossed with M1 (last successful sync), M2 (server aggregate), M3
-(direct peer selection). See [ledger](configs/sync/core_signal_ledger.jsonl)
+signals crossed with client-history, server-aggregate-history, and peer-report
+reference modes. M1/M2/M3 are legacy aliases. See [ledger](configs/sync/core_signal_ledger.jsonl)
 and [runbook](docs/EXPERIMENT_LEDGER.md).
 ```bash
 python scripts/build_job_ledger.py

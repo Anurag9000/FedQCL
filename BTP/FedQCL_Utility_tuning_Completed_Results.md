@@ -19,28 +19,28 @@ The test metrics below are descriptive end-of-run outcomes. They were not used t
 
 | Semantic ID | Setting | Seed | Test final acc. | Validation final acc. | Test worst-task acc. | Test worst-class acc. | Forgetting | Total bytes (GB) | Participation | Mean participants |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `S04-seed42-tune-acquisition` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-fair` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-geometry` | S04 | 42 | 42.81% | 42.58% | 39.85% | 4.00% | 5.07% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-joint-tuned` | S04 | 42 | 42.81% | 42.58% | 39.85% | 4.00% | 5.07% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-retention` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-rmp-full` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-rmp-half` | S04 | 42 | 43.09% | 42.94% | 38.75% | 6.00% | 4.80% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-rmp-proxy` | S04 | 42 | 42.99% | 43.36% | 39.80% | 4.00% | 3.25% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-rmp-proxy-broad` | S04 | 42 | 42.71% | 43.02% | 38.55% | 6.00% | 3.75% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-rmp-proxy-strict` | S04 | 42 | 42.99% | 43.36% | 39.80% | 4.00% | 3.25% | 13.88357 | 60.80% | 3.04000 |
-| `S04-seed42-tune-rmp-retention` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
-| `S14-seed42-tune-acquisition` | S14 | 42 | 43.31% | 43.02% | 38.80% | 4.00% | 4.90% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-fair` | S14 | 42 | 43.31% | 43.02% | 38.80% | 4.00% | 4.90% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-geometry` | S14 | 42 | 44.07% | 43.72% | 40.90% | 5.00% | 4.38% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-joint-tuned` | S14 | 42 | 43.34% | 43.98% | 38.45% | 7.00% | 3.75% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-retention` | S14 | 42 | 43.41% | 43.68% | 39.70% | 4.00% | 4.25% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-rmp-full` | S14 | 42 | 43.41% | 43.68% | 39.70% | 4.00% | 4.25% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-rmp-half` | S14 | 42 | 43.02% | 43.26% | 39.60% | 6.00% | 4.13% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-rmp-proxy` | S14 | 42 | 42.49% | 44.34% | 37.85% | 4.00% | 3.60% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-rmp-proxy-broad` | S14 | 42 | 43.32% | 42.96% | 40.45% | 4.00% | 5.00% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-rmp-proxy-strict` | S14 | 42 | 42.49% | 44.34% | 37.85% | 4.00% | 3.60% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed42-tune-rmp-retention` | S14 | 42 | 43.31% | 43.02% | 38.80% | 4.00% | 4.90% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-acquisition__policy-server__utility-server__variant-tune-acquisition` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-fair__policy-server__utility-server__variant-tune-fair` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-geometry__policy-server__utility-server__variant-tune-geometry` | S04 | 42 | 42.81% | 42.58% | 39.85% | 4.00% | 5.07% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-joint-tuned__policy-server__utility-server__variant-tune-joint-tuned` | S04 | 42 | 42.81% | 42.58% | 39.85% | 4.00% | 5.07% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-retention__policy-server__utility-server__variant-tune-retention` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-full__policy-server__utility-server__variant-tune-rmp-full` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-half__policy-server__utility-server__variant-tune-rmp-half` | S04 | 42 | 43.09% | 42.94% | 38.75% | 6.00% | 4.80% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-proxy__policy-server__utility-server__variant-tune-rmp-proxy` | S04 | 42 | 42.99% | 43.36% | 39.80% | 4.00% | 3.25% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-proxy-broad__policy-server__utility-server__variant-tune-rmp-proxy-broad` | S04 | 42 | 42.71% | 43.02% | 38.55% | 6.00% | 3.75% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-proxy-strict__policy-server__utility-server__variant-tune-rmp-proxy-strict` | S04 | 42 | 42.99% | 43.36% | 39.80% | 4.00% | 3.25% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-retention__policy-server__utility-server__variant-tune-rmp-retention` | S04 | 42 | 43.93% | 43.58% | 40.20% | 5.00% | 3.57% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-acquisition__policy-server__utility-server__variant-tune-acquisition` | S14 | 42 | 43.31% | 43.02% | 38.80% | 4.00% | 4.90% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-fair__policy-server__utility-server__variant-tune-fair` | S14 | 42 | 43.31% | 43.02% | 38.80% | 4.00% | 4.90% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-geometry__policy-server__utility-server__variant-tune-geometry` | S14 | 42 | 44.07% | 43.72% | 40.90% | 5.00% | 4.38% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-joint-tuned__policy-server__utility-server__variant-tune-joint-tuned` | S14 | 42 | 43.34% | 43.98% | 38.45% | 7.00% | 3.75% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-retention__policy-server__utility-server__variant-tune-retention` | S14 | 42 | 43.41% | 43.68% | 39.70% | 4.00% | 4.25% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-full__policy-server__utility-server__variant-tune-rmp-full` | S14 | 42 | 43.41% | 43.68% | 39.70% | 4.00% | 4.25% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-half__policy-server__utility-server__variant-tune-rmp-half` | S14 | 42 | 43.02% | 43.26% | 39.60% | 6.00% | 4.13% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-proxy__policy-server__utility-server__variant-tune-rmp-proxy` | S14 | 42 | 42.49% | 44.34% | 37.85% | 4.00% | 3.60% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-proxy-broad__policy-server__utility-server__variant-tune-rmp-proxy-broad` | S14 | 42 | 43.32% | 42.96% | 40.45% | 4.00% | 5.00% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-proxy-strict__policy-server__utility-server__variant-tune-rmp-proxy-strict` | S14 | 42 | 42.49% | 44.34% | 37.85% | 4.00% | 3.60% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-tune-rmp-retention__policy-server__utility-server__variant-tune-rmp-retention` | S14 | 42 | 43.31% | 43.02% | 38.80% | 4.00% | 4.90% | 13.88356 | 60.80% | 3.04000 |
 
 ## Stratified summaries
 

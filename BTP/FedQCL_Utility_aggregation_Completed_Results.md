@@ -19,19 +19,19 @@ The test metrics below are descriptive end-of-run outcomes. They were not used t
 
 | Semantic ID | Setting | Seed | Test final acc. | Validation final acc. | Test worst-task acc. | Test worst-class acc. | Forgetting | Total bytes (GB) | Participation | Mean participants |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `S04-seed42-delta-A03-M2` | S04 | 42 | 36.75% | 37.76% | 33.75% | 0.00% | 6.80% | 13.88044 | 60.80% | 3.04000 |
-| `S04-seed42-delta-random` | S04 | 42 | 42.01% | 42.40% | 38.15% | 1.00% | 3.97% | 13.88020 | 60.80% | 3.04000 |
-| `S04-seed42-fresh-A03-M2` | S04 | 42 | 43.00% | 42.40% | 38.25% | 5.00% | 4.35% | 13.88044 | 60.80% | 3.04000 |
-| `S04-seed42-fresh-A05-M3` | S04 | 42 | 43.14% | 43.24% | 39.55% | 3.00% | 3.05% | 13.90810 | 60.80% | 3.04000 |
-| `S04-seed42-stale-A03-M2` | S04 | 42 | 39.43% | 38.20% | 36.20% | 3.00% | 4.30% | 13.88044 | 60.80% | 3.04000 |
-| `S04-seed42-stale-random` | S04 | 42 | 39.46% | 39.62% | 37.25% | 7.00% | 2.52% | 13.88020 | 60.80% | 3.04000 |
-| `S14-seed42-delta-A03-M2` | S14 | 42 | 41.93% | 41.16% | 38.05% | 2.00% | 5.60% | 13.88044 | 60.80% | 3.04000 |
-| `S14-seed42-delta-random` | S14 | 42 | 40.92% | 41.10% | 36.95% | 6.00% | 5.10% | 13.88020 | 60.80% | 3.04000 |
-| `S14-seed42-fresh-A03-M1` | S14 | 42 | 42.66% | 43.16% | 38.70% | 2.00% | 4.40% | 13.88025 | 60.80% | 3.04000 |
-| `S14-seed42-fresh-A03-M2` | S14 | 42 | 42.95% | 43.36% | 38.00% | 2.00% | 4.52% | 13.88044 | 60.80% | 3.04000 |
-| `S14-seed42-fresh-A05-M3` | S14 | 42 | 42.68% | 42.90% | 40.35% | 9.00% | 2.50% | 13.90810 | 60.80% | 3.04000 |
-| `S14-seed42-stale-A03-M2` | S14 | 42 | 39.34% | 38.70% | 38.65% | 6.00% | 3.75% | 13.88044 | 60.80% | 3.04000 |
-| `S14-seed42-stale-random` | S14 | 42 | 38.69% | 38.54% | 36.30% | 0.00% | 3.38% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__retained-start__signal-replay-loss-forgetting__descriptor-defined__reference-server-aggregate-history__operator-native-default__policy-server__variant-base__aggregation-delta` | S04 | 42 | 36.75% | 37.76% | 33.75% | 0.00% | 6.80% | 13.88044 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__retained-start__selection-delta-random__policy-random__aggregation-delta` | S04 | 42 | 42.01% | 42.40% | 38.15% | 1.00% | 3.97% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__signal-replay-loss-forgetting__descriptor-defined__reference-server-aggregate-history__operator-native-default__policy-server__variant-base` | S04 | 42 | 43.00% | 42.40% | 38.25% | 5.00% | 4.35% | 13.88044 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__fresh-start__signal-class-conditional-prototypes__descriptor-defined__reference-peer-reports__operator-native-default__policy-peer__variant-base` | S04 | 42 | 43.14% | 43.24% | 39.55% | 3.00% | 3.05% | 13.90810 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__retained-start__signal-replay-loss-forgetting__descriptor-defined__reference-server-aggregate-history__operator-native-default__policy-server__variant-base` | S04 | 42 | 39.43% | 38.20% | 36.20% | 3.00% | 4.30% | 13.88044 | 60.80% | 3.04000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-3__retained-start__selection-stale-random__policy-random` | S04 | 42 | 39.46% | 39.62% | 37.25% | 7.00% | 2.52% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__retained-start__signal-replay-loss-forgetting__descriptor-defined__reference-server-aggregate-history__operator-native-default__policy-server__variant-base__aggregation-delta` | S14 | 42 | 41.93% | 41.16% | 38.05% | 2.00% | 5.60% | 13.88044 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__retained-start__selection-delta-random__policy-random__aggregation-delta` | S14 | 42 | 40.92% | 41.10% | 36.95% | 6.00% | 5.10% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__signal-replay-loss-forgetting__descriptor-defined__reference-client-history-last-sync__operator-native-default__policy-own__variant-base` | S14 | 42 | 42.66% | 43.16% | 38.70% | 2.00% | 4.40% | 13.88025 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__signal-replay-loss-forgetting__descriptor-defined__reference-server-aggregate-history__operator-native-default__policy-server__variant-base` | S14 | 42 | 42.95% | 43.36% | 38.00% | 2.00% | 4.52% | 13.88044 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__signal-class-conditional-prototypes__descriptor-defined__reference-peer-reports__operator-native-default__policy-peer__variant-base` | S14 | 42 | 42.68% | 42.90% | 40.35% | 9.00% | 2.50% | 13.90810 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__retained-start__signal-replay-loss-forgetting__descriptor-defined__reference-server-aggregate-history__operator-native-default__policy-server__variant-base` | S14 | 42 | 39.34% | 38.70% | 38.65% | 6.00% | 3.75% | 13.88044 | 60.80% | 3.04000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-3__retained-start__selection-stale-random__policy-random` | S14 | 42 | 38.69% | 38.54% | 36.30% | 0.00% | 3.38% | 13.88020 | 60.80% | 3.04000 |
 
 ## Stratified summaries
 

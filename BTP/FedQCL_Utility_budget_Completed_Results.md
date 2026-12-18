@@ -19,22 +19,22 @@ The test metrics below are descriptive end-of-run outcomes. They were not used t
 
 | Semantic ID | Setting | Seed | Test final acc. | Validation final acc. | Test worst-task acc. | Test worst-class acc. | Forgetting | Total bytes (GB) | Participation | Mean participants |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `S04-seed42-local-b40` | S04 | 42 | 37.28% | 37.60% | 34.35% | 0.00% | 5.93% | 8.04071 | 34.80% | 1.74000 |
-| `S04-seed42-local-b60` | S04 | 42 | 33.60% | 34.10% | 30.50% | 0.00% | 9.28% | 7.95087 | 34.40% | 1.72000 |
-| `S04-seed42-peer-b40` | S04 | 42 | 27.15% | 26.06% | 26.05% | 0.00% | 14.20% | 6.97618 | 30.00% | 1.50000 |
-| `S04-seed42-peer-b60` | S04 | 42 | 27.72% | 28.08% | 25.85% | 0.00% | 11.62% | 6.97618 | 30.00% | 1.50000 |
-| `S04-seed42-random-b40` | S04 | 42 | 41.98% | 42.30% | 38.95% | 4.00% | 4.18% | 9.02890 | 39.20% | 1.96000 |
-| `S04-seed42-random-b60` | S04 | 42 | 42.57% | 43.50% | 40.10% | 9.00% | 4.15% | 13.52084 | 59.20% | 2.96000 |
-| `S04-seed42-server-b40` | S04 | 42 | 27.06% | 27.28% | 25.80% | 0.00% | 12.30% | 6.78630 | 29.20% | 1.46000 |
-| `S04-seed42-server-b60` | S04 | 42 | 27.15% | 26.06% | 26.05% | 0.00% | 14.20% | 6.96597 | 30.00% | 1.50000 |
-| `S14-seed42-local-b40` | S14 | 42 | 33.49% | 34.28% | 31.40% | 1.00% | 9.62% | 8.13055 | 35.20% | 1.76000 |
-| `S14-seed42-local-b60` | S14 | 42 | 36.39% | 36.26% | 34.35% | 3.00% | 8.65% | 7.41184 | 32.00% | 1.60000 |
-| `S14-seed42-peer-b40` | S14 | 42 | 30.39% | 31.56% | 17.35% | 0.00% | 5.77% | 6.97617 | 30.00% | 1.50000 |
-| `S14-seed42-peer-b60` | S14 | 42 | 31.37% | 30.72% | 18.20% | 0.00% | 6.78% | 6.88633 | 29.60% | 1.48000 |
-| `S14-seed42-random-b40` | S14 | 42 | 41.46% | 41.42% | 39.75% | 3.00% | 4.10% | 9.02890 | 39.20% | 1.96000 |
-| `S14-seed42-random-b60` | S14 | 42 | 40.30% | 41.22% | 37.45% | 2.00% | 4.78% | 13.52084 | 59.20% | 2.96000 |
-| `S14-seed42-server-b40` | S14 | 42 | 30.39% | 31.56% | 17.35% | 0.00% | 5.77% | 6.96597 | 30.00% | 1.50000 |
-| `S14-seed42-server-b60` | S14 | 42 | 31.37% | 30.72% | 18.20% | 0.00% | 6.78% | 6.87613 | 29.60% | 1.48000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-local-b40__policy-own__utility-local__variant-local-b40` | S04 | 42 | 37.28% | 37.60% | 34.35% | 0.00% | 5.93% | 8.04071 | 34.80% | 1.74000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-local-b60__policy-own__utility-local__variant-local-b60` | S04 | 42 | 33.60% | 34.10% | 30.50% | 0.00% | 9.28% | 7.95087 | 34.40% | 1.72000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-peer-b40__policy-peer__utility-peer__variant-peer-b40` | S04 | 42 | 27.15% | 26.06% | 26.05% | 0.00% | 14.20% | 6.97618 | 30.00% | 1.50000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-peer-b60__policy-peer__utility-peer__variant-peer-b60` | S04 | 42 | 27.72% | 28.08% | 25.85% | 0.00% | 11.62% | 6.97618 | 30.00% | 1.50000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-random-b40__policy-random__utility-random__variant-random-b40` | S04 | 42 | 41.98% | 42.30% | 38.95% | 4.00% | 4.18% | 9.02890 | 39.20% | 1.96000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-random-b60__policy-random__utility-random__variant-random-b60` | S04 | 42 | 42.57% | 43.50% | 40.10% | 9.00% | 4.15% | 13.52084 | 59.20% | 2.96000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-server-b40__policy-server__utility-server__variant-server-b40` | S04 | 42 | 27.06% | 27.28% | 25.80% | 0.00% | 12.30% | 6.78630 | 29.20% | 1.46000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-server-b60__policy-server__utility-server__variant-server-b60` | S04 | 42 | 27.15% | 26.06% | 26.05% | 0.00% | 14.20% | 6.96597 | 30.00% | 1.50000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-local-b40__policy-own__utility-local__variant-local-b40` | S14 | 42 | 33.49% | 34.28% | 31.40% | 1.00% | 9.62% | 8.13055 | 35.20% | 1.76000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-local-b60__policy-own__utility-local__variant-local-b60` | S14 | 42 | 36.39% | 36.26% | 34.35% | 3.00% | 8.65% | 7.41184 | 32.00% | 1.60000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-peer-b40__policy-peer__utility-peer__variant-peer-b40` | S14 | 42 | 30.39% | 31.56% | 17.35% | 0.00% | 5.77% | 6.97617 | 30.00% | 1.50000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-peer-b60__policy-peer__utility-peer__variant-peer-b60` | S14 | 42 | 31.37% | 30.72% | 18.20% | 0.00% | 6.78% | 6.88633 | 29.60% | 1.48000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-random-b40__policy-random__utility-random__variant-random-b40` | S14 | 42 | 41.46% | 41.42% | 39.75% | 3.00% | 4.10% | 9.02890 | 39.20% | 1.96000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-random-b60__policy-random__utility-random__variant-random-b60` | S14 | 42 | 40.30% | 41.22% | 37.45% | 2.00% | 4.78% | 13.52084 | 59.20% | 2.96000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-server-b40__policy-server__utility-server__variant-server-b40` | S14 | 42 | 30.39% | 31.56% | 17.35% | 0.00% | 5.77% | 6.96597 | 30.00% | 1.50000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-server-b60__policy-server__utility-server__variant-server-b60` | S14 | 42 | 31.37% | 30.72% | 18.20% | 0.00% | 6.78% | 6.87613 | 29.60% | 1.48000 |
 
 ## Stratified summaries
 

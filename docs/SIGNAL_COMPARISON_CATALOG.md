@@ -411,3 +411,9 @@ There are **106 distinct operator names**. The operator menu includes divergence
 - Exhaustive setting/seed/budget plan: **26591400** planned training trajectories.
 
 The trajectory counts describe generated plans, not proof that jobs were launched or completed. The signal/operator compatibility table is authoritative; the experiment is not a blind Cartesian product of every signal with every operator.
+
+Archived experiment folders use the same canonical experiment IDs. The result
+folder mapping is in `CANONICAL_RUN_NAME_MAP.jsonl`; archived mirror and
+server-sync paths are mapped in `CANONICAL_ARCHIVE_PATH_MAP.jsonl`. Old paths
+remain as symlink aliases, and raw run configurations retain their original
+`sync_output` values as provenance.

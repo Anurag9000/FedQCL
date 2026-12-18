@@ -72,7 +72,8 @@ def valid(job):
         if job["kind"]=="analysis" and job["config"].get("scope")=="utility_analysis":
             from utility_campaign import cases
             result=json.loads(Path(job["artifacts"][0]).read_text())
-            return result["training_runs"]==len(result["results"])==len(cases())==job["config"]["expected_training"] and {x["experiment_id"] for x in result["results"]}=={f"{x['setting_id']}-seed{x['seed']}-{x['name']}" for x in cases()}
+            from utility_campaign import training_id
+            return result["training_runs"]==len(result["results"])==len(cases())==job["config"]["expected_training"] and {x["experiment_id"] for x in result["results"]}=={training_id(x) for x in cases()}
         if job["kind"]=="analysis" and job["config"].get("scope")=="compact_shortlist":
             from compact_campaign import shortlist_valid
             return shortlist_valid(job)
@@ -91,7 +92,7 @@ def valid(job):
             result=json.loads(Path(job["artifacts"][1]).read_text())
             expected={x["id"]:(x["signal"],x["method"]) for x in read_core_signal_entries()}
             rows=result["results"]
-            return len({x.get("ground_truth_hash") for x in rows})==1 and all(x.get("ground_truth_hash") for x in rows) and result["training_runs"]==len(rows)==CORE_SIGNAL_COUNT and {x["experiment_id"]:(x["signal"],x["mechanism"]) for x in rows}==expected
+            return len({x.get("ground_truth_hash") for x in rows})==1 and all(x.get("ground_truth_hash") for x in rows) and result["training_runs"]==len(rows)==CORE_SIGNAL_COUNT and {x.get("legacy_selector_id",x["selector_id"]):(x["signal"],x["mechanism"]) for x in rows}==expected
         if job["kind"]!="train":return True
         out=Path(job["artifacts"][0]).parent
         summary=json.loads((out/"final_summary.json").read_text())
@@ -113,7 +114,7 @@ def valid(job):
         if job["config"].get("mechanism"):
             cfg=job["config"]
             from core_suite import read_core_signal_entries,CORE_RUNTIME_FLAGS
-            selector=cfg.get("selector_id",cfg["experiment_id"])
+            selector=cfg.get("legacy_selector_id",cfg.get("selector_id",cfg["experiment_id"]))
             baseline=cfg["mechanism"]=="baseline"
             entry=next((x for x in read_core_signal_entries(True) if x["id"]==selector),None)
             if entry is None and "~" in selector and not baseline:
@@ -250,7 +251,7 @@ def select_jobs(jobs,stages,job_id,settings=None,seeds=None,budgets=None,selecto
     by_id=dependency_order(jobs)
     wanted={j["id"] for j in jobs if (not stages or j["stage"] in stages) and (not job_id or j["id"]==job_id)}
     if settings or seeds or budgets or selectors or modes or thresholds:
-        wanted={key for key in wanted if by_id[key]["kind"]!="analysis" and (not settings or by_id[key]["config"].get("setting_id") in settings) and (not seeds or by_id[key]["config"].get("partition_seed") in seeds) and (not budgets or (by_id[key]["config"].get("source_selection_mode",by_id[key]["config"].get("selection_mode","fixed"))=="fixed" and by_id[key]["config"].get("k") in budgets)) and (not selectors or by_id[key]["config"].get("selector_id") in selectors or by_id[key]["config"].get("source_selector_id") in selectors) and (not modes or by_id[key]["config"].get("selection_mode","fixed") in modes) and (not thresholds or (by_id[key]["config"].get("source_selection_mode",by_id[key]["config"].get("selection_mode"))=="threshold" and by_id[key]["config"].get("threshold") in thresholds))}
+        wanted={key for key in wanted if by_id[key]["kind"]!="analysis" and (not settings or by_id[key]["config"].get("setting_id") in settings) and (not seeds or by_id[key]["config"].get("partition_seed") in seeds) and (not budgets or (by_id[key]["config"].get("source_selection_mode",by_id[key]["config"].get("selection_mode","fixed"))=="fixed" and by_id[key]["config"].get("k") in budgets)) and (not selectors or by_id[key]["config"].get("selector_id") in selectors or by_id[key]["config"].get("legacy_selector_id") in selectors or by_id[key]["config"].get("source_selector_id") in selectors or by_id[key]["config"].get("source_canonical_selector_id") in selectors or by_id[key]["config"].get("canonical_selector_name") in selectors or by_id[key]["config"].get("experiment_id") in selectors) and (not modes or by_id[key]["config"].get("selection_mode","fixed") in modes) and (not thresholds or (by_id[key]["config"].get("source_selection_mode",by_id[key]["config"].get("selection_mode"))=="threshold" and by_id[key]["config"].get("threshold") in thresholds))}
     if not wanted:raise ValueError("no matching jobs")
     stack=list(wanted)
     while stack:

@@ -10,7 +10,11 @@ from pathlib import Path
 import json,math
 import numpy as np
 
-ALL_SUBSET_SELECTORS=("B-RANDOM","A145-M1","A145-M2","A145-M3","A146-M3","U03-A06-M3","U04-A112-M3")
+_LEGACY_ALL_SUBSET_ALIASES=("B-RANDOM","A145-M1","A145-M2","A145-M3","A146-M3","U03-A06-M3","U04-A112-M3")
+
+def all_subset_selectors():
+    from campaign_matrix import canonical_selector
+    return tuple("selection-random" if x=="B-RANDOM" else canonical_selector(x) for x in _LEGACY_ALL_SUBSET_ALIASES)
 
 def rows(path):
     return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
@@ -298,7 +302,7 @@ def trajectory(root,cfg,rounds=None,metrics=None):
 def diagnostics(train,out):
     import re
     from functools import lru_cache
-    defaults={matched_key(j["config"],j["config"]["selector_id"]):Path(j["artifacts"][0]).parent for j in train if re.fullmatch(r"A\\d+-M[123]",j["config"]["selector_id"])}
+    defaults={matched_key(j["config"],j["config"].get("legacy_selector_id",j["config"]["selector_id"])):Path(j["artifacts"][0]).parent for j in train if re.fullmatch(r"A\d+-M[123]",j["config"].get("legacy_selector_id",j["config"]["selector_id"]))}
     @lru_cache(maxsize=32)
     def decisions(root):
         path=root/"decisions.jsonl"
@@ -306,10 +310,11 @@ def diagnostics(train,out):
     with (Path(out)/"research_outcomes.jsonl").open("w") as stream,(Path(out)/"research_coalition_attribution.jsonl").open("w") as attribution_file:
         for job in train:
             cfg=job["config"];root=Path(job["artifacts"][0]).parent
-            common={k:cfg[k] for k in ("experiment_id","selector_id","setting_id","partition_seed")}
+            common={k:cfg[k] for k in ("experiment_id","selector_id","canonical_selector_name","legacy_selector_id","signal_name","reference_mode","comparison_operator","selection_policy","setting_id","partition_seed") if k in cfg}
             result=trajectory(root,cfg)
-            match=re.search(r"A\\d+-M[123]",cfg["selector_id"])
-            ref=defaults.get(matched_key(cfg,match.group(0))) if match and match.group(0)!=cfg["selector_id"] else None
+            legacy=cfg.get("legacy_selector_id",cfg["selector_id"])
+            match=re.search(r"A\d+-M[123]",legacy)
+            ref=defaults.get(matched_key(cfg,match.group(0))) if match and match.group(0)!=legacy else None
             a,b=decisions(root),decisions(ref) if ref is not None else None
             result["matched_default_agreement"]=decision_agreement(a,b) if a is not None and b is not None else None
             stream.write(json.dumps({**common,**result},allow_nan=False)+"\n")

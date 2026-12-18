@@ -8,8 +8,9 @@ from itertools import product
 from pathlib import Path
 import json
 ROOT=Path(__file__).resolve().parents[1]
-SELECTORS=("A06-M1","A06-M3","A13-M3","A57-M1","A103-M1","A145-M3","A164-M1",
-           "A173-M1","A174-M1","A175-M1","R11-A06-M1","U08-A06-M3","U09-A06-M3","U10-A06-M3")
+from campaign_matrix import canonical_selector
+SELECTORS=tuple(canonical_selector(x) for x in ("A06-M1","A06-M3","A13-M3","A57-M1","A103-M1","A145-M3","A164-M1",
+           "A173-M1","A174-M1","A175-M1","R11-A06-M1","U08-A06-M3","U09-A06-M3","U10-A06-M3"))
 SEEDS=(42,43,44)
 SETTINGS=("S01","S09","DS01","DS02","DS03","DS04","DS05","DS06")
 def catalog():

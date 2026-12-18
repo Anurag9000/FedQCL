@@ -4,6 +4,7 @@ import argparse,hashlib,json,math
 from pathlib import Path
 from itertools import product,combinations
 from campaign_matrix import variants,experiment_id,threshold_id,read_catalog,CATALOG
+from selector_naming import REFERENCE_MODES,canonical_selector_name
 from core_suite import CORE_SIGNAL_COUNT,SCREEN_COUNT,COMPACT_PRIMARY_COUNT,COMPACT_TRAIN_COUNT
 
 EXTRA_OUTPUTS=("all_subset_metrics.jsonl","distribution_subset_metrics.jsonl","decision_sensitivity.jsonl","shortlist.json","calibration.json","scale_comparisons.csv")
@@ -15,9 +16,13 @@ def compact_cases(finalists):
     vs["B-FULL"]=("B-FULL","none","baseline","full",[])
     screen=[(SCREEN,"fixed",3,.1,x) for x in variants()]+[(SCREEN,"fixed",5,.1,vs["B-FULL"])]
     if finalists is None:return screen
-    if set(finalists)!={"M1","M2","M3"} or any(v not in vs or not v.startswith("A") or not v.endswith("-"+m) for m,v in finalists.items()):
+    if set(finalists)!=set(REFERENCE_MODES[m] for m in ("M1","M2","M3")):
         raise ValueError("one valid finalist per mechanism required")
-    chosen=[vs[finalists[m]] for m in ("M1","M2","M3")]
+    chosen=[]
+    for reference in (REFERENCE_MODES[m] for m in ("M1","M2","M3")):
+        matches=[x for x in variants() if canonical_selector_name(*x)==finalists[reference]]
+        if len(matches)!=1:raise ValueError("shortlist finalist must be a canonical selector name")
+        chosen.append(matches[0])
     for sid in ANCHORS:
         screen.extend((sid,"fixed",3,.1,x) for x in [*chosen,vs["B-RANDOM"]])
         screen.append((sid,"fixed",5,.1,vs["B-FULL"]))
@@ -27,32 +32,36 @@ def compact_cases(finalists):
     return screen
 
 def scale_cases(finalists):
-    vs={x[0]:x for x in variants()};chosen=[vs[finalists[m]] for m in ("M1","M2","M3")]
+    vs={canonical_selector_name(*x):x for x in variants()}
+    chosen=[vs[finalists[REFERENCE_MODES[m]]] for m in ("M1","M2","M3")]
     full=("B-FULL","none","baseline","full",[])
     return [("S14N10","fixed",10,.1,full)]+[("S14N10","fixed",k,.1,x) for k,x in product((6,8,9),[*chosen,vs["B-RANDOM"]])]+[("S14N10","threshold",10,.2,x) for x in chosen]
 
 def compact_ids(finalists,include_scale=False):
     result=set()
     for sid,mode,k,tau,x in [*compact_cases(finalists),*(scale_cases(finalists) if include_scale and finalists is not None else [])]:
-        ident=experiment_id(sid,42,k,x[0]) if mode=="fixed" else threshold_id(sid,42,tau,x[0])
+        ident=experiment_id(sid,42,k,x) if mode=="fixed" else threshold_id(sid,42,tau,x)
         result.add(ident)
-        if mode=="threshold":result.update((ident+"-B-COUNT",ident+"-B-BYTES"))
+        if mode=="threshold":result.update((ident+"__selection-random__control-matched-count",ident+"__selection-random__control-matched-bytes"))
     if finalists is not None:assert len(result)==(COMPACT_TRAIN_COUNT if include_scale else COMPACT_PRIMARY_COUNT)
     return result
 
 RANK_FIELDS=(("final_accuracy",-1),("forgetting",1),("total_bytes",1),("mean_joint_coverage_regret",1))
 def rank(rows):
-    # Competition ranks with exact ties; deterministic ID final tie-break.
-    if len(rows)!=CORE_SIGNAL_COUNT or {r["selector_id"] for r in rows}!={x[0] for x in variants()[:CORE_SIGNAL_COUNT]}:raise ValueError("screening selector inventory")
+    # Competition ranks with exact ties; deterministic canonical-name tie-break.
+    canonical={r["selector_id"] for r in rows}
+    expected={r["canonical_selector_name"] for r in rows if r.get("legacy_selector_id") and r["legacy_selector_id"].startswith("A")}
+    if len(rows)!=CORE_SIGNAL_COUNT or canonical!=expected:raise ValueError("screening selector inventory")
     for r in rows:
         if any(not isinstance(r[k],(int,float)) or not math.isfinite(r[k]) for k,_ in RANK_FIELDS):raise ValueError("missing/nonfinite screening evidence")
     scores=[];finalists={}
     for method in ("M1","M2","M3"):
-        group=[r for r in rows if r["selector_id"].endswith("-"+method)]
+        reference=REFERENCE_MODES[method]
+        group=[r for r in rows if r.get("reference_mode")==reference]
         for r in group:
             ranks={k:1+sum(sign*x[k]<sign*r[k] for x in group) for k,sign in RANK_FIELDS}
             scores.append({**r,"ranks":ranks,"rank_sum":sum(ranks.values())})
-        finalists[method]=min((x for x in scores if x["selector_id"].endswith("-"+method)),key=lambda x:(x["rank_sum"],x["selector_id"]))["selector_id"]
+        finalists[reference]=min((x for x in scores if x.get("reference_mode")==reference),key=lambda x:(x["rank_sum"],x["selector_id"]))["selector_id"]
     return finalists,sorted(scores,key=lambda x:x["selector_id"])
 
 def choose(screen,verify=True):
@@ -74,8 +83,9 @@ def choose(screen,verify=True):
         if not math.isclose(summary["final_accuracy"],accuracy,abs_tol=1e-12) or not math.isclose(summary["forgetting"],forgetting,abs_tol=1e-12):raise ValueError("screening summary differs from validation")
         fingerprints[job["semantic_id"]]={str(p.relative_to(root)):sha_file(p) for p in (root/"server_metrics.jsonl",root/"analysis/ground_truth_comparison.json",root/"communication_summary.json")}
         selector=job["config"]["selector_id"]
-        if selector.startswith("A"):
-            evidence.append({"selector_id":selector,"final_accuracy":accuracy,"forgetting":forgetting,"total_bytes":summary["total_bytes"],"mean_joint_coverage_regret":audit["summary"]["mean_joint_coverage_regret"]})
+        legacy=job["config"].get("legacy_selector_id","")
+        if legacy.startswith("A"):
+            evidence.append({"selector_id":selector,"canonical_selector_name":selector,"legacy_selector_id":legacy,"reference_mode":job["config"]["reference_mode"],"final_accuracy":accuracy,"forgetting":forgetting,"total_bytes":summary["total_bytes"],"mean_joint_coverage_regret":audit["summary"]["mean_joint_coverage_regret"]})
     finalists,scores=rank(evidence)
     from compact_calibration import calibrated_thresholds
     thresholds={};threshold_evidence={}

@@ -3,7 +3,8 @@ from itertools import product
 from pathlib import Path
 import json
 ROOT=Path(__file__).resolve().parents[1]
-SELECTORS=("R09-A06-M1","D15-A103-M1","D20-A164-M1","A13-M3")
+from campaign_matrix import canonical_selector
+SELECTORS=tuple(canonical_selector(x) for x in ("R09-A06-M1","D15-A103-M1","D20-A164-M1","A13-M3"))
 SETTINGS=("S09","IS09")
 SEEDS=(42,43,44)
 THRESHOLDS=(.1,.25)
@@ -22,7 +23,7 @@ def cases():
 def ids():
     from campaign_matrix import threshold_id,experiment_id
     primary={threshold_id(s,seed,tau,x) for s,seed,tau,x in product(SETTINGS,SEEDS,THRESHOLDS,SELECTORS)}
-    return primary|{x+suffix for x,suffix in product(primary,("-B-COUNT","-B-BYTES"))}|{experiment_id(s,seed,k,name) for s,seed,(k,name) in product(SETTINGS,SEEDS,((3,"B-RANDOM"),(5,"B-FULL")))}
+    return primary|{x+suffix for x,suffix in product(primary,("__selection-random__control-matched-count","__selection-random__control-matched-bytes"))}|{experiment_id(s,seed,k,name) for s,seed,(k,name) in product(SETTINGS,SEEDS,((3,"B-RANDOM"),(5,"B-FULL")))}
 def analyze(ledger,out):
     from shift_domain_campaign import analyze as base
     return base(ledger,out,expected=ids(),settings=SETTINGS,seeds=SEEDS,

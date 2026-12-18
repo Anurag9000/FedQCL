@@ -5,7 +5,8 @@ import numpy as np
 from shift_evidence import path_threshold,alpha_spending,alarm_metrics
 from final_research_analysis import detection_survival
 ROOT=Path(__file__).resolve().parents[1]
-SELECTORS=("R11-A103-M1","D20-A164-M1","D28-A103-M1","R26-A187-M1","R27-A187-M1")
+from campaign_matrix import canonical_selector
+SELECTORS=tuple(canonical_selector(x) for x in ("R11-A103-M1","D20-A164-M1","D28-A103-M1","R26-A187-M1","R27-A187-M1"))
 SETTINGS=("IS00","IS01","IS09")
 CAL_SEEDS=tuple(range(100,120))
 TEST_SEEDS=tuple(range(200,220))

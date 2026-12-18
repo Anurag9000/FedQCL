@@ -3,11 +3,12 @@ from itertools import product
 from pathlib import Path
 import json
 ROOT=Path(__file__).resolve().parents[1]
-SELECTORS=("A06-M1","A13-M3","A57-M1","A103-M1","A138-M3","A164-M1","A187-M1","U09-A06-M3")
+from campaign_matrix import canonical_selector
+SELECTORS=tuple(canonical_selector(x) for x in ("A06-M1","A13-M3","A57-M1","A103-M1","A138-M3","A164-M1","A187-M1","U09-A06-M3"))
 SEEDS=(42,43,44)
 SETTINGS=tuple(f"IS{i:02d}" for i in range(27))
-EXTRA_SELECTORS=("A199-M1","A251-M1")
-DELAY_SELECTORS=("A255-M1","R28-A255-M1","R29-A255-M1","R30-A255-M1","R31-A255-M1")
+EXTRA_SELECTORS=tuple(canonical_selector(x) for x in ("A199-M1","A251-M1"))
+DELAY_SELECTORS=tuple(canonical_selector(x) for x in ("A255-M1","R28-A255-M1","R29-A255-M1","R30-A255-M1","R31-A255-M1"))
 DELAY_SETTINGS=("IS00","IS10","IS18","IS19")
 def selectors(sid):
     base=(*SELECTORS,*EXTRA_SELECTORS) if sid in SETTINGS[18:] else SELECTORS

@@ -1,6 +1,6 @@
 """Prespecified fixed-budget methodology screen with typed discrepancy interactions."""
 from functools import lru_cache
-SELECTED_SIGNALS=["A01","A03","A06","A08","A22","A56","A103","A112"]
+SELECTED_SIGNALS={"activation_distribution","replay_loss_forgetting","current_historical_js","replay_aware_gradients","decision_geometry","model_data_decomposition","true_class_margin","anchor_retention"}
 FILTERS=("ewma","cusum","velocity","bocpd","eprocess")
 OBJECTIVES=("minimax","rms")
 @lru_cache(maxsize=1)
@@ -9,7 +9,7 @@ def variants():
     rows=read_core_signal_entries(include_research=True)
     output=[]
     for x in rows:
-        if x["id"].split("-")[0] not in SELECTED_SIGNALS:continue
+        if x["signal"] not in SELECTED_SIGNALS:continue
         if x["method"] in ("M1","M2"):
             for j,method in enumerate(FILTERS,1):
                 output.append((f"D{j:02d}-"+x["id"],x["signal"],x["method"],x["policy"],
@@ -112,7 +112,7 @@ def variants():
         if method in ("M1","M2"):
             for j,mode in enumerate(FILTERS[:3],1):
                 add(f"D{j:02d}",x,["--sync-score-filter",mode])
-            if family in SELECTED_SIGNALS:
+            if x["signal"] in SELECTED_SIGNALS:
                 for j,mode in enumerate(FILTERS[3:],4):
                     add(f"D{j:02d}",x,["--sync-score-filter",mode])
             if family in ("A01","A03","A06","A103"):
@@ -269,11 +269,17 @@ def _method_index():
     return {ident:{"id":ident,"signal":signal,"method":method,"policy":policy,"flags":flags} for ident,signal,method,policy,flags in variants()}
 
 def resolve_selector(selector):
-    """Resolve real executable selectors, including legacy hybrid variants."""
+    """Resolve canonical names and legacy aliases for executable selectors."""
     from flcore.sync.comparison_registry import lookup_comparison_entry
+    from selector_naming import canonical_selector_name
     rows=_base_index()
     if selector in rows:return rows[selector]
     if "~" in selector and selector.startswith("A"):
         base=rows.get(selector.partition("~")[0])
         return lookup_comparison_entry(selector,[base]) if base else None
-    return _method_index().get(selector)
+    methods=_method_index()
+    if selector in methods:return methods[selector]
+    for row in (*rows.values(),*methods.values()):
+        if canonical_selector_name(row["id"],row["signal"],row["method"],row["policy"],row["flags"])==selector:
+            return row
+    return None

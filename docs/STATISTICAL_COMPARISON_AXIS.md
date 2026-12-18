@@ -1,6 +1,6 @@
 # Typed statistical comparison axis
 
-The A01–A257 comparison-campaign inventory is crossed with **retained, compatible, scientifically distinct comparators** from the typed operator menu (106 active operators). The source of truth is `configs/sync/comparison_matrix.json`; the generator checks it against `comparison_registry.py`. 2,182 signal-comparator pairs include 257 defaults and 1,925 alternatives. All three primary mechanisms use identical comparator semantics. IDs retain their original meaning, e.g. `A26-M3~ks`. 154,999 fixed-budget S14 seed-42 training trajectories include 6,546 signal/comparator selectors, 148451 separate methodology variants, one random and one full control. The screening ledger has 155,006 jobs including dataset generation, validation, three synthetic validation jobs, a checkpoint-dependent reparameterization control and analysis. The existing staged compact campaign is unchanged.
+The comparison registry contains 257 signal families, 106 comparison operators, and 2,638 compatible signal/operator pairings (257 native defaults and 2,381 explicit alternatives). The source of truth is `configs/sync/comparison_matrix.json`; compatible pairings are selected by `comparison_registry.py`, not by taking every possible product. Each pairing is crossed with the three reference modes: client history, server aggregate history, and peer-client reports. This gives 7,914 base selectors, plus 185,530 separately declared methodology variants and two controls, for 193,446 planned fixed-budget S14 seed-42 screening trajectories. The current exhaustive profile plans 26,591,400 training trajectories. These are plans, not completion counts. See the complete [signal and comparison operator catalog](SIGNAL_COMPARISON_CATALOG.md). New semantic job names spell out signal, descriptor, reference mode, operator, selection policy, and variant; legacy A/M codes remain in explicit alias fields for provenance.
 
 ## Run
 ```bash
@@ -8,11 +8,11 @@ python scripts/build_job_ledger.py --suite comparisons --output experiments/job_
 python scripts/run_campaign.py --ledger experiments/job_ledger_comparisons.jsonl --estimate-only
 python scripts/run_campaign.py --ledger experiments/job_ledger_comparisons.jsonl --resume
 ```
-For all settings, seeds, fixed and threshold budgets and seven mechanisms, the comparison_exhaustive profile contains 9,247 selectors and 13,316,040 planned training trajectories, including shared and schedule-matched controls. Do not materialize all jobs at once on a memory-limited machine. Use 72 independent setting/seed shards, e.g.
+For all 24 settings, three seeds, fixed and threshold budgets and registered selector mechanisms, the comparison_exhaustive profile contains 26,591,400 planned training trajectories, including shared and schedule-matched controls. Do not materialize all jobs at once on a memory-limited machine. Use 72 independent setting/seed shards, e.g.
 ```bash
 python scripts/build_job_ledger.py --suite comparison_exhaustive --comparison-shard S14:42 --output experiments/comparison_S14_seed42.jsonl
 ```
-Each shard plans 184,945 trajectories plus three non-training jobs; all 24 settings x three seeds are covered. Legacy extended, utility optimization and nonselective Task-IL suites retain their original definitions; the controlled comparison profiles are the new factorial experiment. Shard results use distinct analysis directories.
+The exhaustive profile is split into 72 setting/seed shards; all 24 settings × three seeds are covered. Legacy extended, utility optimization and nonselective Task-IL suites retain their original definitions; the controlled comparison profiles are the new factorial experiment. Shard results use distinct analysis directories.
 
 ## Audit pruning policy
 The original 1,004 pairs were reduced by 191 (573 screening trajectories). All 95 distinct original signals and both controls remain. This is a design audit, not a measured performance claim.
@@ -36,7 +36,7 @@ The original 1,004 pairs were reduced by 191 (573 screening trajectories). All 9
 
 The experiment matrix lists registered choices, not every conceivable new measurement representation or parameter choice. Native histogram variants change the representation of the same observable; comparisons of these runs with original moment summaries are representation-and-comparator ablations. The report's formal tests, unbalanced/Gromov transport, graph edit and topology families are outside this requested comparator menu. Tests cover the generated screening inventory, analytic comparisons, directed M3 equivalence and actual special representation extraction; successful CI and production runs must be checked independently.
 
-See [RESEARCH_EXPANSION.md](RESEARCH_EXPANSION.md) for A96–A257 and D/U methodology variants. The compact and historical expanded suites retain their original inventories. Only the comparison screen includes the 148451 prespecified fixed-count methodology variants.
+See [RESEARCH_EXPANSION.md](RESEARCH_EXPANSION.md) for the A96–A257 signal definitions and methodology variants. The compact and historical expanded suites retain their original inventories and legacy names. The current comparison screen includes 185,530 prespecified methodology variants.
 
 ### Typed audit expansion
 The additional registered pairings use native PSD matrices, isolated estimated class priors, finite spectral histograms, PIT bin centers and declared histogram Sinkhorn views. Conditional energy now uses RMS across conditional blocks. All are finite-summary discrepancies rather than raw-distribution guarantees. M2 orthogonal Procrustes aligns reports before pooling; uncertainty margins use a conservative arbitrary-dependence SD bound.

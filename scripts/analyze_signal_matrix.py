@@ -13,7 +13,8 @@ def main():
     jobs=[json.loads(l) for l in a.ledger.read_text().splitlines() if l.strip()]
     train=[j for j in jobs if j["kind"]=="train"]
     expected={x["id"]:(x["signal"],x["method"]) for x in read_core_signal_entries()}
-    if len(train)!=CORE_SIGNAL_COUNT or {j["config"]["experiment_id"]:(j["config"]["signal"],j["config"]["mechanism"]) for j in train}!=expected:
+    actual={j["config"].get("legacy_selector_id",j["config"].get("selector_id")):(j["config"]["signal"],j["config"]["mechanism"]) for j in train}
+    if len(train)!=CORE_SIGNAL_COUNT or actual!=expected:
         raise ValueError("not the exact core signal matrix")
     rows=[];regime_rows=[];round_rows=[];comparisons=[];counterfactuals=[];transitions=[];geometry=[];omission=[]
     for j in train:
@@ -21,7 +22,7 @@ def main():
         out=Path(j["artifacts"][0]).parent
         rounds=[json.loads(l) for l in (out/"rounds.jsonl").read_text().splitlines()]
         audit=json.loads((out/"analysis"/"ground_truth_comparison.json").read_text())
-        common={k:j["config"][k] for k in ("experiment_id","signal","mechanism")}
+        common={k:j["config"][k] for k in ("experiment_id","canonical_selector_name","signal_name","descriptor_mode","reference_mode","comparison_operator","signal_operator_pair","selection_policy","legacy_selector_id","signal","mechanism") if k in j["config"]}
         regime_rows.extend({**common,"regime":k,**v} for k,v in audit["regimes"].items())
         round_rows.extend({**common,**v} for v in audit["rounds"])
         comparisons.extend({**common,**v} for v in audit["comparisons"])

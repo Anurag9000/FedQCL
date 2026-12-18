@@ -11,6 +11,7 @@ import subprocess
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
 from flcore.sync.backbone import BACKBONE
 from core_suite import read_core_signal_entries,CORE_SIGNAL_COUNT,PUBLIC_PROBE_PER_CLASS,CORE_REGIME,CORE_RUNTIME_FLAGS
+from selector_naming import canonical_selector_name,selector_dimensions
 ROOT=Path(__file__).resolve().parents[1]
 
 def build(output,tiny_root=None,suite="core",require_shortlist=False,comparison_shard=None):
@@ -76,7 +77,12 @@ def build(output,tiny_root=None,suite="core",require_shortlist=False,comparison_
         total_rounds=tasks*10
         cfg={"backbone":BACKBONE,"memory":500,"replay_batch":13,"policy":policy,"regime":regime,"partition_seed":seed,"training_seed":training_seed,"evaluation_split":split,"dataset":dataset,"tasks":tasks,"rounds":total_rounds,
              "k":n if policy=="full" else k,"flags":list(flags),"clients":n}
-        if entry is not None:cfg.update(signal=entry["signal"],mechanism=entry["method"],experiment_id=entry["id"],selection_timing="pretrain",public_probe_per_class=PUBLIC_PROBE_PER_CLASS,controlled_stream=True,stream_spec_sha256=hashlib.sha256(stream_spec.read_bytes()).hexdigest(),data_root=str(folder),counterfactual_rounds=json.loads(stream_spec.read_text())["counterfactual_rounds"])
+        if entry is not None:
+            dimensions=selector_dimensions(entry["id"],entry["signal"],entry["method"],entry["policy"],entry["flags"])
+            canonical=canonical_selector_name(entry["id"],entry["signal"],entry["method"],entry["policy"],entry["flags"])
+            legacy_experiment=f"{regime}-seed{training_seed}-clients-{n}-k-{cfg['k']}-{entry['id']}"
+            semantic_experiment=f"setting-{regime}__seed-{training_seed}__clients-{n}__k-{cfg['k']}__{canonical}"
+            cfg.update(signal=entry["signal"],mechanism=entry["method"],experiment_id=semantic_experiment,legacy_experiment_id=legacy_experiment,selector_id=canonical,legacy_selector_id=entry["id"],canonical_selector_name=canonical,**dimensions,selection_timing="pretrain",public_probe_per_class=PUBLIC_PROBE_PER_CLASS,controlled_stream=True,stream_spec_sha256=hashlib.sha256(stream_spec.read_bytes()).hexdigest(),data_root=str(folder),counterfactual_rounds=json.loads(stream_spec.read_text())["counterfactual_rounds"])
         key=hashlib.sha256(json.dumps([cfg,commit],sort_keys=True).encode()).hexdigest()[:16]
         out=ROOT/"research_results"/key
         command=[sys.executable,"main.py","-data",str(folder),"-m","resnet18","-algo","FedAvg",

@@ -19,18 +19,18 @@ The test metrics below are descriptive end-of-run outcomes. They were not used t
 
 | Semantic ID | Setting | Seed | Test final acc. | Validation final acc. | Test worst-task acc. | Test worst-class acc. | Forgetting | Total bytes (GB) | Participation | Mean participants |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `S04-seed42-local-b40-count` | S04 | 42 | 36.01% | 35.24% | 34.70% | 0.00% | 8.83% | 8.04067 | 34.80% | 1.74000 |
-| `S04-seed42-local-b60-count` | S04 | 42 | 36.30% | 37.12% | 33.30% | 1.00% | 6.55% | 7.95083 | 34.40% | 1.72000 |
-| `S04-seed42-peer-b40-count` | S04 | 42 | 30.34% | 30.22% | 28.60% | 0.00% | 10.32% | 6.96261 | 30.00% | 1.50000 |
-| `S04-seed42-peer-b60-count` | S04 | 42 | 28.60% | 28.98% | 26.95% | 0.00% | 10.65% | 6.96261 | 30.00% | 1.50000 |
-| `S04-seed42-server-b40-count` | S04 | 42 | 29.96% | 31.24% | 27.95% | 0.00% | 8.88% | 6.78293 | 29.20% | 1.46000 |
-| `S04-seed42-server-b60-count` | S04 | 42 | 28.60% | 28.98% | 26.95% | 0.00% | 10.65% | 6.96261 | 30.00% | 1.50000 |
-| `S14-seed42-local-b40-count` | S14 | 42 | 36.87% | 37.22% | 36.20% | 1.00% | 7.38% | 7.86100 | 34.00% | 1.70000 |
-| `S14-seed42-local-b60-count` | S14 | 42 | 35.85% | 36.54% | 35.40% | 0.00% | 7.75% | 8.13051 | 35.20% | 1.76000 |
-| `S14-seed42-peer-b40-count` | S14 | 42 | 29.52% | 29.42% | 18.10% | 0.00% | 7.90% | 6.69309 | 28.80% | 1.44000 |
-| `S14-seed42-peer-b60-count` | S14 | 42 | 29.52% | 29.42% | 18.10% | 0.00% | 7.90% | 6.69309 | 28.80% | 1.44000 |
-| `S14-seed42-server-b40-count` | S14 | 42 | 29.52% | 29.42% | 18.10% | 0.00% | 7.90% | 6.69309 | 28.80% | 1.44000 |
-| `S14-seed42-server-b60-count` | S14 | 42 | 29.52% | 29.42% | 18.10% | 0.00% | 7.90% | 6.69309 | 28.80% | 1.44000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-local-b40-count__policy-random__variant-local-b40-count` | S04 | 42 | 36.01% | 35.24% | 34.70% | 0.00% | 8.83% | 8.04067 | 34.80% | 1.74000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-local-b60-count__policy-random__variant-local-b60-count` | S04 | 42 | 36.30% | 37.12% | 33.30% | 1.00% | 6.55% | 7.95083 | 34.40% | 1.72000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-peer-b40-count__policy-random__variant-peer-b40-count` | S04 | 42 | 30.34% | 30.22% | 28.60% | 0.00% | 10.32% | 6.96261 | 30.00% | 1.50000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-peer-b60-count__policy-random__variant-peer-b60-count` | S04 | 42 | 28.60% | 28.98% | 26.95% | 0.00% | 10.65% | 6.96261 | 30.00% | 1.50000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-server-b40-count__policy-random__variant-server-b40-count` | S04 | 42 | 29.96% | 31.24% | 27.95% | 0.00% | 8.88% | 6.78293 | 29.20% | 1.46000 |
+| `setting-s04__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-server-b60-count__policy-random__variant-server-b60-count` | S04 | 42 | 28.60% | 28.98% | 26.95% | 0.00% | 10.65% | 6.96261 | 30.00% | 1.50000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-local-b40-count__policy-random__variant-local-b40-count` | S14 | 42 | 36.87% | 37.22% | 36.20% | 1.00% | 7.38% | 7.86100 | 34.00% | 1.70000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-local-b60-count__policy-random__variant-local-b60-count` | S14 | 42 | 35.85% | 36.54% | 35.40% | 0.00% | 7.75% | 8.13051 | 35.20% | 1.76000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-peer-b40-count__policy-random__variant-peer-b40-count` | S14 | 42 | 29.52% | 29.42% | 18.10% | 0.00% | 7.90% | 6.69309 | 28.80% | 1.44000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-peer-b60-count__policy-random__variant-peer-b60-count` | S14 | 42 | 29.52% | 29.42% | 18.10% | 0.00% | 7.90% | 6.69309 | 28.80% | 1.44000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-40pct__selection-server-b40-count__policy-random__variant-server-b40-count` | S14 | 42 | 29.52% | 29.42% | 18.10% | 0.00% | 7.90% | 6.69309 | 28.80% | 1.44000 |
+| `setting-s14__seed-42__clients-5__mode-fixed__k-5__fresh-start__communication-budget-60pct__selection-server-b60-count__policy-random__variant-server-b60-count` | S14 | 42 | 29.52% | 29.42% | 18.10% | 0.00% | 7.90% | 6.69309 | 28.80% | 1.44000 |
 
 ## Stratified summaries
 

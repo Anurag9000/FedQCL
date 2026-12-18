@@ -19,18 +19,18 @@ The test metrics below are descriptive end-of-run outcomes. They were not used t
 
 | Semantic ID | Setting | Seed | Test final acc. | Validation final acc. | Test worst-task acc. | Test worst-class acc. | Forgetting | Total bytes (GB) | Participation | Mean participants |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `S01-seed43-random` | S01 | 43 | 45.33% | 45.08% | 41.50% | 3.00% | 4.98% | 13.88020 | 60.80% | 3.04000 |
-| `S01-seed43-server` | S01 | 43 | 44.89% | 45.26% | 41.75% | 10.00% | 4.02% | 13.88356 | 60.80% | 3.04000 |
-| `S04-seed43-random` | S04 | 43 | 43.57% | 43.14% | 39.15% | 6.00% | 4.02% | 13.88020 | 60.80% | 3.04000 |
-| `S04-seed43-server` | S04 | 43 | 43.96% | 44.94% | 40.25% | 4.00% | 1.78% | 13.88357 | 60.80% | 3.04000 |
-| `S08-seed43-random` | S08 | 43 | 41.20% | 41.86% | 38.45% | 0.00% | 2.95% | 13.88020 | 60.80% | 3.04000 |
-| `S08-seed43-server` | S08 | 43 | 43.62% | 42.80% | 39.75% | 7.00% | 4.85% | 13.88356 | 60.80% | 3.04000 |
-| `S13-seed43-random` | S13 | 43 | 41.82% | 40.64% | 36.75% | 0.00% | 3.15% | 13.88020 | 60.80% | 3.04000 |
-| `S13-seed43-server` | S13 | 43 | 40.87% | 41.92% | 35.85% | 1.00% | 2.03% | 13.88356 | 60.80% | 3.04000 |
-| `S14-seed43-random` | S14 | 43 | 43.22% | 42.48% | 38.95% | 5.00% | 3.80% | 13.88020 | 60.80% | 3.04000 |
-| `S14-seed43-server` | S14 | 43 | 44.47% | 43.72% | 41.05% | 7.00% | 4.12% | 13.88356 | 60.80% | 3.04000 |
-| `S18-seed43-random` | S18 | 43 | 42.42% | 42.38% | 38.45% | 1.00% | 5.10% | 13.88020 | 60.80% | 3.04000 |
-| `S18-seed43-server` | S18 | 43 | 42.96% | 42.40% | 39.80% | 5.00% | 4.57% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s01__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-random__policy-random__utility-random` | S01 | 43 | 45.33% | 45.08% | 41.50% | 3.00% | 4.98% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s01__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-server__policy-server__utility-server__variant-server` | S01 | 43 | 44.89% | 45.26% | 41.75% | 10.00% | 4.02% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s04__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-random__policy-random__utility-random` | S04 | 43 | 43.57% | 43.14% | 39.15% | 6.00% | 4.02% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s04__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-server__policy-server__utility-server__variant-server` | S04 | 43 | 43.96% | 44.94% | 40.25% | 4.00% | 1.78% | 13.88357 | 60.80% | 3.04000 |
+| `setting-s08__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-random__policy-random__utility-random` | S08 | 43 | 41.20% | 41.86% | 38.45% | 0.00% | 2.95% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s08__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-server__policy-server__utility-server__variant-server` | S08 | 43 | 43.62% | 42.80% | 39.75% | 7.00% | 4.85% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s13__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-random__policy-random__utility-random` | S13 | 43 | 41.82% | 40.64% | 36.75% | 0.00% | 3.15% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s13__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-server__policy-server__utility-server__variant-server` | S13 | 43 | 40.87% | 41.92% | 35.85% | 1.00% | 2.03% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s14__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-random__policy-random__utility-random` | S14 | 43 | 43.22% | 42.48% | 38.95% | 5.00% | 3.80% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s14__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-server__policy-server__utility-server__variant-server` | S14 | 43 | 44.47% | 43.72% | 41.05% | 7.00% | 4.12% | 13.88356 | 60.80% | 3.04000 |
+| `setting-s18__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-random__policy-random__utility-random` | S18 | 43 | 42.42% | 42.38% | 38.45% | 1.00% | 5.10% | 13.88020 | 60.80% | 3.04000 |
+| `setting-s18__seed-43__clients-5__mode-fixed__k-3__fresh-start__selection-server__policy-server__utility-server__variant-server` | S18 | 43 | 42.96% | 42.40% | 39.80% | 5.00% | 4.57% | 13.88356 | 60.80% | 3.04000 |
 
 ## Stratified summaries
 

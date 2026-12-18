@@ -19,9 +19,9 @@ The test metrics below are descriptive end-of-run outcomes. They were not used t
 
 | Semantic ID | Setting | Seed | Test final acc. | Validation final acc. | Test worst-task acc. | Test worst-class acc. | Forgetting | Total bytes (GB) | Participation | Mean participants |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `S14N10-seed42-peer` | S14N10 | 42 | 40.85% | 40.86% | 39.55% | 6.00% | 2.92% | 27.82097 | 60.80% | 6.08000 |
-| `S14N10-seed42-random` | S14N10 | 42 | 40.85% | 40.46% | 38.25% | 8.00% | 4.15% | 27.76040 | 60.80% | 6.08000 |
-| `S14N10-seed42-server` | S14N10 | 42 | 40.20% | 40.36% | 38.65% | 5.00% | 3.20% | 27.76710 | 60.80% | 6.08000 |
+| `setting-s14n10__seed-42__clients-10__mode-fixed__k-6__fresh-start__selection-peer__policy-peer__utility-peer__variant-peer` | S14N10 | 42 | 40.85% | 40.86% | 39.55% | 6.00% | 2.92% | 27.82097 | 60.80% | 6.08000 |
+| `setting-s14n10__seed-42__clients-10__mode-fixed__k-6__fresh-start__selection-random__policy-random__utility-random` | S14N10 | 42 | 40.85% | 40.46% | 38.25% | 8.00% | 4.15% | 27.76040 | 60.80% | 6.08000 |
+| `setting-s14n10__seed-42__clients-10__mode-fixed__k-6__fresh-start__selection-server__policy-server__utility-server__variant-server` | S14N10 | 42 | 40.20% | 40.36% | 38.65% | 5.00% | 3.20% | 27.76710 | 60.80% | 6.08000 |
 
 ## Stratified summaries
 

@@ -18,11 +18,11 @@ The checkout path is a symlink to `/home/anurag-basistha/Trash/FedQCL_Utility_ff
 
 These five runs postdate the 509-job export and are present in the same local result tree:
 
-- `S14-seed42-peer-k2`
-- `S14-seed42-peer-k4`
-- `S14-seed42-server-no-risk`
-- `S14-seed42-server-skip8`
-- `S14-seed42-server-horizon3`
+- `setting-s14__seed-42__clients-5__mode-fixed__k-2__fresh-start__selection-peer-k2__policy-peer__utility-peer__variant-peer-k2`
+- `setting-s14__seed-42__clients-5__mode-fixed__k-4__fresh-start__selection-peer-k4__policy-peer__utility-peer__variant-peer-k4`
+- `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-server-no-risk__policy-server__utility-server__variant-server-no-risk`
+- `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-server-skip8__policy-server__utility-server__variant-server-skip8`
+- `setting-s14__seed-42__clients-5__mode-fixed__k-3__fresh-start__selection-server-horizon3__policy-server__utility-server__variant-server-horizon3`
 
 All five ran on Mtech. Their 23 source artifacts per job (115 total) were SHA-256 checked directly on Mtech and matched the local files and ledger receipts. No second copy was made.
 

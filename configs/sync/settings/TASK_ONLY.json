@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "mode": "task_only",
+  "setting": "task_only",
+  "setting_id": "TASK_ONLY",
+  "setting_name": "Task boundaries only",
+  "clients": 5,
+  "tasks": 5,
+  "windows": 10,
+  "domain": "none",
+  "domain_bins": 1,
+  "validation_per_class": 45,
+  "public_probe_per_class": 5,
+  "tolerances": {
+    "label_tv": 0,
+    "joint_tv": 0
+  },
+  "counterfactual_rounds": [1, 3, 11, 13, 21, 23, 31, 33, 41, 43],
+  "analysis_thresholds": {
+    "distribution_tv": 0.2,
+    "signal_distance": 0.1
+  }
+}

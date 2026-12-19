@@ -1,5 +1,3 @@
-> **Expanded typed comparison campaign:** 257 signal families, 106 comparison operators, 2,638 compatible signal/operator pairings and three explicit reference modes. The current configuration plans 193,446 narrow-screen trajectories and 26,591,400 exhaustive training trajectories; these are plans, not completion counts. See the [complete signal/operator catalog](docs/SIGNAL_COMPARISON_CATALOG.md) and [comparison axis](docs/STATISTICAL_COMPARISON_AXIS.md). The historical compact campaign remains available for continuity.
-
 > **Active signal/reference matrix:** 95 signal families × three explicit reference modes = 285 selectors, plus one shared random baseline and one shared full-participation baseline: 287 screening runs. The staged compact campaign expands to 360 five-client and 22 ten-client trajectories (382 total, 438 jobs). Older counts and artifacts are historical; see [statistical audit v2](docs/STATISTICAL_AUDIT_V2.md).
 
 > **M3 protocol migration:** New M3 runs use one client report to the server and one server-side coalition election; see [central M3 specification](docs/M3_CENTRAL_PROTOCOL.md). Historical peer-fanout artifacts retain their original source commit and byte totals. Do not combine them with new M3 runs as if they used the same protocol.
@@ -237,7 +235,9 @@ interventions and reuse the width-five baseline. The temporal-overlap mirror is 
 
 ### Opt-in research expansion (ResNet-18 / CIFAR-100)
 
-The comparison screen uses explicit signal, descriptor, reference-mode, comparison-operator, selection-policy, and methodology-variant axes. Generate it with `python scripts/build_job_ledger.py --suite comparisons`; use `--suite comparison_exhaustive` for the 26,591,400-trajectory plan. New semantic job names spell out these axes and retain previous A/M names as aliases. The original compact and historical suites remain source-bound. See the [signal/operator catalog](docs/SIGNAL_COMPARISON_CATALOG.md) and [Research expansion](docs/RESEARCH_EXPANSION.md) for details and limits.
+The comparison screen uses explicit signal, descriptor, reference-mode, comparison-operator, selection-policy, and methodology-variant axes. Generate it with `python scripts/build_job_ledger.py --suite comparisons`; use `--suite comparison_exhaustive` for the full runtime plan. New semantic job names spell out these axes and retain previous A/M names as aliases. The original compact and historical suites remain source-bound. See [Research expansion](docs/RESEARCH_EXPANSION.md) for details and limits.
+
+The [8,814-run audited tick campaign](experiments/README_SIGNAL_OPERATOR_TICK_2938.md) uses the `TASK_ONLY` stream. It changes the class set at each task boundary and gives every client the same class mix and sample count in every round within a task.
 
 The distribution-shift expansion also provides the independent `--suite shift_domains` ledger (384 trajectories, including 96 control-setting trajectories) and `--stage shift-validation` synthetic calibration. See the research expansion document for limits.
 

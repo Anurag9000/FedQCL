@@ -6,7 +6,6 @@
 aliases. New job names spell out the signal, descriptor mode, reference mode,
 comparison operator, policy, and variant separately. Result directories have
 canonical semantic names; old paths remain as compatibility symlinks. Use the
-[full signal/comparison catalog](SIGNAL_COMPARISON_CATALOG.md) and its
 [old-to-new run map](CANONICAL_RUN_NAME_MAP.jsonl) to resolve legacy codes. Existing result
 paths are retained as provenance aliases.
 

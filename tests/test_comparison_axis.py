@@ -16,12 +16,13 @@ from campaign_matrix import variants,expected_ids,build
 
 class ComparisonAxis(unittest.TestCase):
     def test_inventory(self):
-        cat=json.loads((ROOT/"configs/sync/comparison_matrix.json").read_text())
+        axes=json.loads((ROOT/"configs/sync/signal_operator_axes.json").read_text())
+        self.assertEqual(tuple(axes["operators"]), OPERATORS)
+        self.assertEqual(len(axes["signals"]), 257)
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
         self.assertEqual(len(alts),7143)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(cat["pairs"],2638)
         self.assertEqual(len(variants(False,True)),7915)
         self.assertEqual(len(variants(True,True)),18467)
         self.assertEqual(len(expected_ids(True,True)),193446)
@@ -55,11 +56,6 @@ class ComparisonAxis(unittest.TestCase):
             for op in ALL_OPERATORS:
                 if op not in native_operators(i):
                     self.assertIsNone(lookup_comparison_entry(row["id"]+"~"+op,[row]))
-        self.assertEqual(cat["primary_selectors"],7914)
-        self.assertEqual(cat["screening_runs"],193446)
-        self.assertEqual(cat["methodology_screening_runs"],185530)
-        self.assertEqual(cat["hybrid_selectors"],18466)
-        self.assertEqual(cat["exhaustive_training_runs"],26591400)
 
     def test_materialized_screen(self):
         with tempfile.TemporaryDirectory() as tmp:

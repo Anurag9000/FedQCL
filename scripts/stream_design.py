@@ -6,6 +6,15 @@ DOMAINS=("brightness","contrast","color","texture","high_frequency","edge_anisot
 def validate_spec(s,n,tasks,windows):
     if s["schema"]!=1 or (s["clients"],s["tasks"],s["windows"])!=(n,tasks,windows):
         raise ValueError("controlled stream dimensions")
+    if s["mode"]=="task_only":
+        if (s["domain"],s["domain_bins"])!=("none",1):
+            raise ValueError("task-only streams have no domain stratification")
+        if {"task_order","intervention","workload_weights","alpha_schedule","target_joint"} & s.keys():
+            raise ValueError("task-only streams cannot use allocation or intervention overrides")
+        checkpoints=s["counterfactual_rounds"]
+        if len(set(checkpoints))!=len(checkpoints) or any(not 0<=r<tasks*windows for r in checkpoints):
+            raise ValueError("counterfactual schedule")
+        return
     if s["domain"] not in DOMAINS or not 2<=s["domain_bins"]<=10:
         raise ValueError("unsupported domain")
     if "task_order" in s:
@@ -146,6 +155,10 @@ def target_profiles(spec,task,c,rng):
         targets,schedule=target_profiles({**spec,"mode":"balanced_dynamic","clients":5},task,c,rng)
         return np.repeat(targets,2,axis=1),[{**v,"groups":[g for g in v["groups"] for _ in range(2)]} for v in schedule]
     n,w,d=spec["clients"],spec["windows"],spec["domain_bins"]
+    if spec["mode"]=="task_only":
+        targets=np.full((w,n,c,1),1/c)
+        schedule=[{"window":r,"regime":"task_only","groups":[0]*n,"transition":False} for r in range(w)]
+        return targets,schedule
     uniform=np.full((n,c),1/c)
     result=[];schedule=[];previous=None
     if spec["mode"]=="balanced_dynamic" and c%n:raise ValueError("classes must divide into five groups")
@@ -207,11 +220,17 @@ def allocate_joint(rows,cols,target,allocate):
 def joint_allocate(spec,task,train_ids,raw_data,rng,allocate,client_rows,read_pixels,target_rng=None):
     n,w,d=spec["clients"],spec["windows"],spec["domain_bins"]
     c=len(train_ids)
-    sources=[domain_ids(ids,read_pixels(raw_data,ids),d,spec["domain"]) for ids in train_ids]
+    task_only=spec["mode"]=="task_only"
+    sources=([[ids] for ids in train_ids] if task_only else
+             [domain_ids(ids,read_pixels(raw_data,ids),d,spec["domain"]) for ids in train_ids])
     cols=np.asarray([len(ids) for group in sources for ids in group])
     rows=window_workloads(spec,int(cols.sum()))
     targets,schedule=target_profiles(spec,task,c,rng if target_rng is None else target_rng)
-    if spec["mode"]=="split_dynamic":
+    if task_only:
+        if len(set(cols))!=1 or cols[0]<=0 or cols[0]%(w*n):
+            raise ValueError("task-only streams need equal class inventories divisible by client-window count")
+        counts=np.full((w,n,c,1),cols[0]//(w*n),dtype=int)
+    elif spec["mode"]=="split_dynamic":
         # Identical parent-cell allocation and permutation order to S14, then
         # split each parent cell into two disjoint integer-balanced children.
         parent=allocate_joint(rows.reshape(-1,2).sum(1),cols,targets[:,::2].reshape(w*5,c,d),allocate).reshape(w,5,c,d)

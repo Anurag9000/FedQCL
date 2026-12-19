@@ -1,0 +1,33 @@
+{
+  "ledger": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/signal_operator_tick_2938_m123.jsonl",
+  "source_commit": "b098e40e06e2588122a8eba9437825f56b9feea9",
+  "audit_tick_pairs": 2938,
+  "setting_id": "TASK_ONLY",
+  "stream_spec_sha256": "d69d43fc714fc9f2c53c04c2246d7cc8a0401dfca006a1066fbb5fa1b4f3c7ec",
+  "data_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_data/TASK_ONLY-seed42-tick2938-d69d43fc714f",
+  "audit_source_sha256": "6dc6f2a23acad6d1537ab57456111733cd07e83ec579622cf58a53eb85217ea6",
+  "mechanisms": [
+    "M1",
+    "M2",
+    "M3"
+  ],
+  "planned_training_jobs": 8814,
+  "runtime_enabled_jobs": 6381,
+  "runtime_blocked_jobs": 2433,
+  "training_controls": 3,
+  "stage_counts": {
+    "data": 2,
+    "controls": 3,
+    "pilot": 30,
+    "diagnostic": 12,
+    "follow-up": 30,
+    "offline-only": 24,
+    "defer-operator": 390,
+    "defer-signal": 6606,
+    "out-of-scope": 1722
+  },
+  "shared_data_jobs": 2,
+  "total_ledger_jobs": 8819,
+  "blocked_tick_pairs": 811,
+  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-b098e40e06e2-d69d43fc714f"
+}

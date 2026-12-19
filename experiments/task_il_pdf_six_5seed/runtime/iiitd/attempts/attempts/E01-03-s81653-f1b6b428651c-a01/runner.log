@@ -1,0 +1,2 @@
+
+START 2026-11-27T20:03:43.109728+00:00 /home/anurag/.venvs/fedqcl-taskil-py312/bin/python /home/anurag/Projects/FedQCL_Task/scripts/run_campaign.py --ledger /home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/runtime/iiitd/attempts/attempts/E01-03-s81653-f1b6b428651c-a01/job_ledger.jsonl --job-id E01-03-s81653-f1b6b428651c --resume --workers 1 --gpu-id 0 --device cuda

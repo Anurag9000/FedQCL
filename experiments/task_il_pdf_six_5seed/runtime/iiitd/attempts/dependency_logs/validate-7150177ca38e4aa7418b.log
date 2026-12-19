@@ -1,0 +1,3 @@
+
+START 2026-11-27T18:53:08.879376+00:00 /home/anurag/.venvs/fedqcl-taskil-py312/bin/python scripts/task_il_data.py validate --plan /home/anurag/Projects/FedQCL_Task/experiments/task_il_pdf_six_5seed/manifests/5b5f3f7bbf1f/7150177ca38e4aa7418b.data.json --output /home/anurag/Projects/FedQCL_Task/research_data/task_il_pdf_six_5seed/7150177ca38e4aa7418b
+{"valid": true, "manifest_id": "5657e99460047e6b7a27ab9ab1ab0ec8ba82836b0a3e5b00f922886ab059aa75", "plan_id": "ac1c6f4395fcb71e280dabf6999749e0b598cb5082ba97085aa906a0fcb9ef17", "private_examples": 45000, "validation_examples": 5000, "test_examples": 10000, "ownership_sha256": "cc720c97dee24d925be941f6ba1c1f5301ad66da2af2430b805d7bdd540a19c7", "cross_client_overlap": 0}

@@ -3,6 +3,8 @@
 import argparse,concurrent.futures as futures,hashlib,json,os,shlex,subprocess,sys,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from jsonl_io import read_jsonl
 
 def sha_file(path):
     digest=hashlib.sha256()
@@ -141,6 +143,34 @@ def valid(job):
         if summary.get("backbone")!=BACKBONE or provenance.get("backbone")!=BACKBONE:return False
         resolved_config=json.loads((out/"config.json").read_text())
         if resolved_config.get("backbone")!=BACKBONE:return False
+        incremental=job.get("config",{}).get("incremental_protocol")
+        if incremental:
+            # Class-IL and Domain-IL share the research engine but have a
+            # different label/head contract from the Task-IL campaign below.
+            # Validate their own provenance and terminal metrics before
+            # falling through to Task-IL-specific selector checks.
+            if status.get("status")!="completed":return False
+            if resolved_config.get("sync_incremental_protocol")!=incremental:return False
+            if resolved_config.get("dataset_manifest_id") is None:return False
+            if len(rounds)!=50 or [r.get("round") for r in rounds]!=list(range(50)):return False
+            if len(metrics)<50 or any(r.get("evaluation_split")!="validation" for r in metrics):return False
+            incremental_metrics=json.loads((out/"incremental_metrics.json").read_text())
+            held=json.loads((out/"heldout_test_metrics.json").read_text())
+            if held.get("evaluation_split")!="test" or len(held.get("rows",[]))!=5:return False
+            expected_test_total=10000 if incremental=="class_il" else 50000
+            expected_per_domain=2000 if incremental=="class_il" else 10000
+            if sum(row.get("count",0) for row in held["rows"])!=expected_test_total:return False
+            if any(row.get("count")!=expected_per_domain for row in held["rows"]):return False
+            if any(len(row.get("class_counts",[]))!=100 or len(row.get("class_correct",[]))!=100
+                   for row in held["rows"]):return False
+            for key in ("average_accuracy","first_task_average_accuracy","average_forgetting",
+                        "first_task_forgetting","lowest_class_accuracy"):
+                if key not in incremental_metrics or key not in summary:return False
+                if summary[key]!=incremental_metrics[key]:return False
+            if (provenance.get("dataset_manifest_id") is not None and
+                    resolved_config.get("dataset_manifest_id")!=provenance.get("dataset_manifest_id")):
+                return False
+            return True
         if job["config"].get("campaign")=="utility":
             from utility_campaign import verify as verify_utility
             if not verify_utility(job,out,resolved_config,summary,rounds,metrics,events):return False
@@ -378,7 +408,7 @@ def main():
     a=p.parse_args()
     if a.workers<1:raise ValueError("positive worker count required")
     a.ledger=a.ledger.resolve()
-    jobs=[json.loads(x) for x in a.ledger.read_text().splitlines()]
+    jobs=read_jsonl(a.ledger)
     commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     if any(j.get("source_commit")!=commit for j in jobs):raise ValueError("ledger source commit differs; rebuild ledger")
     unfiltered=not any((a.stage,a.job_id,a.setting,a.seed,a.budget,a.selector,a.selection_mode,a.threshold))

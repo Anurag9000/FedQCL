@@ -68,7 +68,7 @@ class ResNet18_dpp(nn.Module):
             layers.append(block(self.in_channels, out_channels))
         return nn.Sequential(*layers)
 
-    def forward(self, x, task_id ):
+    def features(self, x):
         x = self.conv1(x)
         x = self.bn1(x)
         x = F.relu(x)
@@ -77,6 +77,55 @@ class ResNet18_dpp(nn.Module):
         x = self.layer3(x)
         x = self.layer4(x)
         x = self.avgpool(x)
-        x = torch.flatten(x, 1)
-        x = self.heads[task_id](x)  # Forward through task-specific head
-        return x
+        return torch.flatten(x, 1)
+
+    def head_for(self, task_id):
+        return self.heads[task_id]
+
+    def forward(self, x, task_id=0):
+        return self.head_for(task_id)(self.features(x))
+
+
+class ResNet18_incremental(ResNet18_dpp):
+    """One shared classifier for class- or domain-incremental learning."""
+    def __init__(self, initial_classes, num_classes=100, grow_by=20):
+        if not 1 <= initial_classes <= num_classes or grow_by < 1:
+            raise ValueError("invalid incremental classifier dimensions")
+        super().__init__(num_tasks=1, num_classes_per_task=initial_classes)
+        self.shared_head = True
+        self.num_classes = int(num_classes)
+        self.grow_by = int(grow_by)
+        self.heads = _SharedHeadList(list(self.heads))
+
+    def head_for(self, task_id):
+        # task_id is intentionally ignored: inference has one shared head.
+        return self.heads[0]
+
+    @property
+    def output_classes(self):
+        return self.heads[0].out_features
+
+    def expand_head(self, new_classes, seed):
+        old = self.heads[0]
+        if new_classes < old.out_features or new_classes > self.num_classes:
+            raise ValueError("incremental classifier may only grow within its declared class range")
+        if new_classes == old.out_features:
+            return False
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(int(seed))
+            new = nn.Linear(old.in_features, int(new_classes), bias=old.bias is not None)
+        new = new.to(device=old.weight.device, dtype=old.weight.dtype)
+        with torch.no_grad():
+            new.weight[:old.out_features].copy_(old.weight)
+            if old.bias is not None:
+                new.bias[:old.out_features].copy_(old.bias)
+        self.heads[0] = new
+        return True
+
+
+class _SharedHeadList(nn.ModuleList):
+    """Compatibility indexing for existing signal adapters expecting heads[t]."""
+    def __getitem__(self, index):
+        if isinstance(index, int):
+            return super().__getitem__(0)
+        return super().__getitem__(index)

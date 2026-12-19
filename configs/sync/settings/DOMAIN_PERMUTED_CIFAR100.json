@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "setting_id": "DOMAIN_PERMUTED_CIFAR100",
+  "protocol": "domain_permuted",
+  "dataset": "cifar100",
+  "seed": 42,
+  "clients": 10,
+  "tasks": 5,
+  "windows_per_task": 10,
+  "num_classes": 100,
+  "classes_per_task": 100,
+  "classes_per_client_per_task": 100,
+  "domain_transform": "fixed seeded spatial permutation of 32x32 RGB pixel triplets; task 0 identity",
+  "permutation_seed": 42,
+  "inference_domain_id": false,
+  "training_examples_per_class_per_domain": 90,
+  "validation_per_class": 45,
+  "public_probe_per_class": 5,
+  "memory_per_client": 500,
+  "replay_batch": 13,
+  "private_dirichlet": {
+    "alpha": 0.1,
+    "min_class_examples_per_client": 1,
+    "min_window_examples": 32,
+    "min_pairwise_label_tv": 0.35
+  },
+  "selection_ks": [
+    3,
+    5,
+    7
+  ]
+}

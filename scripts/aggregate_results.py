@@ -2,13 +2,13 @@
 """Aggregate complete runs by resolved ledger configuration; paired pilot contrasts."""
 import argparse,csv,json,statistics,math
 from pathlib import Path
+from jsonl_io import read_jsonl
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--ledger",type=Path,default=Path("experiments/job_ledger.jsonl"))
     p.add_argument("--output",type=Path,default=Path("research_results/aggregate.csv"));a=p.parse_args()
     rows=[]
-    for line in a.ledger.read_text().splitlines():
-        job=json.loads(line)
+    for job in read_jsonl(a.ledger):
         if job["kind"]!="train":continue
         out=Path(job["artifacts"][0]).parent
         from run_campaign import valid

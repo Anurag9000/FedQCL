@@ -1,0 +1,172 @@
+# Matched Class-IL and Domain-IL campaign plan
+
+This campaign adds Class-Incremental Learning (Class-IL) and two
+Domain-Incremental Learning (Domain-IL) settings beside the existing
+Task-Incremental Learning (Task-IL) experiments. It does not rewrite or
+relabel the Task-IL stream.
+
+## Protocols
+
+All three settings use CIFAR-100, ResNet-18, ten clients, five sequential
+tasks, 50 communication rounds (10 windows per task), seed 42, SGD at 0.005,
+five local epochs, batch size 13, uniform experience replay, a 500-example
+memory per client (5,000 slots across ten clients), and sample-weighted complete-state FedAvg. By default the
+client model retains its last synchronized state between selections, matching
+the reference selective-participation implementation. Replay remains private
+to each client. Validation and public probes are analysis inputs; test data is
+used only for terminal reporting.
+
+### Class-IL
+
+The five tasks expose disjoint consecutive groups of 20 global CIFAR-100
+classes. Each class is split across clients with an independent Dirichlet
+draw at α = 0.1. A client may have zero examples of a task class. The shared
+Task-IL and Class-IL allocation requires at least 32 images per client per
+window and a minimum pairwise task label distance of 0.35 in total variation.
+Client quotas stay fixed within each task and client sample totals can differ. A single shared classifier grows from 20 to 40,
+60, 80, and 100 outputs at task boundaries. Labels remain global CIFAR-100
+labels, and inference does not receive a task ID. The model has no separate
+per-task prediction heads in this mode.
+
+### Permuted-CIFAR-100 Domain-IL
+
+Every client sees all 100 classes over each domain. Task 1 is the identity domain;
+tasks 2–5 each apply a deterministic, seed-42 permutation to the 1,024 spatial
+positions. RGB channel triplets move together. The same domain transform is
+applied to train, validation, probe, and test views for a task. A single
+100-output classifier is used throughout and inference receives no domain ID.
+
+### Rotated-CIFAR-100 Domain-IL
+
+Every client sees all 100 classes over each domain. The fixed task rotations are
+0, 15, 30, 45, and 60 degrees, using bilinear interpolation, no canvas
+expansion, and CIFAR-100 channel-mean fill. One 100-output classifier is used
+throughout; inference receives no domain ID.
+
+## Data construction
+
+Each source training image is assigned to exactly one of private training,
+validation, or public-probe use. Per class, 45 images are reserved for
+validation and five for public probes. For Class-IL, the remaining 450 images
+of a class belong to its one task. For Domain-IL, those 450 images are divided
+into five disjoint groups of 90, one per domain. In each domain, reserve one
+private example per class for each client, then split the remaining 80 per class
+with independent Dirichlet draws at α = 0.1. Both Domain-IL suites reuse the same
+client and window quotas in all five domains. Each client sees all 100 labels
+over the domain, and individual windows can omit labels. The allocator requires
+at least 32 examples per client per window and at least 0.35 total variation
+between each pair of client label distributions over the domain. Client
+workloads can differ, so FedAvg weights can differ. The held-out CIFAR-100 test
+split has 10,000 examples separate from the training source identities.
+
+The generated manifest and every compressed shard carry SHA-256 fingerprints.
+Validation checks the manifest, all shard hashes, per-client/task/window row
+counts, and the configured seed and protocol. Generation refuses to overwrite
+an existing manifest. Dataset generation requires the repository's training
+environment with NumPy, Pillow, PyTorch, and torchvision available.
+
+## Candidate ledgers and execution stages
+
+The bootstrap uses all ten clients. Each statistical method is run in a
+separate trajectory at k=3, k=5, and k=7.
+
+Each protocol ledger contains 26,442 candidate rows, or 2,938 signal/operator
+pairs × M1/M2/M3 × three participation counts. It also contains random and
+oldest-first controls at each k, one shared full-participation control at k=10,
+and two dataset jobs for 26,451 rows per suite. Each pilot depends on its
+matching random and oldest-first controls and the shared full control.
+
+The four checked-in suite ledgers are stored losslessly as gzip-compressed
+JSONL (`*.jsonl.gz`) so no regular file exceeds GitHub's 100 MB limit and no
+Git LFS object is needed. `scripts/jsonl_io.py` reads plain and compressed
+JSONL. The global priority and released ledgers remain plain JSONL and retain
+their 105,804-row and 396-row counts.
+
+Each candidate retains the existing scientific disposition: pilot,
+diagnostic, follow-up, offline-only, deferred operator, deferred signal, or
+out of scope. The independent compatibility registry currently has runtime
+dispatches for only a subset of the 2,938 pairs. The ledger preserves all
+26,442 rows but explicitly marks unsupported dispatches as blocked; the runner
+refuses to launch a stage containing blocked rows. An audit tick is not by
+itself a guarantee that its signal/operator adapter is implemented.
+
+The supported default execution order is data generation and validation,
+controls, then pilot. Other scientific stages remain explicit and require
+their disposition and runtime gates to be cleared. No command in this document
+starts a campaign unless `--execute` is supplied.
+
+## Build, preflight, and execution
+
+Run `python3 scripts/run_all_incremental_campaigns.py` from the repository root
+to build two global ledgers from the four suite ledgers:
+
+- `experiments/incremental_campaign_global_priority.jsonl` indexes all 105,804
+  jobs, with global order, priority tier, dependencies, release status, and
+  the source ledger and line containing each command and its artifacts.
+- `experiments/incremental_campaign_released.jsonl` contains the 396 full job
+  specifications currently released for execution in that same global order.
+
+The order is data generation and validation, controls, pilots, diagnostics,
+operator follow-ups, deferred operators, deferred signals, offline analysis,
+and out of scope. Within a candidate tier, the signal ID and comparison
+operator determine the group. The mechanism and protocol break ties, with
+k=3, k=5, and k=7 adjacent for each protocol and mechanism. Changing k
+does not change the priority tier or the scientific group. Held-out results
+play no role in this ordering.
+
+Supply `--execute` to preflight the four source ledgers and run the global
+data, controls, and pilot phases through the shared scheduler. Each phase
+finishes across the four protocols before the next can start. With more than
+one worker, jobs within a phase launch in priority order among ready jobs;
+their completion order can differ. Later tiers require review and missing
+dispatches remain visible in the global ledger. Execution rebuilds the four
+source ledgers on that checkout first so their provenance and paths match the
+local code and filesystem.
+
+Build the three ledgers from the current repository state:
+
+```bash
+python3 scripts/build_incremental_campaign.py --protocol class_il
+python3 scripts/build_incremental_campaign.py --protocol domain_permuted
+python3 scripts/build_incremental_campaign.py --protocol domain_rotated
+```
+
+Preflight one protocol without launching jobs:
+
+```bash
+python3 scripts/run_incremental_campaign.py --protocol class_il
+```
+
+Generate and validate only the data first, without training:
+
+```bash
+python3 scripts/run_incremental_campaign.py --protocol class_il --stage data --execute
+```
+
+Then execute the controls and supported pilot stage. The pilot's dependency
+closure also includes data validation and controls if those jobs are not
+already complete. The explicit `--execute` flag is required to start anything:
+
+```bash
+python3 scripts/run_incremental_campaign.py --protocol class_il --stage pilot --execute
+```
+
+Replace `class_il` with either Domain-IL protocol as needed. Use a separate
+ledger/data/result root per protocol; the generated run outputs live under the
+protocol-specific `research_results` root named in its ledger.
+
+## Reported metrics
+
+Terminal validation and held-out test reports include Average Accuracy (AA),
+First-Task Average Accuracy (AA1), Lowest Class Accuracy (LCA), signed Average
+Forgetting (AF), and First-Task Forgetting. Forgetting is task-end accuracy
+minus final accuracy for each class, averaged over previously encountered
+classes; a negative value indicates backward transfer. Domain-IL additionally
+reports the lowest class-by-domain accuracy. Communication records are
+reported by the existing logical-byte audit, not measured physical network
+traffic. Candidate selection methods are compared against the matched random
+and full-participation controls within the same protocol and seed.
+
+The three protocols are not yet empirically comparable until their data is
+generated, runnable stages complete, and output validation succeeds. A ledger
+row or a static code check is not an experimental result.

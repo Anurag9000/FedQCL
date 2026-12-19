@@ -1,25 +1,65 @@
 {
-  "purpose": "Lossless storage of aggregate CSVs exceeding GitHub regular-Git per-file limit; no LFS.",
+  "purpose": "Lossless gzip storage of aggregate CSVs; large files stay below GitHub regular-Git per-file limit; no LFS.",
   "files": [
     {
-      "original": "observations_by_seed.csv",
-      "stored": "observations_by_seed.csv.gz",
-      "original_bytes": 679661747,
-      "stored_bytes": 54095667,
-      "original_sha256": "0c6a3c076da4ba474526b04b24943df990241c0e8f41b078d29c176a42f98bdc",
-      "stored_sha256": "dc38820210a847fdd6dea0afa1033302bce19516001f84aa953bfe5088443446",
-      "encoding": "gzip level 6, mtime=0",
-      "reconstruct": "gzip -cd observations_by_seed.csv.gz > observations_by_seed.csv"
+      "original": "class_metrics_by_seed.csv",
+      "stored": "class_metrics_by_seed.csv.gz",
+      "original_bytes": 20206213,
+      "stored_bytes": 2512327,
+      "original_sha256": "3c27c07f4e087502a177ae6fbbe399c3c471e5bd7f5babd37e584b07d3e2ce26",
+      "stored_sha256": "cc31da540b7b445ff99780aea65ee9a6d109af9b1a7c148c6afb705e593e7809",
+      "encoding": "gzip level 9, mtime=0",
+      "reconstruct": "gzip -cd class_metrics_by_seed.csv.gz > class_metrics_by_seed.csv"
+    },
+    {
+      "original": "class_metrics_mean.csv",
+      "stored": "class_metrics_mean.csv.gz",
+      "original_bytes": 51701844,
+      "stored_bytes": 6529357,
+      "original_sha256": "b8d218684c582d83b01dac3fd5bdc2eb02a49c100b2f1b52126800ba7f1dd737",
+      "stored_sha256": "0dbfbd9496c6705cee2f095c045675f8097300d41148dbf4d5221dd78f4083f8",
+      "encoding": "gzip level 9, mtime=0",
+      "reconstruct": "gzip -cd class_metrics_mean.csv.gz > class_metrics_mean.csv"
+    },
+    {
+      "original": "final_summary_by_seed.csv",
+      "stored": "final_summary_by_seed.csv.gz",
+      "original_bytes": 86566,
+      "stored_bytes": 9724,
+      "original_sha256": "9563d8d969828e7660f7d4731a706761c5bccf8f466fd99df8556bc3661ae533",
+      "stored_sha256": "9f86bf9aa63e98795de407f0af87612a09cba003cfd092784f1350db362859ef",
+      "encoding": "gzip level 9, mtime=0",
+      "reconstruct": "gzip -cd final_summary_by_seed.csv.gz > final_summary_by_seed.csv"
     },
     {
       "original": "metric_averages.csv",
       "stored": "metric_averages.csv.gz",
       "original_bytes": 233369175,
-      "stored_bytes": 41586410,
+      "stored_bytes": 40710977,
       "original_sha256": "6760bb9fc6a51eb300b287e63a7b8cb74a8f7069d75db627df34f3ac46068673",
-      "stored_sha256": "be60b761efea43b480c7146286384f6d5e01fbd6fabbf317150dd3c34f4e349b",
-      "encoding": "gzip level 6, mtime=0",
+      "stored_sha256": "17c979d2b2979ca591177a1af32a42bb0c3ce7bc3a031d1cc39dfecaf6e32c62",
+      "encoding": "gzip level 9, mtime=0",
       "reconstruct": "gzip -cd metric_averages.csv.gz > metric_averages.csv"
+    },
+    {
+      "original": "missing_runs.csv",
+      "stored": "missing_runs.csv.gz",
+      "original_bytes": 2,
+      "stored_bytes": 22,
+      "original_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "stored_sha256": "084db3bbd5505bf63da5ba02ad8a1080e356af2b5f32f5aacbe2549b3e277382",
+      "encoding": "gzip level 9, mtime=0",
+      "reconstruct": "gzip -cd missing_runs.csv.gz > missing_runs.csv"
+    },
+    {
+      "original": "observations_by_seed.csv",
+      "stored": "observations_by_seed.csv.gz",
+      "original_bytes": 679661747,
+      "stored_bytes": 50265061,
+      "original_sha256": "0c6a3c076da4ba474526b04b24943df990241c0e8f41b078d29c176a42f98bdc",
+      "stored_sha256": "f38168351399d905db807f9753d38b05bc2d049f3fae09b6099eaadfe6c93151",
+      "encoding": "gzip level 9, mtime=0",
+      "reconstruct": "gzip -cd observations_by_seed.csv.gz > observations_by_seed.csv"
     }
   ]
 }

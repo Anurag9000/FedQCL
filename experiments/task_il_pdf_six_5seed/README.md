@@ -35,11 +35,10 @@ The campaign uses the original CIFAR-100 Task-IL implementation, model, replay, 
 
 ## Large aggregate CSV storage
 
-The two aggregate CSVs that exceed GitHub's regular Git per-file limit are stored losslessly as gzip files: `aggregate/observations_by_seed.csv.gz` and `aggregate/metric_averages.csv.gz`. `aggregate/GZIP_MANIFEST.json` records the source and archive SHA-256 values and byte counts. Reconstruct either original CSV from this directory with:
+The aggregate CSV snapshots are stored losslessly as gzip files under `aggregate/`; the two largest exceed GitHub's regular Git per-file limit. `aggregate/GZIP_MANIFEST.json` records the source and archive SHA-256 values and byte counts for every compressed CSV. Reconstruct the CSVs from this directory with:
 
 ```sh
-gzip -dk aggregate/observations_by_seed.csv.gz
-gzip -dk aggregate/metric_averages.csv.gz
+for archive in aggregate/*.csv.gz; do gzip -dk "$archive"; done
 ```
 
 ## Results and aggregation

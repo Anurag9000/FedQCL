@@ -33,6 +33,7 @@ def reconstruct(root,manifest):
     schedule=[];allocation=[];tol=spec["tolerances"]
     from stream_design import domain_scores
     task_only=spec["mode"]=="task_only"
+    dirichlet=spec.get("private_dirichlet") if task_only else None
     rank_axis="unstratified_bin" if task_only else spec["domain"]+"_rank_bin"
     intervention=spec.get("intervention");intervention_records=[]
     if intervention:
@@ -64,13 +65,19 @@ def reconstruct(root,manifest):
                     joint[task*w+item[2],item[3],label,k]+=1
                     allocation.append([int(item[0]),task*w+int(item[2]),int(item[3]),label,k])
         m=manifest["tasks_data"][task];sl=slice(task*w,(task+1)*w);cs=slice(task*c,(task+1)*c)
-        if task_only:
+        if task_only and not dirichlet:
             cells=joint[sl,:,cs,:]
             require(cells.min()==cells.max()>0,"task-only class counts must match across clients and windows")
         require(np.array_equal(joint[sl,:,cs,:],m["joint_counts"]),"joint count mismatch")
         from stream_design import target_profiles
         source_task=spec.get("task_order",list(range(t)))[task]
         expected,expected_schedule=target_profiles(spec,source_task,c,np.random.default_rng(np.random.SeedSequence([manifest["seed"],source_task,3])))
+        if dirichlet:
+            from dirichlet_partition import window_counts
+            observed=joint[sl,:,cs,:]
+            expected_counts=window_counts(observed.sum(axis=(0,1,3)),n,w,manifest["seed"],source_task,dirichlet).transpose(1,0,2)[...,None]
+            require(np.array_equal(expected_counts,observed),"Dirichlet allocation differs from seeded plan")
+            expected=expected_counts / expected_counts.sum(axis=(2,3),keepdims=True)
         require(np.allclose(expected,m["requested_joint"]) and expected_schedule==m["schedule"],"requested profile/schedule differs from prespecified design")
         requested[sl,:,cs,:]=expected
         for entry in m["schedule"]:schedule.append(dict(entry,round=task*w+entry["window"],task=task))
@@ -78,12 +85,15 @@ def reconstruct(root,manifest):
     from stream_design import window_workloads
     for task in range(t):
         actual=rows[task*w:(task+1)*w].ravel()
-        require(np.array_equal(actual,window_workloads(spec,int(actual.sum()))),"client-window workload mismatch")
+        if dirichlet:
+            require(np.all(actual>=dirichlet["min_window_examples"]),"Dirichlet window below minimum")
+        else:
+            require(np.array_equal(actual,window_workloads(spec,int(actual.sum()))),"client-window workload mismatch")
     p=normalize(counts);q=normalize(joint.reshape(t*w,n,-1))
     target=requested.sum(-1);targetq=requested.reshape(t*w,n,-1)
     require(np.allclose(target.sum(-1),1),"target normalization")
     label_error=tv(p,target);joint_error=tv(q,targetq)
-    require(label_error.max()<=tol["label_tv"] and joint_error.max()<=tol["joint_tv"],"target realization tolerance exceeded")
+    require(label_error.max()<=tol["label_tv"]+1e-12 and joint_error.max()<=tol["joint_tv"]+1e-12,"target realization tolerance exceeded")
     spatial=np.asarray([1-pairwise(x) for x in p]);joint_spatial=np.asarray([1-pairwise(x) for x in q])
     for r,entry in enumerate(schedule):
         regime=entry["regime"];groups=entry["groups"]

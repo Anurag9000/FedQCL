@@ -6,9 +6,10 @@ import json
 import runpy
 from collections import Counter
 from pathlib import Path
+from jsonl_io import open_jsonl, read_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
-LEDGER = ROOT / "experiments/signal_operator_tick_2938_m123.jsonl"
+LEDGER = ROOT / "experiments/signal_operator_tick_2938_m123.jsonl.gz"
 OUT = ROOT / "output/audit"
 
 # Numbers are stable A-series signal IDs. These choices are prespecified
@@ -25,10 +26,10 @@ GROUPS = {
 GROUP_REASON = {
     "retention_transfer": "Relevant to retention or transfer, but adds another proxy for a question already covered by the shortlisted direct retention and gradient probes.",
     "learning": "Could describe current learning or model state, but its added prediction of omission harm over simpler loss and gradient probes is unestablished.",
-    "representativeness": "May measure finite-sample or model heterogeneity. This stream has matching class marginals and random allocations, so feature geometry needs evidence of predicting omission harm before a training sweep.",
+    "representativeness": "May measure heterogeneity beyond differences in class mixture. Compare against label counts and workload before attributing omission harm to feature geometry.",
     "input_nuisance": "This campaign supplies no controlled within-task input or domain intervention. The statistic can vary with sampled images or model response, but routine trajectories cannot establish robustness to that input shift.",
     "architecture_diagnostic": "An internal model diagnostic without a separate architecture or intervention contrast in this campaign. Predictive association with omission harm would need to precede training.",
-    "drift_or_reliability": "Use as an offline diagnostic. Within-task true label shift is zero, and the standard comparisons reject reports from different tasks, so this ledger cannot establish task-boundary detection sensitivity.",
+    "drift_or_reliability": "Use as an offline diagnostic. Within-task label quotas differ across clients but stay fixed apart from integer rounding, and standard comparisons reject reports from different tasks, so this ledger cannot establish task-boundary detection sensitivity.",
     "composition_or_age": "Use for attribution beside an age-matched or class-count control. Current labels are balanced, but replay composition, model age and prediction errors can still vary.",
 }
 # One operator per initial hypothesis. Alternative operators below are held
@@ -46,7 +47,7 @@ PRIMARY = {
     243: ("profile_l1", "Aligned held-out loss changes after virtual task steps directly test whether task interference predicts observed omission harm."),
 }
 CONTROL = {
-    6: ("tv", "Replay-composition diagnostic. The current histogram has zero distance within each task. Isolate current-only counts to test the actual null."),
+    6: ("tv", "Replay-composition diagnostic. Isolate current-only counts to measure client label skew separately from replay composition."),
     25: ("bray_curtis", "Replay age diagnostic. Compare against oldest-first selection and log elapsed sync age to separate report value from the scheduler safeguard."),
     251: ("js", "False-alarm diagnostic. Confusion-inferred priors can move even though actual within-task class priors stay fixed."),
     235: ("uncertainty_lcb", "Report reliability diagnostic. Use to measure whether observed effect sizes exceed sampling variation before choosing a selector."),
@@ -117,7 +118,7 @@ def signal_groups():
 
 def write_csv(path, rows):
     with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -128,10 +129,8 @@ def main():
         r["id"]: r["description"]
         for r in runpy.run_path(str(ROOT / "system/flcore/sync/research_registry.py"))["RESEARCH"]
     }
-    payload = LEDGER.read_bytes()
     rows = []
-    for line in payload.splitlines():
-        job = json.loads(line)
+    for job in read_jsonl(LEDGER):
         config = job["config"]
         if job["kind"] != "train" or "comparison_tick_id" not in config:
             continue
@@ -147,24 +146,29 @@ def main():
             "job_id": job["id"], "experiment_id": job["semantic_id"],
             "selector": config["legacy_selector_id"], "signal_id": signal_id,
             "signal": config["signal"], "observable": descriptions.get(signal_id, config["signal"]),
-            "operator": operator, "mechanism": method, "signal_group": group,
+            "operator": operator, "mechanism": method, "k": config["k"], "signal_group": group,
             "scientific_disposition": verdict,
             "suite_order": job["suite_order"],
             "runtime_registry_supported": config["runtime_compatible"],
             "reason": reason, "mechanism_limit": MECHANISM[method], "additional_condition": condition,
         })
-    triples = {(r["signal_id"], r["operator"], r["mechanism"]) for r in rows}
+    ks = json.loads((ROOT / "configs/sync/settings/TASK_ONLY.json").read_text())["selection_ks"]
+    triples = {(r["signal_id"], r["operator"], r["mechanism"], r["k"]) for r in rows}
     pairs = {(r["signal_id"], r["operator"]) for r in rows}
-    if len(rows) != len(triples) or len(pairs) != 2938 or triples != {(*p, m) for p in pairs for m in MECHANISM}:
-        raise ValueError("expected complete, unique 2,938 × M1/M2/M3 roster")
+    if len(rows) != len(triples) or len(pairs) != 2938 or triples != {(*p, m, k) for p in pairs for m in MECHANISM for k in ks}:
+        raise ValueError("expected complete, unique 2,938 × M1/M2/M3 × k roster")
     OUT.mkdir(parents=True, exist_ok=True)
-    write_csv(OUT / "task_only_research_audit_8814.csv", rows)
+    write_csv(OUT / f"task_only_research_audit_{len(rows)}.csv", rows)
     write_csv(OUT / "task_only_research_shortlist.csv",
               [r for r in rows if r["scientific_disposition"] in {"PILOT", "DIAGNOSTIC", "FOLLOW_UP"}])
     counts = Counter(row["scientific_disposition"] for row in rows)
     supported = Counter(row["scientific_disposition"] for row in rows if row["runtime_registry_supported"])
-    summary = {"ledger_sha256": hashlib.sha256(payload).hexdigest(), "jobs": len(rows),
-               "pairs": len(pairs), "dispositions": {k: {"jobs": v, "registered": supported[k]}
+    ledger_hash = hashlib.sha256()
+    with open_jsonl(LEDGER, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            ledger_hash.update(chunk)
+    summary = {"ledger_sha256": ledger_hash.hexdigest(), "jobs": len(rows),
+               "pairs": len(pairs), "selection_ks": ks, "dispositions": {k: {"jobs": v, "registered": supported[k]}
                                                      for k, v in sorted(counts.items())}}
     (OUT / "task_only_research_audit_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))

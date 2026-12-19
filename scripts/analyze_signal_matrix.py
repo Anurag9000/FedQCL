@@ -4,13 +4,14 @@ import argparse,csv,json
 from pathlib import Path
 from core_suite import read_core_signal_entries,CORE_SIGNAL_COUNT
 from run_campaign import valid
+from jsonl_io import read_jsonl
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--ledger",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    jobs=[json.loads(l) for l in a.ledger.read_text().splitlines() if l.strip()]
+    jobs=read_jsonl(a.ledger)
     train=[j for j in jobs if j["kind"]=="train"]
     expected={x["id"]:(x["signal"],x["method"]) for x in read_core_signal_entries()}
     actual={j["config"].get("legacy_selector_id",j["config"].get("selector_id")):(j["config"]["signal"],j["config"]["mechanism"]) for j in train}

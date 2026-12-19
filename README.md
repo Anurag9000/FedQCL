@@ -237,8 +237,17 @@ interventions and reuse the width-five baseline. The temporal-overlap mirror is 
 
 The comparison screen uses explicit signal, descriptor, reference-mode, comparison-operator, selection-policy, and methodology-variant axes. Generate it with `python scripts/build_job_ledger.py --suite comparisons`; use `--suite comparison_exhaustive` for the full runtime plan. New semantic job names spell out these axes and retain previous A/M names as aliases. The original compact and historical suites remain source-bound. See [Research expansion](docs/RESEARCH_EXPANSION.md) for details and limits.
 
-The [8,814-run audited tick campaign](experiments/README_SIGNAL_OPERATOR_TICK_2938.md) uses the `TASK_ONLY` stream. It changes the class set at each task boundary and gives every client the same class mix and sample count in every round within a task.
+The [26,442-run audited tick campaign](experiments/README_SIGNAL_OPERATOR_TICK_2938.md) uses the `TASK_ONLY` stream. It changes the class set at each task boundary and splits each task class across clients using independent Dirichlet draws with α = 0.1.
 
 The distribution-shift expansion also provides the independent `--suite shift_domains` ledger (384 trajectories, including 96 control-setting trajectories) and `--stage shift-validation` synthetic calibration. See the research expansion document for limits.
 
 Additional prespecified panels: `--suite shift_interventions` (540 trajectories), `--suite shift_budgets` (156 trajectories), and `--suite shift_alarms` (400 trajectories). All are planned ledgers, not empirical results; some controls overlap across suites. See [Research expansion](docs/RESEARCH_EXPANSION.md).
+
+## Class-IL and Domain-IL campaigns
+
+The repository now includes a separate matched Class-IL and Domain-IL
+campaign plan, data generator, metrics, ledgers, and staged runner. See
+[`docs/INCREMENTAL_FCL_PROTOCOLS.md`](docs/INCREMENTAL_FCL_PROTOCOLS.md) for
+the exact protocols, data allocation, 26,442-row-per-setting candidate matrix,
+runtime compatibility gate, and build/preflight/launch commands. The existing
+Task-IL setup remains a distinct protocol.

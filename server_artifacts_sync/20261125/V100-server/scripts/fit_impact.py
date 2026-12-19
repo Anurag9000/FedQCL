@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"system"))
 from flcore.sync.impact import FEATURES,feature_map
+from jsonl_io import read_jsonl
 
 def fit(train,cal,alpha,coverage,mode="linear",ood_guard=False):
     result={};joint={}
@@ -46,8 +47,7 @@ def main():
     p.add_argument("--feature-map",choices=["linear","quadratic"],default="linear");p.add_argument("--ood-guard",action="store_true");a=p.parse_args()
     if set(a.fit_seeds)&set(a.cal_seeds) or not 0<a.coverage<1 or a.alpha<=0:raise ValueError("invalid split or fit settings")
     train=[];cal=[]
-    for line in a.ledger.read_text().splitlines():
-        j=json.loads(line)
+    for j in read_jsonl(a.ledger):
         if j["stage"]!=a.data_stage or j["kind"]!="train":continue
         if j["config"].get("evaluation_split")!="validation":raise ValueError("impact fitting cannot use test runs")
         seed=j["config"]["partition_seed"]
@@ -55,7 +55,7 @@ def main():
         if dest is None:continue
         out=Path(j["artifacts"][0]).parent
         if json.loads((out/"status.json").read_text())["status"]!="completed":raise ValueError("incomplete development run")
-        dest.extend((seed,json.loads(line)) for line in (out/"counterfactuals.jsonl").read_text().splitlines())
+        dest.extend((seed,row) for row in read_jsonl(out/"counterfactuals.jsonl"))
     if {g for g,_ in train}!=set(a.fit_seeds) or {g for g,_ in cal}!=set(a.cal_seeds):raise ValueError("missing independent seed group")
     model=fit(train,cal,a.alpha,a.coverage,a.feature_map,a.ood_guard)
     model.update(fit_seeds=a.fit_seeds,cal_seeds=a.cal_seeds,alpha=a.alpha)

@@ -7,9 +7,10 @@ from pathlib import Path
 from collections import defaultdict
 import statistics
 from run_campaign import valid
+from jsonl_io import read_jsonl as read_jsonl_file
 
 def read_jsonl(path):
-    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    return read_jsonl_file(path)
 
 def write_csv(path,rows):
     keys=sorted(set().union(*(r.keys() for r in rows))) if rows else ["experiment_id"]

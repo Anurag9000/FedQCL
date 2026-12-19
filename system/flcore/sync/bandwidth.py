@@ -29,11 +29,34 @@ def add(b,e):
     if e.get("scalar_admission_score",False):b["scalar_admission_score_message_bytes"]+=n
     for key,field in (("bytes_by_kind","kind"),("bytes_by_phase","phase")):
         name=e[field];b[key][name]=b[key].get(name,0)+n
-def audit(events,rounds,schema,clients,policy=None):
-    total=bucket();ids=set(range(clients));nrounds=len(rounds)
+def model_schema_schedule(schema, rounds):
+    """Resolve the model wire schema for initialization and each training round."""
+    timeline = schema.get("round_schemas", {"-1": schema})
+    starts = sorted((int(r), entry) for r, entry in timeline.items())
+    if not starts or starts[0][0] != -1 or starts[-1][0] >= rounds:
+        raise ValueError("invalid model schema timeline")
+    for _, entry in starts:
+        validate_model_schema(entry)
+    if starts[-1][1]["id"] != schema["id"]:
+        raise ValueError("final model schema differs from timeline")
+    active = {}
+    index = 0
+    for r in range(-1, rounds):
+        if index + 1 < len(starts) and starts[index + 1][0] == r:
+            index += 1
+        active[r] = starts[index][1]
+    return active
+
+
+def validate_model_schema(schema):
     tensors=schema["tensors"]
     if schema["id"]!=hashlib.sha256(json.dumps(tensors,sort_keys=True,separators=(",",":")).encode()).hexdigest():raise ValueError("model schema fingerprint")
     if any(t["elements"]*t["element_bytes"]!=t["bytes"] for t in tensors) or sum(t["bytes"] for t in tensors)!=schema["tensor_bytes"]:raise ValueError("model schema arithmetic")
+
+
+def audit(events,rounds,schema,clients,policy=None):
+    total=bucket();ids=set(range(clients));nrounds=len(rounds)
+    active_schema=model_schema_schedule(schema,nrounds)
     per={r:bucket() for r in range(-1,nrounds)}
     local={(r,i):{**bucket(),"sent_bytes":0,"received_bytes":0} for r in per for i in ids}
     models={r:{k:[] for k in MODEL|{"MODEL_ACK"}} for r in per}
@@ -45,14 +68,14 @@ def audit(events,rounds,schema,clients,policy=None):
         if e["category"]!=category(kind) or e["direction"]!=direction(e["sender"],e["receiver"]) or e["direction"]=="other":raise ValueError("event classification")
         if n!=e["tensor_bytes"]+e["vector_bytes"]+e["envelope_bytes"] or e["encoded_envelope_bytes"]!=e["vector_bytes"]+e["envelope_bytes"]:raise ValueError("event byte reconciliation")
         if not e["delivered"] or e["delivered_bytes"]!=n:raise ValueError("audited reliable delivery violated")
-        if e["tensor_bytes"]!=(schema["tensor_bytes"] if kind in MODEL else 0):raise ValueError("model transfer size")
+        if e["tensor_bytes"]!=(active_schema[r]["tensor_bytes"] if kind in MODEL else 0):raise ValueError("model transfer size")
         wire=base64.b64decode(e["encoded_envelope_b64"],validate=True)
         if len(wire)!=e["encoded_envelope_bytes"] or hashlib.sha256(wire).hexdigest()!=e["envelope_sha256"]:raise ValueError("serialized envelope verification")
         decoded=json.loads(wire) if e["wire_format"]=="json" else unpack(wire)
         for key in ("round","phase","sender","receiver","kind"):
             if decoded[key]!=e[key]:raise ValueError("serialized event metadata mismatch")
         if e["vector_bytes"]!=(0 if e["wire_format"]=="json" else binary_vector_bytes(wire)):raise ValueError("serialized vector bytes")
-        if kind in MODEL and decoded["payload"].get("schema")!=schema["id"]:raise ValueError("model schema reference mismatch")
+        if kind in MODEL and decoded["payload"].get("schema")!=active_schema[r]["id"]:raise ValueError("model schema reference mismatch")
         if kind=="MODEL_UPLOAD":
             row=rounds[r];i=e["sender"];counts=row["supplied_samples"];versions=row.get("start_versions",{})
             if (decoded["payload"].get("body")=="delta")!=bool(row.get("delta_aggregation")):raise ValueError("upload body semantics")

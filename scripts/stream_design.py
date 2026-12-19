@@ -11,6 +11,9 @@ def validate_spec(s,n,tasks,windows):
             raise ValueError("task-only streams have no domain stratification")
         if {"task_order","intervention","workload_weights","alpha_schedule","target_joint"} & s.keys():
             raise ValueError("task-only streams cannot use allocation or intervention overrides")
+        if "private_dirichlet" in s:
+            from dirichlet_partition import validate_partition
+            validate_partition(s["private_dirichlet"])
         checkpoints=s["counterfactual_rounds"]
         if len(set(checkpoints))!=len(checkpoints) or any(not 0<=r<tasks*windows for r in checkpoints):
             raise ValueError("counterfactual schedule")
@@ -217,7 +220,7 @@ def allocate_joint(rows,cols,target,allocate):
     if not np.array_equal(counts.sum(-1),label_counts) or not np.array_equal(counts.sum(0),cols):raise ValueError("joint margins")
     return counts
 
-def joint_allocate(spec,task,train_ids,raw_data,rng,allocate,client_rows,read_pixels,target_rng=None):
+def joint_allocate(spec,task,train_ids,raw_data,rng,allocate,client_rows,read_pixels,target_rng=None,partition_seed=None):
     n,w,d=spec["clients"],spec["windows"],spec["domain_bins"]
     c=len(train_ids)
     task_only=spec["mode"]=="task_only"
@@ -226,7 +229,13 @@ def joint_allocate(spec,task,train_ids,raw_data,rng,allocate,client_rows,read_pi
     cols=np.asarray([len(ids) for group in sources for ids in group])
     rows=window_workloads(spec,int(cols.sum()))
     targets,schedule=target_profiles(spec,task,c,rng if target_rng is None else target_rng)
-    if task_only:
+    if task_only and "private_dirichlet" in spec:
+        from dirichlet_partition import window_counts
+        if partition_seed is None:
+            raise ValueError("Dirichlet allocation requires a seed")
+        counts=window_counts(cols,n,w,partition_seed,task,spec["private_dirichlet"]).transpose(1,0,2)[...,None]
+        targets=counts / counts.sum(axis=(2,3),keepdims=True)
+    elif task_only:
         if len(set(cols))!=1 or cols[0]<=0 or cols[0]%(w*n):
             raise ValueError("task-only streams need equal class inventories divisible by client-window count")
         counts=np.full((w,n,c,1),cols[0]//(w*n),dtype=int)
@@ -253,11 +262,16 @@ def joint_allocate(spec,task,train_ids,raw_data,rng,allocate,client_rows,read_pi
     assigned=[[] for _ in range(n)];windows=[[] for _ in range(n)]
     for j,group in enumerate(sources):
         for k,ids in enumerate(group):
-            ids=rng.permutation(ids);offset=0
-            for a in range(w):
-                for i in range(n):
-                    m=int(counts[a,i,j,k])
-                    assigned[i].extend(ids[offset:offset+m].tolist())
-                    windows[i].extend([a]*m);offset+=m
+            if task_only and "private_dirichlet" in spec:
+                class_rng=np.random.default_rng(np.random.SeedSequence([partition_seed,task,task*c+j,4]))
+                slots=((a,i) for i in range(n) for a in range(w))
+            else:
+                class_rng=rng
+                slots=((a,i) for a in range(w) for i in range(n))
+            ids=class_rng.permutation(ids);offset=0
+            for a,i in slots:
+                m=int(counts[a,i,j,k])
+                assigned[i].extend(ids[offset:offset+m].tolist())
+                windows[i].extend([a]*m);offset+=m
             if offset!=len(ids):raise AssertionError("joint inventory")
     return assigned,windows,counts,targets,schedule

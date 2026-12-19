@@ -1,32 +1,31 @@
-# Signal/operator tick campaign (2,938 × M1/M2/M3)
+# Signal/operator tick campaign (2,938 × M1/M2/M3 × three k values)
 
 ## Scope fixed in this ledger
 
 The campaign expands every row marked `TICK` in
-`output/audit/independent_valid_pair_ledger.csv` into three jobs: M1 (client
+`output/audit/independent_valid_pair_ledger.csv` across three mechanisms: M1 (client
 history), M2 (server aggregate history), and M3 (central peer reports). This is
-2,938 × 3 = 8,814 training jobs. All jobs share the
+2,938 × 3 × 3 = 26,442 candidate jobs with k=3, k=5, and k=7. All share the
 [`TASK_ONLY` stream](../configs/sync/settings/TASK_ONLY.json) at seed 42.
-The training setup uses five clients, fixed k=3 after the all-client bootstrap,
+The training setup uses ten clients, a fixed k per run after the all-client bootstrap,
 CIFAR-100, ResNet-18, 50 rounds, five local epochs, uniform local replay, and
 sample-weighted FedAvg.
 
 ## Data distribution
 
-Five sequential tasks each introduce 20 disjoint classes and run for ten
-rounds. For each class, a seeded permutation reserves 45 validation images
-and five public probes. The 450 remaining images are randomly divided
-without replacement across the 50 client-window slots. Every client receives
-exactly nine fresh images per class per round, for 180 images and the same
-uniform class proportions in every slot. The split yields 45,000 private
-training images, 4,500 validation images, 500 public probes, and the original
-10,000 test images.
+Five tasks each introduce 20 disjoint classes over ten rounds. For each class,
+reserve 45 validation images and five public probe images. Shuffle the 450
+remaining private images and split them across ten clients using independent
+Dirichlet draws with α = 0.1. Accept a task partition only when each client can
+supply at least 32 images per round and every pair of task-level client label
+distributions is at least 0.35 apart in total variation.
 
-Class support changes at task boundaries. Within a task, image identities
-vary through random sampling from the same class pools. Allocation uses no
-pixel statistics, domain bins, client specialization, workload skew, or
-drift schedule. Validation reconstructs the shards and requires identical
-class counts across clients and rounds of each task.
+Keep the assignment fixed within the task and spread each client's class
+counts across its ten disjoint windows. Integer rounding can change individual
+window proportions slightly. Client dataset sizes can differ, so FedAvg
+weights can differ. There is no client-specific image transformation.
+The validator reconstructs the class counts from the shards and checks them
+against the seeded partition.
 
 The campaign also has one shared stream-generation job and one validation job.
 The ledger summary records the data and results directories, which include the
@@ -37,17 +36,18 @@ stream specification hash.
 | Order | Stage | Jobs | Execution |
 |---:|---|---:|---|
 | 1 | Data | 2 | Generate the stream and validate its source, allocation, and shards |
-| 2 | Controls | 3 | Random k=3, oldest-first k=3, then full participation k=5 |
-| 3 | Pilot | 30 | Ten prespecified pairs crossed with M1, M2 and M3 |
-| 4 | Diagnostic | 12 | Review false alarms, replay composition, age and report uncertainty |
-| 5 | Operator follow-up | 30 | Revisit after the relevant pilot shows a useful signal |
-| 6 | Offline only | 24 | Analyze existing evidence |
-| 7 | Deferred operator | 390 | Hold until a distinct operator hypothesis is justified |
-| 8 | Deferred signal | 6,606 | Hold until the signal shows added predictive value |
-| 9 | Outside scope | 1,722 | Retain for provenance |
+| 2 | Controls | 7 | Random and oldest-first at k=3, 5, and 7, plus full participation k=10 |
+| 3 | Pilot | 90 | Ten prespecified pairs crossed with M1, M2 and M3 at each k |
+| 4 | Diagnostic | 36 | Review false alarms, replay composition, age and report uncertainty |
+| 5 | Operator follow-up | 90 | Revisit after the relevant pilot shows a useful signal |
+| 6 | Offline only | 72 | Analyze existing evidence |
+| 7 | Deferred operator | 1,170 | Hold until a distinct operator hypothesis is justified |
+| 8 | Deferred signal | 19,818 | Hold until the signal shows added predictive value |
+| 9 | Outside scope | 5,166 | Retain for provenance |
 
-The ledger has 8,819 rows, including 8,814 audited candidates and five support
-jobs. Every pilot depends on verified output from all three controls. The
+The ledger has 26,451 rows, including 26,442 candidates and nine support
+jobs. Every pilot depends on the matching random and oldest-first runs and the
+shared full control. The
 launcher uses one worker by default. Additional workers can overlap jobs
 within a stage. The executable stage ends after the pilot. Later stages
 require a new experiment decision based on the evidence. See the
@@ -67,11 +67,14 @@ Logs and per-job status are stored beside that machine-local ledger. Results
 go to the folder identified by its summary. Launch on one coordinator unless
 work ownership has been explicitly split. Each checkout has its own local lock.
 
-The checked-in JSONL is the ordered reference snapshot from Kakarot. Its
-absolute paths and source revision describe that snapshot. The checkout
-launcher generates current paths and source identity on each machine.
+The checked-in `signal_operator_tick_2938_m123.jsonl.gz` is a lossless,
+compressed ordered reference snapshot from Kakarot. Gzip keeps this ledger
+under GitHub's regular-file size limit; readers accept either `.jsonl` or
+`.jsonl.gz`. Its absolute paths and source revision describe that snapshot.
+The checkout launcher generates current paths and source identity on each
+machine.
 Suites should be compared by their semantic experiment IDs across checkouts.
 
-Of the 8,814 audited candidates, 2,433 lack a current native comparison
-dispatch. All 30 pilot jobs pass the registry preflight. A registered path
+Of the 26,442 audited candidates, 7,299 lack a current native comparison
+dispatch. All 90 pilot jobs pass the registry preflight. A registered path
 does not establish empirical utility or completion.

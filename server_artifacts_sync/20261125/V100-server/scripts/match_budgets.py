@@ -2,6 +2,7 @@
 """Development-only threshold matching; never labels unmatched runs as matched."""
 import argparse,json
 from pathlib import Path
+from jsonl_io import read_jsonl
 
 def main():
     p=argparse.ArgumentParser()
@@ -11,8 +12,7 @@ def main():
     a=p.parse_args()
     if not 0<=a.relative_tolerance<=1:raise ValueError("invalid tolerance")
     runs=[]
-    for line in a.ledger.read_text().splitlines():
-        j=json.loads(line)
+    for j in read_jsonl(a.ledger):
         if j["kind"]!="train" or j["stage"] not in ("pilot","threshold"):continue
         out=Path(j["artifacts"][0]).parent
         if not (out/"status.json").exists() or json.loads((out/"status.json").read_text())["status"]!="completed":continue

@@ -1,35 +1,40 @@
 {
-  "ledger_sha256": "76f29bfa247e334cfb64ef9e7ca4be6c75ee4824293edcbf64c103d6e6dbf96e",
-  "jobs": 8814,
+  "ledger_sha256": "261bac35cd005d407c86484d590edec0c1d3e40424edb26c5cef547fe4d6df79",
+  "jobs": 26442,
   "pairs": 2938,
+  "selection_ks": [
+    3,
+    5,
+    7
+  ],
   "dispositions": {
     "DEFER_OPERATOR": {
-      "jobs": 390,
-      "registered": 333
+      "jobs": 1170,
+      "registered": 999
     },
     "DEFER_SIGNAL": {
-      "jobs": 6606,
-      "registered": 4818
+      "jobs": 19818,
+      "registered": 14454
     },
     "DIAGNOSTIC": {
-      "jobs": 12,
-      "registered": 12
+      "jobs": 36,
+      "registered": 36
     },
     "FOLLOW_UP": {
-      "jobs": 30,
-      "registered": 27
+      "jobs": 90,
+      "registered": 81
     },
     "OFFLINE_ONLY": {
-      "jobs": 24,
-      "registered": 15
+      "jobs": 72,
+      "registered": 45
     },
     "OUT_OF_SCOPE": {
-      "jobs": 1722,
-      "registered": 1146
+      "jobs": 5166,
+      "registered": 3438
     },
     "PILOT": {
-      "jobs": 30,
-      "registered": 30
+      "jobs": 90,
+      "registered": 90
     }
   }
 }

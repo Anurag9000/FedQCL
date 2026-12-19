@@ -14,6 +14,9 @@ def plan(rounds,communication,schema,seed,max_skip,clients):
     ids=tuple(range(clients));last={i:-1 for i in ids};versions={i:0 for i in ids}
     version=0;used=0;counts=[];records=[]
     if [x["round"] for x in communication]!=list(range(-1,len(rounds))):raise ValueError("invalid source communication timeline")
+    from .bandwidth import model_schema_schedule
+    model_schemas=model_schema_schedule(schema,len(rounds))
+    schema=model_schemas[-1]
     t=Transport("binary")
     for i in ids:
         t.send(-1,"initialization","server",i,"MODEL_INITIAL",{"version":0,"schema":schema["id"]},schema["tensor_bytes"])
@@ -23,6 +26,7 @@ def plan(rounds,communication,schema,seed,max_skip,clients):
     if used>cap:raise ValueError("matched byte initialization infeasible")
     records.append({"round":-1,"expected_bytes":used,"cumulative_bytes":used,"source_cap":cap,"slack":cap-used})
     for r,row in enumerate(rounds):
+        schema=model_schemas[r]
         if row["round"]!=r:raise ValueError("invalid source round")
         cap=communication[r+1]["cumulative_bytes"]
         due=due_clients(ids,last,r,max_skip)

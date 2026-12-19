@@ -14,9 +14,9 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, default_collate
 from .backbone import BACKBONE, fedavg, sample_replay, replay_ce
-from flcore.trainmodel.resnet import ResNet18_dpp
+from flcore.trainmodel.resnet import ResNet18_dpp,ResNet18_incremental
 from utils.data_utils import read_client_data
-from .protocol import Controller,observe_local
+from .protocol import Controller,observe_local,task_label_ids
 
 def seed_for(seed,*keys):
     return int.from_bytes(hashlib.sha256(repr((seed,keys)).encode()).digest()[:4],"little")
@@ -205,7 +205,11 @@ def evaluate(model,loaders,task,r,version,device,classes,concept=False):
                         changed_correct+=int((logits.argmax(1)==changed).sum())
                     loss+=torch.nn.functional.cross_entropy(logits,y,reduction="sum").item()
                     prob=logits.softmax(-1);conf,pred=prob.max(-1)
-                    target=torch.nn.functional.one_hot(y,num_classes=classes)
+                    # Class-IL grows its shared classifier at task boundaries.
+                    # Keep per-class metric vectors in the global 100-class
+                    # space, but score calibration against the logits that
+                    # actually exist at this point in the stream.
+                    target=torch.nn.functional.one_hot(y,num_classes=prob.shape[1])
                     brier+=(prob-target).square().sum().item()
                     for k in range(15):
                         mask=(conf>=k/15)&((conf<(k+1)/15) if k<14 else (conf<=1))
@@ -276,6 +280,9 @@ def run_research(args):
         if fingerprint!=manifest["manifest_id"]:raise ValueError("dataset manifest fingerprint mismatch")
     if manifest and (manifest['clients']!=a.num_clients or manifest['tasks']!=a.tasks or manifest.get('classes_per_task',a.num_classes)!=a.num_classes or (a.sync_windowed and manifest['windows']!=(a.global_rounds+1)//a.tasks)):
         raise ValueError('dataset manifest does not match workload')
+    protocol=getattr(a,"sync_incremental_protocol",None)
+    if protocol and (not manifest or manifest.get("dataset")!="cifar100" or manifest.get("protocol")!=protocol):
+        raise ValueError("incremental benchmark requires its matching CIFAR-100 manifest")
     if a.sync_windowed and not manifest:
         raise ValueError('windowed runs require dataset manifest')
     if a.sync_counterfactual and not manifest:
@@ -315,7 +322,13 @@ def run_research(args):
     torch.backends.cudnn.deterministic=True
     torch.backends.cudnn.benchmark=False
     a.encoder=None
-    a.model=ResNet18_dpp(num_tasks=a.tasks,num_classes_per_task=a.num_classes)
+    incremental_protocol=getattr(a,"sync_incremental_protocol",None)
+    if incremental_protocol=="class_il":
+        a.model=ResNet18_incremental(initial_classes=20,num_classes=100,grow_by=20)
+    elif incremental_protocol in ("domain_permuted","domain_rotated"):
+        a.model=ResNet18_incremental(initial_classes=100,num_classes=100,grow_by=100)
+    else:
+        a.model=ResNet18_dpp(num_tasks=a.tasks,num_classes_per_task=a.num_classes)
     device=torch.device(a.device)
     model=copy.deepcopy(a.model).to(device)
     from .signals import SignalExtractor
@@ -359,6 +372,16 @@ def run_research(args):
         state=torch.load(ckpt,map_location="cpu",weights_only=False)
         if state["signature"]!=signature:
             raise ValueError("checkpoint configuration mismatch")
+        if incremental_protocol=="class_il":
+            saved_task=min(a.tasks-1,int(state["round"])//((a.global_rounds+1)//a.tasks))
+            saved_classes=(saved_task+1)*20
+            expand_seed=seed_for(a.seed,"class_il_head_growth",saved_classes)
+            model.expand_head(saved_classes,expand_seed)
+            a.model.expand_head(saved_classes,expand_seed)
+            if extractor.anchor is not None:extractor.anchor.expand_head(saved_classes,expand_seed)
+            for c in clients:
+                if c.model.expand_head(saved_classes,expand_seed):
+                    c.optimizer=torch.optim.SGD(c.model.parameters(),lr=a.local_learning_rate)
         model.load_state_dict(state["server"])
         if (a.sync_signal in ("tier_a_features","tier_a_prototypes") or a.sync_signal.startswith("tier_a_ext_")):
             if state.get("tier_a_anchor") is None:raise ValueError("missing learned feature anchor in checkpoint")
@@ -383,7 +406,15 @@ def run_research(args):
         from .bandwidth import model_schema
         schema=model_schema(model.state_dict())
         if schema["tensor_bytes"]!=payload:raise ValueError("model schema size mismatch")
-        atomic_json(out/"model_wire_schema.json",schema)
+        schema_path=out/"model_wire_schema.json"
+        schema_timeline=None
+        if incremental_protocol=="class_il":
+            if start:
+                saved=json.loads(schema_path.read_text())
+                schema_timeline={k:v for k,v in saved["round_schemas"].items() if int(k)<start}
+            else:
+                schema_timeline={"-1":schema}
+        atomic_json(schema_path,{**schema,"round_schemas":schema_timeline} if schema_timeline is not None else schema)
         if start==0:
             for i in ctl.ids:
                 ctl.transport.send(-1,"initialization","server",i,"MODEL_INITIAL",{"version":0,"schema":schema["id"]},payload)
@@ -394,6 +425,23 @@ def run_research(args):
     try:
         for r in range(start,a.global_rounds+1):
             t=r//rpt
+            if incremental_protocol=="class_il":
+                target_classes=min(100,(t+1)*20)
+                boundary_seed=seed_for(a.seed,"class_il_head_growth",target_classes)
+                expanded=model.expand_head(target_classes,boundary_seed)
+                for c in clients:
+                    if c.model.expand_head(target_classes,boundary_seed):
+                        c.optimizer=torch.optim.SGD(c.model.parameters(),lr=a.local_learning_rate)
+                a.model.expand_head(target_classes,boundary_seed)
+                if extractor.anchor is not None:
+                    extractor.anchor.expand_head(target_classes,boundary_seed)
+                if expanded:
+                    payload=model_bytes(model,True)
+                    if getattr(a,"sync_bandwidth_audit",False):
+                        from .bandwidth import model_schema
+                        schema=model_schema(model.state_dict())
+                        schema_timeline[str(r)]=schema
+                        atomic_json(schema_path,{**schema,"round_schemas":schema_timeline})
             tick=time.monotonic()
             if getattr(a,"sync_profile",False) and device.type=="cuda":
                 torch.cuda.synchronize(device)
@@ -422,13 +470,19 @@ def run_research(args):
                 c=clients[i]
                 if utility!="off":
                     from .utility import probe
-                    population[i]=tuple(np.bincount([int(y)-t*a.num_classes for _,y in datasets[i]],minlength=a.num_classes).tolist())
+                    if incremental_protocol:
+                        population[i]=tuple(np.bincount([int(y) for _,y in datasets[i]],minlength=100).tolist())
+                    else:
+                        population[i]=tuple(np.bincount([int(y)-t*a.num_classes for _,y in datasets[i]],minlength=a.num_classes).tolist())
                     reports[i]=None
                     utility_reports[i],probe_cost[i]=probe(extractor,c,datasets[i],t,r,ctl.local[i].model_version,utility)
                     continue
-                if a.sync_controlled_stream and a.sync_policy in ("full","random","oldest"):
+                if (a.sync_controlled_stream or incremental_protocol) and a.sync_policy in ("full","random","oldest"):
                     # Research-only counts, not a baseline admission signal.
-                    population[i]=tuple(np.bincount([int(y)-t*a.num_classes for _,y in datasets[i]],minlength=a.num_classes).tolist())
+                    if incremental_protocol:
+                        population[i]=tuple(np.bincount([int(y) for _,y in datasets[i]],minlength=100).tolist())
+                    else:
+                        population[i]=tuple(np.bincount([int(y)-t*a.num_classes for _,y in datasets[i]],minlength=a.num_classes).tolist())
                     reports[i]=None;probe_cost[i]={"forward_examples":0,"backward_examples":0,"seconds":0.,"quantization_l2":0.}
                     continue
                 histogram,population[c.id]=observe_local(c.research_args,c.id,t,r,datasets[c.id],ctl.local[c.id].model_version)
@@ -680,6 +734,18 @@ def run_research(args):
                  "rounds":len(rounds),"evaluation_split":a.sync_eval_split,"accounting":f"logical tensor payload plus {a.sync_wire_format} envelope; common clock/availability free"}
         from .metrics import summarize
         summary.update(summarize(metrics,rounds,ctl.decisions,ctl.transport.events,a.tasks,rpt,a.num_clients))
+        if incremental_protocol:
+            from .incremental_metrics import summarize as summarize_incremental
+            incremental=summarize_incremental(metrics,rpt,incremental_protocol,out/"incremental_metrics.json")
+            summary["peak_forgetting_diagnostic"]=summary.get("forgetting")
+            summary.update({"average_accuracy":incremental["average_accuracy"],
+                "first_task_average_accuracy":incremental["first_task_average_accuracy"],
+                "average_forgetting":incremental["average_forgetting"],
+                "first_task_forgetting":incremental["first_task_forgetting"],
+                "lowest_class_accuracy":incremental["lowest_class_accuracy"],
+                "forgetting":incremental["average_forgetting"]})
+            if "lowest_class_domain_accuracy" in incremental:
+                summary["lowest_class_domain_accuracy"]=incremental["lowest_class_domain_accuracy"]
         if a.sync_controlled_stream:
             from .ground_truth import analyze_run
             summary.update(analyze_run(out,rounds,ctl.decisions,metrics,counterfactual_rows,ctl.transport.events))
@@ -687,11 +753,12 @@ def run_research(args):
             from .bandwidth import audit,write_artifacts
             from .decision_audit import verify_decisions
             verify_decisions(config,rounds,ctl.decisions,ctl.transport.events)
-            comm,by_round,by_client=audit(ctl.transport.events,rounds,schema,a.num_clients,a.sync_policy)
+            audited_schema={**schema,"round_schemas":schema_timeline} if schema_timeline is not None else schema
+            comm,by_round,by_client=audit(ctl.transport.events,rounds,audited_schema,a.num_clients,a.sync_policy)
             write_artifacts(out,comm,by_round,by_client)
             if a.sync_policy in ("own","server","peer","combined12","combined13","combined23","combined123") and not a.sync_refresh and not getattr(a,"sync_fresh_start",False):
                 from .matched_budget import write_plan
-                write_plan(out,rounds,by_round,schema,a.seed,a.sync_max_skip,a.num_clients)
+                write_plan(out,rounds,by_round,audited_schema,a.seed,a.sync_max_skip,a.num_clients)
             summary.update({k:comm[k] for k in ("model_bytes","statistics_bytes","control_bytes","upload_bytes","download_bytes","peer_bytes","model_tensor_bytes","statistic_vector_bytes","full_model_payload_bytes","model_uploads","model_downloads","initial_downloads","model_refreshes","skipped_client_rounds","no_aggregation_rounds","mean_participants","participation_fraction")})
             summary["accounting"]="audited dense native tensor bytes plus serialized envelopes; initialization, controls and per-recipient deliveries included; no physical network"
         if a.sync_bandwidth_audit:
@@ -704,8 +771,12 @@ def run_research(args):
             held=evaluate(model,test_loaders,a.tasks-1,a.global_rounds,ctl.model_version,device,a.num_classes,concept=bool(intervention and intervention["kind"]=="concept_cycle"))
             if intervention and intervention["kind"]=="concept_cycle":
                 summary.update(test_changed_rule_accuracy=sum(x["changed_rule_accuracy"] for x in held)/len(held),test_changed_rule_loss=sum(x["changed_rule_loss"] for x in held)/len(held))
-            atomic_json(out/"heldout_test_metrics.json",{"evaluation_split":"test","ground_truth_hash":config["ground_truth_hash"],"rows":held})
+            atomic_json(out/"heldout_test_metrics.json",{"evaluation_split":"test","ground_truth_hash":config.get("ground_truth_hash"),"rows":held})
             summary.update(test_final_accuracy=sum(x["accuracy"] for x in held)/len(held),test_worst_task_accuracy=min(x["accuracy"] for x in held),test_worst_class_accuracy=min(c/n for x in held for c,n in zip(x["class_correct"],x["class_counts"]) if n))
+            if incremental_protocol:
+                from .incremental_metrics import final_accuracy_metrics
+                test_metrics=final_accuracy_metrics(held)
+                summary.update(test_AA=test_metrics["AA"],test_AA1=test_metrics["AA1"],test_LCA=test_metrics["LCA"])
         atomic_json(out/"final_summary.json",summary)
         torch.save(model.state_dict(),out/"server.pt")
         atomic_json(out/"status.json",{"status":"completed"})

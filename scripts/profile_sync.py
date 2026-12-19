@@ -3,6 +3,7 @@
 import argparse,json,subprocess,time
 from pathlib import Path
 from run_campaign import ROOT,valid
+from jsonl_io import read_jsonl
 
 def main():
     p=argparse.ArgumentParser()
@@ -15,7 +16,7 @@ def main():
     p.add_argument("--gpu-id",default="0")
     p.add_argument("--output",required=True,type=Path)
     a=p.parse_args()
-    jobs=[json.loads(l) for l in a.ledger.read_text().splitlines()]
+    jobs=read_jsonl(a.ledger)
     commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     if any(j["source_commit"]!=commit for j in jobs):raise ValueError("stale ledger")
     training=[j for j in jobs if j["kind"]=="train"]

@@ -53,14 +53,19 @@ def public_inputs(ex,c,k):
         a=ex.args;manifest=getattr(a,"dataset_manifest",None)
         if not manifest or not manifest.get("public_probe_per_class"):raise ValueError("functional signal requires reserved common public probes")
         root=Path(a.dataset) if Path(a.dataset).is_absolute() else Path("../dataset")/a.dataset
-        rel=f"task_{k}/public_probe/0.npz";path=root/rel
-        if hashlib.sha256(path.read_bytes()).hexdigest()!=manifest["shards"].get(rel):
-            raise ValueError("public probe fingerprint mismatch")
-        with np.load(path,allow_pickle=True) as z:data=z["data"].item()
+        from .protocol import task_label_ids
+        protocol=getattr(a,"sync_incremental_protocol",None)
+        images=[];labels=[]
+        for index in range(a.num_clients if protocol else 1):
+            rel=f"task_{k}/public_probe/{index}.npz";path=root/rel
+            if hashlib.sha256(path.read_bytes()).hexdigest()!=manifest["shards"].get(rel):
+                raise ValueError("public probe fingerprint mismatch")
+            with np.load(path,allow_pickle=True) as z:data=z["data"].item()
+            images.append(data["x"]);labels.append(data["y"])
         n=manifest["public_probe_per_class"]
-        if not np.array_equal(data["y"],np.repeat(np.arange(k*c.classes_per_task,(k+1)*c.classes_per_task),n)):
+        if not np.array_equal(np.concatenate(labels),np.repeat(task_label_ids(a,k),n)):
             raise ValueError("public probe alignment mismatch")
-        cache[k]=torch.from_numpy(data["x"])
+        cache[k]=torch.from_numpy(np.concatenate(images))
     return cache[k].to(c.device)
 
 def extract(ex,c,data,t,r,version,kind):

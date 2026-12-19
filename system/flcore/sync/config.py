@@ -5,6 +5,8 @@ from .comparison_registry import OPERATORS, native_operators
 
 def add_arguments(parser):
     p=parser
+    p.add_argument("--sync-incremental-protocol", choices=("class_il", "domain_permuted", "domain_rotated"),
+                   default=None, help="Shared-head Class-IL or Domain-IL CIFAR-100 protocol")
     p.add_argument("--sync-policy", choices=["legacy","full","random","oldest","own","server","peer","cached","update_match","combined12","combined13","combined23","combined123","adaptive","divfl_sketch","block_random"], default="legacy")
     p.add_argument("--sync-mode",choices=["threshold","fixed"],default="fixed")
     p.add_argument("--sync-k",type=int,default=3)
@@ -130,6 +132,11 @@ def add_arguments(parser):
 def validate(a):
     if a.sync_policy=="legacy":
         return
+    protocol=getattr(a,"sync_incremental_protocol",None)
+    if protocol and (a.tasks!=5 or a.num_classes!=100 or
+                     a.num_clients not in (5, 10) or a.global_rounds!=49 or not a.sync_windowed or
+                     a.sync_fresh_start or a.sync_refresh):
+        raise ValueError("incremental benchmarks require CIFAR-100, five or ten clients, five tasks, 50 windowed rounds, 100 classes, and retained starts")
     from .protocol import M3_PROTOCOL,M3_POLICIES
     if a.sync_policy in M3_POLICIES:
         if a.sync_peer_transport in ("sparse","distributed_sparse") or a.sync_dynamic_topology or a.sync_gossip_fault!="none":
@@ -228,7 +235,7 @@ def validate(a):
         raise ValueError("legacy dropout, early stopping, DP and new-client options not supported by research engine")
     if min(a.sync_byte_cap,a.sync_campaign_byte_cap,a.sync_bootstrap_byte_cap)<0:
         raise ValueError("invalid byte cap")
-    if getattr(a,"sync_bandwidth_audit",False) and (not a.sync_charge_control or a.sync_byte_cap or a.sync_campaign_byte_cap or a.sync_byte_schedule or a.sync_failures or a.sync_posttrain or not a.sync_controlled_stream):
+    if getattr(a,"sync_bandwidth_audit",False) and (not a.sync_charge_control or a.sync_byte_cap or a.sync_campaign_byte_cap or a.sync_byte_schedule or a.sync_failures or a.sync_posttrain or not (a.sync_controlled_stream or protocol)):
         raise ValueError("audited traffic requires charged controls and reliable controlled pre-training; hard caps use a separate predictor")
     if getattr(a,"sync_bandwidth_audit",False):
         if a.sync_wire_format!="binary" or a.sync_dynamic_threshold or (a.sync_policy in ("own","combined12","combined13","combined123") and a.sync_local_reference!="last_sync") or (a.sync_policy in ("server","combined12","combined23","combined123") and (a.sync_bank_reference!="aggregate" or a.sync_delivery!="piggyback")) or (a.sync_policy in M3_POLICIES and (a.sync_peer_transport not in ("central","direct","relay") or a.sync_peer_loss)):

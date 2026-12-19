@@ -6,6 +6,7 @@ from itertools import product,combinations
 from campaign_matrix import variants,experiment_id,threshold_id,read_catalog,CATALOG
 from selector_naming import REFERENCE_MODES,canonical_selector_name
 from core_suite import CORE_SIGNAL_COUNT,SCREEN_COUNT,COMPACT_PRIMARY_COUNT,COMPACT_TRAIN_COUNT
+from jsonl_io import read_jsonl
 
 EXTRA_OUTPUTS=("all_subset_metrics.jsonl","distribution_subset_metrics.jsonl","decision_sensitivity.jsonl","shortlist.json","calibration.json","scale_comparisons.csv")
 SCREEN="S14"
@@ -103,7 +104,7 @@ def shortlist_valid(job):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--ledger",required=True,type=Path);p.add_argument("--output",required=True,type=Path);a=p.parse_args()
-    jobs=[json.loads(l) for l in a.ledger.read_text().splitlines()]
+    jobs=read_jsonl(a.ledger)
     receipt=choose([j for j in jobs if j["stage"]=="screening" and j["kind"]=="train"])
     a.output.parent.mkdir(parents=True,exist_ok=True)
     tmp=a.output.with_suffix(".tmp");tmp.write_text(json.dumps(receipt,sort_keys=True,indent=2,allow_nan=False));tmp.replace(a.output)

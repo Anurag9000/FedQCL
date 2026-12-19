@@ -2,6 +2,7 @@
 """Report achieved—not merely requested—byte matching for completed paired jobs."""
 import argparse,json
 from pathlib import Path
+from jsonl_io import read_jsonl
 def compare(jobs,tolerance):
     by={j["id"]:j for j in jobs};rows=[]
     for j in jobs:
@@ -20,6 +21,6 @@ def compare(jobs,tolerance):
 def main():
     p=argparse.ArgumentParser();p.add_argument("--ledger",type=Path,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument("--tolerance",type=float,default=.01);a=p.parse_args()
     if a.tolerance<0:raise ValueError("negative tolerance")
-    rows=compare([json.loads(l) for l in a.ledger.read_text().splitlines()],a.tolerance)
+    rows=compare(read_jsonl(a.ledger),a.tolerance)
     a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(rows,indent=2))
 if __name__=="__main__":main()

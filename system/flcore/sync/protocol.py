@@ -63,9 +63,19 @@ class Transport:
             self.events[-1].update(encoded_envelope_b64=base64.b64encode(wire).decode("ascii"),envelope_sha256=hashlib.sha256(wire).hexdigest())
         return decoded["payload"] if delivered else None
 
+def task_label_ids(a, task):
+    """Global labels visible in a task for class/domain incremental streams."""
+    protocol=getattr(a,"sync_incremental_protocol",None)
+    if protocol=="class_il":
+        return tuple(range(task*20,(task+1)*20))
+    if protocol in ("domain_permuted","domain_rotated"):
+        return tuple(range(100))
+    return tuple(range(task*a.num_classes,(task+1)*a.num_classes))
+
+
 def observe_local(a,i,task,r,dataset,model_version):
     n = min(a.sync_observation_size,len(dataset))
-    labels = tuple(range(task*a.num_classes,(task+1)*a.num_classes))
+    labels = task_label_ids(a,task)
     counts = dict.fromkeys(labels,0)
     population = dict.fromkeys(labels,0)
     for _,y in dataset:

@@ -8,6 +8,7 @@ import numpy as np
 from campaign_matrix import expected_ids,read_catalog,CATALOG,DETAILS
 from run_campaign import valid
 from communication_efficiency import learning_curve,bytes_to_targets,compare_equal_bytes,pareto_front,read_rows
+from jsonl_io import read_jsonl
 
 MEASURES=("test_final_accuracy","test_worst_task_accuracy","test_worst_class_accuracy","final_accuracy","forgetting","worst_task_accuracy","worst_class_accuracy","backward_transfer","retention_auc_mean","acquisition_auc_mean","total_bytes","optimizer_steps","processed_samples","replay_samples","complete_syncs","mean_model_age","jain_sync_fairness","deadline_cap_violations","counterfactual_seconds","model_bytes","statistics_bytes","control_bytes","upload_bytes","download_bytes","peer_bytes","model_tensor_bytes","statistic_vector_bytes","full_model_payload_bytes","model_uploads","model_downloads","initial_downloads","model_refreshes","skipped_client_rounds","no_aggregation_rounds","mean_participants","participation_fraction")
 AUDIT=("mean_label_coverage_regret","mean_joint_coverage_regret","mean_joint_mass_regret","mean_conditional_coverage_regret","mean_replay_coverage_regret","mean_selection_delay","shift_precision","shift_recall","mean_past_accuracy","mean_current_accuracy","missing_report_fraction")
@@ -144,7 +145,7 @@ def plot_threshold(out,rows):
     fig.savefig(out/"threshold_tradeoff.png",dpi=150);plt.close(fig)
 
 def analyze(ledger,out):
-    jobs=[json.loads(l) for l in ledger.read_text().splitlines() if l.strip()]
+    jobs=read_jsonl(ledger)
     train=[j for j in jobs if j["kind"]=="train"]
     compact=next((j for j in jobs if j["config"].get("scope")=="controlled_compact"),None)
     if compact:

@@ -3,6 +3,7 @@ import copy
 import hashlib
 import random
 import time
+from dataclasses import replace
 import numpy as np
 import torch
 from torch.utils.data import default_collate
@@ -47,6 +48,16 @@ class SignalExtractor:
     def before(self,c,data,hist,t,r,version):
         self._effective_probe={}
         report,cost=self._before(c,data,hist,t,r,version)
+        if report is not None and getattr(self.args,"sync_incremental_protocol",None)=="class_il":
+            # Descriptors over distinct classifier supports are not directly
+            # comparable. Preserve task/round history, but make support explicit.
+            import json
+            if report.metric=="tier_a":
+                layout=json.loads(report.space.split(":",1)[1])
+                layout["class_support"]=int(c.model.output_classes)
+                report=replace(report,space="tier_a:"+json.dumps(layout,sort_keys=True,separators=(",",":")))
+            else:
+                report=replace(report,space=f"{report.space}:class_support={int(c.model.output_classes)}")
         if getattr(self.args,"sync_comparison","default")!="default":
             from .comparators import wrap
             start=time.monotonic();report=wrap(report,c,self.args);cost["seconds"]+=time.monotonic()-start

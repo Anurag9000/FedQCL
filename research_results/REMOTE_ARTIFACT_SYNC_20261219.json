@@ -1,0 +1,467 @@
+{
+  "base_commit": "0752e214e6991780ce6006ff49e081fb92c347c4",
+  "created_at_utc": "2026-12-19T08:09:52.638117+00:00",
+  "excluded": [
+    {
+      "path": "campaigns/cifar100_12_local_epoch_runs_20261124_full_epochs_1_retry1/transfer_staging/source_bundle.tar",
+      "reason": "contains system/dataset and Global_models content"
+    },
+    {
+      "path": "experiments/task_il_pdf_six_5seed/campaign_state.json",
+      "reason": "stale server snapshot: all 260 jobs PENDING; canonical GitHub state has all 260 job entries VERIFIED_COMPLETE"
+    },
+    {
+      "path": "experiments/task_il_pdf_six_5seed/runtime/h100/",
+      "reason": "server ledgers are strict subsets of the canonical ledgers"
+    },
+    {
+      "path": "research_results/task_il_48/coordination/mtech_after_e09_jobs.jsonl",
+      "reason": "server file is a 4-record subset of the canonical 35-record file"
+    },
+    {
+      "path": "research_results/task_il_48/coordination/terminal_rechecks/mtech/terminal_audit_current_Mtech.jsonl",
+      "reason": "server copy is empty; canonical file has four records"
+    },
+    {
+      "path": "research_results/task_il_48/coordination/terminal_rechecks/mtech/terminal_runner_receipts_current_Mtech.json",
+      "reason": "only difference is trailing newline"
+    },
+    {
+      "path": "experiments/task_il_pdf_six_5seed/README.md and aggregate_results.py; research_results/task_il_48/coordination/shared_gpu_dispatch.py",
+      "reason": "older docs/source code, not run outputs; canonical current versions retained"
+    },
+    {
+      "path": "data, dataset, virtual environments, model checkpoints, Python caches/bytecode, lock files and Git LFS paths",
+      "reason": "excluded by scope"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 104,
+      "note": "run launcher/config absent from canonical tree",
+      "path": "campaigns/cifar100_12_local_epoch_runs_20261122_011705/launcher.env",
+      "sha256": "255ee11be70ae61271c8a8a88fef310578dad84ae87a64471299aeb01317450a",
+      "source_host": "mtech",
+      "source_path": "campaigns/cifar100_12_local_epoch_runs_20261122_011705/launcher.env"
+    },
+    {
+      "bytes": 104,
+      "note": "run launcher/config absent from canonical tree",
+      "path": "campaigns/cifar100_12_local_epoch_runs_20261122_012754/launcher.env",
+      "sha256": "61a25ffc2a0db6e2902b5818d6847675d9c33e9367e039c75a14b39056dad210",
+      "source_host": "mtech",
+      "source_path": "campaigns/cifar100_12_local_epoch_runs_20261122_012754/launcher.env"
+    },
+    {
+      "bytes": 173137,
+      "note": "server ledger preserved separately; canonical file remains the newer GitHub version",
+      "path": "experiments/task_il_48/job_ledger.from_server_856.jsonl",
+      "sha256": "247d7d0cc66a4b01d8dc775eba1ac2625469fc3c492f7da8709a020ff5b48a93",
+      "source_host": "mtech",
+      "source_path": "experiments/task_il_48/job_ledger.jsonl"
+    },
+    {
+      "bytes": 87702,
+      "note": "server ledger preserved separately; canonical file remains the newer GitHub version",
+      "path": "experiments/task_il_core/job_ledger.from_server_856.jsonl",
+      "sha256": "45d4bf895641bd4c206b917418c02c6355646509720a8fe1f00e53bf392e14e5",
+      "source_host": "mtech",
+      "source_path": "experiments/task_il_core/job_ledger.jsonl"
+    },
+    {
+      "bytes": 669410,
+      "note": "server ledger preserved separately; canonical file remains the newer GitHub version",
+      "path": "experiments/task_il_pdf_six_5seed/job_ledger.from_mtech_856.jsonl",
+      "sha256": "87f62892f77e930057e9e071176e692332eddf33501c03784d16ed4684b2f7c2",
+      "source_host": "mtech",
+      "source_path": "experiments/task_il_pdf_six_5seed/job_ledger.jsonl"
+    },
+    {
+      "bytes": 133180,
+      "note": "server ledger preserved separately; canonical file remains the newer GitHub version",
+      "path": "experiments/task_il_pdf_six_5seed/runtime/mtech/gpu0/job_ledger.from_v100_server_856.jsonl",
+      "sha256": "760806b601e6c56d102ad2513024dc36bf9476b60e9ae727df232a39df3e4b4d",
+      "source_host": "v100",
+      "source_path": "experiments/task_il_pdf_six_5seed/runtime/mtech/gpu0/job_ledger.jsonl"
+    },
+    {
+      "bytes": 133180,
+      "note": "server ledger preserved separately; canonical file remains the newer GitHub version",
+      "path": "experiments/task_il_pdf_six_5seed/runtime/mtech/job_ledger.from_v100_server_856.jsonl",
+      "sha256": "760806b601e6c56d102ad2513024dc36bf9476b60e9ae727df232a39df3e4b4d",
+      "source_host": "v100",
+      "source_path": "experiments/task_il_pdf_six_5seed/runtime/mtech/job_ledger.jsonl"
+    },
+    {
+      "bytes": 116380,
+      "note": "server ledger preserved separately; canonical file remains the newer GitHub version",
+      "path": "experiments/task_il_pdf_six_5seed/runtime/v100/gpu0/job_ledger.from_mtech_server_856.jsonl",
+      "sha256": "7ba3e3447b2c3608ffcae5ad62d0b4a8c468b14a6539e07099b8bc3a1bde1f86",
+      "source_host": "mtech",
+      "source_path": "experiments/task_il_pdf_six_5seed/runtime/v100/gpu0/job_ledger.jsonl"
+    },
+    {
+      "bytes": 116380,
+      "note": "server ledger preserved separately; canonical file remains the newer GitHub version",
+      "path": "experiments/task_il_pdf_six_5seed/runtime/v100/job_ledger.from_mtech_server_856.jsonl",
+      "sha256": "7ba3e3447b2c3608ffcae5ad62d0b4a8c468b14a6539e07099b8bc3a1bde1f86",
+      "source_host": "mtech",
+      "source_path": "experiments/task_il_pdf_six_5seed/runtime/v100/job_ledger.jsonl"
+    },
+    {
+      "bytes": 4163,
+      "note": "run launcher/config absent from canonical tree",
+      "path": "launch_cifar100_12_runs.sh",
+      "sha256": "927c5e9ca7e3efc47779e66c02de7a853a8ae2221d268d305676d269c2cbe0fc",
+      "source_host": "mtech",
+      "source_path": "launch_cifar100_12_runs.sh"
+    },
+    {
+      "bytes": 734,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-20f5e8923a8844c64666.jsonl",
+      "sha256": "3ed00d393bfe4e0629687e817817a9312a49d847a45f3a18acdcdc9b63d55d5f",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-20f5e8923a8844c64666.jsonl"
+    },
+    {
+      "bytes": 734,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-55d88cae2e773864a31d.jsonl",
+      "sha256": "05045db0d926463324c43432ff3e8fbf805daec18cfab0b7e9c38c47070cc747",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-55d88cae2e773864a31d.jsonl"
+    },
+    {
+      "bytes": 734,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-5b45a4a6762224aa8c6c.jsonl",
+      "sha256": "115845f3de2b9864432609d06ebea2ab1a989b1c8a852dd4957d0e80d390b70c",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-5b45a4a6762224aa8c6c.jsonl"
+    },
+    {
+      "bytes": 734,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-638fb5f8df27258cd1ad.jsonl",
+      "sha256": "cac92af49c5f88b9c48150d23a0b5105c644bcd6af7b577354647164917967ce",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-638fb5f8df27258cd1ad.jsonl"
+    },
+    {
+      "bytes": 734,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-69d70dbef8252358549f.jsonl",
+      "sha256": "68fc66724f1c1c8a9eab3def817c1e40a9a676bcb693846ca7f90bf8bf9e5ed1",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-69d70dbef8252358549f.jsonl"
+    },
+    {
+      "bytes": 734,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-7a6593e30f8ea50b067b.jsonl",
+      "sha256": "3a8018c14e1ee6b4d1408e0fc8c087a514c12163b75310d9bf0dcf7e7e8848de",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-7a6593e30f8ea50b067b.jsonl"
+    },
+    {
+      "bytes": 734,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-a2071b3fbd0d1dff193b.jsonl",
+      "sha256": "326782f50937712aed2c08282c943e93439561793f1a25a266850af2ec43c561",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-a2071b3fbd0d1dff193b.jsonl"
+    },
+    {
+      "bytes": 734,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-b43208a736a417b80575.jsonl",
+      "sha256": "798afa66f41324f3034354ac81f781c15168d0a4bf84534e5a0a67c3420dca95",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-b43208a736a417b80575.jsonl"
+    },
+    {
+      "bytes": 609,
+      "note": "Mtech failure kept separately; V100 completed artifact remains canonical",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-d8e07254e9af27ba1a2a.mtech-failed.status.json",
+      "sha256": "f275d30067c0571c3dcf29ef1182fa173bfa1c31e5ad4f857b1aa694c8142683",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-d8e07254e9af27ba1a2a.status.json"
+    },
+    {
+      "bytes": 325,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-d8e07254e9af27ba1a2a.status.json",
+      "sha256": "9cf984fd612a1866f50435b5b9a3f256f2ebc53cff42886656fec6292b1d2cad",
+      "source_host": "v100",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-d8e07254e9af27ba1a2a.status.json"
+    },
+    {
+      "bytes": 734,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/data-fab4c16d06be576caa0a.jsonl",
+      "sha256": "ade260c96c7d08d1722c72ed959dbe4f158804be106bd6fa21752b9e6ce34368",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/data-fab4c16d06be576caa0a.jsonl"
+    },
+    {
+      "bytes": 785,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-20f5e8923a8844c64666.log",
+      "sha256": "a5be12f377152d6f238c78d4313d82612c4efd48890eac4e4867057610202fbf",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-20f5e8923a8844c64666.log"
+    },
+    {
+      "bytes": 785,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-55d88cae2e773864a31d.log",
+      "sha256": "48526867f046bbd6faa91f0d5d3b95ca3129be7d53ea374d94d27692bf0ad240",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-55d88cae2e773864a31d.log"
+    },
+    {
+      "bytes": 785,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-5b45a4a6762224aa8c6c.log",
+      "sha256": "31b50cc3442e61474c0b7343ddc3545153d2590fa86502be1fe1d7dee0282191",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-5b45a4a6762224aa8c6c.log"
+    },
+    {
+      "bytes": 785,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-638fb5f8df27258cd1ad.log",
+      "sha256": "109e0dcbb04245c440e8826db1cf503aac085756edaad1f9641b88a366a217b6",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-638fb5f8df27258cd1ad.log"
+    },
+    {
+      "bytes": 785,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-69d70dbef8252358549f.log",
+      "sha256": "8589a09a9a643e42eee9e4ab23d7a73296ab75474dbc98aa7ed023242b9add93",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-69d70dbef8252358549f.log"
+    },
+    {
+      "bytes": 785,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-7a6593e30f8ea50b067b.log",
+      "sha256": "964543c8e98fc0071ff604f2bf627ac176d94f5f55051a80b05a69edcbedbe72",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-7a6593e30f8ea50b067b.log"
+    },
+    {
+      "bytes": 785,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-a2071b3fbd0d1dff193b.log",
+      "sha256": "aabdc4fff50bf440a749b07e6141bfe8658113768b9ac7f0c30a4842c8e4124f",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-a2071b3fbd0d1dff193b.log"
+    },
+    {
+      "bytes": 785,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-b43208a736a417b80575.log",
+      "sha256": "0c4991cfddd5cf613c10918c692461d96c7e7deac39254e2ca31546bb6106afb",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-b43208a736a417b80575.log"
+    },
+    {
+      "bytes": 765,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-d8e07254e9af27ba1a2a.log",
+      "sha256": "e743ea8b1107c42d70c31dfe856ba7fe23165e0af940cbbb215347ed35b83252",
+      "source_host": "v100",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-d8e07254e9af27ba1a2a.log"
+    },
+    {
+      "bytes": 634,
+      "note": "Mtech failure kept separately; V100 completed artifact remains canonical",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-d8e07254e9af27ba1a2a.mtech-failed.log",
+      "sha256": "8647626402130af832365a5c944df2055d11937b445fc5f10145767707fe23ef",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-d8e07254e9af27ba1a2a.log"
+    },
+    {
+      "bytes": 785,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-fab4c16d06be576caa0a.log",
+      "sha256": "468cc8207f1b7e1961b9b8da65ee39c705db58a2cb969e7aa7e70b428608e634",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/data-fab4c16d06be576caa0a.log"
+    },
+    {
+      "bytes": 1025,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-20f5e8923a8844c64666.log",
+      "sha256": "67d0116739f6309dcf587253028a7234259e24fc69f02e200d9bfce371a2f373",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-20f5e8923a8844c64666.log"
+    },
+    {
+      "bytes": 1025,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-55d88cae2e773864a31d.log",
+      "sha256": "46a8ac16e572c04edf41fe9295987f6ec04f1e90ee6ed6293ba51df71d2d3754",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-55d88cae2e773864a31d.log"
+    },
+    {
+      "bytes": 1025,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-5b45a4a6762224aa8c6c.log",
+      "sha256": "fc7d388fbb57d26a36855583b8f4084d5351def7f0b74941c407b5e87848c735",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-5b45a4a6762224aa8c6c.log"
+    },
+    {
+      "bytes": 1025,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-638fb5f8df27258cd1ad.log",
+      "sha256": "4a3cc1e1bf85d6dc8e04bd64f2827e631e24a9d6fe93d7a952b25d25a93b3112",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-638fb5f8df27258cd1ad.log"
+    },
+    {
+      "bytes": 1025,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-69d70dbef8252358549f.log",
+      "sha256": "5b7238ee459ebbe8faa11e38a1ec97ae90d2b5402681df42ca3e9546786f7454",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-69d70dbef8252358549f.log"
+    },
+    {
+      "bytes": 1025,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-7a6593e30f8ea50b067b.log",
+      "sha256": "4917dee1682e82c572bbbc53e27d18f238300c11e8e2574fc1ab3a3003dd3c8e",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-7a6593e30f8ea50b067b.log"
+    },
+    {
+      "bytes": 1025,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-a2071b3fbd0d1dff193b.log",
+      "sha256": "62e5c49c146e4fc282d3985afe794b6669cc5d9483525b0ff2bbc4c3b9f3c713",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-a2071b3fbd0d1dff193b.log"
+    },
+    {
+      "bytes": 1025,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-b43208a736a417b80575.log",
+      "sha256": "02630e4e9ea32ab7c73ba947e86f105837b718ed697ebe8fffe433581c26de9c",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-b43208a736a417b80575.log"
+    },
+    {
+      "bytes": 1025,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-fab4c16d06be576caa0a.log",
+      "sha256": "a7f102e21ca18da3333d6b2d7de04924e27ff87525373db50c6b1808e9f08f1a",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/logs/validate-fab4c16d06be576caa0a.log"
+    },
+    {
+      "bytes": 1509,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/validate-20f5e8923a8844c64666.jsonl",
+      "sha256": "1cf528d82dc661788bc54f4018bb8076d71b123f43031d246bd2d654c9f0d8f4",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/validate-20f5e8923a8844c64666.jsonl"
+    },
+    {
+      "bytes": 1509,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/validate-55d88cae2e773864a31d.jsonl",
+      "sha256": "4ca7194b24db06303e052d51800db436c898f2b15f39b772ead83b9fd0ceb223",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/validate-55d88cae2e773864a31d.jsonl"
+    },
+    {
+      "bytes": 1509,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/validate-5b45a4a6762224aa8c6c.jsonl",
+      "sha256": "ddc78954e53255906068e30aa41b7376595855e088846f3dc9ffb7c5aae5fa00",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/validate-5b45a4a6762224aa8c6c.jsonl"
+    },
+    {
+      "bytes": 1509,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/validate-638fb5f8df27258cd1ad.jsonl",
+      "sha256": "b4251bd7a539f169214426600ecea22e52e8c3d875ef7973f2e3cdfdfb23cd02",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/validate-638fb5f8df27258cd1ad.jsonl"
+    },
+    {
+      "bytes": 1509,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/validate-69d70dbef8252358549f.jsonl",
+      "sha256": "b88f0cee6b4bdf1142819f9c7b9317c9e3ea8d6955b21b9dfafe0f0074abf110",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/validate-69d70dbef8252358549f.jsonl"
+    },
+    {
+      "bytes": 1509,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/validate-7a6593e30f8ea50b067b.jsonl",
+      "sha256": "9f6a9164a04172dc846bef069fdd57e6083d18175fb7dc4270806b2b897803eb",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/validate-7a6593e30f8ea50b067b.jsonl"
+    },
+    {
+      "bytes": 1509,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/validate-a2071b3fbd0d1dff193b.jsonl",
+      "sha256": "8279cf2cc8a9f0a545b123a550bf87ffd45e61c4acee39bb3da8290b94665155",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/validate-a2071b3fbd0d1dff193b.jsonl"
+    },
+    {
+      "bytes": 1509,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/validate-b43208a736a417b80575.jsonl",
+      "sha256": "18f44ee8ed4c2190bd5ef6a15b46243a22b249e7f0377fe19855c14084cce24e",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/validate-b43208a736a417b80575.jsonl"
+    },
+    {
+      "bytes": 1509,
+      "note": "new coordination data/validation record",
+      "path": "research_results/task_il_48/coordination/attempt_ledgers/validate-fab4c16d06be576caa0a.jsonl",
+      "sha256": "f37491cef5c4cda8c23ca681eb317b04abd0dd0fbed1ab290659cfd5a8e27c67",
+      "source_host": "mtech",
+      "source_path": "research_results/task_il_48/coordination/attempt_ledgers/validate-fab4c16d06be576caa0a.jsonl"
+    },
+    {
+      "bytes": 2157,
+      "note": "run launcher/config absent from canonical tree",
+      "path": "retry_failed_cifar100_three_hidden.sh",
+      "sha256": "9e5b196de02bc08035ab6b71102dfc5d5c5eff7465dda5e366f2d191c95da364",
+      "source_host": "mtech",
+      "source_path": "retry_failed_cifar100_three_hidden.sh"
+    }
+  ],
+  "payload_bytes": 1474707,
+  "payload_file_count": 51,
+  "reconciliation": {
+    "Mtech_candidate_paths": 58,
+    "V100_candidate_paths": 49,
+    "additional_Mtech_failed_attempt_variants_preserved": 2,
+    "canonical_data_generation_outcome": "V100 completed status and log remain at original paths; Mtech failed status and log are retained with mtech-failed suffixes.",
+    "overlap_paths": 47,
+    "overlap_records_equal_after_python_environment_path_normalization": 45,
+    "server_job_ledgers_with_extra_or_changed_records_preserved_as_suffixed_files": 7,
+    "unique_artifact_paths_added": 49,
+    "unique_candidate_paths": 60
+  },
+  "sync_id": "fedqcl-remote-run-artifacts-20261219",
+  "transfer_route": [
+    "Mtech/V100 to B550",
+    "B550 to Kakarot",
+    "Kakarot to GitHub main"
+  ]
+}

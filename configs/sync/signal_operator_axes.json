@@ -1,0 +1,1140 @@
+{
+  "signals": [
+    {
+      "id": "A01",
+      "signal": "activation_distribution"
+    },
+    {
+      "id": "A02",
+      "signal": "functional_predictions"
+    },
+    {
+      "id": "A03",
+      "signal": "replay_loss_forgetting"
+    },
+    {
+      "id": "A04",
+      "signal": "gradient_interference"
+    },
+    {
+      "id": "A05",
+      "signal": "class_conditional_prototypes"
+    },
+    {
+      "id": "A06",
+      "signal": "current_historical_js"
+    },
+    {
+      "id": "A07",
+      "signal": "model_update_similarity"
+    },
+    {
+      "id": "A08",
+      "signal": "replay_aware_gradients"
+    },
+    {
+      "id": "A09",
+      "signal": "virtual_transfer"
+    },
+    {
+      "id": "A10",
+      "signal": "gradient_covariance"
+    },
+    {
+      "id": "A11",
+      "signal": "conditional_gradients"
+    },
+    {
+      "id": "A12",
+      "signal": "joint_observables"
+    },
+    {
+      "id": "A13",
+      "signal": "kernel_mmd"
+    },
+    {
+      "id": "A14",
+      "signal": "loss_tails"
+    },
+    {
+      "id": "A15",
+      "signal": "fisher_structure"
+    },
+    {
+      "id": "A16",
+      "signal": "activation_gram"
+    },
+    {
+      "id": "A17",
+      "signal": "sliced_wasserstein"
+    },
+    {
+      "id": "A18",
+      "signal": "support_coverage"
+    },
+    {
+      "id": "A19",
+      "signal": "gradient_subspace"
+    },
+    {
+      "id": "A20",
+      "signal": "gradient_curvature"
+    },
+    {
+      "id": "A21",
+      "signal": "confusion"
+    },
+    {
+      "id": "A22",
+      "signal": "decision_geometry"
+    },
+    {
+      "id": "A23",
+      "signal": "gradient_cancellation"
+    },
+    {
+      "id": "A24",
+      "signal": "cluster_geometry"
+    },
+    {
+      "id": "A25",
+      "signal": "replay_age"
+    },
+    {
+      "id": "A26",
+      "signal": "preactivation"
+    },
+    {
+      "id": "A27",
+      "signal": "batchnorm_shift"
+    },
+    {
+      "id": "A28",
+      "signal": "anchor_similarity"
+    },
+    {
+      "id": "A29",
+      "signal": "robust_quantiles"
+    },
+    {
+      "id": "A30",
+      "signal": "perturbation"
+    },
+    {
+      "id": "A31",
+      "signal": "residual_paths"
+    },
+    {
+      "id": "A32",
+      "signal": "coactivation"
+    },
+    {
+      "id": "A33",
+      "signal": "temporal_trajectory"
+    },
+    {
+      "id": "A34",
+      "signal": "layer_error"
+    },
+    {
+      "id": "A35",
+      "signal": "preactivation_joint"
+    },
+    {
+      "id": "A36",
+      "signal": "synaptic_contributions"
+    },
+    {
+      "id": "A37",
+      "signal": "relu_boundaries"
+    },
+    {
+      "id": "A38",
+      "signal": "gradient_propagation"
+    },
+    {
+      "id": "A39",
+      "signal": "gradient_activation"
+    },
+    {
+      "id": "A40",
+      "signal": "layer_parameter_gradients"
+    },
+    {
+      "id": "A41",
+      "signal": "normalization_transform"
+    },
+    {
+      "id": "A42",
+      "signal": "conditional_preactivation"
+    },
+    {
+      "id": "A43",
+      "signal": "neuron_divergence"
+    },
+    {
+      "id": "A44",
+      "signal": "synaptic_utilization"
+    },
+    {
+      "id": "A45",
+      "signal": "spatial_features"
+    },
+    {
+      "id": "A46",
+      "signal": "cross_layer_transform"
+    },
+    {
+      "id": "A47",
+      "signal": "gradient_weight"
+    },
+    {
+      "id": "A48",
+      "signal": "gradient_sparsity"
+    },
+    {
+      "id": "A49",
+      "signal": "activation_spectrum"
+    },
+    {
+      "id": "A50",
+      "signal": "activation_patterns"
+    },
+    {
+      "id": "A51",
+      "signal": "input_sensitivity"
+    },
+    {
+      "id": "A52",
+      "signal": "spatial_gram"
+    },
+    {
+      "id": "A53",
+      "signal": "pooling_response"
+    },
+    {
+      "id": "A54",
+      "signal": "spatial_frequency"
+    },
+    {
+      "id": "A55",
+      "signal": "cross_layer_similarity"
+    },
+    {
+      "id": "A56",
+      "signal": "model_data_decomposition"
+    },
+    {
+      "id": "A57",
+      "signal": "raw_input"
+    },
+    {
+      "id": "A58",
+      "signal": "conditional_raw_input"
+    },
+    {
+      "id": "A59",
+      "signal": "pca_residual"
+    },
+    {
+      "id": "A60",
+      "signal": "reference_knn"
+    },
+    {
+      "id": "A61",
+      "signal": "joint_mmd"
+    },
+    {
+      "id": "A62",
+      "signal": "loss_conditioned_gradient"
+    },
+    {
+      "id": "A63",
+      "signal": "paired_error_disagreement"
+    },
+    {
+      "id": "A64",
+      "signal": "bidirectional_transfer"
+    },
+    {
+      "id": "A65",
+      "signal": "calibration_errors"
+    },
+    {
+      "id": "A66",
+      "signal": "gradient_loss_tail"
+    },
+    {
+      "id": "A67",
+      "signal": "model_fisher"
+    },
+    {
+      "id": "A68",
+      "signal": "raw_spatial"
+    },
+    {
+      "id": "A69",
+      "signal": "robust_shape"
+    },
+    {
+      "id": "A70",
+      "signal": "energy_concentration"
+    },
+    {
+      "id": "A71",
+      "signal": "neural_information"
+    },
+    {
+      "id": "A72",
+      "signal": "hsic"
+    },
+    {
+      "id": "A73",
+      "signal": "distance_correlation"
+    },
+    {
+      "id": "A74",
+      "signal": "copula"
+    },
+    {
+      "id": "A75",
+      "signal": "cross_cumulants"
+    },
+    {
+      "id": "A76",
+      "signal": "higher_information"
+    },
+    {
+      "id": "A77",
+      "signal": "reference_density"
+    },
+    {
+      "id": "A78",
+      "signal": "density_ratio"
+    },
+    {
+      "id": "A79",
+      "signal": "mixture_occupancy"
+    },
+    {
+      "id": "A80",
+      "signal": "density_conditioned_loss"
+    },
+    {
+      "id": "A81",
+      "signal": "output_covariance"
+    },
+    {
+      "id": "A82",
+      "signal": "boundary_sensitivity"
+    },
+    {
+      "id": "A83",
+      "signal": "internal_intervention"
+    },
+    {
+      "id": "A84",
+      "signal": "hessian_spectrum"
+    },
+    {
+      "id": "A85",
+      "signal": "jacobian_spectrum"
+    },
+    {
+      "id": "A86",
+      "signal": "gauss_newton"
+    },
+    {
+      "id": "A87",
+      "signal": "neural_tangent"
+    },
+    {
+      "id": "A88",
+      "signal": "natural_gradient"
+    },
+    {
+      "id": "A89",
+      "signal": "learning_rate_response"
+    },
+    {
+      "id": "A90",
+      "signal": "neural_collapse"
+    },
+    {
+      "id": "A91",
+      "signal": "precision_structure"
+    },
+    {
+      "id": "A92",
+      "signal": "activation_graph"
+    },
+    {
+      "id": "A93",
+      "signal": "temporal_dependence"
+    },
+    {
+      "id": "A94",
+      "signal": "drift_path"
+    },
+    {
+      "id": "A95",
+      "signal": "input_attribution"
+    },
+    {
+      "id": "A96",
+      "signal": "weight_distribution"
+    },
+    {
+      "id": "A97",
+      "signal": "weight_spectrum"
+    },
+    {
+      "id": "A98",
+      "signal": "filter_coherence"
+    },
+    {
+      "id": "A99",
+      "signal": "reference_weight_displacement"
+    },
+    {
+      "id": "A100",
+      "signal": "population_activity"
+    },
+    {
+      "id": "A101",
+      "signal": "class_selectivity"
+    },
+    {
+      "id": "A102",
+      "signal": "relu_hurdle"
+    },
+    {
+      "id": "A103",
+      "signal": "true_class_margin"
+    },
+    {
+      "id": "A104",
+      "signal": "directional_gradient_concentration"
+    },
+    {
+      "id": "A105",
+      "signal": "gradient_noise_ratio"
+    },
+    {
+      "id": "A106",
+      "signal": "kernel_target_alignment"
+    },
+    {
+      "id": "A107",
+      "signal": "neighborhood_purity"
+    },
+    {
+      "id": "A108",
+      "signal": "twonn_geometry"
+    },
+    {
+      "id": "A109",
+      "signal": "spatial_autocorrelation"
+    },
+    {
+      "id": "A110",
+      "signal": "brightness_response"
+    },
+    {
+      "id": "A111",
+      "signal": "anchor_forgetting_events"
+    },
+    {
+      "id": "A112",
+      "signal": "anchor_retention"
+    },
+    {
+      "id": "A113",
+      "signal": "virtual_plasticity_retention"
+    },
+    {
+      "id": "A114",
+      "signal": "weight_rank_profile"
+    },
+    {
+      "id": "A115",
+      "signal": "activation_statistic_heterogeneity"
+    },
+    {
+      "id": "A116",
+      "signal": "activation_correlation_profile"
+    },
+    {
+      "id": "A117",
+      "signal": "representation_anisotropy"
+    },
+    {
+      "id": "A118",
+      "signal": "selective_risk_profile"
+    },
+    {
+      "id": "A119",
+      "signal": "anchor_probabilistic_loss"
+    },
+    {
+      "id": "A120",
+      "signal": "translation_response"
+    },
+    {
+      "id": "A121",
+      "signal": "frequency_response"
+    },
+    {
+      "id": "A122",
+      "signal": "residual_branch_effect"
+    },
+    {
+      "id": "A123",
+      "signal": "joint_residual_interaction"
+    },
+    {
+      "id": "A124",
+      "signal": "frozen_anchor_patch"
+    },
+    {
+      "id": "A125",
+      "signal": "completed_update_allocation"
+    },
+    {
+      "id": "A126",
+      "signal": "completed_update_turning"
+    },
+    {
+      "id": "A127",
+      "signal": "completed_update_function"
+    },
+    {
+      "id": "A128",
+      "signal": "reference_interpolation_barrier"
+    },
+    {
+      "id": "A129",
+      "signal": "effective_receptive_field"
+    },
+    {
+      "id": "A130",
+      "signal": "occlusion_response"
+    },
+    {
+      "id": "A131",
+      "signal": "contrast_response"
+    },
+    {
+      "id": "A132",
+      "signal": "blur_response"
+    },
+    {
+      "id": "A133",
+      "signal": "nonlinear_response_remainder"
+    },
+    {
+      "id": "A134",
+      "signal": "anchor_margin_erosion"
+    },
+    {
+      "id": "A135",
+      "signal": "anchor_learning_latency"
+    },
+    {
+      "id": "A136",
+      "signal": "feature_rips_persistence"
+    },
+    {
+      "id": "A137",
+      "signal": "feature_graph_signal_energy"
+    },
+    {
+      "id": "A138",
+      "signal": "threeway_kernel_dependence"
+    },
+    {
+      "id": "A139",
+      "signal": "conditional_coding_gain"
+    },
+    {
+      "id": "A140",
+      "signal": "uncertainty_adjusted_margin"
+    },
+    {
+      "id": "A141",
+      "signal": "adaptive_brightness_acquisition"
+    },
+    {
+      "id": "A142",
+      "signal": "anchor_procrustes_geometry"
+    },
+    {
+      "id": "A143",
+      "signal": "spatial_variogram_profile"
+    },
+    {
+      "id": "A144",
+      "signal": "feature_split_half_reliability"
+    },
+    {
+      "id": "A145",
+      "signal": "replay_aware_virtual_utility"
+    },
+    {
+      "id": "A146",
+      "signal": "backbone_head_plasticity"
+    },
+    {
+      "id": "A147",
+      "signal": "batchnorm_state_substitution"
+    },
+    {
+      "id": "A148",
+      "signal": "conv_bn_folded_drift"
+    },
+    {
+      "id": "A149",
+      "signal": "restricted_model_stitching"
+    },
+    {
+      "id": "A150",
+      "signal": "persistent_example_difficulty"
+    },
+    {
+      "id": "A151",
+      "signal": "temporal_activation_turnover"
+    },
+    {
+      "id": "A152",
+      "signal": "feature_equivariance"
+    },
+    {
+      "id": "A153",
+      "signal": "activation_region_crossing"
+    },
+    {
+      "id": "A154",
+      "signal": "intervention_dose_response"
+    },
+    {
+      "id": "A155",
+      "signal": "attribution_faithfulness"
+    },
+    {
+      "id": "A156",
+      "signal": "functional_low_rank_sensitivity"
+    },
+    {
+      "id": "A157",
+      "signal": "batch_order_sensitivity"
+    },
+    {
+      "id": "A158",
+      "signal": "historical_update_influence"
+    },
+    {
+      "id": "A159",
+      "signal": "class_adjusted_covariance"
+    },
+    {
+      "id": "A160",
+      "signal": "robust_projection_outlyingness"
+    },
+    {
+      "id": "A161",
+      "signal": "spatial_occlusion_interaction"
+    },
+    {
+      "id": "A162",
+      "signal": "backbone_classifier_compatibility"
+    },
+    {
+      "id": "A163",
+      "signal": "last_download_interpolation"
+    },
+    {
+      "id": "A164",
+      "signal": "composition_conditional_loss"
+    },
+    {
+      "id": "A165",
+      "signal": "gradient_drift_factorization"
+    },
+    {
+      "id": "A166",
+      "signal": "reference_conditioned_residual"
+    },
+    {
+      "id": "A167",
+      "signal": "standardized_predictive_residual"
+    },
+    {
+      "id": "A168",
+      "signal": "class_prior_adjusted_prediction"
+    },
+    {
+      "id": "A169",
+      "signal": "uniform_target_gradient"
+    },
+    {
+      "id": "A170",
+      "signal": "entropy_gradient"
+    },
+    {
+      "id": "A171",
+      "signal": "teacher_disagreement_gradient"
+    },
+    {
+      "id": "A172",
+      "signal": "augmentation_consistency_gradient"
+    },
+    {
+      "id": "A173",
+      "signal": "local_binary_texture"
+    },
+    {
+      "id": "A174",
+      "signal": "graylevel_cooccurrence"
+    },
+    {
+      "id": "A175",
+      "signal": "edge_orientation"
+    },
+    {
+      "id": "A176",
+      "signal": "activation_pattern_rarity"
+    },
+    {
+      "id": "A177",
+      "signal": "reference_channel_exceedance"
+    },
+    {
+      "id": "A178",
+      "signal": "sparse_neuron_drift"
+    },
+    {
+      "id": "A179",
+      "signal": "cross_layer_drift_amplification"
+    },
+    {
+      "id": "A180",
+      "signal": "neighborhood_hubness"
+    },
+    {
+      "id": "A181",
+      "signal": "reference_pit"
+    },
+    {
+      "id": "A182",
+      "signal": "reference_surprisal"
+    },
+    {
+      "id": "A183",
+      "signal": "density_ratio_ess"
+    },
+    {
+      "id": "A184",
+      "signal": "reference_stein_features"
+    },
+    {
+      "id": "A185",
+      "signal": "conditional_quantile_residual"
+    },
+    {
+      "id": "A186",
+      "signal": "directional_reference_coverage"
+    },
+    {
+      "id": "A187",
+      "signal": "reference_normalized_fusion"
+    },
+    {
+      "id": "A188",
+      "signal": "conditional_neural_dependence"
+    },
+    {
+      "id": "A189",
+      "signal": "nonlinear_predictive_moments"
+    },
+    {
+      "id": "A190",
+      "signal": "curvature_adjusted_task_influence"
+    },
+    {
+      "id": "A191",
+      "signal": "task_gradient_subspace_interference"
+    },
+    {
+      "id": "A192",
+      "signal": "feature_task_specialization"
+    },
+    {
+      "id": "A193",
+      "signal": "feature_birth_death"
+    },
+    {
+      "id": "A194",
+      "signal": "subnetwork_sufficiency_frontier"
+    },
+    {
+      "id": "A195",
+      "signal": "sparse_reference_dictionary"
+    },
+    {
+      "id": "A196",
+      "signal": "conditional_residual_utilization"
+    },
+    {
+      "id": "A197",
+      "signal": "reference_kernel_stein"
+    },
+    {
+      "id": "A198",
+      "signal": "conformal_set_behavior"
+    },
+    {
+      "id": "A199",
+      "signal": "characteristic_function_features"
+    },
+    {
+      "id": "A200",
+      "signal": "regional_channel_covariance"
+    },
+    {
+      "id": "A201",
+      "signal": "haar_multiscale_energy"
+    },
+    {
+      "id": "A202",
+      "signal": "orientation_frequency_response"
+    },
+    {
+      "id": "A203",
+      "signal": "downsampling_phase_sensitivity"
+    },
+    {
+      "id": "A204",
+      "signal": "cross_stage_gain_curvature"
+    },
+    {
+      "id": "A205",
+      "signal": "fake_quantization_response"
+    },
+    {
+      "id": "A206",
+      "signal": "reference_persistence_bottleneck"
+    },
+    {
+      "id": "A207",
+      "signal": "reference_persistence_w1"
+    },
+    {
+      "id": "A208",
+      "signal": "reference_persistence_w2"
+    },
+    {
+      "id": "A209",
+      "signal": "reference_mst_crossmatch"
+    },
+    {
+      "id": "A210",
+      "signal": "reference_knn_crossmatch"
+    },
+    {
+      "id": "A211",
+      "signal": "gauge_canonicalized_drift"
+    },
+    {
+      "id": "A212",
+      "signal": "singular_vector_leverage"
+    },
+    {
+      "id": "A213",
+      "signal": "weight_orthogonality_defect"
+    },
+    {
+      "id": "A214",
+      "signal": "layer_jacobian_transport"
+    },
+    {
+      "id": "A215",
+      "signal": "restricted_dynamical_isometry"
+    },
+    {
+      "id": "A216",
+      "signal": "head_parameter_sharpness"
+    },
+    {
+      "id": "A217",
+      "signal": "searched_decision_boundary"
+    },
+    {
+      "id": "A218",
+      "signal": "downstream_compensation"
+    },
+    {
+      "id": "A219",
+      "signal": "pathway_restoration"
+    },
+    {
+      "id": "A220",
+      "signal": "stimulus_noise_correlation"
+    },
+    {
+      "id": "A221",
+      "signal": "discrete_pid_imin"
+    },
+    {
+      "id": "A222",
+      "signal": "local_tangent_geometry"
+    },
+    {
+      "id": "A223",
+      "signal": "geodesic_distortion"
+    },
+    {
+      "id": "A224",
+      "signal": "activation_effective_resistance"
+    },
+    {
+      "id": "A225",
+      "signal": "conditional_domain_classifier"
+    },
+    {
+      "id": "A226",
+      "signal": "weight_sign_magnitude_coupling"
+    },
+    {
+      "id": "A227",
+      "signal": "rate_matched_synchrony"
+    },
+    {
+      "id": "A228",
+      "signal": "reference_partial_transport"
+    },
+    {
+      "id": "A229",
+      "signal": "reference_gromov_wasserstein"
+    },
+    {
+      "id": "A230",
+      "signal": "median_of_means_location"
+    },
+    {
+      "id": "A231",
+      "signal": "huber_reference_location"
+    },
+    {
+      "id": "A232",
+      "signal": "adaptive_covariance_shrinkage"
+    },
+    {
+      "id": "A233",
+      "signal": "conditional_permutation_dependence"
+    },
+    {
+      "id": "A234",
+      "signal": "heldout_projection_drift"
+    },
+    {
+      "id": "A235",
+      "signal": "bootstrap_descriptor_uncertainty"
+    },
+    {
+      "id": "A236",
+      "signal": "temporal_extreme_clustering"
+    },
+    {
+      "id": "A237",
+      "signal": "heldout_regularized_cca"
+    },
+    {
+      "id": "A238",
+      "signal": "conditional_residual_dependence"
+    },
+    {
+      "id": "A239",
+      "signal": "persistence_image_profile"
+    },
+    {
+      "id": "A240",
+      "signal": "feature_lineage"
+    },
+    {
+      "id": "A241",
+      "signal": "feature_differentiation"
+    },
+    {
+      "id": "A242",
+      "signal": "module_formation_stability"
+    },
+    {
+      "id": "A243",
+      "signal": "task_interference_matrix"
+    },
+    {
+      "id": "A244",
+      "signal": "backbone_curvature_influence"
+    },
+    {
+      "id": "A245",
+      "signal": "checkpoint_tracin"
+    },
+    {
+      "id": "A246",
+      "signal": "feature_necessity_frontier"
+    },
+    {
+      "id": "A247",
+      "signal": "circuit_transferability"
+    },
+    {
+      "id": "A248",
+      "signal": "kronecker_separability"
+    },
+    {
+      "id": "A249",
+      "signal": "backbone_curvature_alignment"
+    },
+    {
+      "id": "A250",
+      "signal": "empirical_model_fisher_gap"
+    },
+    {
+      "id": "A251",
+      "signal": "confusion_label_shift"
+    },
+    {
+      "id": "A252",
+      "signal": "calibration_slope_intercept"
+    },
+    {
+      "id": "A253",
+      "signal": "conditional_conformal_coverage"
+    },
+    {
+      "id": "A254",
+      "signal": "conditional_activation_gradient_information"
+    },
+    {
+      "id": "A255",
+      "signal": "label_availability_monitor"
+    },
+    {
+      "id": "A256",
+      "signal": "multiscale_observation_monitor"
+    },
+    {
+      "id": "A257",
+      "signal": "diagnostic_escalation"
+    }
+  ],
+  "operators": [
+    "kl",
+    "reverse_kl",
+    "jeffreys",
+    "js",
+    "tv",
+    "hellinger",
+    "triangular",
+    "renyi",
+    "ks",
+    "cvm",
+    "anderson_darling",
+    "w1",
+    "w2",
+    "sliced_wasserstein",
+    "gaussian_ot",
+    "sinkhorn",
+    "multiscale_mmd",
+    "conditional_mmd",
+    "energy",
+    "mahalanobis",
+    "angular",
+    "canberra",
+    "bray_curtis",
+    "bures",
+    "log_euclidean",
+    "affine_invariant",
+    "logdet",
+    "principal_angles",
+    "chordal",
+    "jaccard",
+    "dice",
+    "functional",
+    "dtw",
+    "frechet",
+    "aitchison",
+    "quantile_w1",
+    "quantile_w2",
+    "rank_spearman",
+    "standardized_max",
+    "standardized_rms",
+    "shrinkage_bures",
+    "shrinkage_mahalanobis",
+    "upper_tail_quantile",
+    "lower_tail_quantile",
+    "max_sliced_wasserstein",
+    "kuiper",
+    "density_power",
+    "pearson_chi2",
+    "derivative_functional",
+    "directed_logdet",
+    "von_neumann",
+    "neyman_chi2",
+    "circular_w1",
+    "characteristic_l2",
+    "itakura_saito",
+    "persistence_landscape",
+    "betti_curve",
+    "graph_diffusion",
+    "graph_heat_trace",
+    "copula_mmd",
+    "copula_w1",
+    "sobolev_path",
+    "conditional_energy",
+    "hellinger_kantorovich",
+    "unbalanced_w1",
+    "persistence_silhouette",
+    "orthogonal_procrustes",
+    "resistance_matrix",
+    "uncertainty_lcb",
+    "chernoff",
+    "jensen_renyi",
+    "bhattacharyya",
+    "gaussian_kl",
+    "gaussian_jeffreys",
+    "ball_divergence",
+    "hurdle_quantile_w1",
+    "hurdle_quantile_w2",
+    "characteristic_weighted_l2",
+    "persistence_image_l1",
+    "persistence_image_l2",
+    "sliced_wasserstein2",
+    "max_sliced_wasserstein2",
+    "circular_w2",
+    "copula_w2",
+    "copula_sinkhorn",
+    "glcm_w1",
+    "glcm_w2",
+    "lbp_hamming_w1",
+    "lancaster_profile_l2",
+    "exact_crossmatch",
+    "generalized_graph_edge_count",
+    "compensation_profile",
+    "cca_profile_l2",
+    "gaussian_mmd",
+    "laplacian_mmd",
+    "copula_tail_coexceedance",
+    "distance_covariance_profile",
+    "conditional_distance_covariance",
+    "higher_criticism",
+    "berk_jones",
+    "profile_l1",
+    "profile_slope",
+    "frequency_weighted_l1",
+    "phase_contrast",
+    "robust_standardized_rms",
+    "robust_standardized_max"
+  ]
+}

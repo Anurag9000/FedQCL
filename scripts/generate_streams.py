@@ -204,6 +204,10 @@ def generate(args):
     if spec:
         from stream_design import validate_spec
         validate_spec(spec,n,tasks,args.windows)
+        if spec["mode"]=="task_only":
+            if (args.dataset,args.validation_per_class,public_n)!=("cifar100",spec["validation_per_class"],spec["public_probe_per_class"]):
+                raise ValueError("task-only stream split must match the CIFAR-100 specification")
+            manifest["conditional_domain"]="none"
         if any(getattr(args,k,None) for k in ("profiles","similarity","counts","window_profiles","client_counts","drift_pattern","workload_skew")):
             raise ValueError("controlled stream cannot mix legacy allocation overrides")
         manifest["controlled_stream"]=spec

@@ -7,7 +7,7 @@ mechanisms. Historical compact and extended suites keep their original definitio
 **Naming note:** A/M codes used throughout this historical expansion are legacy
 aliases. Current selector names and generated job IDs separate the measured
 signal, descriptor mode, reference mode, comparison operator, and methodology
-variant. See [the complete signal/comparison catalog](SIGNAL_COMPARISON_CATALOG.md).
+variant.
 
 ## Source and scope
 

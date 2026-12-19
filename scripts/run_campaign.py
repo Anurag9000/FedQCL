@@ -394,6 +394,10 @@ def main():
             command=job["command"]+(["-dev",a.device,"-did",a.gpu_id] if job["kind"] in ("train","calibration") else [])
             print(job["id"],job["stage"],shlex.join(command))
         return 0
+    held = [j for j in jobs if j["config"].get("campaign")=="signal_operator_tick_2938"
+            and j["stage"] not in ("data","controls","pilot")]
+    if held:
+        raise ValueError("task-only tick execution is limited to data, controls and pilot; use the ordered campaign launcher")
     devices=(a.gpu_ids or a.gpu_id).split(",") if a.device=="cuda" else [str(i) for i in range(a.workers)]
     if any(not x.strip() for x in devices) or len(set(devices))!=len(devices):raise ValueError("invalid GPU slots")
     # Linux/bash execution is the documented environment. Prevent two runners

@@ -32,7 +32,8 @@ def reconstruct(root,manifest):
     joint=np.zeros((t*w,n,t*c,d),dtype=np.int64);requested=np.zeros_like(joint,dtype=float)
     schedule=[];allocation=[];tol=spec["tolerances"]
     from stream_design import domain_scores
-    rank_axis=spec["domain"]+"_rank_bin"
+    task_only=spec["mode"]=="task_only"
+    rank_axis="unstratified_bin" if task_only else spec["domain"]+"_rank_bin"
     intervention=spec.get("intervention");intervention_records=[]
     if intervention:
         import sys
@@ -47,10 +48,14 @@ def reconstruct(root,manifest):
                     mask=data["window"]==window
                     _,record=apply(data["x"][mask],data["y"][mask],data["ids"][mask],manifest["normalization"],intervention,manifest["seed"],task,i,window,c)
                     intervention_records.append(record)
-            # Recover exact uint8 pixels from normalized values; rank independently.
-            x=np.rint((data["x"]*np.asarray(manifest["normalization"]["std"])[None,:,None,None]+np.asarray(manifest["normalization"]["mean"])[None,:,None,None])*255)
-            require(np.all((x>=0)&(x<=255)),"pixel range")
-            chunks.extend(zip(data["ids"],data["y"],data["window"],np.full(len(x),i),domain_scores(x.transpose(0,2,3,1),spec["domain"])))
+            if task_only:
+                scores=np.zeros(len(data["ids"]),dtype=np.int64)
+            else:
+                # Recover exact uint8 pixels from normalized values; rank independently.
+                x=np.rint((data["x"]*np.asarray(manifest["normalization"]["std"])[None,:,None,None]+np.asarray(manifest["normalization"]["mean"])[None,:,None,None])*255)
+                require(np.all((x>=0)&(x<=255)),"pixel range")
+                scores=domain_scores(x.transpose(0,2,3,1),spec["domain"])
+            chunks.extend(zip(data["ids"],data["y"],data["window"],np.full(len(scores),i),scores))
         arr=np.asarray(chunks,dtype=np.int64)
         for label in range(task*c,(task+1)*c):
             a=arr[arr[:,1]==label];order=np.lexsort((a[:,0],a[:,4]))
@@ -59,6 +64,9 @@ def reconstruct(root,manifest):
                     joint[task*w+item[2],item[3],label,k]+=1
                     allocation.append([int(item[0]),task*w+int(item[2]),int(item[3]),label,k])
         m=manifest["tasks_data"][task];sl=slice(task*w,(task+1)*w);cs=slice(task*c,(task+1)*c)
+        if task_only:
+            cells=joint[sl,:,cs,:]
+            require(cells.min()==cells.max()>0,"task-only class counts must match across clients and windows")
         require(np.array_equal(joint[sl,:,cs,:],m["joint_counts"]),"joint count mismatch")
         from stream_design import target_profiles
         source_task=spec.get("task_order",list(range(t)))[task]

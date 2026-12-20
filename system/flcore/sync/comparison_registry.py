@@ -107,6 +107,8 @@ PROB_IDS=(2,6,18,21,50,74,79)
 COV_IDS=(1,10,11,12,16,35,81)
 PSD_IDS=(15,28,32,52,67,87)
 HIST_IDS=(1,14,22,26,29,34,36,39,40,42,43,45,47,51,57,58,59,60,69,77,82,95)
+# The campaign audit admits Kuiper on these fixed ordered histogram views.
+KUIPER_HIST_IDS=(1,14,22,26,29,34,39,40,42,45,47,51,59,60,69,77)
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
 TIME_IDS=(33,93,94)
@@ -147,6 +149,7 @@ def native_operators(i):
     if i in COV_IDS:out.update(MATRIX+("gaussian_ot","mahalanobis"))
     if i in PSD_IDS:out.update(MATRIX)
     if i in HIST_IDS:out.update(HIST_OPS)
+    if i in KUIPER_HIST_IDS:out.add("kuiper")
     if i in QUANTILE_IDS:out.update(QUANTILE_OPS)
     if i in SUBSPACE_IDS:out.update(SUBSPACE)
     if i in BINARY_IDS:out.update(BINARY)
@@ -265,6 +268,7 @@ def compatible_block(op,metric,kind):
         if op in ("characteristic_l2","itakura_saito"):return metric=="relative"
         return metric=="tv"
     if op in SHIFT_COMPARATORS:
+        if op=="kuiper" and i in KUIPER_HIST_IDS:return metric=="comparison_hist"
         return ((op in ("upper_tail_quantile","lower_tail_quantile") and metric=="comparison_quantile_grid")
                 or (op=="max_sliced_wasserstein" and metric=="comparison_quantiles")
                 or (op=="derivative_functional" and metric=="comparison_path")

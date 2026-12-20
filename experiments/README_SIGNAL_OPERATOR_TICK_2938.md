@@ -38,7 +38,7 @@ stream specification hash.
 | 1 | Data | 2 | Generate the stream and validate its source, allocation, and shards |
 | 2 | Controls | 7 | Random and oldest-first at k=3, 5, and 7, plus full participation k=10 |
 | 3 | Pilot | 90 | Ten prespecified pairs crossed with M1, M2 and M3 at each k |
-| 4 | Diagnostic | 36 | Review false alarms, replay composition, age and report uncertainty |
+| 4 | Diagnostic | 36 | Run after pilots to check false alarms, replay composition, age and report uncertainty |
 | 5 | Operator follow-up | 90 | Revisit after the relevant pilot shows a useful signal |
 | 6 | Offline only | 72 | Analyze existing evidence |
 | 7 | Deferred operator | 1,170 | Hold until a distinct operator hypothesis is justified |
@@ -48,7 +48,7 @@ The ledger has 21,285 rows, including 21,276 candidates and nine support
 jobs. Every pilot depends on the matching random and oldest-first runs and the
 shared full control. The
 launcher uses one worker by default. Additional workers can overlap jobs
-within a stage. The executable stage ends after the pilot. Later stages
+within a stage. The online execution ends after diagnostics. Each diagnostic depends on all 90 pilots in its suite. Later stages
 require a new experiment decision based on the evidence. See the
 [full scientific audit](../output/audit/TASK_ONLY_RESEARCH_AUDIT.md).
 
@@ -74,6 +74,6 @@ The checkout launcher generates current paths and source identity on each
 machine.
 Suites should be compared by their semantic experiment IDs across checkouts.
 
-Of the 21,276 campaign candidates, 5,562 lack a current native comparison
+Of the 21,276 campaign candidates, 5,418 lack a current native comparison
 dispatch. All 90 pilot jobs pass the registry preflight. A registered path
 does not establish empirical utility or completion.

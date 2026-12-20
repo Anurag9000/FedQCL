@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from build_incremental_campaign import LEDGER_NAMES,SETTING_FILES,build,implementation_hash
 from incremental_streams import PROTOCOLS
-from campaign_participation import validate_participation
+from campaign_participation import ONLINE_STAGES, validate_participation
 from jsonl_io import read_jsonl
 
 
@@ -21,26 +21,31 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--protocol",choices=PROTOCOLS,required=True)
     p.add_argument("--ledger",type=Path)
-    p.add_argument("--stage",default="pilot")
+    p.add_argument("--stage",default="diagnostic")
     p.add_argument("--execute",action="store_true")
     p.add_argument("--device",choices=("cpu","cuda"),default="cuda")
     p.add_argument("--gpu-ids",default="0")
     p.add_argument("--workers",type=int,default=1)
     p.add_argument("--retry-failed",action="store_true")
     a=p.parse_args()
-    ledger=(a.ledger or ROOT/"experiments"/LEDGER_NAMES[a.protocol]).resolve()
-    if not ledger.exists(): build(a.protocol,ledger)
-    jobs=read_jsonl(ledger)
+    if a.execute and a.stage not in ONLINE_STAGES:
+        p.error(f"{a.stage!r} is outside the automatic online stages")
     source_commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
-    stale_commit=any(j.get("source_commit")!=source_commit for j in jobs)
     current_impl=implementation_hash()
-    stale_impl=any(j.get("implementation_sha256")!=current_impl for j in jobs)
     setting_path=ROOT/"configs/sync/settings"/SETTING_FILES[a.protocol]
     setting=json.loads(setting_path.read_text())
+    setting_hash=hashlib.sha256(setting_path.read_bytes()).hexdigest()
+    ledger=(a.ledger or ROOT/"research_results"/"incremental-campaign-ledgers"/
+            f"{source_commit[:12]}-{current_impl[:12]}-{setting_hash[:12]}"/
+            LEDGER_NAMES[a.protocol]).resolve()
+    if a.ledger is None and not ledger.exists():
+        build(a.protocol,ledger)
+    jobs=read_jsonl(ledger)
+    stale_commit=any(j.get("source_commit")!=source_commit for j in jobs)
+    stale_impl=any(j.get("implementation_sha256")!=current_impl for j in jobs)
     clients,ks=setting["clients"],setting["selection_ks"]
     candidates,controls=validate_participation(jobs,clients,ks)
     counts={m:sum(j["config"].get("mechanism")==m for j in candidates) for m in ("M1","M2","M3")}
-    setting_hash=hashlib.sha256(setting_path.read_bytes()).hexdigest()
     if any(j["setting_sha256"]!=setting_hash for j in jobs):
         raise SystemExit("ledger setting is stale; rebuild it")
     missing=sorted({j["config"].get("runtime_block_reason") for j in candidates if not j["config"].get("runtime_compatible")})

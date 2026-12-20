@@ -3,6 +3,7 @@ import hashlib,json,sys,subprocess
 from pathlib import Path
 from itertools import product
 from core_suite import read_core_signal_entries,CORE_RUNTIME_FLAGS,PUBLIC_PROBE_PER_CLASS,CORE_SIGNAL_COUNT,SCREEN_COUNT,COMPACT_PRIMARY_COUNT,COMPACT_TRAIN_COUNT,COMPACT_JOB_COUNT,EXHAUSTIVE_TRAIN_COUNT
+from jsonl_io import write_jsonl_atomic
 from selector_naming import canonical_selector_name,selector_dimensions
 ROOT=Path(__file__).resolve().parents[1]
 CATALOG=ROOT/"configs/sync/campaign.json"
@@ -233,7 +234,8 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
         final_validation_key=add("final-validation","analysis","final-research-validation",{"scope":"final_research_validation","seed":71423},[sys.executable,"scripts/final_research_analysis.py","--seed","71423","--output",str(result/"final_research_validation.json")],[],[result/"final_research_validation.json"])
     reparameterization_key=None
     if comparison_screen and not shift_domain_screen:
-        control=next(j for j in jobs if j["kind"]=="train" and j["config"]["selector_id"]=="B-FULL")
+        control=next(j for j in jobs if j["kind"]=="train" and
+                     j["config"]["mechanism"]=="baseline" and j["config"]["policy"]=="full")
         checkpoint=next(p for p in control["artifacts"] if Path(p).name=="server.pt")
         data_root=control["config"]["data_root"]
         reparameterization_key=add("reparameterization-validation","analysis","reparameterization-control",{"scope":"reparameterization_control","checkpoint":checkpoint,"data_root":data_root},[sys.executable,"scripts/reparameterization_control.py","--checkpoint",checkpoint,"--data",data_root,"--output",str(result/"reparameterization_control.json")],[control["id"]],[result/"reparameterization_control.json"])
@@ -264,7 +266,6 @@ def build(output,compact=False,require_shortlist=False,comparison_axis=False,com
     assert len({j["id"] for j in jobs})==len(jobs)
     from run_campaign import dependency_order
     dependency_order(jobs)
-    output.parent.mkdir(parents=True,exist_ok=True);tmp=output.with_suffix(".tmp")
-    tmp.write_text("".join(json.dumps(j,sort_keys=True)+"\n" for j in jobs));tmp.replace(output)
+    write_jsonl_atomic(output,jobs)
     print(json.dumps({"suite":suite,"planned_training_jobs":COMPACT_TRAIN_COUNT if compact else len(expected),"planned_jobs":COMPACT_JOB_COUNT if compact else (len(expected)+2*len(data)+1+2*int(comparison_screen)+int(reparameterization_key is not None)+int(final_validation_key is not None)),"calibration_prefixes":3 if compact else 0,"expanded":not compact or finalists is not None,"settings":len(settings),"seeds":seeds,"budgets":c["budgets"],"jobs":len(jobs),"training_jobs":len(training),"baseline_runs":sum(j["kind"]=="train" and j["config"]["mechanism"]=="baseline" for j in jobs)},indent=2))
     return jobs

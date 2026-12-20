@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 from build_signal_operator_tick_campaign import SETTING, build
-from campaign_participation import validate_participation
+from campaign_participation import ONLINE_STAGES, validate_participation
 from jsonl_io import read_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ledger", type=Path, help="use a ledger built on this checkout")
-    p.add_argument("--execute", action="store_true", help="run shared data, controls, then the pilot")
+    p.add_argument("--execute", action="store_true", help="run shared data, controls, pilots and diagnostics")
     p.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     p.add_argument("--gpu-ids", default="0", help="comma-separated exclusive GPU IDs")
     p.add_argument("--workers", type=int, default=1)
@@ -55,21 +55,22 @@ def main():
         raise SystemExit("ledger does not contain the expected tick pairs or pilot count")
     if stale_source or stale_audit or stale_stream:
         raise SystemExit("ledger provenance is stale; regenerate it from the current source, audit, and stream spec")
-    pilot_blocked = [j for j in pilot if not j["config"].get("runtime_compatible")]
-    if pilot_blocked:
+    online_blocked = [j for j in training if j["stage"] in ONLINE_STAGES
+                      and not j["config"].get("runtime_compatible")]
+    if online_blocked:
         by_reason = {}
-        for j in pilot_blocked:
+        for j in online_blocked:
             reason = j["config"].get("runtime_block_reason", "unspecified")
             by_reason[reason] = by_reason.get(reason, 0) + 1
         print(json.dumps({"blocked_reason_counts": by_reason}, indent=2))
-        raise SystemExit("preflight failed: pilot contains unregistered comparison dispatches")
+        raise SystemExit("preflight failed: online stages contain unregistered comparison dispatches")
     if not a.execute:
         print(f"Preflight passed for {len(controls)} controls and {len(pilot)} pilot jobs.")
         return 0
     if a.workers < 1:
         raise SystemExit("--workers must be positive")
     cmd = [sys.executable, str(ROOT / "scripts/run_campaign.py"), "--ledger", str(ledger),
-           "--stage", "pilot", "--resume", "--device", a.device, "--gpu-ids", a.gpu_ids,
+           "--stage", "diagnostic", "--resume", "--device", a.device, "--gpu-ids", a.gpu_ids,
            "--workers", str(a.workers)]
     if a.retry_failed:
         cmd.append("--retry-failed")

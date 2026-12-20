@@ -21,12 +21,12 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(len(axes["signals"]), 257)
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),7146)
+        self.assertEqual(len(alts),7194)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(len(variants(False,True)),7918)
-        self.assertEqual(len(variants(True,True)),18474)
-        self.assertEqual(len(expected_ids(True,True)),193509)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),369465)
+        self.assertEqual(len(variants(False,True)),7966)
+        self.assertEqual(len(variants(True,True)),18586)
+        self.assertEqual(len(expected_ids(True,True)),194611)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),371705)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -62,24 +62,26 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),193509)
-            self.assertEqual(len(jobs),193516)
+            self.assertEqual(len(train),194611)
+            self.assertEqual(len(jobs),194618)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
             source=next(j for j in jobs if j["id"]==control["dependencies"][0])
-            self.assertEqual(source["config"]["selector_id"],"B-FULL")
+            self.assertEqual(source["config"]["policy"],"full")
+            self.assertEqual(source["config"]["mechanism"],"baseline")
             self.assertEqual(sum(j["config"].get("scope")=="shift_synthetic_benchmark" for j in jobs),1)
             validation=next(j for j in jobs if j["config"].get("scope")=="research_synthetic_validation")
             analysis=next(j for j in jobs if j["config"].get("scope")=="controlled_comprehensive")
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),175517)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),176682)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),780)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),396)
-            from research_outcome_analysis import ALL_SUBSET_SELECTORS
-            self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},set(ALL_SUBSET_SELECTORS))
+            from research_outcome_analysis import all_subset_selectors
+            self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},
+                             set(all_subset_selectors()))
             self.assertTrue(all(j["config"]["selection_mode"]=="fixed" for j in train))
 
     def test_second_audit_probability_views(self):
@@ -203,6 +205,7 @@ class ComparisonAxis(unittest.TestCase):
             if i in HIST_IDS:
                 ops=[op for op in HIST_OPS if i!=1 or op not in ("gaussian_ot","mahalanobis",*GAUSSIAN_DIVERGENCES)]
                 groups.append(("ks",ops))
+            if i in KUIPER_HIST_IDS:groups.append(("kuiper",("kuiper",)))
             if i in PROB_IDS:groups.append(("kl",PROBABILITY))
             if i==74:groups.append(("copula_mmd",("copula_mmd","copula_w1")))
             if i in (84,85):groups.append(("ks",("ks","cvm","anderson_darling","w1","w2","energy")))

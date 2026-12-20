@@ -4,7 +4,7 @@ import argparse,concurrent.futures as futures,hashlib,json,os,shlex,subprocess,s
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from jsonl_io import read_jsonl
+from jsonl_io import read_jsonl, write_jsonl_atomic
 
 def sha_file(path):
     digest=hashlib.sha256()
@@ -366,9 +366,12 @@ def dependency_order(jobs):
         seen.add(j["id"])
     return {j["id"]:j for j in jobs}
 
-def select_jobs(jobs,stages,job_id,settings=None,seeds=None,budgets=None,selectors=None,modes=None,thresholds=None):
+def select_jobs(jobs,stages,job_id,settings=None,seeds=None,budgets=None,selectors=None,modes=None,thresholds=None,
+                released_ids=None):
     by_id=dependency_order(jobs)
     wanted={j["id"] for j in jobs if (not stages or j["stage"] in stages) and (not job_id or j["id"]==job_id)}
+    if released_ids is not None:
+        wanted &= released_ids
     if settings or seeds or budgets or selectors or modes or thresholds:
         wanted={key for key in wanted if by_id[key]["kind"]!="analysis" and (not settings or by_id[key]["config"].get("setting_id") in settings) and (not seeds or by_id[key]["config"].get("partition_seed") in seeds) and (not budgets or (by_id[key]["config"].get("source_selection_mode",by_id[key]["config"].get("selection_mode","fixed"))=="fixed" and by_id[key]["config"].get("k") in budgets)) and (not selectors or by_id[key]["config"].get("selector_id") in selectors or by_id[key]["config"].get("legacy_selector_id") in selectors or by_id[key]["config"].get("source_selector_id") in selectors or by_id[key]["config"].get("source_canonical_selector_id") in selectors or by_id[key]["config"].get("canonical_selector_name") in selectors or by_id[key]["config"].get("experiment_id") in selectors) and (not modes or by_id[key]["config"].get("selection_mode","fixed") in modes) and (not thresholds or (by_id[key]["config"].get("source_selection_mode",by_id[key]["config"].get("selection_mode"))=="threshold" and by_id[key]["config"].get("threshold") in thresholds))}
     if not wanted:raise ValueError("no matching jobs")
@@ -422,15 +425,25 @@ def main():
     p.add_argument("--device",choices=["cpu","cuda"],default="cuda");p.add_argument("--gpu-id",default="0")
     p.add_argument("--gpu-ids",help="Comma-separated exclusive GPU slots")
     p.add_argument("--workers",type=int,default=1)
+    p.add_argument("--pilot-review", action="store_true")
+    p.add_argument("--review-source", type=Path, action="append", default=[])
+    p.add_argument("--review-order", type=Path)
     a=p.parse_args()
     if a.workers<1:raise ValueError("positive worker count required")
+    if a.pilot_review and any((a.stage,a.job_id,a.setting,a.seed,a.budget,a.selector,a.selection_mode,
+                               a.threshold,a.dry_run,a.estimate_only)):
+        p.error("--pilot-review evaluates the whole held cohort from verified execution results")
+    if (a.review_source or a.review_order) and not a.pilot_review:
+        p.error("review source and order require --pilot-review")
     a.ledger=a.ledger.resolve()
-    jobs=read_jsonl(a.ledger)
+    jobs=([job for source in a.review_source for job in read_jsonl(source)]
+          if a.review_source else read_jsonl(a.ledger))
     commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     if any(j.get("source_commit")!=commit for j in jobs):raise ValueError("ledger source commit differs; rebuild ledger")
     unfiltered=not any((a.stage,a.job_id,a.setting,a.seed,a.budget,a.selector,a.selection_mode,a.threshold))
     compact_pending=any(j["config"].get("scope")=="compact_calibration" for j in jobs) and not any(j["config"].get("scope")=="controlled_compact" for j in jobs)
-    jobs=select_jobs(jobs,a.stage,a.job_id,a.setting,a.seed,a.budget,a.selector,a.selection_mode,a.threshold)
+    if not a.pilot_review:
+        jobs=select_jobs(jobs,a.stage,a.job_id,a.setting,a.seed,a.budget,a.selector,a.selection_mode,a.threshold)
     if a.estimate_only:
         result=estimate(jobs)
         if compact_pending and unfiltered:result.update(planned_training_jobs=382,primary_training_jobs=360,scale_training_jobs=22,planned_jobs=438,calibration_prefixes=3,note="Staged ledger expands after verified LR calibration and screening. Estimates above describe materialized jobs.")
@@ -444,7 +457,7 @@ def main():
     from campaign_participation import AUTOMATIC_STAGES
     held = [j for j in jobs if j["config"].get("campaign") in ("signal_operator_tick_2938","incremental_fcl")
             and j["stage"] not in AUTOMATIC_STAGES]
-    if held:
+    if held and not a.pilot_review:
         raise ValueError("held incremental campaign jobs require a release decision")
     devices=(a.gpu_ids or a.gpu_id).split(",") if a.device=="cuda" else [str(i) for i in range(a.workers)]
     if any(not x.strip() for x in devices) or len(set(devices))!=len(devices):raise ValueError("invalid GPU slots")
@@ -455,6 +468,23 @@ def main():
     with lock.open("w") as guard:
         try:fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:raise RuntimeError("another runner owns this ledger")
+        if a.pilot_review:
+            from collections import Counter
+            from incremental_pilot_gate import screen
+            state_path=a.ledger.with_suffix(".status.json")
+            state=json.loads(state_path.read_text()) if state_path.exists() else {}
+            decisions,evidence=screen(jobs,state,valid,artifact_digests)
+            counts=dict(Counter(decisions.values()))
+            write_jsonl_atomic(a.ledger.with_suffix(".pilot-review.jsonl"),
+                               [{"schema":1,"source_commit":commit,"counts":counts,"pilots":evidence},
+                                *({"id":key,"status":status} for key,status in decisions.items())])
+            print(json.dumps({"pilot_review":counts}),flush=True)
+            approved={key for key,status in decisions.items() if status=="released"}
+            if not approved:return 0
+            jobs=select_jobs(jobs,None,None,released_ids=approved)
+            if a.review_order:
+                order={row["id"]:row["global_order"] for row in read_jsonl(a.review_order)}
+                jobs.sort(key=lambda row:order[row["id"]])
         rc=run_jobs(a,jobs,devices)
         while rc==0 and compact_pending and unfiltered:
             from campaign_matrix import build

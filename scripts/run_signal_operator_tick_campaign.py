@@ -74,7 +74,12 @@ def main():
            "--workers", str(a.workers)]
     if a.retry_failed:
         cmd.append("--retry-failed")
-    return subprocess.call(cmd, cwd=ROOT)
+    result = subprocess.call(cmd, cwd=ROOT)
+    if result:
+        return result
+    stage = cmd.index("--stage")
+    del cmd[stage:stage+2]
+    return subprocess.call([*cmd, "--pilot-review"], cwd=ROOT)
 
 
 if __name__ == "__main__":

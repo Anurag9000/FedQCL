@@ -66,7 +66,12 @@ def main():
          "--stage",a.stage,"--resume","--device",a.device,"--gpu-ids",a.gpu_ids,
          "--workers",str(a.workers)]
     if a.retry_failed: cmd.append("--retry-failed")
-    return subprocess.call(cmd,cwd=ROOT)
+    result=subprocess.call(cmd,cwd=ROOT)
+    if result or a.stage!="offline-only":
+        return result
+    stage=cmd.index("--stage")
+    del cmd[stage:stage+2]
+    return subprocess.call([*cmd,"--pilot-review"],cwd=ROOT)
 
 
 if __name__=="__main__":raise SystemExit(main())

@@ -93,6 +93,12 @@ dispatches for only a subset of the 2,938 pairs. The ledger preserves all
 refuses to launch a stage containing blocked rows. An audit tick is not by
 itself a guarantee that its signal/operator adapter is implemented.
 
+For the ordered histogram adapters, Gaussian and standardized comparisons
+estimate means and variances from the fixed bin centers on the signed log
+support. The covariance is diagonal because the reports contain marginal
+counts. Shrinkage operates on that diagonal estimate. These scores describe
+the retained histogram resolution and do not use sample cross moments.
+
 The supported default execution order is data generation and validation,
 controls, pilots, diagnostics, then offline report replay. Other scientific stages remain explicit and require
 their disposition and runtime gates to be cleared. No command in this document

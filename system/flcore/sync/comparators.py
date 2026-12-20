@@ -11,6 +11,7 @@ WINDOW=6
 GRID=np.array([(a,b) for a in np.linspace(-.8,.8,5) for b in np.linspace(-.8,.8,5)])
 EPS=1e-8
 RIDGE=1e-5
+HISTOGRAM_CENTERS=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])
 
 def bounded(x):
     x=float(x)
@@ -245,7 +246,19 @@ def histogram_rows(x):
     return torch.nn.functional.one_hot(torch.bucketize(z.contiguous(),edges),8).float().mean(0).flatten()
 
 def use_hist(args,name,names):
-    return name in names and getattr(args,"sync_comparison","default") in (*HIST_OPS,"conditional_energy","kuiper")
+    if name not in names:return False
+    operator=getattr(args,"sync_comparison","default")
+    if operator in (*HIST_OPS,"conditional_energy","kuiper"):return True
+    try:index=signal_index(args.sync_signal)
+    except (AttributeError,ValueError):return False
+    return operator in HIST_MOMENT_PAIRS.get(index,())
+
+def histogram_moments(values):
+    mass=np.asarray(values,dtype=float).reshape(-1,8)
+    mass=mass/mass.sum(axis=1,keepdims=True)
+    mean=mass@HISTOGRAM_CENTERS
+    variance=np.maximum(0.,mass@(HISTOGRAM_CENTERS**2)-mean**2)
+    return mean, np.diag(variance)
 
 def multiscale_embedding(z,seed_value,tag,dim):
     import torch
@@ -591,12 +604,15 @@ def native_distance(op,name,metric,x,y,kind):
         a,b=np.log(p+EPS),np.log(q+EPS)
         return bounded(norm((a-a.mean())-(b-b.mean())))
     if op in DIRECT:return vector(op,x,y)
-    if metric=="comparison_hist" and op in HIST_OPS:
+    moment_histogram=metric=="comparison_hist" and op in HIST_MOMENT_PAIRS.get(signal_index(kind),())
+    if metric=="comparison_hist" and op in HIST_OPS and not moment_histogram:
         # 8 fixed bins per channel; equally weighted channels.
-        centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
+        centers=HISTOGRAM_CENTERS[:,None]
         return np.mean([measure(op,a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])
     if op in MATRIX+GAUSSIAN_DIVERGENCES+("gaussian_ot","mahalanobis","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis"):
-        if metric=="covmom":
+        if moment_histogram:
+            mu,a=histogram_moments(x);nu,b=histogram_moments(y)
+        elif metric=="covmom":
             p=(math.isqrt(1+4*len(x))-1)//2
             mu,nu=x[:p],y[:p];a=x[p:].reshape(p,p)-np.outer(mu,mu);b=y[p:].reshape(p,p)-np.outer(nu,nu)
         elif metric=="moments":

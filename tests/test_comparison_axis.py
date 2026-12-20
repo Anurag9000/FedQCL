@@ -21,12 +21,12 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(len(axes["signals"]), 257)
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),7239)
+        self.assertEqual(len(alts),7611)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(len(variants(False,True)),8011)
-        self.assertEqual(len(variants(True,True)),18691)
-        self.assertEqual(len(expected_ids(True,True)),195656)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),373805)
+        self.assertEqual(len(variants(False,True)),8383)
+        self.assertEqual(len(variants(True,True)),19559)
+        self.assertEqual(len(expected_ids(True,True)),204536)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),391165)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -40,7 +40,7 @@ class ComparisonAxis(unittest.TestCase):
         # Exclusions must hold for every mechanism and direct selector lookup.
         self.assertEqual(len(DEFAULT_ONLY),12)
         for i in DEFAULT_ONLY:
-            expected=set(FOLLOWUP_PAIRS.get(i,()))
+            expected=set(FOLLOWUP_PAIRS.get(i,())) | set(HIST_MOMENT_PAIRS.get(i,()))
             if i in KUIPER_HIST_IDS:expected.add("kuiper")
             self.assertEqual(set(native_operators(i)),expected)
         for i in range(1,96):
@@ -64,8 +64,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),195656)
-            self.assertEqual(len(jobs),195663)
+            self.assertEqual(len(train),204536)
+            self.assertEqual(len(jobs),204543)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -78,7 +78,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),177727)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),186607)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),780)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),396)
             from research_outcome_analysis import all_subset_selectors
@@ -132,6 +132,18 @@ class ComparisonAxis(unittest.TestCase):
         self.assertAlmostEqual(native_distance("profile_slope","x","comparison_profile",a,b,"tier_a_ext_intervention_dose_response"),.4/1.4)
         self.assertAlmostEqual(native_distance("phase_contrast","x","comparison_profile",np.zeros(4),np.ones(4),"tier_a_ext_downsampling_phase_sensitivity"),0.)
         self.assertGreater(native_distance("robust_standardized_rms","x","comparison_location_scale",[0.,1.],[1.,1.],"tier_a_ext_median_of_means_location"),0.)
+    def test_ordered_histogram_moment_model(self):
+        p = [.5, .5, 0, 0, 0, 0, 0, 0]
+        q = [0, 0, 0, 0, .5, .5, 0, 0]
+        signal = "tier_a_ext_population_activity"
+        expected = 2.625 / math.sqrt((.5625 + .0625) / 2 + 1e-5)
+        score = native_distance("standardized_rms", "x", "comparison_hist", p, q, signal)
+        self.assertAlmostEqual(score, expected / (1 + expected))
+        forward = native_distance("gaussian_kl", "x", "comparison_hist", p, q, signal)
+        reverse = native_distance("gaussian_kl", "x", "comparison_hist", q, p, signal)
+        self.assertGreater(forward, reverse)
+        self.assertIsNone(native_distance("standardized_rms", "x", "relative", p, q, signal))
+
     def test_probability_and_distribution(self):
         p=np.array([.7,.2,.1]);q=np.array([.2,.3,.5])
         for op in PROBABILITY:

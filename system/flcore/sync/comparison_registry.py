@@ -112,6 +112,16 @@ HIST_IDS=(1,14,22,26,29,34,36,39,40,42,43,45,47,51,57,58,59,60,69,77,82,95)
 # The campaign audit admits Kuiper on these fixed ordered histogram views.
 KUIPER_HIST_IDS=(1,14,22,26,29,34,39,40,42,45,47,51,59,60,69,77,
                  80,84,85,100,103,107,108,115,116,117,134,140)
+# Fixed ordered marginal bins support a diagonal moment model. These are
+# separate from adapters that retain sample means or full cross moments.
+HIST_MOMENT_EFFECTS=("shrinkage_mahalanobis","standardized_max","standardized_rms")
+HIST_MOMENT_GAUSSIANS=(*GAUSSIAN_DIVERGENCES,"gaussian_ot","mahalanobis")
+HIST_MOMENT_PAIRS={
+    **dict.fromkeys((14,22,26,29,34,39,40,42,45,47,51,59,60,69,77),HIST_MOMENT_EFFECTS),
+    **dict.fromkeys((84,85,100,103,107,108,115,116,117,134),(*HIST_MOMENT_EFFECTS,*HIST_MOMENT_GAUSSIANS)),
+    80:("mahalanobis","shrinkage_mahalanobis","standardized_max"),
+    140:("shrinkage_mahalanobis","standardized_max",*HIST_MOMENT_GAUSSIANS),
+}
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
 TIME_IDS=(33,93,94)
@@ -135,7 +145,7 @@ def exclusion_reason(i,op):
     if i==55 and op in DIRECT:
         return "scalar angular degeneracy or equivalent scalar default distance"
     if i in DEFAULT_ONLY and op!="default" and op not in FOLLOWUP_PAIRS.get(i,()) and not (
-        op=="kuiper" and i in KUIPER_HIST_IDS
+        (op=="kuiper" and i in KUIPER_HIST_IDS) or op in HIST_MOMENT_PAIRS.get(i,())
     ):
         return "estimator reliability: default-only pilot"
     if op=="sinkhorn" and i not in SINKHORN_PILOTS:
@@ -145,9 +155,10 @@ def exclusion_reason(i,op):
 def native_operators(i):
     if i>=96:
         from .research_registry import research_operators
-        supported=(*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,()))
+        supported=(*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,()),*HIST_MOMENT_PAIRS.get(i,()))
         return tuple(x for x in OPERATORS if x in supported or (x=="kuiper" and i in KUIPER_HIST_IDS))
     out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,()))
+    out.update(HIST_MOMENT_PAIRS.get(i,()))
     if i==21:out.update(COMPOSITION)
     if i in STANDARDIZED_IDS:out.add("standardized_max")
     if i in FULL_COV_IDS:out.update(("standardized_rms","shrinkage_bures","shrinkage_mahalanobis"))
@@ -179,6 +190,7 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in HIST_MOMENT_PAIRS.get(i,()):return metric=="comparison_hist"
     if op in THIRTEENTH_AUDIT_PAIRS.get(i,()):
         if i==164:return metric==("comparison_location_scale" if op=="standardized_rms" else "tv")
         if op in ("profile_l1","profile_slope"):return metric=="comparison_profile"

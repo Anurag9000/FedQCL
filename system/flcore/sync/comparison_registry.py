@@ -110,7 +110,8 @@ COV_IDS=(1,10,11,12,16,35,81)
 PSD_IDS=(15,28,32,52,67,87)
 HIST_IDS=(1,14,22,26,29,34,36,39,40,42,43,45,47,51,57,58,59,60,69,77,82,95)
 # The campaign audit admits Kuiper on these fixed ordered histogram views.
-KUIPER_HIST_IDS=(1,14,22,26,29,34,39,40,42,45,47,51,59,60,69,77)
+KUIPER_HIST_IDS=(1,14,22,26,29,34,39,40,42,45,47,51,59,60,69,77,
+                 80,84,85,100,103,107,108,115,116,117,134,140)
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
 TIME_IDS=(33,93,94)
@@ -133,7 +134,9 @@ def exclusion_reason(i,op):
         return "equivalent to total variation on equal-mass probability vectors"
     if i==55 and op in DIRECT:
         return "scalar angular degeneracy or equivalent scalar default distance"
-    if i in DEFAULT_ONLY and op!="default" and op not in FOLLOWUP_PAIRS.get(i,()):
+    if i in DEFAULT_ONLY and op!="default" and op not in FOLLOWUP_PAIRS.get(i,()) and not (
+        op=="kuiper" and i in KUIPER_HIST_IDS
+    ):
         return "estimator reliability: default-only pilot"
     if op=="sinkhorn" and i not in SINKHORN_PILOTS:
         return "cost: retained on representative A01 and A14 probes"
@@ -142,7 +145,8 @@ def exclusion_reason(i,op):
 def native_operators(i):
     if i>=96:
         from .research_registry import research_operators
-        return tuple(x for x in OPERATORS if x in (*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,())))
+        supported=(*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,()))
+        return tuple(x for x in OPERATORS if x in supported or (x=="kuiper" and i in KUIPER_HIST_IDS))
     out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,()))
     if i==21:out.update(COMPOSITION)
     if i in STANDARDIZED_IDS:out.add("standardized_max")

@@ -209,7 +209,7 @@ def extract(ex,c,data,t,r,version,kind):
     quantile_ops=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
     calibration_profile=name=="calibration_errors" and op=="profile_l1"
     calibration_mass=name=="calibration_errors" and op in TWELFTH_AUDIT_PAIRS[65] and not calibration_profile
-    density_typed=name=="density_conditioned_loss" and op in TWELFTH_AUDIT_PAIRS[80]
+    density_typed=name=="density_conditioned_loss" and op in (*TWELFTH_AUDIT_PAIRS[80],"kuiper")
     if name=="loss_conditioned_gradient" and op in TWELFTH_AUDIT_PAIRS[62]:metric="moments"
     if calibration_mass:sizes[name]=4;metric="tv"
     if calibration_profile:

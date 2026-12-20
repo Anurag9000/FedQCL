@@ -5,7 +5,7 @@
   "controls": 7,
   "data_jobs": 2,
   "data_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_data/domain_rotated_cifar100-seed42-acad74a30d19",
-  "implementation_sha256": "5ac4c7ff231e4d5b6a3900f1665f5621259617931eea615fe1858537c62737fa",
+  "implementation_sha256": "2bff419cf2afeb0b381ce3d2bcc354061c0353f97f76cd45990d3072c887ce42",
   "ledger": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/domain_rotated_cifar100_signal_operator_2938_m123.jsonl.gz",
   "mechanisms": {
     "M1": 7092,
@@ -14,9 +14,9 @@
   },
   "offline_analysis_jobs": 72,
   "protocol": "domain_rotated",
-  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/domain_rotated_cifar100-signal-operator-2938-44a88837faff-acad74a30d",
-  "runtime_blocked_jobs": 5391,
-  "runtime_enabled_jobs": 15885,
+  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/domain_rotated_cifar100-signal-operator-2938-ed51b9445577-acad74a30d",
+  "runtime_blocked_jobs": 5283,
+  "runtime_enabled_jobs": 15993,
   "selection_ks": [
     3,
     5,
@@ -24,7 +24,7 @@
   ],
   "setting_id": "DOMAIN_ROTATED_CIFAR100",
   "setting_sha256": "acad74a30d199df0a23600d0ad67b41ea14ab7ba71d64cc9b4b63efa71ab938a",
-  "source_commit": "44a88837faff86c013d28a6bc80b874a6da0626e",
+  "source_commit": "ed51b9445577dda3c57da5ca44109668a7798f16",
   "stage_counts": {
     "controls": 7,
     "data": 2,

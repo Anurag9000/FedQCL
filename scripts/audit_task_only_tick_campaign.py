@@ -152,7 +152,7 @@ def main():
     rows = []
     for job in read_jsonl(LEDGER):
         config = job["config"]
-        if job["kind"] != "train" or "comparison_tick_id" not in config:
+        if "comparison_tick_id" not in config:
             continue
         if config["setting_id"] != "TASK_ONLY":
             raise ValueError("audit applies only to the task-only stream")

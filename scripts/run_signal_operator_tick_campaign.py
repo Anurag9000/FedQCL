@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 from build_signal_operator_tick_campaign import SETTING, build
-from campaign_participation import ONLINE_STAGES, validate_participation
+from campaign_participation import AUTOMATIC_STAGES, validate_participation
 from jsonl_io import read_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ledger", type=Path, help="use a ledger built on this checkout")
-    p.add_argument("--execute", action="store_true", help="run shared data, controls, pilots and diagnostics")
+    p.add_argument("--execute", action="store_true", help="run shared data, controls, pilots, diagnostics and offline replay")
     p.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     p.add_argument("--gpu-ids", default="0", help="comma-separated exclusive GPU IDs")
     p.add_argument("--workers", type=int, default=1)
@@ -55,7 +55,7 @@ def main():
         raise SystemExit("ledger does not contain the expected tick pairs or pilot count")
     if stale_source or stale_audit or stale_stream:
         raise SystemExit("ledger provenance is stale; regenerate it from the current source, audit, and stream spec")
-    online_blocked = [j for j in training if j["stage"] in ONLINE_STAGES
+    online_blocked = [j for j in training if j["stage"] in AUTOMATIC_STAGES
                       and not j["config"].get("runtime_compatible")]
     if online_blocked:
         by_reason = {}
@@ -70,7 +70,7 @@ def main():
     if a.workers < 1:
         raise SystemExit("--workers must be positive")
     cmd = [sys.executable, str(ROOT / "scripts/run_campaign.py"), "--ledger", str(ledger),
-           "--stage", "diagnostic", "--resume", "--device", a.device, "--gpu-ids", a.gpu_ids,
+           "--stage", "offline-only", "--resume", "--device", a.device, "--gpu-ids", a.gpu_ids,
            "--workers", str(a.workers)]
     if a.retry_failed:
         cmd.append("--retry-failed")

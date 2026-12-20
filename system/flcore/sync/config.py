@@ -88,6 +88,8 @@ def add_arguments(parser):
     p.add_argument("--sync-windowed",action="store_true")
     p.add_argument("--sync-controlled-stream",action="store_true",help="Require verified controlled-stream bundle and offline ground-truth audit")
     p.add_argument("--sync-audit-references",action="store_true",help="Record researcher-only exact report references")
+    p.add_argument("--sync-offline-probes", action="store_true",
+                   help="Record shadow reports for offline selector replay")
     p.add_argument("--sync-posttrain",action="store_true")
     p.add_argument("--sync-bank-transfer",choices=["snapshot","delta"],default="snapshot")
     p.add_argument("--sync-failures",help="JSON mapping round to upload/reject/download client IDs")

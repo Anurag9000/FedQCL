@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"scripts"),str(ROOT/"system")]
-from campaign_participation import control_plan, wire_diagnostics
+from campaign_participation import control_plan, wire_diagnostics, wire_offline
 from audit_task_only_tick_campaign import TICK_AUDIT, campaign_ticks, classify, signal_groups, PRIMARY, CONTROL, STAGES
 from build_signal_operator_tick_campaign import METHODS
 from incremental_streams import PROTOCOLS
@@ -43,10 +43,10 @@ def digest(value) -> str:
 
 def implementation_hash() -> str:
     paths=("scripts/campaign_participation.py","scripts/dirichlet_partition.py","scripts/incremental_streams.py","scripts/jsonl_io.py","scripts/build_incremental_campaign.py",
-           "scripts/run_incremental_campaign.py","scripts/run_campaign.py",
+           "scripts/run_incremental_campaign.py","scripts/run_campaign.py","scripts/analyze_incremental_offline.py",
            "scripts/audit_task_only_tick_campaign.py","scripts/build_signal_operator_tick_campaign.py",
            "scripts/core_suite.py","scripts/selector_naming.py",
-           "system/flcore/sync/engine.py",
+           "system/flcore/sync/engine.py","system/flcore/sync/offline_probes.py",
            "system/flcore/sync/incremental_metrics.py","system/flcore/sync/protocol.py",
            "system/flcore/sync/signals.py","system/flcore/sync/tier_a_signals.py","system/flcore/sync/config.py",
            "system/flcore/sync/comparison_registry.py","system/flcore/sync/expanded_registry.py",
@@ -172,6 +172,9 @@ def build(protocol: str, output: Path):
             "--sync-windowed","--sync-policy",policy,"--sync-k",str(k),"--sync-mode","fixed",
             "--sync-threshold","0.1","--sync-max-skip","4","--sync-checkpoint",
             "--sync-bandwidth-audit","--sync-charge-control","--sync-audit-references","--sync-wire-format","binary","--sync-eval-split","validation","--sync-output",str(out)]
+        if policy=="random":
+            command.append("--sync-offline-probes")
+            cfg["offline_probes"]=True
         controls[policy, k]=add("controls","train",semantic,cfg,command,[val],
             [out/name for name in ("final_summary.json","incremental_metrics.json","status.json",
              "communication_events.jsonl","server_metrics.jsonl","server.pt","provenance.json",
@@ -181,6 +184,7 @@ def build(protocol: str, output: Path):
             k=job["config"]["k"]
             job["dependencies"]=[controls["random",k],controls["oldest",k],controls["full",clients]]
     wire_diagnostics(jobs)
+    wire_offline(jobs)
     stage_order={"data":0,"controls":1,"pilot":2,"diagnostic":3,"follow-up":4,
                  "offline-only":5,"defer-operator":6,"defer-signal":7}
     jobs.sort(key=lambda j:(stage_order.get(j["stage"],99),j["kind"]!="generate",
@@ -198,7 +202,8 @@ def build(protocol: str, output: Path):
     summary={"protocol":protocol,"setting_id":setting["setting_id"],"ledger":str(output),
         "source_commit":source_commit,"implementation_sha256":impl_hash,"setting_sha256":setting_hash,
         "audit_sha256":audit_hash,"unique_pairs":len(ticks),"selection_ks":selection_ks,"mechanisms":dict(Counter(method for _,_,method in all_candidate)),
-        "candidate_training_jobs":len(train_ids),"runtime_enabled_jobs":sum(r["runtime_compatible"] for r in audit_rows),
+        "candidate_training_jobs":len(train_ids)-counts["offline-only"],
+        "offline_analysis_jobs":counts["offline-only"],"runtime_enabled_jobs":sum(r["runtime_compatible"] for r in audit_rows),
         "runtime_blocked_jobs":sum(not r["runtime_compatible"] for r in audit_rows),
         "controls":len(controls),"data_jobs":2,"stage_counts":dict(counts),
         "total_ledger_rows":len(jobs),"data_root":str(data_root),"result_root":str(result_root),

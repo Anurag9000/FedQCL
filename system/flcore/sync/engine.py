@@ -336,6 +336,8 @@ def run_research(args):
     if integrity_manifest:
         observation_args.dataset_manifest={**integrity_manifest,"shards":{k:v for k,v in integrity_manifest.get("shards",{}).items() if "/public_probe/" in k}}
     extractor=SignalExtractor(observation_args,copy.deepcopy(a.model) if a.sync_signal in ("feature","prototypes","feature_covariance","spectral","multichannel","representation_anchor","conditional_moments","tier_a_features","tier_a_prototypes") or a.sync_signal.startswith("tier_a_ext_") else None)
+    from .offline_probes import capture as capture_offline_probes, make_extractors
+    offline_extractors=make_extractors(observation_args) if getattr(a,"sync_offline_probes",False) else {}
     clients=[]
     for i in range(a.num_clients):
         task0=os.path.join(a.dataset,"task_0")
@@ -460,6 +462,7 @@ def run_research(args):
             pre_memory={c.id:{k:np.bincount(np.asarray([int(y)%a.num_classes for _,y in v],dtype=int),minlength=a.num_classes).tolist() for k,v in c.task_memories.items()} for c in clients} if a.sync_controlled_stream else {}
             from .research_updates import CACHED_KINDS as RESEARCH_CACHED_KINDS
             reports={}; population={}; probe_cost={}; update_starts={}; utility_reports={}
+            offline_reports={}
             utility=getattr(a,"sync_utility","off")
             if getattr(a,"sync_utility_adaptive_precision",False):
                 from .utility import precision_for
@@ -468,6 +471,8 @@ def run_research(args):
                 for i in available:ctl.transport.send(r,"observe","server",i,"UTILITY_PRECISION",{"precision":precision,"dimension":dim})
             for i in available:
                 c=clients[i]
+                if offline_extractors:
+                    offline_reports[i]=capture_offline_probes(offline_extractors,c,datasets[i],t,r,ctl.local[i].model_version)
                 if utility!="off":
                     from .utility import probe
                     if incremental_protocol:
@@ -680,6 +685,7 @@ def run_research(args):
                            "start_versions":starts,"aggregation_weights":dict(zip(accepted,weights)),"version":ctl.model_version,"outcomes":outcomes,
                            "no_aggregation":not accepted,"population_histograms":population,"probe_cost":probe_cost,"budget":budget_record,
                            "sampled_reports":{i:None if report is None else {"id":report.id,"values":report.counts,"space":report.space,"window":report.window,**(asdict(report) if a.sync_audit_references else {})} for i,report in reports.items()},
+                           **({"offline_reports":offline_reports} if offline_extractors else {}),
                            "fresh_start":fresh,"delta_aggregation":getattr(a,"sync_delta_aggregation",False),"utility_reports":utility_reports,**({"m3_protocol":a.sync_m3_protocol} if hasattr(a,"sync_m3_protocol") else {}),
                            "observation_window":r%rpt if a.sync_windowed else None,
                            **({"window_interventions":intervention_records} if intervention_records is not None else {}),

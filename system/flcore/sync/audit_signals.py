@@ -205,11 +205,11 @@ def extract(ex,c,data,t,r,version,kind):
         sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric="comparison_hist"
     if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures"):sizes[name]=16;metric="comparison_psd"
     op=getattr(args,"sync_comparison","default")
-    from .comparison_registry import TWELFTH_AUDIT_PAIRS
+    from .comparison_registry import HIST_MOMENT_PAIRS,TWELFTH_AUDIT_PAIRS
     quantile_ops=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
     calibration_profile=name=="calibration_errors" and op=="profile_l1"
     calibration_mass=name=="calibration_errors" and op in TWELFTH_AUDIT_PAIRS[65] and not calibration_profile
-    density_typed=name=="density_conditioned_loss" and op in (*TWELFTH_AUDIT_PAIRS[80],"kuiper")
+    density_typed=name=="density_conditioned_loss" and op in (*TWELFTH_AUDIT_PAIRS[80],*HIST_MOMENT_PAIRS[80],"kuiper")
     if name=="loss_conditioned_gradient" and op in TWELFTH_AUDIT_PAIRS[62]:metric="moments"
     if calibration_mass:sizes[name]=4;metric="tv"
     if calibration_profile:

@@ -1,0 +1,59 @@
+{
+  "accounting": "logical application bytes, per-recipient, no packet/IP/TLS overhead",
+  "bytes_by_kind": {
+    "ADMISSION_RESPONSE": 10463,
+    "AVAILABILITY": 30950,
+    "AVAILABLE_ROSTER": 33200,
+    "MODEL_ACK": 10021,
+    "MODEL_DOWNLOAD": 3593542926,
+    "MODEL_INITIAL": 224596455,
+    "MODEL_UPLOAD": 3593545886,
+    "ROUND_CLOCK": 31900,
+    "UTILITY_SCALAR": 38296
+  },
+  "bytes_by_phase": {
+    "admission": 10463,
+    "initialization": 224597070,
+    "observe": 134346,
+    "pretrain": 3593552332,
+    "upload": 3593545886
+  },
+  "control_bytes": 116534,
+  "delivered_bytes": 7411840097,
+  "download_bytes": 3818214944,
+  "envelope_bytes": 190577,
+  "full_model_payload_bytes": 44919088,
+  "initial_downloads": 5,
+  "mean_participants": 1.6,
+  "mean_participants_after_bootstrap": 1.530612244897959,
+  "model_bytes": 7411685267,
+  "model_downloads": 80,
+  "model_refreshes": 0,
+  "model_tensor_bytes": 7411649520,
+  "model_uploads": 80,
+  "no_aggregation_rounds": 0,
+  "participant_count_histogram": {
+    "0": 0,
+    "1": 30,
+    "2": 12,
+    "3": 7,
+    "4": 0,
+    "5": 1
+  },
+  "participation_fraction": 0.32,
+  "peer_bytes": 0,
+  "scalar_admission_score_message_bytes": 0,
+  "schema": 1,
+  "skipped_client_rounds": 170,
+  "skipped_traffic_types": {
+    "common_control_only": 0,
+    "control_only": 0,
+    "silent": 0,
+    "statistics_only": 170
+  },
+  "statistic_vector_bytes": 0,
+  "statistics_bytes": 38296,
+  "total_bytes": 7411840097,
+  "transactions": 1330,
+  "upload_bytes": 3593625153
+}

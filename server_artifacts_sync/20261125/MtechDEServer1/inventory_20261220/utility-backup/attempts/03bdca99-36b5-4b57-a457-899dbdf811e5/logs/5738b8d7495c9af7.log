@@ -1,0 +1,77 @@
+
+COMMAND: /home/anurag24092/.venvs/fedqcl-sync-py312/bin/python main.py -data /home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba -m resnet18 -algo FedAvg -tasks 5 -nb 20 -nc 10 -gr 49 -lbs 13 -lr 0.01 -ls 5 -memory_size 250 -memory_batch_size 13 -seed 42 --sync-er --sync-memory-profile uniform --sync-aggregation complete --sync-weighting current --sync-local-capture --sync-policy own --sync-k 7 --sync-mode fixed --sync-threshold .1 --sync-max-skip 4 --sync-output /home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/03bdca99-36b5-4b57-a457-899dbdf811e5/output --sync-checkpoint --sync-eval-split validation --sync-windowed --sync-controlled-stream --sync-audit-references --sync-counterfactual --sync-charge-control --sync-bandwidth-audit --sync-utility local --sync-sketch-dim 1024 --sync-observation-size 64 --sync-min-observation 1 --sync-utility-budget 0.0 --sync-fresh-start -dev cuda -did 0
+==================================================
+Algorithm: FedAvg
+Local batch size: 13
+Local epochs: 5
+Local learing rate: 0.01
+Local learing rate decay: False
+Total number of clients: 10
+Clients join in each round: 1.0
+Clients randomly join: False
+Client drop rate: 0.0
+Client select regarding time: False
+Running times: 1
+Dataset: /home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba
+Number of classes: 20
+Backbone: resnet18
+Using device: cuda
+Using DP: False
+Auto break: False
+Global rounds: 49
+Cuda device id: 0
+DLG attack: False
+Total number of new clients: 0
+Fine tuning epoches on new clients: 0
+==================================================
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/main.py", line 267, in <module>
+    run(args)
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/main.py", line 85, in run
+    return run_research(args)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/flcore/sync/engine.py", line 471, in run_research
+    c.train_round(r,t,datasets[i])
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/flcore/sync/engine.py", line 120, in train_round
+    loss=self.loss(self.model(x,task),y)
+                   ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/flcore/trainmodel/resnet.py", line 77, in forward
+    x = self.layer3(x)
+        ^^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+            ^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/flcore/trainmodel/resnet.py", line 27, in forward
+    out = self.bn2(out)
+          ^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/modules/batchnorm.py", line 193, in forward
+    return F.batch_norm(
+           ^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/nn/functional.py", line 2812, in batch_norm
+    return torch.batch_norm(
+           ^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 MiB. GPU 0 has a total capacity of 31.74 GiB of which 1.12 MiB is free. Process 15393 has 2.39 GiB memory in use. Process 15605 has 2.35 GiB memory in use. Process 15819 has 2.33 GiB memory in use. Process 16044 has 2.33 GiB memory in use. Process 16257 has 2.30 GiB memory in use. Process 16732 has 2.33 GiB memory in use. Process 17412 has 2.31 GiB memory in use. Process 20260 has 2.34 GiB memory in use. Process 20508 has 3.20 GiB memory in use. Process 20743 has 2.34 GiB memory in use. Process 20986 has 3.18 GiB memory in use. Including non-PyTorch memory, this process has 2.04 GiB memory in use. Process 21519 has 2.29 GiB memory in use. Of the allocated memory 812.27 MiB is allocated by PyTorch, and 41.73 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

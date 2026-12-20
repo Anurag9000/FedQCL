@@ -128,6 +128,16 @@ def valid(job):
             expected={x["id"]:(x["signal"],x["method"]) for x in read_core_signal_entries()}
             rows=result["results"]
             return len({x.get("ground_truth_hash") for x in rows})==1 and all(x.get("ground_truth_hash") for x in rows) and result["training_runs"]==len(rows)==CORE_SIGNAL_COUNT and {x.get("legacy_selector_id",x["selector_id"]):(x["signal"],x["mechanism"]) for x in rows}==expected
+        if job["kind"]=="analysis" and job["config"].get("scope")=="incremental_offline_replay":
+            config=job["config"]
+            result=json.loads(Path(job["artifacts"][0]).read_text())
+            rows=result["rounds"]
+            return (result["schema"]==1 and result["scope"]=="frozen_random_control"
+                    and result["signal"]==config["legacy_signal_family_id"]
+                    and result["operator"]==config["comparison_operator"]
+                    and result["policy"]==config["policy"] and result["k"]==config["k"]
+                    and [row["round"] for row in rows]==list(range(config["rounds"]))
+                    and any(row["reports"]>0 for row in rows))
         if job["kind"]!="train":return True
         out=Path(job["artifacts"][0]).parent
         summary=json.loads((out/"final_summary.json").read_text())
@@ -143,6 +153,13 @@ def valid(job):
         if summary.get("backbone")!=BACKBONE or provenance.get("backbone")!=BACKBONE:return False
         resolved_config=json.loads((out/"config.json").read_text())
         if resolved_config.get("backbone")!=BACKBONE:return False
+        if "--sync-offline-probes" in job["command"]:
+            from flcore.sync.offline_probes import PROBE_VIEWS
+            if not resolved_config.get("sync_offline_probes") or not all(
+                set(row.get("offline_reports", {}))=={str(client) for client in row["available"]}
+                and all(set(value)==PROBE_VIEWS.keys() for value in row["offline_reports"].values())
+                for row in rounds
+            ):return False
         incremental=job.get("config",{}).get("incremental_protocol")
         if incremental:
             # Class-IL and Domain-IL share the research engine but have a
@@ -424,10 +441,11 @@ def main():
             command=job["command"]+(["-dev",a.device,"-did",a.gpu_id] if job["kind"] in ("train","calibration") else [])
             print(job["id"],job["stage"],shlex.join(command))
         return 0
-    held = [j for j in jobs if j["config"].get("campaign")=="signal_operator_tick_2938"
-            and j["stage"] not in ("data","controls","pilot")]
+    from campaign_participation import AUTOMATIC_STAGES
+    held = [j for j in jobs if j["config"].get("campaign") in ("signal_operator_tick_2938","incremental_fcl")
+            and j["stage"] not in AUTOMATIC_STAGES]
     if held:
-        raise ValueError("task-only tick execution is limited to data, controls and pilot; use the ordered campaign launcher")
+        raise ValueError("held incremental campaign jobs require a release decision")
     devices=(a.gpu_ids or a.gpu_id).split(",") if a.device=="cuda" else [str(i) for i in range(a.workers)]
     if any(not x.strip() for x in devices) or len(set(devices))!=len(devices):raise ValueError("invalid GPU slots")
     # Linux/bash execution is the documented environment. Prevent two runners

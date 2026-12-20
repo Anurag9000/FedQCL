@@ -82,7 +82,7 @@ The four checked-in suite ledgers are stored losslessly as gzip-compressed
 JSONL (`*.jsonl.gz`) so no regular file exceeds GitHub's 100 MB limit and no
 Git LFS object is needed. `scripts/jsonl_io.py` reads plain and compressed
 JSONL. The global priority and released ledgers remain plain JSONL and retain
-their 85,140-row and 540-row counts.
+their 85,140-row and 828-row counts.
 
 Each candidate retains the existing scientific disposition: pilot,
 diagnostic, follow-up, offline-only, deferred operator, or deferred signal.
@@ -94,9 +94,20 @@ refuses to launch a stage containing blocked rows. An audit tick is not by
 itself a guarantee that its signal/operator adapter is implemented.
 
 The supported default execution order is data generation and validation,
-controls, pilots, then diagnostics. Other scientific stages remain explicit and require
+controls, pilots, diagnostics, then offline report replay. Other scientific stages remain explicit and require
 their disposition and runtime gates to be cleared. No command in this document
 starts a campaign unless `--execute` is supplied.
+
+## Offline report replay
+
+The random control at each k records shadow reports for A33, A93, and A144
+before admission, using the same local models and observed data as its ordinary
+decision round. The shadow reports stay outside the live selection and wire
+accounting. The 72 offline jobs per suite depend on the suite's diagnostics
+and their matching random control. They replay M1, M2, or M3 from those
+reports, using the realized uploads and downloads to update reference state.
+The output describes proposed selection on a fixed random trajectory. It
+cannot estimate the training performance of that proposed trajectory.
 
 ## Build, preflight, and execution
 
@@ -106,18 +117,18 @@ to build two global ledgers from the four suite ledgers:
 - `experiments/incremental_campaign_global_priority.jsonl` indexes all 85,140
   jobs, with global order, priority tier, dependencies, release status, and
   the source ledger and line containing each command and its artifacts.
-- `experiments/incremental_campaign_released.jsonl` contains the 540 full job
+- `experiments/incremental_campaign_released.jsonl` contains the 828 full job
   specifications currently released for execution in that same global order.
 
 The order is data generation and validation, controls, pilots, diagnostics,
-operator follow-ups, deferred operators, deferred signals, and offline analysis. Within a candidate tier, the signal ID and comparison
+offline report replay, operator follow-ups, deferred operators, and deferred signals. Within a candidate tier, the signal ID and comparison
 operator determine the group. The mechanism and protocol break ties, with
 k=3, k=5, and k=7 adjacent for each protocol and mechanism. Changing k
 does not change the priority tier or the scientific group. Held-out results
 play no role in this ordering.
 
 Supply `--execute` to preflight the four source ledgers and run the global
-data, controls, pilot, and diagnostic phases through the shared scheduler. Each phase
+data, controls, pilot, diagnostic, and offline replay phases through the shared scheduler. Each phase
 finishes across the four protocols before the next can start. With more than
 one worker, jobs within a phase launch in priority order among ready jobs;
 their completion order can differ. Later tiers require review and missing
@@ -125,7 +136,7 @@ dispatches remain visible in the global ledger. Execution rebuilds the four
 source ledgers on that checkout first so their provenance and paths match the
 local code and filesystem.
 
-Build the three ledgers from the current repository state:
+Build the three Class-IL and Domain-IL ledgers from the current repository state:
 
 ```bash
 python3 scripts/build_incremental_campaign.py --protocol class_il

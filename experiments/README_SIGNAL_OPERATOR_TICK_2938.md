@@ -40,7 +40,7 @@ stream specification hash.
 | 3 | Pilot | 90 | Ten prespecified pairs crossed with M1, M2 and M3 at each k |
 | 4 | Diagnostic | 36 | Run after pilots to check false alarms, replay composition, age and report uncertainty |
 | 5 | Operator follow-up | 90 | Revisit after the relevant pilot shows a useful signal |
-| 6 | Offline only | 72 | Analyze existing evidence |
+| 6 | Offline only | 72 | Replay selector decisions on reports recorded by the matching random control |
 | 7 | Deferred operator | 1,170 | Hold until a distinct operator hypothesis is justified |
 | 8 | Deferred signal | 19,818 | Hold until the signal shows added predictive value |
 
@@ -48,7 +48,7 @@ The ledger has 21,285 rows, including 21,276 candidates and nine support
 jobs. Every pilot depends on the matching random and oldest-first runs and the
 shared full control. The
 launcher uses one worker by default. Additional workers can overlap jobs
-within a stage. The online execution ends after diagnostics. Each diagnostic depends on all 90 pilots in its suite. Later stages
+within a stage. Each diagnostic depends on all 90 pilots in its suite. Offline report replay follows diagnostics. The follow-up and deferred stages
 require a new experiment decision based on the evidence. See the
 [full scientific audit](../output/audit/TASK_ONLY_RESEARCH_AUDIT.md).
 

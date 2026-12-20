@@ -12,7 +12,7 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
-from campaign_participation import control_plan, wire_diagnostics
+from campaign_participation import control_plan, wire_diagnostics, wire_offline
 from audit_task_only_tick_campaign import (
     TICK_AUDIT as AUDIT, campaign_ticks, classify, signal_groups, DISPOSITION_ORDER, STAGES,
 )
@@ -164,6 +164,9 @@ def build(output):
         for field in ("comparison_tick_id", "audit_verdict", "audit_reason_code", "runtime_block_reason"):
             config.pop(field)
         command = template["command"][:template["command"].index("--sync-signal")] + list(CORE_RUNTIME_FLAGS)
+        if policy=="random":
+            command.append("--sync-offline-probes")
+            config["flags"].append("--sync-offline-probes")
         for flag, value in (("--sync-policy", policy), ("--sync-k", str(k)), ("--sync-output", str(out))):
             command[command.index(flag)+1] = value
         source_out = Path(template["artifacts"][0]).parent
@@ -177,6 +180,7 @@ def build(output):
             job["dependencies"] = [baseline_ids["random", k], baseline_ids["oldest", k], baseline_ids["full", clients]]
         jobs.append(job)
     wire_diagnostics(jobs)
+    wire_offline(jobs)
     for order, job in enumerate(jobs, 1):
         job["suite_order"] = order
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -185,7 +189,9 @@ def build(output):
     summary = {"ledger": str(output), "source_commit": source_commit, "audit_tick_pairs": len(ticks),
                "setting_id": setting_id, "stream_spec_sha256": setting_hash, "data_root": str(data_root),
                "audit_source_sha256": audit_sha256,
-               "mechanisms": ["M1", "M2", "M3"], "selection_ks": selection_ks, "planned_training_jobs": len(all_train),
+               "mechanisms": ["M1", "M2", "M3"], "selection_ks": selection_ks,
+               "planned_training_jobs": sum(j["kind"] == "train" for j in all_train),
+               "offline_analysis_jobs": sum(j["kind"] == "analysis" for j in all_train),
                "runtime_enabled_jobs": len(all_train) - len(blocked), "runtime_blocked_jobs": len(blocked),
                "training_controls": len(baseline_ids), "stage_counts": dict(Counter(j["stage"] for j in jobs)),
                "shared_data_jobs": 2, "total_ledger_jobs": len(jobs),

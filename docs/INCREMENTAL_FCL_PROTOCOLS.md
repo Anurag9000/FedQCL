@@ -98,6 +98,23 @@ controls, pilots, diagnostics, then offline report replay. Other scientific stag
 their disposition and runtime gates to be cleared. No command in this document
 starts a campaign unless `--execute` is supplied.
 
+## Release after pilots
+
+After the mandatory stages, both launchers review follow-up, deferred operator,
+and deferred signal jobs. A job uses its own signal's primary pilot when one
+exists. Otherwise it uses the pilots for its scientific group. The mapping,
+matched control IDs, mechanism, and k are recorded in each source ledger.
+Cross-signal evidence only authorizes testing the related hypothesis.
+
+A pilot passes if, on validation, it improves accuracy or reduces forgetting
+against each of the matched random and oldest-first controls without worsening
+the other metric, and uses fewer logical bytes than full participation.
+At least one matched pilot must pass. Each pilot and control must have a
+completed scheduler receipt with matching artifact digests. Unsupported
+dispatches and missing or nonqualifying results leave the candidate on hold.
+The runner writes the decision for every candidate and the supporting metrics
+to `*.pilot-review.jsonl` beside the execution ledger.
+
 ## Offline report replay
 
 The random control at each k records shadow reports for A33, A93, and A144
@@ -131,8 +148,8 @@ Supply `--execute` to preflight the four source ledgers and run the global
 data, controls, pilot, diagnostic, and offline replay phases through the shared scheduler. Each phase
 finishes across the four protocols before the next can start. With more than
 one worker, jobs within a phase launch in priority order among ready jobs;
-their completion order can differ. Later tiers require review and missing
-dispatches remain visible in the global ledger. Execution rebuilds the four
+their completion order can differ. The gated cohort follows those phases.
+Missing dispatches remain visible in the global ledger. Execution rebuilds the four
 source ledgers on that checkout first so their provenance and paths match the
 local code and filesystem.
 

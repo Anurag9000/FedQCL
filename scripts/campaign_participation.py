@@ -4,12 +4,20 @@ from collections import Counter
 from pathlib import Path
 import sys
 
-from audit_task_only_tick_campaign import campaign_ticks
+from audit_task_only_tick_campaign import campaign_ticks, signal_groups
 
 MECHANISMS = ("M1", "M2", "M3")
 PARTIAL_K = (3, 5, 7)
 ONLINE_STAGES = ("data", "controls", "pilot", "diagnostic")
 AUTOMATIC_STAGES = (*ONLINE_STAGES, "offline-only")
+REVIEW_STAGES = ("follow-up", "defer-operator", "defer-signal")
+GROUP_PILOTS = {
+    "retention_transfer": (4, 8, 9, 112, 191, 243),
+    "learning": (2, 14),
+    "representativeness": (1, 5),
+    "composition_or_age": (5,),
+    "drift_or_reliability": (112,),
+}
 
 
 def wire_diagnostics(jobs):
@@ -38,6 +46,35 @@ def wire_offline(jobs):
                             "--source", source, "--signal", config["legacy_signal_family_id"],
                             "--operator", config["comparison_operator"], "--policy", config["policy"],
                             "--k", str(config["k"]), "--output", output])
+
+
+def wire_review(jobs):
+    """Pair held jobs with pilots and controls from their own suite and k."""
+    groups = signal_groups()
+    pilots = {}
+    controls = {}
+    for job in jobs:
+        config = job["config"]
+        if job["stage"] == "pilot":
+            key = (int(config["legacy_signal_family_id"][1:]), config["mechanism"], config["k"])
+            if key in pilots:
+                raise ValueError(f"multiple primary pilots for {key}")
+            pilots[key] = job["id"]
+        elif job["stage"] == "controls":
+            controls[config["policy"], config["k"]] = job["id"]
+    for job in jobs:
+        if job["stage"] not in REVIEW_STAGES:
+            continue
+        config = job["config"]
+        signal = int(config["legacy_signal_family_id"][1:])
+        mechanism, k = config["mechanism"], config["k"]
+        own = pilots.get((signal, mechanism, k))
+        sources = [own] if own else [pilots[i, mechanism, k] for i in GROUP_PILOTS[groups[signal]]]
+        references = {policy: controls[policy, config["clients"] if policy == "full" else k]
+                      for policy in ("random", "oldest", "full")}
+        config["pilot_gate"] = {"version": 1, "basis": "same_signal" if own else groups[signal],
+                                "pilots": sources, "controls": references}
+        job["dependencies"] = list(dict.fromkeys([*job["dependencies"], *sources, *references.values()]))
 
 
 def control_plan(ks, clients):

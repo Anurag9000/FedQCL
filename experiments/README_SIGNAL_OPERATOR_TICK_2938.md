@@ -48,8 +48,11 @@ The ledger has 21,285 rows, including 21,276 candidates and nine support
 jobs. Every pilot depends on the matching random and oldest-first runs and the
 shared full control. The
 launcher uses one worker by default. Additional workers can overlap jobs
-within a stage. Each diagnostic depends on all 90 pilots in its suite. Offline report replay follows diagnostics. The follow-up and deferred stages
-require a new experiment decision based on the evidence. See the
+within a stage. Each diagnostic depends on all 90 pilots in its suite, and
+offline report replay follows diagnostics. Follow-up and deferred jobs launch
+only when a paired pilot passes the
+[validation rule](../docs/INCREMENTAL_FCL_PROTOCOLS.md#release-after-pilots)
+and their own runtime dispatch is available. See the
 [full scientific audit](../output/audit/TASK_ONLY_RESEARCH_AUDIT.md).
 
 ## Use on a checkout

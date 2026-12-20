@@ -232,6 +232,10 @@ def main():
             # Each stage finishes globally before submitting the next.
             for stage in RELEASED_STAGES:
                 subprocess.run([*command, "--stage", stage], cwd=ROOT, check=True)
+            review_sources = [item for name in LEDGERS.values()
+                              for item in ("--review-source", str(ROOT / "experiments" / name))]
+            subprocess.run([*command, "--pilot-review", "--review-order", str(GLOBAL_LEDGER),
+                            *review_sources], cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

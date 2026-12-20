@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"scripts"),str(ROOT/"system")]
-from campaign_participation import control_plan, wire_diagnostics, wire_offline
+from campaign_participation import control_plan, wire_diagnostics, wire_offline, wire_review
 from audit_task_only_tick_campaign import TICK_AUDIT, campaign_ticks, classify, signal_groups, PRIMARY, CONTROL, STAGES
 from build_signal_operator_tick_campaign import METHODS
 from incremental_streams import PROTOCOLS
@@ -44,6 +44,7 @@ def digest(value) -> str:
 def implementation_hash() -> str:
     paths=("scripts/campaign_participation.py","scripts/dirichlet_partition.py","scripts/incremental_streams.py","scripts/jsonl_io.py","scripts/build_incremental_campaign.py",
            "scripts/run_incremental_campaign.py","scripts/run_campaign.py","scripts/analyze_incremental_offline.py",
+           "scripts/incremental_pilot_gate.py",
            "scripts/audit_task_only_tick_campaign.py","scripts/build_signal_operator_tick_campaign.py",
            "scripts/core_suite.py","scripts/selector_naming.py",
            "system/flcore/sync/engine.py","system/flcore/sync/offline_probes.py",
@@ -185,6 +186,7 @@ def build(protocol: str, output: Path):
             job["dependencies"]=[controls["random",k],controls["oldest",k],controls["full",clients]]
     wire_diagnostics(jobs)
     wire_offline(jobs)
+    wire_review(jobs)
     stage_order={"data":0,"controls":1,"pilot":2,"diagnostic":3,"follow-up":4,
                  "offline-only":5,"defer-operator":6,"defer-signal":7}
     jobs.sort(key=lambda j:(stage_order.get(j["stage"],99),j["kind"]!="generate",

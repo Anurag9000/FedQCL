@@ -6,6 +6,16 @@ from audit_task_only_tick_campaign import campaign_ticks
 
 MECHANISMS = ("M1", "M2", "M3")
 PARTIAL_K = (3, 5, 7)
+ONLINE_STAGES = ("data", "controls", "pilot", "diagnostic")
+
+
+def wire_diagnostics(jobs):
+    pilots = [job["id"] for job in jobs if job["stage"] == "pilot"]
+    if not pilots:
+        raise ValueError("diagnostics need a pilot cohort")
+    for job in jobs:
+        if job["stage"] == "diagnostic":
+            job["dependencies"] = pilots.copy()
 
 
 def control_plan(ks, clients):
@@ -33,6 +43,7 @@ def validate_participation(jobs, clients, ks):
     if len({job["semantic_id"] for job in training}) != len(training):
         raise ValueError("training jobs must have unique semantic IDs")
     control_ids = {(job["config"]["policy"], job["config"]["k"]): job["id"] for job in controls}
+    pilot_ids = {job["id"] for job in candidates if job["stage"] == "pilot"}
     for job in candidates:
         if job["stage"] == "pilot":
             k = job["config"]["k"]
@@ -40,4 +51,6 @@ def validate_participation(jobs, clients, ks):
             expected.add(control_ids["full", clients])
             if not expected.issubset(job["dependencies"]):
                 raise ValueError(f"pilot is missing matched control dependencies: {job['semantic_id']}")
+        if job["stage"] == "diagnostic" and not pilot_ids.issubset(job["dependencies"]):
+            raise ValueError(f"diagnostic is missing pilot dependencies: {job['semantic_id']}")
     return candidates, controls

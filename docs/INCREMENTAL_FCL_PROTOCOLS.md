@@ -75,12 +75,14 @@ pairs × M1/M2/M3 × three participation counts. It also contains random and
 oldest-first controls at each k, one shared full-participation control at k=10,
 and two dataset jobs for 21,285 rows per suite. Each pilot depends on its
 matching random and oldest-first controls and the shared full control.
+Each diagnostic depends on all pilots in its suite. The combined launcher
+finishes pilots across all four suites before it starts diagnostics.
 
 The four checked-in suite ledgers are stored losslessly as gzip-compressed
 JSONL (`*.jsonl.gz`) so no regular file exceeds GitHub's 100 MB limit and no
 Git LFS object is needed. `scripts/jsonl_io.py` reads plain and compressed
 JSONL. The global priority and released ledgers remain plain JSONL and retain
-their 85,140-row and 396-row counts.
+their 85,140-row and 540-row counts.
 
 Each candidate retains the existing scientific disposition: pilot,
 diagnostic, follow-up, offline-only, deferred operator, or deferred signal.
@@ -92,7 +94,7 @@ refuses to launch a stage containing blocked rows. An audit tick is not by
 itself a guarantee that its signal/operator adapter is implemented.
 
 The supported default execution order is data generation and validation,
-controls, then pilot. Other scientific stages remain explicit and require
+controls, pilots, then diagnostics. Other scientific stages remain explicit and require
 their disposition and runtime gates to be cleared. No command in this document
 starts a campaign unless `--execute` is supplied.
 
@@ -104,7 +106,7 @@ to build two global ledgers from the four suite ledgers:
 - `experiments/incremental_campaign_global_priority.jsonl` indexes all 85,140
   jobs, with global order, priority tier, dependencies, release status, and
   the source ledger and line containing each command and its artifacts.
-- `experiments/incremental_campaign_released.jsonl` contains the 396 full job
+- `experiments/incremental_campaign_released.jsonl` contains the 540 full job
   specifications currently released for execution in that same global order.
 
 The order is data generation and validation, controls, pilots, diagnostics,
@@ -115,7 +117,7 @@ does not change the priority tier or the scientific group. Held-out results
 play no role in this ordering.
 
 Supply `--execute` to preflight the four source ledgers and run the global
-data, controls, and pilot phases through the shared scheduler. Each phase
+data, controls, pilot, and diagnostic phases through the shared scheduler. Each phase
 finishes across the four protocols before the next can start. With more than
 one worker, jobs within a phase launch in priority order among ready jobs;
 their completion order can differ. Later tiers require review and missing
@@ -136,6 +138,10 @@ Preflight one protocol without launching jobs:
 ```bash
 python3 scripts/run_incremental_campaign.py --protocol class_il
 ```
+
+Without an explicit `--ledger`, the individual launcher builds a local ledger
+under `research_results/incremental-campaign-ledgers/` for the current source,
+implementation and settings. The checked-in ledger serves as a reference.
 
 Generate and validate only the data first, without training:
 

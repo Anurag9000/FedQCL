@@ -13,7 +13,7 @@ import sys
 from tempfile import NamedTemporaryFile
 
 from build_incremental_campaign import LEDGER_NAMES
-from campaign_participation import MECHANISMS, PARTIAL_K, validate_participation
+from campaign_participation import MECHANISMS, ONLINE_STAGES, PARTIAL_K, validate_participation
 from jsonl_io import open_jsonl, read_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,8 +22,8 @@ LEDGERS = {"task_il": "signal_operator_tick_2938_m123.jsonl.gz", **LEDGER_NAMES}
 
 GLOBAL_LEDGER = ROOT / "experiments" / "incremental_campaign_global_priority.jsonl"
 RELEASED_LEDGER = GLOBAL_LEDGER.with_name("incremental_campaign_released.jsonl")
-RELEASED_STAGES = ("data", "controls", "pilot")
-STAGES = (*RELEASED_STAGES, "diagnostic", "follow-up", "defer-operator",
+RELEASED_STAGES = ONLINE_STAGES
+STAGES = (*RELEASED_STAGES, "follow-up", "defer-operator",
           "defer-signal", "offline-only")
 STAGE_RANK = {stage: rank for rank, stage in enumerate(STAGES, 1)}
 SUITE_RANK = {suite: rank for rank, suite in enumerate(LEDGERS)}
@@ -199,7 +199,7 @@ def launcher_locks(execute):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--execute", action="store_true", help="run globally ordered data, controls and pilots")
+    parser.add_argument("--execute", action="store_true", help="run globally ordered data, controls, pilots and diagnostics")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--gpu-ids", default="0")
     parser.add_argument("--workers", type=int, default=1)

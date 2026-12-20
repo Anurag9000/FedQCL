@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"scripts"),str(ROOT/"system")]
-from campaign_participation import control_plan
+from campaign_participation import control_plan, wire_diagnostics
 from audit_task_only_tick_campaign import TICK_AUDIT, campaign_ticks, classify, signal_groups, PRIMARY, CONTROL, STAGES
 from build_signal_operator_tick_campaign import METHODS
 from incremental_streams import PROTOCOLS
@@ -180,6 +180,7 @@ def build(protocol: str, output: Path):
         if job["stage"]=="pilot":
             k=job["config"]["k"]
             job["dependencies"]=[controls["random",k],controls["oldest",k],controls["full",clients]]
+    wire_diagnostics(jobs)
     stage_order={"data":0,"controls":1,"pilot":2,"diagnostic":3,"follow-up":4,
                  "offline-only":5,"defer-operator":6,"defer-signal":7}
     jobs.sort(key=lambda j:(stage_order.get(j["stage"],99),j["kind"]!="generate",

@@ -12,7 +12,7 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
-from campaign_participation import control_plan
+from campaign_participation import control_plan, wire_diagnostics
 from audit_task_only_tick_campaign import (
     TICK_AUDIT as AUDIT, campaign_ticks, classify, signal_groups, DISPOSITION_ORDER, STAGES,
 )
@@ -176,6 +176,7 @@ def build(output):
             k = job["config"]["k"]
             job["dependencies"] = [baseline_ids["random", k], baseline_ids["oldest", k], baseline_ids["full", clients]]
         jobs.append(job)
+    wire_diagnostics(jobs)
     for order, job in enumerate(jobs, 1):
         job["suite_order"] = order
     output.parent.mkdir(parents=True, exist_ok=True)

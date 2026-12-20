@@ -245,7 +245,7 @@ def histogram_rows(x):
     return torch.nn.functional.one_hot(torch.bucketize(z.contiguous(),edges),8).float().mean(0).flatten()
 
 def use_hist(args,name,names):
-    return name in names and getattr(args,"sync_comparison","default") in (*HIST_OPS,"conditional_energy")
+    return name in names and getattr(args,"sync_comparison","default") in (*HIST_OPS,"conditional_energy","kuiper")
 
 def multiscale_embedding(z,seed_value,tag,dim):
     import torch
@@ -560,6 +560,12 @@ def native_distance(op,name,metric,x,y,kind):
     if op in ("kuiper","density_power","pearson_chi2"):
         p,q=probability(x),probability(y)
         if op=="kuiper":
+            if metric=="comparison_hist":
+                # Each channel has its own ordered support. Never accumulate
+                # differences across the boundary between two channels.
+                delta=np.cumsum(p.reshape(-1,8)-q.reshape(-1,8),axis=1)
+                delta=np.pad(delta,((0,0),(1,0)))
+                return float(np.ptp(delta,axis=1).sum())
             d=np.r_[0.,np.cumsum(p-q)]
             return float(d.max()-d.min())
         if op=="density_power":

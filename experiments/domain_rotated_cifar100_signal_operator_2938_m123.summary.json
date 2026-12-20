@@ -1,21 +1,21 @@
 {
   "audit_sha256": "6dc6f2a23acad6d1537ab57456111733cd07e83ec579622cf58a53eb85217ea6",
   "candidate_audit": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/domain_rotated_cifar100_signal_operator_2938_m123.audit.csv",
-  "candidate_training_jobs": 26442,
+  "candidate_training_jobs": 21276,
   "controls": 7,
   "data_jobs": 2,
   "data_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_data/domain_rotated_cifar100-seed42-acad74a30d19",
-  "implementation_sha256": "51bec39b17ea68518a8d9bc5291587a2e2a86d23d3a0d6731dd3db28798c185f",
+  "implementation_sha256": "7993d53bd58fd0a002cd7a468b4a33900ab0c8e685b669e1fc1f253fe1be49f7",
   "ledger": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/domain_rotated_cifar100_signal_operator_2938_m123.jsonl.gz",
   "mechanisms": {
-    "M1": 8814,
-    "M2": 8814,
-    "M3": 8814
+    "M1": 7092,
+    "M2": 7092,
+    "M3": 7092
   },
   "protocol": "domain_rotated",
-  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/domain_rotated_cifar100-signal-operator-2938-b914d9f2b29d-acad74a30d",
-  "runtime_blocked_jobs": 7299,
-  "runtime_enabled_jobs": 19143,
+  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/domain_rotated_cifar100-signal-operator-2938-25859348ee68-acad74a30d",
+  "runtime_blocked_jobs": 5562,
+  "runtime_enabled_jobs": 15714,
   "selection_ks": [
     3,
     5,
@@ -23,7 +23,7 @@
   ],
   "setting_id": "DOMAIN_ROTATED_CIFAR100",
   "setting_sha256": "acad74a30d199df0a23600d0ad67b41ea14ab7ba71d64cc9b4b63efa71ab938a",
-  "source_commit": "b914d9f2b29d355f309b00e0835c9cf9b5ff76e6",
+  "source_commit": "25859348ee687df65a63e25bafbf806d923c0789",
   "stage_counts": {
     "controls": 7,
     "data": 2,
@@ -32,9 +32,8 @@
     "diagnostic": 36,
     "follow-up": 90,
     "offline-only": 72,
-    "out-of-scope": 5166,
     "pilot": 90
   },
-  "total_ledger_rows": 26451,
-  "unique_pairs": 2938
+  "total_ledger_rows": 21285,
+  "unique_pairs": 2364
 }

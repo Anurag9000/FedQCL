@@ -2,10 +2,10 @@
 
 ## Scope fixed in this ledger
 
-The campaign expands every row marked `TICK` in
+The campaign expands every in-scope row marked `TICK` in
 `output/audit/independent_valid_pair_ledger.csv` across three mechanisms: M1 (client
 history), M2 (server aggregate history), and M3 (central peer reports). This is
-2,938 × 3 × 3 = 26,442 candidate jobs with k=3, k=5, and k=7. All share the
+2,364 × 3 × 3 = 21,276 candidate jobs with k=3, k=5, and k=7. All share the
 [`TASK_ONLY` stream](../configs/sync/settings/TASK_ONLY.json) at seed 42.
 The training setup uses ten clients, a fixed k per run after the all-client bootstrap,
 CIFAR-100, ResNet-18, 50 rounds, five local epochs, uniform local replay, and
@@ -43,9 +43,8 @@ stream specification hash.
 | 6 | Offline only | 72 | Analyze existing evidence |
 | 7 | Deferred operator | 1,170 | Hold until a distinct operator hypothesis is justified |
 | 8 | Deferred signal | 19,818 | Hold until the signal shows added predictive value |
-| 9 | Outside scope | 5,166 | Retain for provenance |
 
-The ledger has 26,451 rows, including 26,442 candidates and nine support
+The ledger has 21,285 rows, including 21,276 candidates and nine support
 jobs. Every pilot depends on the matching random and oldest-first runs and the
 shared full control. The
 launcher uses one worker by default. Additional workers can overlap jobs
@@ -75,6 +74,6 @@ The checkout launcher generates current paths and source identity on each
 machine.
 Suites should be compared by their semantic experiment IDs across checkouts.
 
-Of the 26,442 audited candidates, 7,299 lack a current native comparison
+Of the 21,276 campaign candidates, 5,562 lack a current native comparison
 dispatch. All 90 pilot jobs pass the registry preflight. A registered path
 does not establish empirical utility or completion.

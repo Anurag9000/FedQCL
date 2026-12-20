@@ -11,6 +11,7 @@ from jsonl_io import open_jsonl, read_jsonl
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "experiments/signal_operator_tick_2938_m123.jsonl.gz"
 OUT = ROOT / "output/audit"
+TICK_AUDIT = OUT / "independent_valid_pair_ledger.csv"
 
 # Numbers are stable A-series signal IDs. These choices are prespecified
 # scientific judgments; the previous compatibility verdicts are not inputs.
@@ -116,6 +117,25 @@ def signal_groups():
     return groups
 
 
+def campaign_ticks():
+    """Return the scientific roster used by the four incremental campaigns."""
+    with TICK_AUDIT.open(newline="", encoding="utf-8-sig") as stream:
+        ticks = list(csv.DictReader(stream))
+    keys = {(row["signal_id"], row["operator"]) for row in ticks}
+    if len(ticks) != 2938 or len(keys) != len(ticks) or any(
+        row["verdict"] != "TICK" for row in ticks
+    ):
+        raise ValueError(f"expected 2,938 unique TICK pairs in {TICK_AUDIT}")
+    groups = signal_groups()
+    retained = []
+    for row in ticks:
+        index = int(row["signal_id"][1:])
+        disposition, _, _ = classify(index, row["operator"], groups[index])
+        if disposition != "OUT_OF_SCOPE":
+            retained.append(row)
+    return retained
+
+
 def write_csv(path, rows):
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
@@ -155,8 +175,9 @@ def main():
     ks = json.loads((ROOT / "configs/sync/settings/TASK_ONLY.json").read_text())["selection_ks"]
     triples = {(r["signal_id"], r["operator"], r["mechanism"], r["k"]) for r in rows}
     pairs = {(r["signal_id"], r["operator"]) for r in rows}
-    if len(rows) != len(triples) or len(pairs) != 2938 or triples != {(*p, m, k) for p in pairs for m in MECHANISM for k in ks}:
-        raise ValueError("expected complete, unique 2,938 × M1/M2/M3 × k roster")
+    expected = {(r["signal_id"], r["operator"]) for r in campaign_ticks()}
+    if len(rows) != len(triples) or pairs != expected or triples != {(*p, m, k) for p in pairs for m in MECHANISM for k in ks}:
+        raise ValueError("expected the complete, unique in-scope campaign roster")
     OUT.mkdir(parents=True, exist_ok=True)
     write_csv(OUT / f"task_only_research_audit_{len(rows)}.csv", rows)
     write_csv(OUT / "task_only_research_shortlist.csv",

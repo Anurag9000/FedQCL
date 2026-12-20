@@ -6,7 +6,6 @@ audited-but-unimplemented signal/operator pairs visible and blocks execution
 until their report adapters are implemented.
 """
 import argparse
-import csv
 import hashlib
 import json
 import subprocess
@@ -14,11 +13,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 from campaign_participation import control_plan
-from audit_task_only_tick_campaign import classify, signal_groups, DISPOSITION_ORDER, STAGES
+from audit_task_only_tick_campaign import (
+    TICK_AUDIT as AUDIT, campaign_ticks, classify, signal_groups, DISPOSITION_ORDER, STAGES,
+)
 from jsonl_io import write_jsonl_atomic
 
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT = ROOT / "output/audit/independent_valid_pair_ledger.csv"
 SETTING = ROOT / "configs/sync/settings/TASK_ONLY.json"
 METHODS = {
     "M1": ("own", ["--sync-local-reference", "last_sync"]),
@@ -85,10 +85,7 @@ def build(output):
                       *[data_root / "ground_truth" / n for n in
                         ("distributions.npz", "specification.json", "allocation_index.npz")]])
 
-    with AUDIT.open(newline="", encoding="utf-8-sig") as f:
-        ticks = list(csv.DictReader(f))
-    if len(ticks) != 2938 or any(row.get("verdict") != "TICK" for row in ticks):
-        raise ValueError(f"expected exactly 2,938 TICK rows in {AUDIT}")
+    ticks = campaign_ticks()
     audit_sha256 = hashlib.sha256(AUDIT.read_bytes()).hexdigest()
     output_root = ROOT / "research_results" / f"signal-operator-tick-2938-task-only-{source_commit[:12]}-{setting_hash[:12]}"
     groups = signal_groups()

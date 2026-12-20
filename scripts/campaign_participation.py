@@ -2,8 +2,9 @@
 
 from collections import Counter
 
+from audit_task_only_tick_campaign import campaign_ticks
+
 MECHANISMS = ("M1", "M2", "M3")
-TICK_PAIRS = 2938
 PARTIAL_K = (3, 5, 7)
 
 
@@ -24,8 +25,9 @@ def validate_participation(jobs, clients, ks):
 
     keys = {(c["signal"], c["comparison_operator"], c["mechanism"], c["k"])
             for c in (job["config"] for job in candidates)}
-    pairs = {(signal, operator) for signal, operator, _, _ in keys}
-    if (len(pairs) != TICK_PAIRS or len(candidates) != len(keys) or
+    pairs = {(row["signal"], row["operator"]) for row in campaign_ticks()}
+    if (any(job["stage"] == "out-of-scope" for job in candidates) or
+            len(candidates) != len(keys) or
             keys != {(*pair, method, k) for pair in pairs for method in MECHANISMS for k in ks}):
         raise ValueError("ledger must cross every signal/operator pair with M1/M2/M3 and each k")
     if len({job["semantic_id"] for job in training}) != len(training):

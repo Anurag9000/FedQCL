@@ -24,7 +24,7 @@ GLOBAL_LEDGER = ROOT / "experiments" / "incremental_campaign_global_priority.jso
 RELEASED_LEDGER = GLOBAL_LEDGER.with_name("incremental_campaign_released.jsonl")
 RELEASED_STAGES = ("data", "controls", "pilot")
 STAGES = (*RELEASED_STAGES, "diagnostic", "follow-up", "defer-operator",
-          "defer-signal", "offline-only", "out-of-scope")
+          "defer-signal", "offline-only")
 STAGE_RANK = {stage: rank for rank, stage in enumerate(STAGES, 1)}
 SUITE_RANK = {suite: rank for rank, suite in enumerate(LEDGERS)}
 CONTROL_RANK = {policy: rank for rank, policy in enumerate(("random", "oldest", "full"))}
@@ -92,8 +92,6 @@ def execution_status(job):
     stage = job["stage"]
     if stage == "offline-only":
         return "offline_only"
-    if stage == "out-of-scope":
-        return "out_of_scope"
     if job["kind"] == "train" and not job["config"].get("runtime_compatible"):
         return "runtime_blocked"
     if stage in RELEASED_STAGES:

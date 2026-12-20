@@ -21,12 +21,12 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(len(axes["signals"]), 257)
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),7143)
+        self.assertEqual(len(alts),7146)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(len(variants(False,True)),7915)
-        self.assertEqual(len(variants(True,True)),18467)
-        self.assertEqual(len(expected_ids(True,True)),193446)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),369325)
+        self.assertEqual(len(variants(False,True)),7918)
+        self.assertEqual(len(variants(True,True)),18474)
+        self.assertEqual(len(expected_ids(True,True)),193509)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),369465)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -62,8 +62,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),193446)
-            self.assertEqual(len(jobs),193453)
+            self.assertEqual(len(train),193509)
+            self.assertEqual(len(jobs),193516)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)

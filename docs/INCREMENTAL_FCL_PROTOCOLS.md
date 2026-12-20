@@ -70,23 +70,24 @@ environment with NumPy, Pillow, PyTorch, and torchvision available.
 The bootstrap uses all ten clients. Each statistical method is run in a
 separate trajectory at k=3, k=5, and k=7.
 
-Each protocol ledger contains 26,442 candidate rows, or 2,938 signal/operator
+Each protocol ledger contains 21,276 candidate rows, or 2,364 in-scope signal/operator
 pairs × M1/M2/M3 × three participation counts. It also contains random and
 oldest-first controls at each k, one shared full-participation control at k=10,
-and two dataset jobs for 26,451 rows per suite. Each pilot depends on its
+and two dataset jobs for 21,285 rows per suite. Each pilot depends on its
 matching random and oldest-first controls and the shared full control.
 
 The four checked-in suite ledgers are stored losslessly as gzip-compressed
 JSONL (`*.jsonl.gz`) so no regular file exceeds GitHub's 100 MB limit and no
 Git LFS object is needed. `scripts/jsonl_io.py` reads plain and compressed
 JSONL. The global priority and released ledgers remain plain JSONL and retain
-their 105,804-row and 396-row counts.
+their 85,140-row and 396-row counts.
 
 Each candidate retains the existing scientific disposition: pilot,
-diagnostic, follow-up, offline-only, deferred operator, deferred signal, or
-out of scope. The independent compatibility registry currently has runtime
+diagnostic, follow-up, offline-only, deferred operator, or deferred signal.
+The active ledgers exclude the 574 pairs classified as out of scope in each
+suite. The original compatibility audit remains the source of the pair roster. The independent compatibility registry currently has runtime
 dispatches for only a subset of the 2,938 pairs. The ledger preserves all
-26,442 rows but explicitly marks unsupported dispatches as blocked; the runner
+21,276 candidate rows per suite but explicitly marks unsupported dispatches as blocked; the runner
 refuses to launch a stage containing blocked rows. An audit tick is not by
 itself a guarantee that its signal/operator adapter is implemented.
 
@@ -100,15 +101,14 @@ starts a campaign unless `--execute` is supplied.
 Run `python3 scripts/run_all_incremental_campaigns.py` from the repository root
 to build two global ledgers from the four suite ledgers:
 
-- `experiments/incremental_campaign_global_priority.jsonl` indexes all 105,804
+- `experiments/incremental_campaign_global_priority.jsonl` indexes all 85,140
   jobs, with global order, priority tier, dependencies, release status, and
   the source ledger and line containing each command and its artifacts.
 - `experiments/incremental_campaign_released.jsonl` contains the 396 full job
   specifications currently released for execution in that same global order.
 
 The order is data generation and validation, controls, pilots, diagnostics,
-operator follow-ups, deferred operators, deferred signals, offline analysis,
-and out of scope. Within a candidate tier, the signal ID and comparison
+operator follow-ups, deferred operators, deferred signals, and offline analysis. Within a candidate tier, the signal ID and comparison
 operator determine the group. The mechanism and protocol break ties, with
 k=3, k=5, and k=7 adjacent for each protocol and mechanism. Changing k
 does not change the priority tier or the scientific group. Held-out results

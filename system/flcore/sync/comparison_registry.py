@@ -18,7 +18,7 @@ RESEARCH_COMPARATORS=("quantile_w1","quantile_w2","rank_spearman","standardized_
 STANDARDIZED_IDS=(1,10,11,12,16,35,81)
 FULL_COV_IDS=(10,12,16,35,81)
 SHIFT_COMPARATORS=("upper_tail_quantile","lower_tail_quantile","max_sliced_wasserstein","kuiper","density_power","pearson_chi2","derivative_functional")
-SHIFT_PAIRS={14:("upper_tail_quantile",),17:("max_sliced_wasserstein",),33:("derivative_functional",),103:("lower_tail_quantile",),173:("density_power",),174:("density_power",),175:("kuiper",),181:("pearson_chi2",)}
+SHIFT_PAIRS={14:("upper_tail_quantile",),17:("max_sliced_wasserstein",),33:("derivative_functional",),93:("derivative_functional",),103:("lower_tail_quantile",),173:("density_power",),174:("density_power",),175:("kuiper",),181:("pearson_chi2",)}
 FOLLOWUP_OPERATORS=("directed_logdet","von_neumann","neyman_chi2","circular_w1","characteristic_l2","itakura_saito","persistence_landscape","betti_curve","graph_diffusion","graph_heat_trace")
 FOLLOWUP_PAIRS={10:("directed_logdet","von_neumann",),12:("directed_logdet","von_neumann",),16:("directed_logdet","von_neumann",),35:("directed_logdet","von_neumann",),81:("directed_logdet","von_neumann",),92:("graph_diffusion","graph_heat_trace",),136:("persistence_landscape","betti_curve",),137:("graph_heat_trace",),173:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","neyman_chi2",),174:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","neyman_chi2",),175:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","circular_w1",),181:("kl","reverse_kl","jeffreys","js","hellinger","triangular","renyi","ks","cvm","anderson_darling","neyman_chi2",),199:("characteristic_l2",),201:("itakura_saito",)}
 FOLLOWUP_OPERATORS+=("copula_mmd","copula_w1")
@@ -70,6 +70,8 @@ for _i,_ops in SIXTH_AUDIT_PAIRS.items():
 # subspaces, robust location/scale, and separately retained covariance objects.
 STRUCTURED_OPERATORS=("profile_l1","profile_slope","frequency_weighted_l1","phase_contrast","robust_standardized_rms","robust_standardized_max",)
 STRUCTURED_PAIRS={154:("profile_l1","profile_slope",),169:("angular","standardized_rms","gaussian_ot","bures",),170:("angular","standardized_rms","gaussian_ot","bures",),171:("angular","standardized_rms","gaussian_ot","bures",),172:("angular","standardized_rms","gaussian_ot","bures",),184:("profile_l1","angular",),191:("principal_angles","chordal",),192:("quantile_w1","quantile_w2","gaussian_mmd","laplacian_mmd",),194:("profile_l1","profile_slope",),202:("profile_l1","frequency_weighted_l1",),203:("profile_l1","phase_contrast",),205:("profile_l1","profile_slope",),212:("quantile_w1","quantile_w2",),219:("profile_l1",),220:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",),230:("robust_standardized_rms","robust_standardized_max",),231:("robust_standardized_rms","robust_standardized_max",),243:("profile_l1","bray_curtis",),246:("profile_l1","profile_slope",),247:("profile_l1",),250:("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann",)}
+# A144 retains a three-coordinate split-half reliability profile.
+FOLLOWUP_PAIRS[144]=("bray_curtis","canberra")
 FOLLOWUP_OPERATORS+=STRUCTURED_OPERATORS
 for _i,_ops in STRUCTURED_PAIRS.items():
     FOLLOWUP_PAIRS[_i]=tuple(dict.fromkeys((*FOLLOWUP_PAIRS.get(_i,()),*_ops)))
@@ -257,6 +259,7 @@ def compatible_block(op,metric,kind):
         if i in (74,173,174,175,181,251):return metric=="tv"
         if op=="sinkhorn":return metric=="comparison_hist"
     if op in FOLLOWUP_PAIRS.get(i,()):
+        if i==144:return metric=="relative"
         if op in FINAL_OPERATORS:return metric=={"hellinger_kantorovich":"comparison_submass","unbalanced_w1":"comparison_submass","sobolev_path":"comparison_path","orthogonal_procrustes":"comparison_anchor_matrix","persistence_silhouette":"comparison_silhouette","resistance_matrix":"comparison_resistance","conditional_energy":"comparison_hist","uncertainty_lcb":"relative"}[op]
         if i in (84,85):return metric==("comparison_quantile_grid" if op in ("quantile_w1","quantile_w2") else "comparison_hist")
         if i in (86,87):return metric=="comparison_psd"

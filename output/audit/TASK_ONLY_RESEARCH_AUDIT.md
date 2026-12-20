@@ -1,10 +1,10 @@
-# Research audit of the 26,442 TASK_ONLY jobs
+# Research audit of the 21,276 TASK_ONLY jobs
 
 The research question is whether compact evidence available before selection can reduce total two-way communication while preserving accuracy and limiting forgetting. The primary scientific comparison is against random selection at comparable cost. Full participation measures the accuracy, forgetting and bytes traded away. See the [project research question](../../docs/FEDQCL_COMMUNICATION_RESEARCH_PLAN.md#research-question).
 
 ## What is in scope
 
-All 2,938 signal/operator pairs in the current ledger are covered under each of M1, M2 and M3 at k=3, k=5, and k=7. This is a new assessment of scientific priority for TASK_ONLY. The previous tick decision defines the roster. It does not determine its priority. Registry support is reported independently. This is a static audit of the design and implementation. A family-level reason is shared across jobs where the same research constraint applies. There are no measured rankings, reports, or training outcomes in this audit.
+The 2,364 in-scope signal/operator pairs in the current ledger are covered under each of M1, M2 and M3 at k=3, k=5, and k=7. This is a new assessment of scientific priority for TASK_ONLY. The previous compatibility audit supplied 2,938 pairs. The campaign excludes 574 pairs outside its research scope. Registry support is reported independently. This is a static audit of the design and implementation. A family-level reason is shared across jobs where the same research constraint applies. There are no measured rankings, reports, or training outcomes in this audit.
 
 The current stream uses independent per-class Dirichlet draws with α = 0.1.
 Clients differ in label mix and workload. Their quotas stay fixed within a task
@@ -33,15 +33,15 @@ M1 scores departure from the client's last synchronized report. M2 scores depart
 
 ## Controls, measurements and promotion
 
-1. Materialize matched TASK_ONLY random and oldest-first controls at k=3, 5, and 7, plus full participation at k=10. All should share the dataset, seeds, synchronization protocol, bootstrap convention and applicable max-skip rule. The 26,442 statistical rows contain none of these control trajectories. They are recommendations outside the audited count. A03 native replay loss is another direct retention reference outside the tick ledger. A06 compares current label composition alongside replay composition. A pure current-label control should omit the replay block explicitly.
+1. Materialize matched TASK_ONLY random and oldest-first controls at k=3, 5, and 7, plus full participation at k=10. All should share the dataset, seeds, synchronization protocol, bootstrap convention and applicable max-skip rule. The 21,276 statistical rows contain none of these control trajectories. They are recommendations outside the audited count. A03 native replay loss is another direct retention reference outside the tick ledger. A06 compares current label composition alongside replay composition. A pure current-label control should omit the replay block explicitly.
 2. Start with shared validation checkpoints from the controls. Record report availability and coverage, model version, report and sync age, whether a fallback or the mandatory age rule selected the client, and how often a statistic changes the selected set. Check M1/M2 near task transitions where reports from the previous task cannot be compared. Use matched model-state probes as a separate analysis for version-sensitive signals. All of these distinguish evidence from stale models, random example variation, and scheduling safeguards.
 3. At each available counterfactual checkpoint, compare the selected coalition with all 120, 252, or 120 possible coalitions at k=3, 5, or 7 and the full reference from the same pre-round state. Report current-task and past-task validation loss separately using the existing outcome fields. Compute how often the selector beats an age-constrained random choice and whether any improvement survives the same constraints for oldest-first. One-round results support screening and cannot establish lasting retention.
 4. Promote signals that discriminate among coalitions with usable reports and then repeat the better candidates on paired partition and training seeds. Predeclare the accuracy and forgetting tolerances used against full participation before final testing. Compare at measured communication cost including probes, reports and bank delivery. A shared k controls training budget approximately. It does not guarantee equal bytes. Report final Average Accuracy, First-Task Average Accuracy, Average Forgetting, First-Task Forgetting, Lowest Class Accuracy, logical bytes and probe compute. Composite communication utility can supplement the individual metrics when the full reference is available.
-5. Use the 36 diagnostic rows for targeted offline or abbreviated checks of replay composition, age, inferred label-shift false alarms and measurement reliability. Use the 90 follow-up rows only after their primary operator is informative. Nine follow-up rows still lack a registry path. If an operator changes the descriptor, log that as a joint descriptor/operator sensitivity study.
+5. Use the 36 diagnostic rows for targeted offline or abbreviated checks of replay composition, age, inferred label-shift false alarms and measurement reliability. Use the 90 follow-up rows only after their primary operator is informative. The follow-up Bray–Curtis comparison uses the existing signed distance on the A243 task-interference report blocks. If an operator changes the descriptor, log that as a joint descriptor/operator sensitivity study.
 
 ## Audit outputs
 
-- [Complete audit with reasons and mechanism conditions](task_only_research_audit_26442.csv)
+- [Complete audit with reasons and mechanism conditions](task_only_research_audit_21276.csv)
 - [Pilot, diagnostic and follow-up rows](task_only_research_shortlist.csv)
 - [Reconciled counts and ledger hash](task_only_research_audit_summary.json)
 - [Audit generator and prespecified choices](../../scripts/audit_task_only_tick_campaign.py)

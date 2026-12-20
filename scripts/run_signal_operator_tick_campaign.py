@@ -41,7 +41,7 @@ def main():
     stale_source = any(j.get("source_commit") != current_commit for j in jobs)
     stale_audit = any(j["config"].get("audit_source_sha256") != audit_hash for j in training)
     stale_stream = any(j["config"].get("stream_spec_sha256") != setting_hash for j in jobs)
-    bad_shape = len(tick_pairs) != 2938 or len(pilot) != 30 * len(ks)
+    bad_shape = len(pilot) != 30 * len(ks)
     print(json.dumps({"ledger": str(ledger), "training_jobs": len(training), "selection_ks": ks,
                       "runtime_blocked_jobs": len(blocked),
                       "blocked_pairs": len({j["config"]["comparison_tick_id"] for j in blocked}),

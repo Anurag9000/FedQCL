@@ -1,7 +1,7 @@
 {
-  "ledger_sha256": "261bac35cd005d407c86484d590edec0c1d3e40424edb26c5cef547fe4d6df79",
-  "jobs": 26442,
-  "pairs": 2938,
+  "ledger_sha256": "78e3c6d12fe8f4952083685d2cf1172ef92f9e1b921b21056c882aeee63fdaf0",
+  "jobs": 21276,
+  "pairs": 2364,
   "selection_ks": [
     3,
     5,
@@ -22,15 +22,11 @@
     },
     "FOLLOW_UP": {
       "jobs": 90,
-      "registered": 81
+      "registered": 90
     },
     "OFFLINE_ONLY": {
       "jobs": 72,
       "registered": 45
-    },
-    "OUT_OF_SCOPE": {
-      "jobs": 5166,
-      "registered": 3438
     },
     "PILOT": {
       "jobs": 90,

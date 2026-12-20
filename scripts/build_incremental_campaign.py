@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"scripts"),str(ROOT/"system")]
 from campaign_participation import control_plan
-from audit_task_only_tick_campaign import classify,signal_groups,PRIMARY,CONTROL,DISPOSITION_ORDER,STAGES
+from audit_task_only_tick_campaign import TICK_AUDIT, campaign_ticks, classify, signal_groups, PRIMARY, CONTROL, STAGES
 from build_signal_operator_tick_campaign import METHODS
 from incremental_streams import PROTOCOLS
 from jsonl_io import write_jsonl_atomic
@@ -56,13 +56,6 @@ def implementation_hash() -> str:
     return digest({p:sha((ROOT/p).read_bytes()) for p in paths if (ROOT/p).is_file()})
 
 
-def disposition(protocol, signal_id, operator, group):
-    base,reason,condition=classify(signal_id,operator,group)
-    if protocol.startswith("domain_") and group=="input_nuisance" and base=="out-of-scope":
-        return "defer-signal", "Input/domain shift is an explicit treatment in this benchmark; retain the row for staged review.", condition
-    return STAGES[base.upper()],reason,condition
-
-
 def build(protocol: str, output: Path):
     if protocol not in PROTOCOLS: raise ValueError(protocol)
     setting_path=ROOT/"configs/sync/settings"/SETTING_FILES[protocol]
@@ -70,11 +63,8 @@ def build(protocol: str, output: Path):
     clients, selection_ks = setting["clients"], setting["selection_ks"]
     tasks, windows = setting["tasks"], setting["windows_per_task"]
     rounds, classes = tasks * windows, setting["num_classes"]
-    audit_path=ROOT/"output/audit/independent_valid_pair_ledger.csv"
-    with audit_path.open(newline="",encoding="utf-8-sig") as f: ticks=list(csv.DictReader(f))
-    if len(ticks)!=2938 or any(r.get("verdict")!="TICK" for r in ticks):
-        raise ValueError("the matched campaign requires the exact 2,938 TICK pair roster")
-    audit_hash=sha(audit_path.read_bytes())
+    ticks=campaign_ticks()
+    audit_hash=sha(TICK_AUDIT.read_bytes())
     source_commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     impl_hash=implementation_hash()
     data_root=ROOT/"research_data"/f"{setting['setting_id'].lower()}-seed42-{setting_hash[:12]}"
@@ -116,7 +106,8 @@ def build(protocol: str, output: Path):
         if entry is None or entry["signal"]!=tick["signal"]:
             raise ValueError(f"signal mapping mismatch: {sid}")
         is_native=op in native_operators(num)
-        stage,reason,condition=disposition(protocol,num,op,groups[num])
+        verdict,reason,condition=classify(num,op,groups[num])
+        stage=STAGES[verdict]
         for method,(policy,method_flags) in METHODS.items():
             selector=f"{sid}-{method}~{op}"
             entry_flags=[x for x in entry["flags"] if x not in
@@ -190,7 +181,7 @@ def build(protocol: str, output: Path):
             k=job["config"]["k"]
             job["dependencies"]=[controls["random",k],controls["oldest",k],controls["full",clients]]
     stage_order={"data":0,"controls":1,"pilot":2,"diagnostic":3,"follow-up":4,
-                 "offline-only":5,"defer-operator":6,"defer-signal":7,"out-of-scope":8}
+                 "offline-only":5,"defer-operator":6,"defer-signal":7}
     jobs.sort(key=lambda j:(stage_order.get(j["stage"],99),j["kind"]!="generate",
                             j.get("config",{}).get("signal_id",""),
                             j.get("config",{}).get("operator",""),

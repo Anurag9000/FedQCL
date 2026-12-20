@@ -1,0 +1,62 @@
+{
+  "12a2450c908d6a24": {
+    "artifact_sha256": {
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/analysis/ground_truth_comparison.json": "d43e6016b3b2b98cde8c8cd4cb69fa3810949a6ad3fe7c1523fa5df647ed1aac",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/communication_clients.jsonl": "18d007cba35cc99d1ddbc6842e5d23bd9d76ae632d76e0dafdc7cda2af4b2aa6",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/communication_events.jsonl": "6a92593910b77b270378e4a38163b2a29848f73efe0421930d79a12b67b3a240",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/communication_rounds.jsonl": "f40279802c8fb2356d87d68ff0ccb2977741ed28e88c3fb52e1e3e080121ab36",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/communication_summary.json": "0cbc31308cd1ed30850f15edda60c4ffcd319a071e9604cf62163ed2a2a8c963",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/config.json": "7fa75d723a2d12d6e3ee1331d03e11c3e846a2500ebd07477837ce87afbc58d7",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/counterfactuals.jsonl": "a5fcb76aeb15f011d49842f1d0a85583af4c8b012a7fa34f8bf31452669155a0",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/decisions.jsonl": "bad03a1f1d8211c9504a6c4cc7f96b13c5d9f97024973df86e138a9356dfffef",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/final_summary.json": "d7f3a793361c241a9a8c031399bce780a4f20531946e8ffbcb5ff557b08d716d",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/ground_truth/allocation_index.npz": "6a92838873bae5136a6ec197a270e32b9bc5992db67805fa29f28f11169c61db",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/ground_truth/dataset_manifest.json": "4f31c5e8c2ea169c1f34b714d6cd141f9383d24593b56bb166f187b53935e2de",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/ground_truth/distributions.npz": "75033a5c9f4f0faab18c273f7ec9d4840f9f15f8168650d9d24a00f2b92a0599",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/ground_truth/specification.json": "70acfd0a48afab29fc1180723428c94d9d394b9d8e5e93f527b3333fc51269b3",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/ground_truth/validation_receipt.json": "3c39307a8f55005f8e80f8d585f93ad10dbe738f5ef3cb04cceeaafc2af4bc11",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/heldout_test_metrics.json": "aa35d35ce3ed150a3762b37dcd33ccc9f2e561730f039cbe18b65b1af6cb4eeb",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/model_wire_schema.json": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/participation_schedule.json": "bfd8ad50aa7f31d0a439b22474e9ad12c1f91e03b1f2442341f6d84bd72e25b7",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/provenance.json": "d7ff2264ee7b7270d21c9bb1c88467cd03c3042c973cbb342de99a7a6ed40aee",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/report_arrivals.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/rounds.jsonl": "8bf736fad5a5bf7d8076f491c1ea3e3119e13a00fe1a0b41197a75d74d5fb28d",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/server.pt": "ba672acaafe611a9200808493f227698990823c67ceda7e38367e2c5434cede8",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/server_metrics.jsonl": "df9cd974242e497a794939696bf10264e34f9668380f847f2e803e70f83e3759",
+      "/home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/51e50618-2891-49ff-a415-83cf00fc4aec/output/status.json": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+    },
+    "dependency_artifacts": {
+      "34f49ac79a0025a8": {
+        "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/ground_truth/allocation_index.npz": "6a92838873bae5136a6ec197a270e32b9bc5992db67805fa29f28f11169c61db",
+        "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/ground_truth/distributions.npz": "75033a5c9f4f0faab18c273f7ec9d4840f9f15f8168650d9d24a00f2b92a0599",
+        "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/ground_truth/specification.json": "70acfd0a48afab29fc1180723428c94d9d394b9d8e5e93f527b3333fc51269b3",
+        "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/validation_receipt.json": "d3aa1c50b579ec716f1c1565642337478bb30499f57eea05a89460699ed106fa"
+      }
+    },
+    "exit_code": 0,
+    "status": "completed"
+  },
+  "2d69160d06701371": {
+    "artifact_sha256": {
+      "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/manifest.json": "a8d5221e095f39aa554b858a766efc7eadf84acca23a046fa78152eb07f271e1"
+    },
+    "dependency_artifacts": {},
+    "exit_code": 0,
+    "status": "completed"
+  },
+  "34f49ac79a0025a8": {
+    "artifact_sha256": {
+      "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/ground_truth/allocation_index.npz": "6a92838873bae5136a6ec197a270e32b9bc5992db67805fa29f28f11169c61db",
+      "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/ground_truth/distributions.npz": "75033a5c9f4f0faab18c273f7ec9d4840f9f15f8168650d9d24a00f2b92a0599",
+      "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/ground_truth/specification.json": "70acfd0a48afab29fc1180723428c94d9d394b9d8e5e93f527b3333fc51269b3",
+      "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/validation_receipt.json": "d3aa1c50b579ec716f1c1565642337478bb30499f57eea05a89460699ed106fa"
+    },
+    "dependency_artifacts": {
+      "2d69160d06701371": {
+        "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14N10-seed42-ab0bf722e3ab-ae7caae7d3ba/manifest.json": "a8d5221e095f39aa554b858a766efc7eadf84acca23a046fa78152eb07f271e1"
+      }
+    },
+    "exit_code": 0,
+    "status": "completed"
+  }
+}

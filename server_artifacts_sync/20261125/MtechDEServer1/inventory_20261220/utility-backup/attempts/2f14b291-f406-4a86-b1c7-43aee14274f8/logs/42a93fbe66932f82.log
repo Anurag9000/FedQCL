@@ -1,0 +1,48 @@
+
+COMMAND: /home/anurag24092/.venvs/fedqcl-sync-py312/bin/python main.py -data /home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f -m resnet18 -algo FedAvg -tasks 5 -nb 20 -nc 5 -gr 49 -lbs 13 -lr 0.01 -ls 5 -memory_size 500 -memory_batch_size 13 -seed 42 --sync-er --sync-memory-profile uniform --sync-aggregation complete --sync-weighting current --sync-local-capture --sync-policy peer --sync-k 4 --sync-mode fixed --sync-threshold .1 --sync-max-skip 4 --sync-output /home/anurag24092/Projects/FedQCL_Utility_ffba3c80fb9c/attempts/2f14b291-f406-4a86-b1c7-43aee14274f8/output --sync-checkpoint --sync-eval-split validation --sync-windowed --sync-controlled-stream --sync-audit-references --sync-counterfactual --sync-charge-control --sync-bandwidth-audit --sync-utility off --sync-sketch-dim 1024 --sync-observation-size 64 --sync-min-observation 1 --sync-utility-budget 0.0 --sync-all-subsets --sync-fresh-start --sync-signal tier_a_replay_loss --sync-peer-transport direct -dev cuda -did 0
+==================================================
+Algorithm: FedAvg
+Local batch size: 13
+Local epochs: 5
+Local learing rate: 0.01
+Local learing rate decay: False
+Total number of clients: 5
+Clients join in each round: 1.0
+Clients randomly join: False
+Client drop rate: 0.0
+Client select regarding time: False
+Running times: 1
+Dataset: /home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/research_data/S14-seed42-ab0bf722e3ab-a434e45e2a6f
+Number of classes: 20
+Backbone: resnet18
+Using device: cuda
+Using DP: False
+Auto break: False
+Global rounds: 49
+Cuda device id: 0
+DLG attack: False
+Total number of new clients: 0
+Fine tuning epoches on new clients: 0
+==================================================
+Traceback (most recent call last):
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/main.py", line 267, in <module>
+    run(args)
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/main.py", line 85, in run
+    return run_research(args)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/flcore/sync/engine.py", line 443, in run_research
+    counterfactual_rows.extend(analyze(model,clients,datasets,t,r,ctl,selected,validation_loaders,
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/flcore/sync/counterfactual.py", line 67, in analyze
+    c.train_round(r,task,datasets[i])
+  File "/home/anurag24092/Projects/FedQCL_Task-utility-ffba3c80fb9c/system/flcore/sync/engine.py", line 133, in train_round
+    loss.backward();self.optimizer.step()
+    ^^^^^^^^^^^^^^^
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/_tensor.py", line 581, in backward
+    torch.autograd.backward(
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/autograd/__init__.py", line 347, in backward
+    _engine_run_backward(
+  File "/home/anurag24092/.venvs/fedqcl-sync-py312/lib/python3.12/site-packages/torch/autograd/graph.py", line 825, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 31.74 GiB of which 17.12 MiB is free. Process 22048 has 2.37 GiB memory in use. Process 26124 has 2.41 GiB memory in use. Process 27359 has 2.34 GiB memory in use. Process 33369 has 2.33 GiB memory in use. Process 36717 has 2.29 GiB memory in use. Process 38692 has 2.28 GiB memory in use. Process 38840 has 2.19 GiB memory in use. Including non-PyTorch memory, this process has 2.00 GiB memory in use. Process 39166 has 1.84 GiB memory in use. Process 39328 has 1.84 GiB memory in use. Process 39501 has 1.84 GiB memory in use. Process 39665 has 1.67 GiB memory in use. Process 39832 has 1.64 GiB memory in use. Process 40000 has 1.67 GiB memory in use. Process 40177 has 1.11 GiB memory in use. Process 40327 has 1.08 GiB memory in use. Process 40443 has 826.00 MiB memory in use. Of the allocated memory 807.90 MiB is allocated by PyTorch, and 8.10 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

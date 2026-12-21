@@ -11,6 +11,16 @@ import incremental_fleet_worker as worker
 
 
 class IncrementalFleetWorkerTests(unittest.TestCase):
+    def test_campaign_runtime_diff_contains_only_explicitly_allowed_files(self):
+        root = Path(__file__).resolve().parents[1]
+        campaign_pin = "d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0"
+        changed = set(worker.subprocess.check_output(
+            ["git", "diff", "--name-only", campaign_pin, "HEAD"],
+            cwd=root, text=True,
+        ).splitlines())
+        self.assertFalse(changed - worker.ORCHESTRATION_ONLY_FILES,
+                         sorted(changed - worker.ORCHESTRATION_ONLY_FILES))
+
     def test_job_row_hash_changes_when_command_or_artifacts_change(self):
         job = {"id": "job-1", "command": ["python", "run.py"],
                "artifacts": ["results/final.json"], "config": {"seed": 42}}

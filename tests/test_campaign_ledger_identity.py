@@ -42,6 +42,24 @@ class CampaignLedgerIdentityTests(unittest.TestCase):
         self.assertEqual(result[1]["dependencies"], ["old-data"])
         self.assertEqual(result[1]["config"]["pilot_gate"]["controls"]["random"], "old-data")
 
+    def test_rebuild_ignores_host_python_executable_path(self):
+        jobs = self.rows()
+        previous = copy.deepcopy(jobs)
+        previous[0]["id"] = "old-data"
+        previous[1]["id"] = "old-run"
+        previous[1]["dependencies"] = ["old-data"]
+        previous[1]["config"]["pilot_gate"]["controls"]["random"] = "old-data"
+        previous[1]["config"]["pilot_gate"]["pilots"] = ["old-data"]
+        previous[1]["config"]["offline_source"] = "/old/result-root/data/rounds.jsonl"
+        previous[0]["command"][0] = "/home/runner/.venv/bin/python3.12"
+        previous[1]["command"][0] = "/home/runner/.venv/bin/python3.12"
+        jobs[0]["command"][0] = "/usr/bin/python3"
+        jobs[1]["command"][0] = "/usr/bin/python3"
+        previous[0]["command"][3] = "/old/research_data/data"
+        previous[1]["command"][3] = "/old/research_results/result-root/run"
+        result = preserve_logical_ids(jobs, previous)
+        self.assertEqual([row["id"] for row in result], ["old-data", "old-run"])
+
     def test_rebuild_rejects_changed_embedded_dependency_identity(self):
         jobs = self.rows()
         previous = copy.deepcopy(jobs)

@@ -50,6 +50,9 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
             result = coordinator.cycle()
         self.assertEqual(result["suspected_stalls"], [])
 
+    def test_h100_uses_authorized_persistent_ssh_alias(self):
+        self.assertEqual(HOSTS["h100"].ssh_argv, ("h100",))
+
     def test_poll_delay_includes_time_spent_in_cycle(self):
         stable = {"launched": [], "failures": [], "audit": [], "suspected_stalls": []}
         active = {**stable, "launched": ["job"]}

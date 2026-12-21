@@ -70,10 +70,10 @@ environment with NumPy, Pillow, PyTorch, and torchvision available.
 The bootstrap uses all ten clients. Each statistical method is run in a
 separate trajectory at k=3, k=5, and k=7.
 
-Each protocol ledger contains 21,276 candidate rows, or 2,364 in-scope signal/operator
+Each protocol ledger contains 21,240 candidate rows, or 2,360 in-scope signal/operator
 pairs × M1/M2/M3 × three participation counts. It also contains random and
 oldest-first controls at each k, one shared full-participation control at k=10,
-and two dataset jobs for 21,285 rows per suite. Each pilot depends on its
+and two dataset jobs for 21,249 rows per suite. Each pilot depends on its
 matching random and oldest-first controls and the shared full control.
 Each diagnostic depends on all pilots in its suite. The combined launcher
 finishes pilots across all four suites before it starts diagnostics.
@@ -82,20 +82,18 @@ The four checked-in suite ledgers are stored losslessly as gzip-compressed
 JSONL (`*.jsonl.gz`) so no regular file exceeds GitHub's 100 MB limit and no
 Git LFS object is needed. `scripts/jsonl_io.py` reads plain and compressed
 JSONL. The global priority and released ledgers remain plain JSONL and retain
-their 85,140-row and 828-row counts.
+their 84,996-row and 828-row counts.
 
 Each candidate retains the existing scientific disposition: pilot,
 diagnostic, follow-up, offline-only, deferred operator, or deferred signal.
-The active ledgers exclude the 574 pairs classified as out of scope in each
-suite. The active ledger has 21,276 candidate rows per suite. Of those, 36
-remain runtime-blocked in each suite (144 across all four protocols). These
-are Model Fisher (A67) crossed with `mahalanobis`,
-`shrinkage_mahalanobis`, `standardized_max`, and `standardized_rms`,
-each crossed with M1–M3 and k=3, 5, and 7. The expected model score has
-zero mean by construction. All four operators measure a mean displacement,
-so they would return zero even when Fisher covariance differs. They require
-a revised hypothesis before release. The registered covariance-sensitive
-comparisons preserve the original Model Fisher signal.
+The active ledgers exclude 578 out-of-scope pairs per suite and have zero
+runtime-blocked rows. The exclusions include Model Fisher (A67) with
+`mahalanobis`, `shrinkage_mahalanobis`, `standardized_max`, and
+`standardized_rms`. The expected model score is zero by construction, so
+these four mean-displacement operators return zero even for different
+Fisher covariances. The correction removes 36 jobs per suite (144 overall).
+The original compatibility audit preserves the historical ticks. The
+covariance-sensitive Model Fisher comparisons remain in the candidate ledger.
 
 For the ordered histogram adapters, Gaussian and standardized comparisons
 estimate means and variances from the fixed bin centers on the signed log
@@ -167,7 +165,7 @@ cannot estimate the training performance of that proposed trajectory.
 Run `python3 scripts/run_all_incremental_campaigns.py` from the repository root
 to build two global ledgers from the four suite ledgers:
 
-- `experiments/incremental_campaign_global_priority.jsonl` indexes all 85,140
+- `experiments/incremental_campaign_global_priority.jsonl` indexes all 84,996
   jobs, with global order, priority tier, dependencies, release status, and
   the source ledger and line containing each command and its artifacts.
 - `experiments/incremental_campaign_released.jsonl` contains the 828 full job

@@ -7,10 +7,18 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from incremental_pilot_gate import qualifies, screen
+from audit_task_only_tick_campaign import campaign_ticks
 from run_campaign import artifact_digests, select_jobs
 
 
 class PilotGateTests(unittest.TestCase):
+    def test_campaign_excludes_degenerate_fisher_mean_comparisons(self):
+        operators = {row["operator"] for row in campaign_ticks() if row["signal_id"] == "A67"}
+        self.assertTrue({"gaussian_kl", "gaussian_jeffreys", "gaussian_ot"} <= operators)
+        self.assertTrue(operators.isdisjoint({
+            "mahalanobis", "shrinkage_mahalanobis", "standardized_max", "standardized_rms",
+        }))
+
     def test_gate_and_dependency_selection(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

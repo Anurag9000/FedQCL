@@ -50,7 +50,7 @@ shared full control. The
 launcher uses one worker by default. Additional workers can overlap jobs
 within a stage. Each diagnostic depends on all 90 pilots in its suite, and
 offline report replay follows diagnostics. Follow-up and deferred jobs launch
-only when a paired pilot passes the
+only when their required pilot or diagnostic evidence meets the
 [validation rule](../docs/INCREMENTAL_FCL_PROTOCOLS.md#release-after-pilots)
 and their own runtime dispatch is available. See the
 [full scientific audit](../output/audit/TASK_ONLY_RESEARCH_AUDIT.md).

@@ -101,6 +101,11 @@ centers on the unit interval. The covariance is diagonal because the reports con
 counts. Shrinkage operates on that diagonal estimate. These scores describe
 the retained histogram resolution and do not use sample cross moments.
 
+The marginal quantile adapters record 21 empirical quantiles per aligned
+channel, including both endpoints. Each operator compares a channel with its
+match and then averages the bounded distances. The tail operators weight
+percentiles toward the selected tail using a normalized cubic weight.
+
 The supported default execution order is data generation and validation,
 controls, pilots, diagnostics, then offline report replay. Other scientific stages remain explicit and require
 their disposition and runtime gates to be cleared. No command in this document

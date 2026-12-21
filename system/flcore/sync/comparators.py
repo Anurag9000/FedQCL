@@ -251,7 +251,22 @@ def use_hist(args,name,names):
     if operator in (*HIST_OPS,"conditional_energy","kuiper"):return True
     try:index=signal_index(args.sync_signal)
     except (AttributeError,ValueError):return False
-    return operator in HIST_MOMENT_PAIRS.get(index,())
+    return operator in HIST_MOMENT_PAIRS.get(index,()) or (
+        index in CHANNEL_QUANTILE_IDS and operator in CHANNEL_QUANTILE_OPS
+    )
+
+def marginal_row_layout(args):
+    try:index=signal_index(args.sync_signal)
+    except (AttributeError,ValueError):index=None
+    if index in CHANNEL_QUANTILE_IDS and getattr(args,"sync_comparison","default") in CHANNEL_QUANTILE_OPS:
+        return CHANNEL_QUANTILE_WIDTH,"comparison_quantile_rows"
+    return 8,"comparison_hist"
+
+def marginal_rows(x,width):
+    if width==8:return histogram_rows(x)
+    import torch
+    grid=torch.linspace(0,1,width,device=x.device,dtype=x.dtype)
+    return torch.quantile(x,grid,dim=0).T.contiguous().flatten()
 
 def ordered_mass_centers(index):
     if index==18:
@@ -566,6 +581,14 @@ def native_distance(op,name,metric,x,y,kind):
         centers=((np.arange(len(x))+.5)/len(x))[:,None]
         return measure(op,x,y,centers)
     if op in CDF and metric=="tv":return cdf_distance(op,probability(x),probability(y),np.arange(len(x),dtype=float))
+    if metric=="comparison_quantile_rows":
+        delta=np.abs(x-y).reshape(-1,CHANNEL_QUANTILE_WIDTH)
+        grid=np.linspace(0,1,CHANNEL_QUANTILE_WIDTH)
+        weights=(grid if op=="upper_tail_quantile" else 1-grid)**3 if op.endswith("tail_quantile") else np.ones_like(grid)
+        weights[[0,-1]]*=.5
+        if op=="quantile_w2":delta=np.sqrt((delta**2)@weights/weights.sum())
+        else:delta=delta@weights/weights.sum()
+        return float(np.mean(delta/(1+delta)))
     if op in ("upper_tail_quantile","lower_tail_quantile"):
         d=np.abs(x-y);grid=np.linspace(0,1,len(d));weights=(grid if op=="upper_tail_quantile" else 1-grid)**3
         # Trapezoid quadrature with normalized fixed tail weighting.

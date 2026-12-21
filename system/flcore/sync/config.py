@@ -1,7 +1,7 @@
 """Research flags; no effect on legacy execution."""
 from .expanded_registry import ALL_KINDS as EXPANDED_KINDS, NATIVE as EXPANDED_NATIVE
 
-from .comparison_registry import OPERATORS, native_operators
+from .comparison_registry import CHANNEL_QUANTILE_IDS, CHANNEL_QUANTILE_OPS, CHANNEL_QUANTILE_WIDTH, OPERATORS, native_operators
 
 def add_arguments(parser):
     p=parser
@@ -313,6 +313,9 @@ def validate(a):
             original=("tier_a_features","tier_a_functional","tier_a_replay_loss","tier_a_interference","tier_a_prototypes","tier_a_distributions","tier_a_cached_update","tier_a_gradients")
             index=(original.index(a.sync_signal)+1) if a.sync_signal in original else (EXPANDED_KINDS.index(a.sync_signal)+9)
             if a.sync_comparison not in native_operators(index):raise ValueError("incompatible or retired native comparison; regenerate the pruned comparison ledger")
+            if index in CHANNEL_QUANTILE_IDS and a.sync_comparison in CHANNEL_QUANTILE_OPS:
+                if a.sync_research_quantiles!=CHANNEL_QUANTILE_WIDTH:
+                    raise ValueError(f"aligned marginal quantiles require a {CHANNEL_QUANTILE_WIDTH}-point grid")
     if a.sync_signal.startswith("tier_a_"):
         if a.sync_wire_format not in ("binary","json") or a.sync_posttrain:
             raise ValueError("Tier-A reports require full-precision pre-training selection")

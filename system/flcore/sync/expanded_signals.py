@@ -107,7 +107,9 @@ def extract(ex,c,data,t,r,version,kind):
             put(k,"memory",C+3,flat(counts/counts.sum(),math.log1p(len(items)),math.log1p(age),
                  cost["replay_loss_change_by_task"].get(k,0.)),len(items))
         return finish()
-    from .comparators import histogram_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
+    from .comparators import marginal_row_layout,marginal_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
+    row_width,row_metric=marginal_row_layout(ex.args)
+    def histogram_rows(x):return marginal_rows(x,row_width)
     if name=="temporal_trajectory":
         for k in range(t+1):
             pair=groups.get(k)
@@ -166,10 +168,10 @@ def extract(ex,c,data,t,r,version,kind):
            "robust_quantiles":5*d,"perturbation":3,"residual_paths":4,
            "coactivation":d*d+d}
     native_hist=use_hist(ex.args,name,("loss_tails","decision_geometry"))
-    if native_hist:sizes[name]=8*(3 if name=="decision_geometry" else 1)
+    if native_hist:sizes[name]=row_width*(3 if name=="decision_geometry" else 1)
     conditional=name in ("conditional_gradients","loss_tails","confusion","activation_gram","cluster_geometry")
     metric={"joint_observables":"covmom","confusion":"js","kernel_mmd":"bounded_l2","sliced_wasserstein":"bounded_l1","support_coverage":"tv"}.get(name,"relative")
-    if native_hist:metric="comparison_hist"
+    if native_hist:metric=row_metric
     tail_grid=name=="loss_tails" and getattr(ex.args,"sync_comparison","default") in ("upper_tail_quantile","lower_tail_quantile","quantile_w1","quantile_w2")
     if tail_grid:sizes[name]=getattr(ex.args,"sync_research_quantiles",21);metric="comparison_quantile_grid"
     multi=name=="kernel_mmd" and getattr(ex.args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")

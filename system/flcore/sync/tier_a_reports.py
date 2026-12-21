@@ -117,7 +117,7 @@ def valid_layout(report):
                 # Unpooled public probe support is the actual row count.
                 if report.kind=="tier_a_functional" and report.client>=0 and report.window not in ("ew_reference","pooled"):
                     if abs(sum(v)-support)>2e-5*max(1,support):return False
-            if metric not in ("relative","moments","js","unit_l1","optional_unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff","comparison_quantile_grid","uncertain_mean","comparison_persistence_landscape","comparison_betti","comparison_graph_diffusion","comparison_heat_trace","comparison_submass","comparison_anchor_matrix","comparison_silhouette","comparison_resistance","comparison_profile","comparison_location_scale") or (metric=="moments" and n%2):return False
+            if metric not in ("relative","moments","js","unit_l1","optional_unit_l1","bounded_l2","bounded_l1","cka","tv","covmom","comparison_hist","comparison_psd","comparison_path","comparison_quantiles","comparison_probability_rows","comparison_rff","comparison_quantile_grid","comparison_quantile_rows","uncertain_mean","comparison_persistence_landscape","comparison_betti","comparison_graph_diffusion","comparison_heat_trace","comparison_submass","comparison_anchor_matrix","comparison_silhouette","comparison_resistance","comparison_profile","comparison_location_scale") or (metric=="moments" and n%2):return False
             if metric=="comparison_location_scale" and (n%2 or (support and min(v[n//2:])<0)):return False
             if metric=="covmom" and (math.isqrt(1+4*n)**2!=1+4*n or (math.isqrt(1+4*n)-1)%2):return False
             if metric=="comparison_hist" and (n%8 or (support and (min(v)<0 or any(abs(sum(v[j:j+8])-1)>1e-6 for j in range(0,n,8))))):return False
@@ -125,6 +125,12 @@ def valid_layout(report):
             if metric=="comparison_path" and n%6:return False
             if metric=="comparison_quantiles" and n%5:return False
             if metric=="uncertain_mean" and (n!=2 or (support and (support<2 or abs(v[0])>1+1e-8 or v[1]<v[0]**2-1e-7 or v[1]>1+1e-8))):return False
+            if metric=="comparison_quantile_rows":
+                from .comparison_registry import CHANNEL_QUANTILE_WIDTH
+                width=CHANNEL_QUANTILE_WIDTH
+                if n%width or (support and any(
+                    v[j+k]>v[j+k+1] for j in range(0,n,width) for k in range(width-1)
+                )):return False
             if metric=="comparison_quantile_grid" and (n not in (11,21,41) or (support and any(a>b for a,b in zip(v,v[1:])))):return False
             if metric=="comparison_probability_rows" and (n%4 or (support and (min(v)<0 or any(abs(sum(v[j:j+4])-1)>1e-6 for j in range(0,n,4))))):return False
             if metric=="comparison_persistence_landscape" and (n!=132 or (support and min(v)<0)):return False

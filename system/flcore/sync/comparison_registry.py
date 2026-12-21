@@ -117,6 +117,9 @@ KUIPER_HIST_IDS=(1,14,22,26,29,34,39,40,42,45,47,51,59,60,69,77,
 # separate from adapters that retain sample means or full cross moments.
 HIST_MOMENT_EFFECTS=("shrinkage_mahalanobis","standardized_max","standardized_rms")
 HIST_MOMENT_GAUSSIANS=(*GAUSSIAN_DIVERGENCES,"gaussian_ot","mahalanobis")
+CHANNEL_QUANTILE_IDS=(1,22,26,34,39,40,42,45,47,51,59,60,69,77,82)
+CHANNEL_QUANTILE_OPS=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
+CHANNEL_QUANTILE_WIDTH=21
 ORDERED_MASS_METRICS={18:"comparison_probability_rows",181:"tv",185:"tv"}
 HIST_MOMENT_PAIRS={
     **dict.fromkeys((14,22,26,29,34,39,40,42,45,47,51,59,60,69,77),HIST_MOMENT_EFFECTS),
@@ -158,6 +161,7 @@ def exclusion_reason(i,op):
         return "scalar angular degeneracy or equivalent scalar default distance"
     if i in DEFAULT_ONLY and op!="default" and op not in FOLLOWUP_PAIRS.get(i,()) and not (
         (op=="kuiper" and i in KUIPER_HIST_IDS) or op in HIST_MOMENT_PAIRS.get(i,())
+        or (i in CHANNEL_QUANTILE_IDS and op in CHANNEL_QUANTILE_OPS)
     ):
         return "estimator reliability: default-only pilot"
     if op=="sinkhorn" and i not in SINKHORN_PILOTS:
@@ -179,6 +183,7 @@ def native_operators(i):
     if i in COV_IDS:out.update(MATRIX+("gaussian_ot","mahalanobis"))
     if i in PSD_IDS:out.update(MATRIX)
     if i in HIST_IDS:out.update(HIST_OPS)
+    if i in CHANNEL_QUANTILE_IDS:out.update(CHANNEL_QUANTILE_OPS)
     if i in KUIPER_HIST_IDS or i in ORDERED_MASS_METRICS:out.add("kuiper")
     if i in QUANTILE_IDS:out.update(QUANTILE_OPS)
     if i in SUBSPACE_IDS:out.update(SUBSPACE)
@@ -203,6 +208,7 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if i in CHANNEL_QUANTILE_IDS and op in CHANNEL_QUANTILE_OPS:return metric=="comparison_quantile_rows"
     if op in ALIGNED_VECTOR_METRICS.get(i,()):return metric==ALIGNED_VECTOR_METRICS[i][op]
     if op in HIST_MOMENT_PAIRS.get(i,()) or (op=="kuiper" and i in ORDERED_MASS_METRICS):
         return metric==ORDERED_MASS_METRICS.get(i,"comparison_hist")

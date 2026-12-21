@@ -1,4 +1,5 @@
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,8 +10,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from incremental_fleet_coordinator import (
     HOSTS,
     REMOTE_INVENTORY,
+    active_attempt_rows,
     canonical_row_digest,
     dependencies_match,
+    host_config_sha256,
     host_job,
     host_command,
     host_path,
@@ -90,6 +93,50 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
                          f"{host.root}/research_data/suite")
         self.assertEqual(resolved["artifacts"][0],
                          f"{host.root}/research_results/run/summary.json")
+
+    def test_receipt_config_hash_uses_host_resolved_config_paths(self):
+        host = HOSTS["mtech"]
+        local_root = str(Path(__file__).resolve().parents[1])
+        job = {
+            "command": ["/usr/bin/python3", "scripts/generate.py"],
+            "config": {"data_root": f"{local_root}/research_data/suite", "seed": 42},
+        }
+        resolved = host_job(host, job)["config"]
+        expected = hashlib.sha256(json.dumps(
+            resolved, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode()).hexdigest()
+        original = hashlib.sha256(json.dumps(
+            job["config"], sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode()).hexdigest()
+        self.assertNotEqual(expected, original)
+        self.assertEqual(host_config_sha256(host, job), expected)
+
+    def test_needs_audit_attempts_remain_eligible_for_receipt_reverification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "fleet.sqlite3"
+            initialize(db)
+            conn = __import__("sqlite3").connect(db)
+            try:
+                now = "2026-12-22T00:00:00+00:00"
+                conn.execute(
+                    """INSERT INTO jobs(job_id,semantic_id,suite,stage,kind,global_order,
+                       execution_status,source_commit,config_hash,config_json,dependencies_json,
+                       job_json,state,created_at,updated_at)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    ("job", "job", "task_il", "data", "generate", 1, "released", "a" * 40,
+                     "b" * 64, "{}", "[]", "{}", "NEEDS_AUDIT", now, now),
+                )
+                conn.execute(
+                    """INSERT INTO attempts(attempt_id,job_id,attempt_no,host,state,
+                       command_json,environment_json,claimed_at)
+                       VALUES(?,?,?,?,?,?,?,?)""",
+                    ("attempt", "job", 1, "mtech", "NEEDS_AUDIT", "[]", "{}", now),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+            rows = active_attempt_rows(db)
+            self.assertEqual([row["attempt_id"] for row in rows], ["attempt"])
 
     def test_dependency_receipt_requires_exact_job_path_to_hash_mapping(self):
         with tempfile.TemporaryDirectory() as directory:

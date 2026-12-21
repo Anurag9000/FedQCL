@@ -170,7 +170,7 @@ def valid(job):
             if resolved_config.get("sync_incremental_protocol")!=incremental:return False
             if resolved_config.get("dataset_manifest_id") is None:return False
             if len(rounds)!=50 or [r.get("round") for r in rounds]!=list(range(50)):return False
-            if len(metrics)<50 or any(r.get("evaluation_split")!="validation" for r in metrics):return False
+            if not incremental_metrics_use_validation(metrics,summary,resolved_config):return False
             incremental_metrics=json.loads((out/"incremental_metrics.json").read_text())
             held=json.loads((out/"heldout_test_metrics.json").read_text())
             if held.get("evaluation_split")!="test" or len(held.get("rows",[]))!=5:return False
@@ -358,6 +358,18 @@ def valid(job):
                 and len(rounds)==n and [x["round"] for x in rounds]==list(range(n))
                 and sum(x["serialized_bytes"] for x in events)==summary["total_bytes"])
     except (OSError,ValueError,KeyError,TypeError,IndexError,ArithmeticError):return False
+
+
+def incremental_metrics_use_validation(metrics,summary,resolved_config):
+    """Check the split recorded by the incremental engine's config/summary.
+
+    Per-round server_metrics rows contain measurements but do not repeat the
+    evaluation split. Requiring that field on each row rejects complete runs;
+    the resolved configuration and final summary are the authoritative record.
+    """
+    return (len(metrics)>=50
+            and resolved_config.get("sync_eval_split")=="validation"
+            and summary.get("evaluation_split")=="validation")
 
 def dependency_order(jobs):
     seen=set()

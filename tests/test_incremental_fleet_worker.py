@@ -8,9 +8,19 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import incremental_fleet_worker as worker
+import run_campaign
 
 
 class IncrementalFleetWorkerTests(unittest.TestCase):
+    def test_incremental_validation_uses_the_engine_split_contract(self):
+        rows = [{"round": index, "accuracy": 0.5} for index in range(50)]
+        summary = {"evaluation_split": "validation"}
+        config = {"sync_eval_split": "validation"}
+        self.assertTrue(run_campaign.incremental_metrics_use_validation(rows, summary, config))
+        self.assertFalse(run_campaign.incremental_metrics_use_validation(
+            rows, summary, {"sync_eval_split": "test"}))
+        self.assertFalse(run_campaign.incremental_metrics_use_validation(rows[:49], summary, config))
+
     def test_campaign_runtime_diff_contains_only_explicitly_allowed_files(self):
         root = Path(__file__).resolve().parents[1]
         campaign_pin = "d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0"

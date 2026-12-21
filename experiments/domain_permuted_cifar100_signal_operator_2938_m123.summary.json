@@ -5,7 +5,7 @@
   "controls": 7,
   "data_jobs": 2,
   "data_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_data/domain_permuted_cifar100-seed42-5bc5017e17b0",
-  "implementation_sha256": "8a150d5a374b84450998e581b9165de84b64f1712ab1bee183c07bd018c9914a",
+  "implementation_sha256": "dde2b72ab18fa015ad578ff7facced8e9832d085c1a3a8b6632a7914a88e6237",
   "ledger": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/domain_permuted_cifar100_signal_operator_2938_m123.jsonl.gz",
   "mechanisms": {
     "M1": 7092,
@@ -14,9 +14,9 @@
   },
   "offline_analysis_jobs": 72,
   "protocol": "domain_permuted",
-  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/domain_permuted_cifar100-signal-operator-2938-691e5eb9f7c5-5bc5017e17",
-  "runtime_blocked_jobs": 4167,
-  "runtime_enabled_jobs": 17109,
+  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/domain_permuted_cifar100-signal-operator-2938-f5e3c859b257-5bc5017e17",
+  "runtime_blocked_jobs": 3231,
+  "runtime_enabled_jobs": 18045,
   "selection_ks": [
     3,
     5,
@@ -24,7 +24,7 @@
   ],
   "setting_id": "DOMAIN_PERMUTED_CIFAR100",
   "setting_sha256": "5bc5017e17b0217a0b4686cd7a6a19b33688ffd94a94722502df8851be4b4c98",
-  "source_commit": "691e5eb9f7c537bd026c6c02a363b81d8b0daaf5",
+  "source_commit": "f5e3c859b257b56f9b136ebd8af2b83af3e25d91",
   "stage_counts": {
     "controls": 7,
     "data": 2,

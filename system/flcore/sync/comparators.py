@@ -253,11 +253,18 @@ def use_hist(args,name,names):
     except (AttributeError,ValueError):return False
     return operator in HIST_MOMENT_PAIRS.get(index,())
 
-def histogram_moments(values):
-    mass=np.asarray(values,dtype=float).reshape(-1,8)
+def ordered_mass_centers(index):
+    if index==18:
+        return np.array([-.375,-.125,.125,.375])
+    if index in (181,185):
+        return (np.arange(10)+.5)/10
+    return HISTOGRAM_CENTERS
+
+def histogram_moments(values,centers):
+    mass=np.asarray(values,dtype=float).reshape(-1,len(centers))
     mass=mass/mass.sum(axis=1,keepdims=True)
-    mean=mass@HISTOGRAM_CENTERS
-    variance=np.maximum(0.,mass@(HISTOGRAM_CENTERS**2)-mean**2)
+    mean=mass@centers
+    variance=np.maximum(0.,mass@(centers**2)-mean**2)
     return mean, np.diag(variance)
 
 def multiscale_embedding(z,seed_value,tag,dim):
@@ -573,10 +580,12 @@ def native_distance(op,name,metric,x,y,kind):
     if op in ("kuiper","density_power","pearson_chi2"):
         p,q=probability(x),probability(y)
         if op=="kuiper":
-            if metric=="comparison_hist":
+            index=signal_index(kind)
+            if metric=="comparison_hist" or index in ORDERED_MASS_METRICS:
                 # Each channel has its own ordered support. Never accumulate
                 # differences across the boundary between two channels.
-                delta=np.cumsum(p.reshape(-1,8)-q.reshape(-1,8),axis=1)
+                width=len(ordered_mass_centers(index))
+                delta=np.cumsum(p.reshape(-1,width)-q.reshape(-1,width),axis=1)
                 delta=np.pad(delta,((0,0),(1,0)))
                 return float(np.ptp(delta,axis=1).sum())
             d=np.r_[0.,np.cumsum(p-q)]
@@ -604,14 +613,16 @@ def native_distance(op,name,metric,x,y,kind):
         a,b=np.log(p+EPS),np.log(q+EPS)
         return bounded(norm((a-a.mean())-(b-b.mean())))
     if op in DIRECT:return vector(op,x,y)
-    moment_histogram=metric=="comparison_hist" and op in HIST_MOMENT_PAIRS.get(signal_index(kind),())
+    index=signal_index(kind)
+    moment_histogram=op in HIST_MOMENT_PAIRS.get(index,())
     if metric=="comparison_hist" and op in HIST_OPS and not moment_histogram:
         # 8 fixed bins per channel; equally weighted channels.
         centers=HISTOGRAM_CENTERS[:,None]
         return np.mean([measure(op,a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])
     if op in MATRIX+GAUSSIAN_DIVERGENCES+("gaussian_ot","mahalanobis","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis"):
         if moment_histogram:
-            mu,a=histogram_moments(x);nu,b=histogram_moments(y)
+            centers=ordered_mass_centers(index)
+            mu,a=histogram_moments(x,centers);nu,b=histogram_moments(y,centers)
         elif metric=="covmom":
             p=(math.isqrt(1+4*len(x))-1)//2
             mu,nu=x[:p],y[:p];a=x[p:].reshape(p,p)-np.outer(mu,mu);b=y[p:].reshape(p,p)-np.outer(nu,nu)

@@ -176,6 +176,9 @@ def extract(ex,c,data,t,r,version,kind):
     if multi:sizes[name]=12*d;metric="comparison_rff"
     if name=="conditional_gradients" and getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","gaussian_ot","mahalanobis","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis","gaussian_kl","gaussian_jeffreys","directed_logdet","von_neumann"):metric="moments"
     if name=="support_coverage" and getattr(ex.args,"sync_comparison","default") in ("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","chernoff","jensen_renyi","bhattacharyya","pearson_chi2","neyman_chi2","density_power","ks","cvm","anderson_darling","w1","w2","energy","ball_divergence","multiscale_mmd","gaussian_mmd","laplacian_mmd"):metric="comparison_probability_rows"
+    if name=="support_coverage":
+        from .comparison_registry import HIST_MOMENT_PAIRS
+        if ex.args.sync_comparison in (*HIST_MOMENT_PAIRS[18],"kuiper"):metric="comparison_probability_rows"
     if name=="sliced_wasserstein" and getattr(ex.args,"sync_comparison","default") in ("w1","w2","sliced_wasserstein","max_sliced_wasserstein","sliced_wasserstein2","max_sliced_wasserstein2"):metric="comparison_quantiles"
     for k in range(t+1):
         pair=groups.get(k); labels=range(C) if conditional else (None,)

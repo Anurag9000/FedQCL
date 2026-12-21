@@ -95,7 +95,9 @@ itself a guarantee that its signal/operator adapter is implemented.
 
 For the ordered histogram adapters, Gaussian and standardized comparisons
 estimate means and variances from the fixed bin centers on the signed log
-support. The covariance is diagonal because the reports contain marginal
+support. Projection occupancy uses four fixed representative coordinates per
+projection. Probability integral transform reports use ten probability-bin
+centers on the unit interval. The covariance is diagonal because the reports contain marginal
 counts. Shrinkage operates on that diagonal estimate. These scores describe
 the retained histogram resolution and do not use sample cross moments.
 

@@ -29,9 +29,19 @@ def _canonical_config(row, semantic_by_id):
 
 
 def _canonical_command(row):
-    """Ignore checkout-specific data/results roots but retain every argument."""
+    """Ignore checkout and interpreter paths but retain scientific arguments."""
     result = []
-    for token in row["command"]:
+    for index, token in enumerate(row["command"]):
+        name = Path(token).name if isinstance(token, str) else ""
+        is_python = name == "python" or (
+            name.startswith("python") and name[6:].replace(".", "").isdigit()
+        )
+        if index == 0 and isinstance(token, str) and token.startswith("/") and is_python:
+            # The generator is run with the host's active Python. Its absolute
+            # virtualenv/system path is deployment-specific, not part of the
+            # experiment configuration (unlike the arguments after it).
+            result.append("<PYTHON>")
+            continue
         if not isinstance(token, str) or not token.startswith("/"):
             result.append(token)
             continue

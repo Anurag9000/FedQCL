@@ -5,6 +5,27 @@ from __future__ import annotations
 from pathlib import Path
 
 
+def _canonical_repo_path(value):
+    """Map an absolute path inside any FedQCL checkout to its repo-relative form."""
+    if not isinstance(value, str) or not value.startswith("/"):
+        return value
+    parts = Path(value).parts
+    for index, part in enumerate(parts):
+        if part.startswith("FedQCL_Task"):
+            return str(Path("<REPO>", *parts[index + 1:]))
+    return value
+
+
+def _canonical_paths(value):
+    if isinstance(value, dict):
+        return {key: _canonical_paths(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_canonical_paths(item) for item in value]
+    if isinstance(value, str):
+        return _canonical_repo_path(value)
+    return value
+
+
 def _replace_job_ids(value, semantic_by_id):
     """Canonicalize embedded logical IDs as their stable semantic identities."""
     if isinstance(value, dict):
@@ -19,7 +40,7 @@ def _replace_job_ids(value, semantic_by_id):
 
 
 def _canonical_config(row, semantic_by_id):
-    config = _replace_job_ids(row["config"], semantic_by_id)
+    config = _canonical_paths(_replace_job_ids(row["config"], semantic_by_id))
     source = config.get("offline_source")
     if isinstance(source, str):
         path = Path(source)
@@ -54,7 +75,7 @@ def _canonical_command(row):
             index = parts.index("research_data")
             result.append(str(Path("<DATA>", *parts[index + 1:])))
         else:
-            result.append(token)
+            result.append(_canonical_repo_path(token))
     return result
 
 

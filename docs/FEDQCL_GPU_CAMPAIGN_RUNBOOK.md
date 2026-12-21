@@ -57,7 +57,7 @@ Use an authorized scheduler, persistent terminal session, or detached supervisor
 |---|---|
 | Active admission, profiling, and recovery | Check as often as needed to verify launches, memory growth, progress, failures, and newly available capacity. Refresh live evidence immediately before an action. |
 | Health confirmation | Once the last fitting job or corrected retry has started, observe about five minutes of real healthy progress. Confirm allocations and reservations and check that no further job fits. A new admission restarts the window. |
-| Healthy steady state | Poll routinely every 30 minutes unless the operator specifies a different cadence. Persist the current mode, last launch, last health confirmation, and next poll. |
+| Healthy steady state | Poll every five minutes across every authorized host and GPU, as the operator specified. Persist the current mode, last launch, last health confirmation, and next poll. |
 | Confirmed events and explicit status requests | Act promptly on reported exit, failure, capacity release, or dependency completion. Refresh live status when requested. Return to active admission and health confirmation after admitting work again. |
 
 Use process identity, work counters, evaluation progress, logs, checkpoint and output times, CPU and I/O evidence, and the expected duration of the current phase to investigate stalls. Quiet logs or a disconnected SSH session do not establish that a job has stopped. Confirm its status before replacing it. Between healthy polls, verify outputs, prepare dependencies and corrected retries, and maintain the ledger.

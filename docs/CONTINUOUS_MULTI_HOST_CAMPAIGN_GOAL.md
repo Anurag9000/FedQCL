@@ -1,9 +1,9 @@
 # Continuous Multi-Host Campaign Goal
 
-**Mode:** Continuous execution objective, currently not activated.
-**Start boundary:** Do not launch data generation, smoke runs, training, or a supervisor until execution is explicitly started.
+**Mode:** Activated by the user on 2026-12-21; preflight and remote-only coordination are in progress.
+**Execution boundary:** Do not run experiments, generate data, smoke-test, train, or analyze results on Kakarot or B550. Those machines are control/coordination only. Experiment work belongs on the authorized GPU servers.
 **Campaign plan:** [Multi-Host Incremental Campaign Goal Ledger](MULTI_HOST_INCREMENTAL_CAMPAIGN_GOAL_LEDGER.md)
-**Repository:** FedQCL_Task, `main`; planning revision `cd969713b4b052d666cf714c74289cf158c45fdc`.
+**Repository:** `/home/anurag-basistha/Projects/Untapped/FedQCL_Task`, branch `main`; freeze the execution revision after the preflight corrections are committed.
 
 ## Objective
 
@@ -40,12 +40,14 @@ For GPU scheduling, **do not query or use GPU utilization**. Base admission on f
 | MtechDEServer V100 | 0 GB free VRAM floor | Admit only when projected free VRAM after peak and reservations is at least zero and the job is not expected to OOM |
 | V100-server V100 | Half of CPU cores in use | Enforce a maximum of half the host’s defined CPU-core capacity in use. No V100 VRAM floor was specified; do not invent one. Resolve how CPU “in use” is counted before activation |
 | L40 | 15 GB free VRAM floor | Do not dispatch when projected free VRAM would be below 15 GB |
-| H100 NVL GPU 0 | 20 GB free VRAM floor | Do not dispatch when projected free VRAM would be below 20 GB |
-| H100 NVL GPU 1 | 20 GB free VRAM floor | Apply the same floor independently to GPU 1 |
-| Kakarot RTX 3050 | No floor supplied | Do not dispatch GPU work until the floor is recorded |
-| B550 | No NVIDIA GPU detected | Use for coordination or eligible CPU work only, subject to host safety checks |
+| H100 NVL GPU 0 | 15 GB free VRAM floor (user update, 2026-12-21) | Do not dispatch when projected free VRAM would be below 15 GB |
+| H100 NVL GPU 1 | 15 GB free VRAM floor (user update, 2026-12-21) | Apply the same floor independently to GPU 1 |
+| Kakarot RTX 3050 | Experiment work prohibited by user | Never dispatch campaign runs or data/analysis jobs here |
+| B550 | Experiment work prohibited by user; no NVIDIA GPU detected | Coordination/control only; never dispatch campaign runs or data/analysis jobs here |
 
-Treat “20 GB on each v100” in the instruction as 20 GB on each H100 GPU. Keep thresholds in exact bytes internally and report the device’s native memory unit as well; apply a conservative unit interpretation if a GB/GiB conversion is not yet resolved. The floors are minimum-free-memory constraints, not permission to oversubscribe or induce OOM. The master directive’s host RAM, disk, process-limit, and authorized-storage checks remain hard launch prerequisites. GPU utilization remains excluded.
+Use the latest user-specified H100 floor of 15 GB on each H100 GPU; it supersedes the earlier 20 GB value in the attached objective. Interpret each “GB” floor as 15,000,000,000 bytes (14,306 MiB) unless the user specifies GiB. Keep thresholds in exact bytes internally and report native MiB as well. The floors are minimum-free-memory constraints, not permission to oversubscribe or induce OOM. The master directive’s host RAM, disk, process-limit, and authorized-storage checks remain hard launch prerequisites. GPU utilization remains excluded.
+
+For V100-server, operationalize “half the CPU cores in use” as a ceiling of 20 busy logical-core equivalents on its 40 logical CPUs, measured from `/proc/stat` deltas over a 60-second window. This is separate from GPU admission; do not query GPU utilization. Refresh the CPU window before dispatch and during health checks.
 
 Do not impose arbitrary job-count or worker caps. As soon as a device has eligible capacity, claim and launch the highest-priority unique ready job that fits. The initial full-configuration production jobs on previously unprofiled devices provide peak VRAM, duration, and artifact-size measurements. Use those measurements to pack additional distinct jobs safely. If no ready job fits a device, record the capacity/dependency reason and continue scheduling on other eligible devices.
 
@@ -110,12 +112,12 @@ The final report must include intended and executed counts by suite/stage, gate 
 - [ ] Current-source immutable ledger and logical IDs verified; the stale `f687c9d` snapshot is rebuilt/reconciled against the current source.
 - [ ] Cross-host atomic claim coordinator and persistent supervisor implemented and recovery-checked.
 - [ ] Host-local path mapping is safe; all required data manifests/shard hashes and output roots are verified on assigned workers.
-- [ ] Kakarot’s VRAM floor is supplied; V100 CPU-use measurement is precisely defined; VRAM units are normalized.
+- [ ] Confirm Kakarot and B550 remain coordinator-only; V100’s 60-second CPU measurement and exact byte-normalized VRAM floors are recorded.
 - [ ] Every environment/runtime, required test, schedule/data check, and representative smoke check required by the project has passed without counting smoke as production.
 - [ ] Fresh device inventory and floor/reservation calculations support each first dispatch; host RAM/disk/storage checks pass.
 - [ ] Existing dirty files, results, checkpoints, sessions, and unrelated workloads are inventoried and protected.
 - [ ] Durable artifact and checkpoint retention/transfer destinations have enough verified capacity.
 
-## Current non-activated status
+## Current status
 
-The last read-only inventory recorded no campaign attempts or expected suite data manifests on the inspected machines. The planning ledger found required pre-launch work: current-revision/path reconciliation, fleet-wide claims, environment/storage checks, a definition for the V100 CPU rule, and a Kakarot free-VRAM floor. Resource readings are historical snapshots. **No supervisor or campaign job has been started by creating this document.**
+The user explicitly activated execution on 2026-12-21 and later clarified that no experiment run may execute on Kakarot or B550. The current read-only audit found no matching live campaign processes on the checked GPU servers. Current-source static ledger regeneration has been tested in temporary storage and preserves all four 21,249-row logical run sets. The fleet-wide coordinator, host-local current ledgers, dataset/path verification, environment checks, and dispatch preflight still need to be completed before the first remote experiment attempt. No experiment has been launched in this turn.

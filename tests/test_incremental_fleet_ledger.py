@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 import sqlite3
+import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from incremental_fleet_ledger import (
     import_campaign,
     initialize,
     prepare_retry,
+    record_progress_snapshot,
     record_gpu_snapshot,
     record_host_snapshot,
     ready_jobs,
@@ -36,6 +38,9 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
             {"id": "held", "semantic_id": "suite-held", "stage": "follow-up", "kind": "train",
              "config": {"seed": 42, "k": 3}, "dependencies": ["data"],
              "command": ["python", "main.py"], "source_commit": self.commit},
+            {"id": "held2", "semantic_id": "suite-held2", "stage": "follow-up", "kind": "train",
+             "config": {"seed": 43, "k": 3}, "dependencies": ["data"],
+             "command": ["python", "main.py"], "source_commit": self.commit},
             {"id": "offline", "semantic_id": "suite-offline", "stage": "offline-only", "kind": "analysis",
              "config": {"seed": 42}, "dependencies": ["data"],
              "command": ["python", "analyze.py"], "source_commit": self.commit},
@@ -44,6 +49,8 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
             {"id": "data", "suite": "task_il", "global_order": 1, "execution_status": "released",
              "dependencies": [], "source_commit": self.commit},
             {"id": "held", "suite": "task_il", "global_order": 3, "execution_status": "held_for_review",
+             "dependencies": ["data"], "source_commit": self.commit},
+            {"id": "held2", "suite": "task_il", "global_order": 4, "execution_status": "held_for_review",
              "dependencies": ["data"], "source_commit": self.commit},
             {"id": "offline", "suite": "task_il", "global_order": 2, "execution_status": "offline_only",
              "dependencies": ["data"], "source_commit": self.commit},
@@ -69,7 +76,7 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
     def test_import_is_idempotent_and_preserves_topological_order(self):
         result = import_campaign(self.db, [self.source_path], self.priority_path)
         self.assertTrue(result["reused"])
-        self.assertEqual(result["jobs"], 3)
+        self.assertEqual(result["jobs"], 4)
         self.assertEqual([row["job_id"] for row in ready_jobs(self.db)], ["data"])
 
     def test_import_rejects_priority_dependencies_that_differ_from_source(self):
@@ -181,6 +188,21 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         remaining = update_vram_reservation(self.db, attempt["attempt_id"], visible_process_bytes=3)
         self.assertEqual(remaining, 2)
 
+    def test_stalled_attempt_keeps_vram_reservation_and_counts_as_live(self):
+        data = claim_job(self.db, "data", host="mtech")
+        self._complete(data, "data")
+        release_gate(self.db, "held", "released", evidence={"valid": True})
+        release_gate(self.db, "held2", "released", evidence={"valid": True})
+        first = claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
+                          free_vram_bytes=30, expected_peak_bytes=12)
+        update_attempt(self.db, first["attempt_id"], "STARTING")
+        update_attempt(self.db, first["attempt_id"], "RUNNING")
+        update_attempt(self.db, first["attempt_id"], "STALLED_SUSPECTED")
+        self.assertEqual(status(self.db)["live_attempts"], 1)
+        with self.assertRaisesRegex(ValueError, "VRAM admission denied"):
+            claim_job(self.db, "held2", host="mtech", gpu_uuid="gpu-0", device_index=0,
+                      free_vram_bytes=16, expected_peak_bytes=5)
+
     def test_strict_completion_receipt_must_match_source(self):
         attempt = claim_job(self.db, "data", host="mtech")
         update_attempt(self.db, attempt["attempt_id"], "STARTING")
@@ -189,6 +211,37 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source revision differs"):
             update_attempt(self.db, attempt["attempt_id"], "VERIFIED_COMPLETE",
                            verification={"valid": True, "source_commit": "c" * 40})
+
+    def test_progress_snapshots_preserve_counters_and_measure_real_forward_progress(self):
+        attempt = claim_job(self.db, "data", host="mtech")
+        update_attempt(self.db, attempt["attempt_id"], "STARTING")
+        update_attempt(self.db, attempt["attempt_id"], "RUNNING")
+        start = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+        expected = {"rounds": 50, "tasks": 5}
+        observed = {"round_records": 0, "last_round": None, "last_task": None,
+                    "log_bytes": 24, "child_rss_bytes": 1000}
+        initial = record_progress_snapshot(
+            self.db, "data", attempt["attempt_id"], expected=expected,
+            observed=observed, observed_at=start.isoformat())
+        unchanged = record_progress_snapshot(
+            self.db, "data", attempt["attempt_id"], expected=expected,
+            observed=observed, observed_at=(start + dt.timedelta(minutes=5)).isoformat())
+        advanced = record_progress_snapshot(
+            self.db, "data", attempt["attempt_id"], expected=expected,
+            observed={**observed, "round_records": 1, "last_round": 0, "log_bytes": 64},
+            observed_at=(start + dt.timedelta(minutes=10)).isoformat())
+        self.assertFalse(initial["progressed"])
+        self.assertFalse(unchanged["progressed"])
+        self.assertGreaterEqual(unchanged["no_progress_seconds"], 299)
+        self.assertTrue(advanced["progressed"])
+        self.assertEqual(advanced["no_progress_seconds"], 0)
+        conn = sqlite3.connect(self.db)
+        rows = conn.execute("SELECT details_json FROM events WHERE attempt_id=? AND event='RUN_PROGRESS' "
+                            "ORDER BY event_id", (attempt["attempt_id"],)).fetchall()
+        conn.close()
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(__import__("json").loads(rows[-1][0])["expected"], expected)
+        self.assertEqual(__import__("json").loads(rows[-1][0])["observed"]["last_round"], 0)
 
     def test_resource_snapshots_retain_process_and_host_capacity_evidence(self):
         record_gpu_snapshot(self.db, host="h100", gpu_uuid="gpu-0", device_index=0,

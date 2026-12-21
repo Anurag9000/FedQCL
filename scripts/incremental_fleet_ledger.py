@@ -169,6 +169,84 @@ def _event(conn: sqlite3.Connection, event: str, *, job_id: str | None = None,
     )
 
 
+def record_progress_snapshot(db_path: Path, job_id: str, attempt_id: str, *,
+                             expected: dict[str, Any], observed: dict[str, Any],
+                             observed_at: str | None = None) -> dict[str, Any]:
+    """Persist expected and observed work counters and detect forward progress.
+
+    Progress is based on completed round records and child-log growth. Worker
+    heartbeats alone do not count as training progress because the supervisor
+    can remain alive while its training child is stuck.
+    """
+    stamp = observed_at or utc_now()
+    conn = connect(db_path)
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        attempt = conn.execute("SELECT job_id,state,started_at,claimed_at FROM attempts "
+                               "WHERE attempt_id=?", (attempt_id,)).fetchone()
+        if attempt is None:
+            raise KeyError(attempt_id)
+        if attempt["job_id"] != job_id:
+            raise ValueError("progress job ID does not match attempt")
+        if attempt["state"] not in ("STARTING", "RUNNING", "STALLED_SUSPECTED"):
+            raise ValueError("progress snapshots require a live training attempt")
+        previous_row = conn.execute(
+            "SELECT details_json FROM events WHERE attempt_id=? AND event='RUN_PROGRESS' "
+            "ORDER BY event_id DESC LIMIT 1", (attempt_id,),
+        ).fetchone()
+        previous = json.loads(previous_row[0]) if previous_row else None
+
+        def integer(value: Any) -> int | None:
+            return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+        progress_keys = ("round_records", "last_round", "log_bytes", "artifact_count",
+                         "artifact_bytes", "artifact_latest_mtime_ns")
+        progressed = False
+        counter_regression = False
+        if previous is None:
+            progressed = (integer(observed.get("round_records")) or 0) > 0
+        else:
+            prior = previous.get("observed", {})
+            for key in progress_keys:
+                current_value = integer(observed.get(key))
+                prior_value = integer(prior.get(key))
+                if current_value is not None and prior_value is not None:
+                    if current_value > prior_value:
+                        progressed = True
+                    elif current_value < prior_value:
+                        counter_regression = True
+        if previous is None:
+            last_progress_at = stamp if progressed else (attempt["started_at"] or attempt["claimed_at"])
+        elif progressed:
+            last_progress_at = stamp
+        else:
+            last_progress_at = previous.get("last_progress_at") or previous.get("observed_at") or stamp
+        try:
+            previous_progress = dt.datetime.fromisoformat(last_progress_at)
+            current_time = dt.datetime.fromisoformat(stamp)
+            no_progress_seconds = max(0.0, (current_time - previous_progress).total_seconds())
+        except (TypeError, ValueError):
+            no_progress_seconds = 0.0
+        details = {
+            "expected": expected,
+            "observed": observed,
+            "progressed": progressed,
+            "counter_regression": counter_regression,
+            "last_progress_at": last_progress_at,
+            "no_progress_seconds": no_progress_seconds,
+            "observed_at": stamp,
+        }
+        _event(conn, "RUN_PROGRESS", job_id=job_id, attempt_id=attempt_id, details=details)
+        conn.execute("COMMIT")
+        return details
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()
+
+
 def import_campaign(db_path: Path, suite_ledgers: Iterable[Path], priority_ledger: Path) -> dict[str, Any]:
     """Import the complete source run set and its verified global order atomically."""
     priority = read_jsonl(Path(priority_ledger))
@@ -368,7 +446,7 @@ def claim_job(db_path: Path, job_id: str, *, host: str, gpu_uuid: str | None = N
                 raise ValueError("GPU claims require a fresh free-VRAM reading and positive peak estimate")
             active_reservations = conn.execute(
                 "SELECT COALESCE(SUM(reserved_vram_bytes),0) FROM attempts WHERE host=? AND gpu_uuid=? "
-                "AND state IN ('CLAIMED','STARTING','RUNNING','AWAITING_VERIFICATION')",
+                "AND state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
                 (host, gpu_uuid),
             ).fetchone()[0]
             required = (int(active_reservations) + int(expected_peak_bytes)
@@ -702,7 +780,8 @@ def status(db_path: Path) -> dict[str, Any]:
             "jobs_by_state": jobs,
             "attempts_by_state": attempts,
             "live_attempts": conn.execute(
-                "SELECT COUNT(*) FROM attempts WHERE state IN ('CLAIMED','STARTING','RUNNING','AWAITING_VERIFICATION')"
+                "SELECT COUNT(*) FROM attempts WHERE state IN "
+                "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')"
             ).fetchone()[0],
             "source_commit": (conn.execute("SELECT value FROM campaign_meta WHERE key='source_commit'").fetchone() or [None])[0],
         }

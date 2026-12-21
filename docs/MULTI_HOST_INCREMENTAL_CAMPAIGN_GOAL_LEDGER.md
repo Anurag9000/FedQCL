@@ -1,9 +1,9 @@
 # Multi-Host Incremental FCL Campaign Goal Ledger
 
-**Status:** User activated execution on 2026-12-21. Campaign source is pinned to `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`; a receipt/dependency verification defect was found in pre-dispatch tests and is being corrected in the control-plane runtime. No campaign attempt has been launched.
+**Status:** User activated execution on 2026-12-21. The campaign source is pinned to `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`. At the 2026-12-22 04:05 IST check, 15 jobs were verified complete, 19 were recorded running, 4 attempts needed audit, 794 jobs were pending, and 84,168 were held on evidence gates. Remote liveness/progress for the 19 recorded running attempts was not verifiable because SSH through B550 required Tailscale authorization. The persistent coordinator remained active and preserved the attempts. See the live SQLite ledger for current counts.
 **Execution boundary:** No experiment, data-generation, smoke, training, or analysis jobs may run on Kakarot or B550; those hosts are control/coordination only.
-**Runtime revision observed:** repository `main`, commit `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`, with local uncommitted coordinator hardening under test.
-**Live inventory snapshot:** 2026-12-22 00:05 Asia/Kolkata. Treat as a preflight snapshot only; refresh resources immediately before dispatch.
+**Runtime revision observed:** repository `main`, deployed orchestration runtime `ece8cdcdf7bbe082a2b0eec4d529484f3544e0c0`. Progress-counter, stalled-reservation, audit-state, and start-to-start polling corrections are implemented locally and pass focused tests, but remain uncommitted and undeployed. The campaign source revision remains `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`.
+**Live inventory snapshot:** 2026-12-22 04:05 Asia/Kolkata. SSH reconciliation to Mtech, V100, and H100 was blocked by a Tailscale authorization check; do not treat ledger `RUNNING` state as current host progress. Refresh every host and GPU before each admission decision.
 
 This is the campaign goal ledger and operating plan for the four-suite signal/operator/mechanism campaign. Its purpose is to keep the scientific run set fixed while coordinating work safely across the authorized fleet. It records goals, dependencies, host placement rules, stop conditions, evidence, and current pre-launch blockers. The global JSONL campaign ledger remains the source of exact job IDs and priority order; this document is the source of the operational plan and completion criteria.
 

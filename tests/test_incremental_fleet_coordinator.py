@@ -13,14 +13,17 @@ from incremental_fleet_coordinator import (
     HOSTS,
     REMOTE_INVENTORY,
     active_attempt_rows,
+    attempt_progress_spec,
     canonical_row_digest,
     dependencies_match,
     host_config_sha256,
     host_job,
     host_command,
     host_path,
+    next_poll_delay,
     preserve_job_state_while_retrying,
     receipt_runtime_matches,
+    training_progress_spec,
 )
 from incremental_fleet_ledger import initialize
 
@@ -46,6 +49,46 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
              patch("incremental_fleet_coordinator.persist_local_campaign_state"):
             result = coordinator.cycle()
         self.assertEqual(result["suspected_stalls"], [])
+
+    def test_poll_delay_includes_time_spent_in_cycle(self):
+        stable = {"launched": [], "failures": [], "audit": [], "suspected_stalls": []}
+        active = {**stable, "launched": ["job"]}
+        self.assertEqual(next_poll_delay(180, stable), 120)
+        self.assertEqual(next_poll_delay(325, stable), 0)
+        self.assertEqual(next_poll_delay(8, active), 12)
+        self.assertEqual(next_poll_delay(25, active), 0)
+
+    def test_training_progress_spec_uses_host_mapped_round_file_and_counts(self):
+        root = Path(__file__).resolve().parents[1]
+        attempt = {"kind": "train", "job_json": json.dumps({
+            "id": "job", "config": {"rounds": 50, "tasks": 5},
+            "command": ["/usr/bin/python3", "main.py", "--sync-output",
+                        str(root / "research_results" / "run")],
+        })}
+        spec = training_progress_spec(HOSTS["mtech"], attempt)
+        self.assertEqual(spec, {
+            "rounds_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/run/rounds.jsonl",
+            "expected_rounds": 50,
+            "expected_tasks": 5,
+        })
+
+    def test_training_progress_spec_reports_missing_output_path(self):
+        attempt = {"kind": "train", "job_json": json.dumps({
+            "config": {"rounds": 50, "tasks": 5}, "command": ["python", "main.py"]})}
+        self.assertEqual(training_progress_spec(HOSTS["v100"], attempt),
+                         {"error": "training command has no --sync-output path"})
+
+    def test_attempt_progress_spec_tracks_nontraining_artifacts(self):
+        root = Path(__file__).resolve().parents[1]
+        attempt = {"kind": "validate", "job_json": json.dumps({
+            "id": "validate", "config": {}, "command": ["python", "validate.py"],
+            "artifacts": [str(root / "research_data" / "set-a" / "manifest.json")],
+        })}
+        spec = attempt_progress_spec(HOSTS["l40"], attempt)
+        self.assertEqual(spec["kind"], "validate")
+        self.assertEqual(spec["expected_artifact_count"], 1)
+        self.assertEqual(spec["artifact_paths"], [
+            "/home/anurag/Projects/FedQCL_Task/research_data/set-a/manifest.json"])
 
     def _write(self, path, root, *, seed=42, python="/usr/bin/python3"):
         row = {

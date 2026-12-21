@@ -21,12 +21,12 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(len(axes["signals"]), 257)
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),7923)
+        self.assertEqual(len(alts),8061)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(len(variants(False,True)),8695)
-        self.assertEqual(len(variants(True,True)),20287)
-        self.assertEqual(len(expected_ids(True,True)),212328)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),405725)
+        self.assertEqual(len(variants(False,True)),8833)
+        self.assertEqual(len(variants(True,True)),20609)
+        self.assertEqual(len(expected_ids(True,True)),215627)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),412165)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -64,8 +64,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),212328)
-            self.assertEqual(len(jobs),212335)
+            self.assertEqual(len(train),215627)
+            self.assertEqual(len(jobs),215634)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -78,7 +78,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),194399)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),197698)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),780)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),396)
             from research_outcome_analysis import all_subset_selectors
@@ -143,6 +143,15 @@ class ComparisonAxis(unittest.TestCase):
         reverse = native_distance("gaussian_kl", "x", "comparison_hist", q, p, signal)
         self.assertGreater(forward, reverse)
         self.assertIsNone(native_distance("standardized_rms", "x", "relative", p, q, signal))
+
+    def test_aligned_vectors_keep_mean_and_covariance_separate(self):
+        gradient = "tier_a_ext_uniform_target_gradient"
+        self.assertAlmostEqual(native_distance("canberra", "x", "relative", [0, 1], [1, 1], gradient), .5)
+        self.assertAlmostEqual(native_distance("bray_curtis", "x", "relative", [0, 1], [1, 1], gradient), 1/3)
+        self.assertIsNone(native_distance("bray_curtis", "x", "covmom", [0, 1], [1, 1], gradient))
+        response = "tier_a_ext_reference_interpolation_barrier"
+        self.assertTrue(compatible_block("canberra", "comparison_profile", response))
+        self.assertFalse(compatible_block("canberra", "relative", response))
 
     def test_probability_and_distribution(self):
         p=np.array([.7,.2,.1]);q=np.array([.2,.3,.5])

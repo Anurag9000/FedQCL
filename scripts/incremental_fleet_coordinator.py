@@ -220,6 +220,14 @@ def host_job(host: Host, job: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def host_config_sha256(host: Host, job: dict[str, Any]) -> str:
+    """Hash the config exactly as the worker sees it after host path mapping."""
+    resolved = host_job(host, job)["config"]
+    return hashlib.sha256(json.dumps(
+        resolved, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()).hexdigest()
+
+
 def expected_priority_signature() -> tuple[int, str]:
     digest = hashlib.sha256()
     count = 0
@@ -325,7 +333,8 @@ def active_attempt_rows(db: Path) -> list[dict[str, Any]]:
         return [dict(row) for row in conn.execute(
             "SELECT a.*,j.suite,j.stage,j.kind,j.execution_status,j.job_json "
             "FROM attempts a JOIN jobs j USING(job_id) "
-            "WHERE a.state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION') "
+            "WHERE a.state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED',"
+            "'AWAITING_VERIFICATION','NEEDS_AUDIT') "
             "ORDER BY a.claimed_at")]
     finally:
         conn.close()
@@ -844,9 +853,7 @@ class Coordinator:
                                          and receipt.get("cwd") == expected_cwd)
                 artifact_check = None
                 if valid_receipt:
-                    expected_config = hashlib.sha256(json.dumps(
-                        json.loads(attempt["job_json"])["config"], sort_keys=True,
-                        separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+                    expected_config = host_config_sha256(host, json.loads(attempt["job_json"]))
                     valid_receipt = receipt.get("config_sha256") == expected_config
                 if valid_receipt:
                     try:

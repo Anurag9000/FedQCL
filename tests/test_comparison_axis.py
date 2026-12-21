@@ -21,12 +21,12 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(len(axes["signals"]), 257)
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),8604)
+        self.assertEqual(len(alts),8700)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(len(variants(False,True)),9376)
-        self.assertEqual(len(variants(True,True)),21876)
-        self.assertEqual(len(expected_ids(True,True)),228853)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),437505)
+        self.assertEqual(len(variants(False,True)),9472)
+        self.assertEqual(len(variants(True,True)),22100)
+        self.assertEqual(len(expected_ids(True,True)),231225)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),441985)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -66,8 +66,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),228853)
-            self.assertEqual(len(jobs),228860)
+            self.assertEqual(len(train),231225)
+            self.assertEqual(len(jobs),231232)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -80,7 +80,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),210924)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),213296)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),780)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),396)
             from research_outcome_analysis import all_subset_selectors
@@ -179,6 +179,13 @@ class ComparisonAxis(unittest.TestCase):
         self.assertTrue(compatible_block("affine_invariant", "covmom", signal))
         self.assertFalse(compatible_block("affine_invariant", "moments", signal))
         self.assertTrue(compatible_block("conditional_energy", "comparison_hist", signal))
+
+    def test_fisher_gaussian_comparisons_use_covariance(self):
+        signal = "tier_a_ext_model_fisher"
+        for op in ("gaussian_kl", "gaussian_jeffreys", "gaussian_ot"):
+            self.assertGreater(native_distance(op, "x", "covmom", [0., 1.], [0., 2.], signal), 0)
+        self.assertFalse(compatible_block("mahalanobis", "covmom", signal))
+        self.assertTrue(compatible_block("bures", "comparison_psd", "tier_a_ext_gradient_subspace"))
 
     def test_probability_and_distribution(self):
         p=np.array([.7,.2,.1]);q=np.array([.2,.3,.5])

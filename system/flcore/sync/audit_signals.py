@@ -207,11 +207,11 @@ def extract(ex,c,data,t,r,version,kind):
         sizes[name]=row_width*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric=row_metric
     if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures"):sizes[name]=16;metric="comparison_psd"
     op=getattr(args,"sync_comparison","default")
-    from .comparison_registry import CHANNEL_QUANTILE_OPS, CONDITIONAL_HIST_OPS, HIST_MOMENT_PAIRS, LOSS_GRADIENT_HIST_OPS,TWELFTH_AUDIT_PAIRS
+    from .comparison_registry import CHANNEL_QUANTILE_OPS, CONDITIONAL_HIST_OPS, HIST_MOMENT_PAIRS, LOSS_GRADIENT_HIST_OPS, PSD_DISTANCE_OPS,TWELFTH_AUDIT_PAIRS
     quantile_ops=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
     calibration_profile=name=="calibration_errors" and op=="profile_l1"
     calibration_mass=name=="calibration_errors" and op in TWELFTH_AUDIT_PAIRS[65] and not calibration_profile
-    density_typed=name=="density_conditioned_loss" and op in (*TWELFTH_AUDIT_PAIRS[80],*HIST_MOMENT_PAIRS[80],*CONDITIONAL_HIST_OPS,"kuiper")
+    density_typed=name=="density_conditioned_loss" and op in (*TWELFTH_AUDIT_PAIRS[80],*HIST_MOMENT_PAIRS[80],*CONDITIONAL_HIST_OPS,*PSD_DISTANCE_OPS,"kuiper")
     if name=="loss_conditioned_gradient":
         if op in TWELFTH_AUDIT_PAIRS[62]:metric="moments"
         if op in (*LOSS_GRADIENT_HIST_OPS,*CHANNEL_QUANTILE_OPS):
@@ -222,7 +222,7 @@ def extract(ex,c,data,t,r,version,kind):
         labels=tuple((label,j) for label in (None,*range(C)) for j in range(4));sizes[name]=1;metric="comparison_profile"
     if density_typed:
         if op in quantile_ops:sizes[name]=getattr(args,"sync_research_quantiles",21);metric="comparison_quantile_grid"
-        elif op in ("gaussian_kl","gaussian_jeffreys","gaussian_ot","standardized_rms"):metric="moments"
+        elif op in ("gaussian_kl","gaussian_jeffreys","gaussian_ot","standardized_rms",*PSD_DISTANCE_OPS):metric="moments"
         else:sizes[name]=8;metric="comparison_hist"
     if name in ("hessian_spectrum","jacobian_spectrum") and op!="default":
         if op in ("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile"):sizes[name]=getattr(args,"sync_research_quantiles",21);metric="comparison_quantile_grid"

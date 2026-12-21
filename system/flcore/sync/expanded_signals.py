@@ -172,6 +172,9 @@ def extract(ex,c,data,t,r,version,kind):
     conditional=name in ("conditional_gradients","loss_tails","confusion","activation_gram","cluster_geometry")
     metric={"joint_observables":"covmom","confusion":"js","kernel_mmd":"bounded_l2","sliced_wasserstein":"bounded_l1","support_coverage":"tv"}.get(name,"relative")
     if native_hist:metric=row_metric
+    if name=="gradient_subspace":
+        from .comparison_registry import PSD_DISTANCE_OPS
+        if getattr(ex.args,"sync_comparison","default") in PSD_DISTANCE_OPS:metric="comparison_psd"
     tail_grid=name=="loss_tails" and getattr(ex.args,"sync_comparison","default") in ("upper_tail_quantile","lower_tail_quantile","quantile_w1","quantile_w2")
     if tail_grid:sizes[name]=getattr(ex.args,"sync_research_quantiles",21);metric="comparison_quantile_grid"
     multi=name=="kernel_mmd" and getattr(ex.args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")

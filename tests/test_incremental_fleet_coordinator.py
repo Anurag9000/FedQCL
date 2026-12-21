@@ -96,7 +96,7 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
 
     def test_receipt_config_hash_uses_host_resolved_config_paths(self):
         host = HOSTS["mtech"]
-        local_root = str(Path(__file__).resolve().parents[1])
+        local_root = str(Path(__file__).resolve().parents[1] / "fixture-source-root")
         job = {
             "command": ["/usr/bin/python3", "scripts/generate.py"],
             "config": {"data_root": f"{local_root}/research_data/suite", "seed": 42},

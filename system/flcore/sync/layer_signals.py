@@ -96,7 +96,9 @@ def extract(ex,c,data,t,r,version,kind):
         relus[n+".bn1"]=min(m.bn1.num_features,d);relus[n+".sum"]=min(m.bn2.num_features,d)
     layerdims={n:min(m.out_channels,d) for n,m in conv.items()}
     bndims={n:min(m.num_features,d) for n,m in bn.items()}
-    from .comparators import histogram_rows,use_hist
+    from .comparators import marginal_row_layout,marginal_rows,use_hist
+    row_width,row_metric=marginal_row_layout(ex.args)
+    def histogram_rows(x):return marginal_rows(x,row_width)
     native_hist=use_hist(ex.args,name,("preactivation","conditional_preactivation","neuron_divergence","robust_quantiles","layer_error","synaptic_contributions","gradient_activation","layer_parameter_gradients","gradient_weight","spatial_features","input_sensitivity"))
     psd_view=getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures")
     op=getattr(ex.args,"sync_comparison","default")
@@ -113,11 +115,11 @@ def extract(ex,c,data,t,r,version,kind):
     if name in PARAM:
         for n,m in parameters.items():
             p=min(4*d,m.numel())
-            add(n, p+p*p if name=="gradient_covariance" else p*p if name=="fisher_structure" else (8 if native_hist else 7)*p if name in ("layer_parameter_gradients","gradient_weight") else 5,"covmom" if name=="gradient_covariance" else "comparison_psd" if name=="fisher_structure" and psd_view else "comparison_hist" if native_hist else "relative")
+            add(n, p+p*p if name=="gradient_covariance" else p*p if name=="fisher_structure" else (row_width if native_hist else 7)*p if name in ("layer_parameter_gradients","gradient_weight") else 5,"covmom" if name=="gradient_covariance" else "comparison_psd" if name=="fisher_structure" and psd_view else row_metric if native_hist else "relative")
     elif name in ("layer_error","preactivation_joint","gradient_activation","gradient_propagation"):
-        for n,p in relus.items():add(n,(8 if native_hist else 7)*p if name=="layer_error" else 3*p+9*p*p if name=="preactivation_joint" else (8 if native_hist else 7)*p if name=="gradient_activation" else 4,"covmom" if name=="preactivation_joint" else "comparison_hist" if native_hist else "relative")
+        for n,p in relus.items():add(n,(row_width if native_hist else 7)*p if name=="layer_error" else 3*p+9*p*p if name=="preactivation_joint" else (row_width if native_hist else 7)*p if name=="gradient_activation" else 4,"covmom" if name=="preactivation_joint" else row_metric if native_hist else "relative")
     elif name in ("synaptic_contributions","synaptic_utilization"):
-        for n,p in layerdims.items():add(n,(8 if native_hist else 7)*p if name=="synaptic_contributions" else 4*p,"comparison_hist" if native_hist else "relative")
+        for n,p in layerdims.items():add(n,(row_width if native_hist else 7)*p if name=="synaptic_contributions" else 4*p,row_metric if native_hist else "relative")
     elif name in ("preactivation","conditional_preactivation","relu_boundaries","neuron_divergence","coactivation","activation_patterns","robust_quantiles","activation_spectrum","spatial_features","spatial_gram","spatial_frequency","activation_gram"):
         nodes={**layerdims,**relus} if name in ("preactivation","conditional_preactivation","neuron_divergence") else relus
         for n,p in nodes.items():
@@ -131,9 +133,9 @@ def extract(ex,c,data,t,r,version,kind):
                     continue
                 if spectrum_mass:add(n,p,"tv");continue
                 if spectrum_grid:add(n,grid_width,"comparison_quantile_grid");continue
-                if native_hist:size=8*p
+                if native_hist:size=row_width*p
                 if psd_view and name=="coactivation":size=p*p
-                add(n if label is None else f"{n}:class{label}",size,"comparison_hist" if native_hist else "tv" if name in ("neuron_divergence","activation_patterns") else "covmom" if name=="activation_gram" else "comparison_psd" if psd_view and name in ("coactivation","spatial_gram") else "relative")
+                add(n if label is None else f"{n}:class{label}",size,row_metric if native_hist else "tv" if name in ("neuron_divergence","activation_patterns") else "covmom" if name=="activation_gram" else "comparison_psd" if psd_view and name in ("coactivation","spatial_gram") else "relative")
     elif name in ("batchnorm_shift","normalization_transform"):
         for n,p in bndims.items():add(n,4*p if name=="batchnorm_shift" else 6*p)
     elif name=="residual_paths":
@@ -141,7 +143,7 @@ def extract(ex,c,data,t,r,version,kind):
     elif name in ("cross_layer_transform","cross_layer_similarity"):
         for a,b in zip(relus,list(relus)[1:]):add(a+"->"+b,3 if name=="cross_layer_transform" else 1)
     elif name=="pooling_response":add("avgpool",4*min(model.layer4[-1].bn2.num_features,d))
-    elif name=="input_sensitivity":add("input",(16 if native_hist else 14)*min(model.conv1.in_channels,d),"comparison_hist" if native_hist else "relative")
+    elif name=="input_sensitivity":add("input",(2*row_width if native_hist else 14)*min(model.conv1.in_channels,d),row_metric if native_hist else "relative")
     elif name=="anchor_similarity":
         for n in relus:add(n,16*16,"cka");add(n+":geometry",10)
     else:raise ValueError(name)

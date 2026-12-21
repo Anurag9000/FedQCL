@@ -21,12 +21,12 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(len(axes["signals"]), 257)
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),8061)
+        self.assertEqual(len(alts),8241)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(len(variants(False,True)),8833)
-        self.assertEqual(len(variants(True,True)),20609)
-        self.assertEqual(len(expected_ids(True,True)),215627)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),412165)
+        self.assertEqual(len(variants(False,True)),9013)
+        self.assertEqual(len(variants(True,True)),21029)
+        self.assertEqual(len(expected_ids(True,True)),220002)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),420565)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -41,6 +41,7 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(len(DEFAULT_ONLY),12)
         for i in DEFAULT_ONLY:
             expected=set(FOLLOWUP_PAIRS.get(i,())) | set(HIST_MOMENT_PAIRS.get(i,()))
+            if i in CHANNEL_QUANTILE_IDS:expected.update(CHANNEL_QUANTILE_OPS)
             if i in KUIPER_HIST_IDS:expected.add("kuiper")
             self.assertEqual(set(native_operators(i)),expected)
         for i in range(1,96):
@@ -64,8 +65,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),215627)
-            self.assertEqual(len(jobs),215634)
+            self.assertEqual(len(train),220002)
+            self.assertEqual(len(jobs),220009)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -78,7 +79,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),197698)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),202073)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),780)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),396)
             from research_outcome_analysis import all_subset_selectors
@@ -152,6 +153,19 @@ class ComparisonAxis(unittest.TestCase):
         response = "tier_a_ext_reference_interpolation_barrier"
         self.assertTrue(compatible_block("canberra", "comparison_profile", response))
         self.assertFalse(compatible_block("canberra", "relative", response))
+
+    def test_marginal_quantile_channels(self):
+        shape = "comparison_quantile_rows"
+        signal = "tier_a_features"
+        zeros = np.zeros(42)
+        values = np.r_[np.linspace(0, 1, 21), np.zeros(21)]
+        w1 = native_distance("quantile_w1", "x", shape, zeros, values, signal)
+        self.assertAlmostEqual(w1, 1/6)
+        upper = native_distance("upper_tail_quantile", "x", shape, zeros, values, signal)
+        lower = native_distance("lower_tail_quantile", "x", shape, zeros, values, signal)
+        self.assertGreater(upper, w1)
+        self.assertLess(lower, w1)
+        self.assertFalse(compatible_block("quantile_w1", "comparison_hist", signal))
 
     def test_probability_and_distribution(self):
         p=np.array([.7,.2,.1]);q=np.array([.2,.3,.5])
@@ -229,6 +243,7 @@ class ComparisonAxis(unittest.TestCase):
                 ops=[op for op in HIST_OPS if i!=1 or op not in ("gaussian_ot","mahalanobis",*GAUSSIAN_DIVERGENCES)]
                 groups.append(("ks",ops))
             if i in KUIPER_HIST_IDS:groups.append(("kuiper",("kuiper",)))
+            if i in CHANNEL_QUANTILE_IDS:groups.append(("quantile_w1",CHANNEL_QUANTILE_OPS))
             if i in PROB_IDS:groups.append(("kl",PROBABILITY))
             if i==74:groups.append(("copula_mmd",("copula_mmd","copula_w1")))
             if i in (84,85):groups.append(("ks",("ks","cvm","anderson_darling","w1","w2","energy")))

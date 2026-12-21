@@ -199,10 +199,12 @@ def extract(ex,c,data,t,r,version,kind):
     labels=range(C) if name=="conditional_raw_input" else range(3) if name in ("loss_conditioned_gradient","density_conditioned_loss") else range(5) if name=="internal_intervention" else (None,*range(C)) if name=="calibration_errors" else (None,)
     metric={"joint_mmd":"bounded_l2","paired_error_disagreement":"unit_l1","model_fisher":"covmom",
             "output_covariance":"covmom","copula":"tv","mixture_occupancy":"tv"}.get(name,"relative")
-    from .comparators import histogram_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
+    from .comparators import marginal_row_layout,marginal_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
+    row_width,row_metric=marginal_row_layout(args)
+    def histogram_rows(x):return marginal_rows(x,row_width)
     native_hist=use_hist(args,name,("raw_input","conditional_raw_input","pca_residual","reference_knn","robust_shape","reference_density","boundary_sensitivity","input_attribution"))
     if native_hist:
-        sizes[name]=8*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric="comparison_hist"
+        sizes[name]=row_width*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric=row_metric
     if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures"):sizes[name]=16;metric="comparison_psd"
     op=getattr(args,"sync_comparison","default")
     from .comparison_registry import HIST_MOMENT_PAIRS,TWELFTH_AUDIT_PAIRS

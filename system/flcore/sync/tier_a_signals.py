@@ -172,7 +172,8 @@ def extract(ex,c,data,t,r,version,kind):
     # Freeze its backbone as a learned, common coordinate system for later probes.
     if ex.anchor is None or not getattr(ex,"tier_a_anchor_ready",False):
         return finish("bootstrap_pending")
-    from .comparators import histogram_rows,use_hist
+    from .comparators import marginal_row_layout,marginal_rows,use_hist
+    row_width,row_metric=marginal_row_layout(ex.args)
     native_hist=use_hist(ex.args,"features" if kind=="tier_a_features" else "prototypes",("features",)) and ex.args.sync_comparison not in ("gaussian_ot","mahalanobis","gaussian_kl","gaussian_jeffreys")
     dim=min(32,ex.args.sync_sketch_dim)
     for k in range(t+1):
@@ -190,8 +191,8 @@ def extract(ex,c,data,t,r,version,kind):
             q=z[labels==label] if z is not None else None
             n=len(q) if q is not None else 0
             moments=kind=="tier_a_features"
-            v=(histogram_rows(q) if native_hist else torch.cat((q.mean(0),q.square().mean(0))) if moments else q.mean(0)).tolist() if n else []
-            put(f"task_{k}_class_{label}","current" if k==t else "past",8*dim if native_hist else 2*dim if moments else dim,"comparison_hist" if native_hist else "moments" if moments else "relative",n,v)
+            v=(marginal_rows(q,row_width) if native_hist else torch.cat((q.mean(0),q.square().mean(0))) if moments else q.mean(0)).tolist() if n else []
+            put(f"task_{k}_class_{label}","current" if k==t else "past",row_width*dim if native_hist else 2*dim if moments else dim,row_metric if native_hist else "moments" if moments else "relative",n,v)
     return finish(f"frozen_bootstrap_encoder:{ex.args.seed}:{dim}")
 
 def cache_completed_update(ex,c,start,t,r,version):

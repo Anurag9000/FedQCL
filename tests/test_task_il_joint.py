@@ -176,7 +176,7 @@ class JointTraining(unittest.TestCase):
                 self.assertEqual(json.loads((out/"status.json").read_text())["status"],"paused")
                 run(c,s,root,out,torch.device("cpu"),resume=True)
             provenance=json.loads((out/"provenance.json").read_text())
-            job=dict(kind="train",source_commit=provenance["commit"],
+            job=dict(kind="train",command=[],source_commit=provenance["commit"],
                      config=dict(campaign="task_il_joint",schedule=str(out/"schedule.json"),schedule_sha256=digest(s),
                          resolved_config_sha256=digest(c),manifest_plan_id=digest(plan),data_root=str(root),
                          rounds=s["rounds"],tasks=len(s["tasks"]),clients=c["clients"],evaluation_split=c["split"]),

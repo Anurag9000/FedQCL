@@ -77,6 +77,7 @@ The checkout launcher generates current paths and source identity on each
 machine.
 Suites should be compared by their semantic experiment IDs across checkouts.
 
-Of the 21,276 campaign candidates, 162 lack a current native comparison
-dispatch. All 90 pilot jobs pass the registry preflight. A registered path
-does not establish empirical utility or completion.
+Of the 21,276 campaign candidates, 36 remain blocked. They cross Model Fisher
+with four mean-displacement operators that return zero on this signal by
+construction. All 90 pilot jobs pass the registry preflight. Registry
+preflight and completed training are tracked separately.

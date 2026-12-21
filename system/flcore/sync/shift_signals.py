@@ -14,6 +14,15 @@ from .signals import seed
 NAMES=["composition_conditional_loss","gradient_drift_factorization","reference_conditioned_residual","standardized_predictive_residual","class_prior_adjusted_prediction","uniform_target_gradient","entropy_gradient","teacher_disagreement_gradient","augmentation_consistency_gradient","local_binary_texture","graylevel_cooccurrence","edge_orientation","activation_pattern_rarity","reference_channel_exceedance","sparse_neuron_drift","cross_layer_drift_amplification","neighborhood_hubness","reference_pit","reference_surprisal","density_ratio_ess","reference_stein_features","conditional_quantile_residual","directional_reference_coverage"]
 SIZES=dict(zip(NAMES,[7,5,3,4,3,4,4,4,4,256,128,8,5,3,5,8,3,10,4,6,4,3,2]))
 
+def class_centered_residuals(values, labels, reference, reference_labels, classes):
+    residuals={}
+    for label in range(classes):
+        local_values=values[labels==label]
+        reference_values=reference[reference_labels==label]
+        if len(local_values) and len(reference_values):
+            residuals[label]=local_values-reference_values.mean()
+    return residuals
+
 def flat(v):
     return torch.stack([torch.as_tensor(x).detach().cpu().reshape(()) for x in v])
 
@@ -220,6 +229,10 @@ def sparse_reference_effect(local,reference,labels,mode,op,seed_value):
 def extract(name,ex,c,model,groups,t,r,cost,put,d):
     ref=ex.anchor if getattr(ex,"tier_a_anchor_ready",False) else None
     op=getattr(ex.args,"sync_comparison","default")
+    from .comparison_registry import CONDITIONAL_HIST_OPS
+    conditional_distribution=op in CONDITIONAL_HIST_OPS and name in (
+        "composition_conditional_loss","reference_conditioned_residual",
+    )
     from .comparison_registry import PROBABILITY,CHI_OPERATORS,INFORMATION_OPERATORS
     from .distribution_views import put_distribution
     prob_ops=(*PROBABILITY,*CHI_OPERATORS,*INFORMATION_OPERATORS,"aitchison")
@@ -295,7 +308,8 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                     rl=-rp.gather(1,ry[:,None]).clamp_min(1e-12).log()[:,0]
                     a=project(h,d,ex.args,"shift_reference");b=project(rh,d,ex.args,"shift_reference")
                     if name=="composition_conditional_loss":
-                        if op in conditional_scale_ops:q=conditional_loss_effects(y,l,ry,rl,C,op.startswith("robust_"))
+                        if conditional_distribution:q=class_centered_residuals(l,y,rl,ry,C)
+                        elif op in conditional_scale_ops:q=conditional_loss_effects(y,l,ry,rl,C,op.startswith("robust_"))
                         elif op in prob_ops:q=torch.bincount(y,minlength=C).float()/len(y)
                         else:q=composition(y,l,ry,rl,C,op!="default")
                     elif name=="gradient_drift_factorization":
@@ -352,9 +366,13 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                                 f=design(bf);pen=torch.eye(f.shape[1],device=f.device);pen[0,0]=1e-6
                                 coef=torch.linalg.solve(f.T@f+pen,f.T@rf)
                                 u=l-(design(a)@coef)[:,0];v=rc[:,0]-(design(bc)@coef)[:,0]
-                                q=u-v.mean() if op!="default" else flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
+                                if conditional_distribution:q=class_centered_residuals(u,y,v,cy,C)
+                                else:q=u-v.mean() if op!="default" else flat([u.mean()-v.mean(),u.std(unbiased=False),v.std(unbiased=False)])
         key=f"task_{k}"
-        if op!="default" and name in ("reference_conditioned_residual","reference_surprisal"):
+        if conditional_distribution:
+            for j in range(c.classes_per_task):
+                put_distribution(put,key+f":class_{j}",group,(q or {}).get(j),op,ex.args)
+        elif op!="default" and name in ("reference_conditioned_residual","reference_surprisal"):
             put_distribution(put,key,group,q,op,ex.args,cost=cost)
         elif op!="default" and name in ("standardized_predictive_residual","conditional_quantile_residual"):
             for j in range(c.classes_per_task):

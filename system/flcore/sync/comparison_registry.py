@@ -123,7 +123,7 @@ ORDERED_HIST_DISTRIBUTION_OPS=(
 )
 ORDERED_HIST_DISTRIBUTION_IDS=(82,150,195)
 LOSS_GRADIENT_HIST_OPS=(*ORDERED_HIST_DISTRIBUTION_OPS,"kuiper","conditional_energy","conditional_mmd")
-CONDITIONAL_HIST_IDS=(80,167,185,192)
+CONDITIONAL_HIST_IDS=(21,80,164,166,167,185,192)
 CONDITIONAL_HIST_OPS=("conditional_energy","conditional_mmd")
 PSD_DISTANCE_OPS=(*MATRIX,"directed_logdet","von_neumann","shrinkage_bures")
 PSD_DISTANCE_IDS=(19,191)
@@ -170,6 +170,10 @@ TIME_IDS=(33,93,94)
 HIST_OPS=("gaussian_mmd","laplacian_mmd")+PROBABILITY+CHI_OPERATORS+INFORMATION_OPERATORS+GAUSSIAN_DIVERGENCES+("ball_divergence",)+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+KERNEL+SUPPORT+("mahalanobis",)
 RFF_IDS=(13,61)
 RFF_MMD_OPS=("multiscale_mmd","conditional_mmd","gaussian_mmd","laplacian_mmd")
+TYPED_SINKHORN_IDS=(50,74,176)
+PERSISTENCE_IMAGE_OPS=("persistence_image_l1","persistence_image_l2")
+PERSISTENCE_CURVE_METRICS={"betti_curve":"comparison_betti","persistence_landscape":"comparison_persistence_landscape",
+                           "persistence_silhouette":"comparison_silhouette"}
 QUANTILE_IDS=(17,)
 QUANTILE_OPS=("sliced_wasserstein",)
 # Audit pruning: preserve the distinct default of every A-series family.
@@ -192,9 +196,11 @@ def exclusion_reason(i,op):
         or (i in CHANNEL_QUANTILE_IDS and op in CHANNEL_QUANTILE_OPS)
         or (i in ORDERED_HIST_DISTRIBUTION_IDS and op in ORDERED_HIST_DISTRIBUTION_OPS)
         or op in ALIGNED_VECTOR_METRICS.get(i,())
+        or (op=="sinkhorn" and i in TYPED_SINKHORN_IDS)
+        or (i in CONDITIONAL_HIST_IDS and op in CONDITIONAL_HIST_OPS)
     ):
         return "estimator reliability: default-only pilot"
-    if op=="sinkhorn" and i not in SINKHORN_PILOTS:
+    if op=="sinkhorn" and i not in (*SINKHORN_PILOTS,*TYPED_SINKHORN_IDS):
         return "cost: retained on representative A01 and A14 probes"
     return None
 
@@ -203,6 +209,8 @@ def native_operators(i):
         from .research_registry import research_operators
         supported=(*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,()),*HIST_MOMENT_PAIRS.get(i,()))
         return tuple(x for x in OPERATORS if x in supported or x in ALIGNED_VECTOR_METRICS.get(i,()) or
+                     (x=="sinkhorn" and i in TYPED_SINKHORN_IDS) or
+                     (i==136 and x in PERSISTENCE_IMAGE_OPS) or (i==239 and x in PERSISTENCE_CURVE_METRICS) or
                      (i in (*PSD_DISTANCE_IDS,*MOMENT_MATRIX_IDS) and x in PSD_DISTANCE_OPS) or
                      (i==232 and x=="shrinkage_bures") or
                      (i in CONDITIONAL_HIST_IDS and x in CONDITIONAL_HIST_OPS) or
@@ -210,6 +218,7 @@ def native_operators(i):
                      (i==181 and x=="tv") or
                      (x=="kuiper" and (i in KUIPER_HIST_IDS or i in ORDERED_MASS_METRICS)))
     out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,()))
+    if i in TYPED_SINKHORN_IDS:out.add("sinkhorn")
     out.update(ALIGNED_VECTOR_METRICS.get(i,()))
     if i in (*PSD_DISTANCE_IDS,*MOMENT_MATRIX_IDS):out.update(PSD_DISTANCE_OPS)
     if i==67:out.update((*GAUSSIAN_DIVERGENCES,"gaussian_ot"))
@@ -249,12 +258,15 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op=="sinkhorn" and i in TYPED_SINKHORN_IDS:return metric=="tv"
+    if i==136 and op in PERSISTENCE_IMAGE_OPS:return metric=="comparison_profile"
+    if i==239 and op in PERSISTENCE_CURVE_METRICS:return metric==PERSISTENCE_CURVE_METRICS[op]
     if (i in PSD_DISTANCE_IDS and op in PSD_DISTANCE_OPS) or (i==232 and op=="shrinkage_bures"):
         return metric=="comparison_psd"
     if i in MOMENT_MATRIX_IDS and op in PSD_DISTANCE_OPS:return metric=="moments"
     if i==67 and op in (*GAUSSIAN_DIVERGENCES,"gaussian_ot"):return metric=="covmom"
     if (i==62 and op in LOSS_GRADIENT_HIST_OPS) or (i in CONDITIONAL_HIST_IDS and op in CONDITIONAL_HIST_OPS):
-        return metric==("tv" if i==185 else "comparison_hist")
+        return metric=={21:"js",185:"tv"}.get(i,"comparison_hist")
     if i==62 and op=="affine_invariant":return metric=="covmom"
     if i in ORDERED_HIST_DISTRIBUTION_IDS and op in ORDERED_HIST_DISTRIBUTION_OPS:return metric=="comparison_hist"
     if i==181 and op=="tv":return metric=="tv"

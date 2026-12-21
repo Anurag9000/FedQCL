@@ -86,6 +86,18 @@ def grouped_vector(op,x,y,index,metric):
         groups=np.split(np.arange(len(x)),np.cumsum(widths.get(index,(len(x),)))[:-1])
     return float(np.mean([vector(op,x[group],y[group]) for group in groups]))
 
+@lru_cache(maxsize=18)
+def typed_sinkhorn_ground(kind,size):
+    points=np.arange(size)
+    if kind=="tier_a_ext_copula":
+        if size!=64:raise ValueError("copula requires a 4-by-4-by-4 rank grid")
+        grid=np.stack((points%4,(points//4)%4,points//16),axis=1)/4
+        return squared_dist(grid,grid)
+    width=size.bit_length()-1
+    if size!=1<<width or width<1:raise ValueError("binary pattern codes must have power-of-two length")
+    bits=(points[:,None]>>np.arange(width))&1
+    return (bits[:,None,:]!=bits[None,:,:]).mean(axis=2)
+
 def cdf_distance(op,p,q,locations):
     z,inv=np.unique(locations,return_inverse=True)
     a=np.bincount(inv,weights=p,minlength=len(z));b=np.bincount(inv,weights=q,minlength=len(z))
@@ -423,6 +435,11 @@ def native_distance(op,name,metric,x,y,kind):
     # malformed or singleton arrays still do not define a slope.
     if op=="profile_slope" and len(x)!=len(y):return None
     if np.array_equal(x,y) and op not in (*SUBSPACE,"rank_spearman","profile_slope"):return 0.
+    if op=="sinkhorn" and signal_index(kind) in TYPED_SINKHORN_IDS:
+        ground=typed_sinkhorn_ground(kind,len(x))
+        p,q=probability(x),probability(y)
+        cross=sinkhorn_cost(p,q,ground)
+        return bounded(cross-.5*(sinkhorn_cost(p,p,ground)+sinkhorn_cost(q,q,ground)))
     if op=="profile_l1":return bounded(np.mean(np.abs(x-y)))
     if op=="profile_slope":
         # Fixed dose/retained fraction or bit-depth axis, not a time series.
@@ -511,6 +528,14 @@ def native_distance(op,name,metric,x,y,kind):
         return bounded(np.sqrt(np.mean((x-y)**2)))
     if op=="uncertainty_lcb":
         delta=max(0.,abs(x[0]-y[0])-x[1]-y[1]) # conservative descriptive margin
+        return bounded(delta)
+    if op in ("conditional_energy","conditional_mmd") and kind=="tier_a_ext_confusion":
+        delta=norm(x-y)
+        if op=="conditional_mmd":
+            # Predicted labels are vertices of a one-hot simplex, with
+            # equal squared distance two between every distinct pair.
+            off_diagonal=np.mean([np.exp(-1/s**2) for s in (.2,.5,1.)])
+            delta*=np.sqrt(1-off_diagonal)
         return bounded(delta)
     if op=="conditional_energy" or (op=="conditional_mmd" and metric=="tv" and signal_index(kind)==185):
         centers=ordered_mass_centers(signal_index(kind))[:,None]

@@ -87,11 +87,15 @@ their 85,140-row and 828-row counts.
 Each candidate retains the existing scientific disposition: pilot,
 diagnostic, follow-up, offline-only, deferred operator, or deferred signal.
 The active ledgers exclude the 574 pairs classified as out of scope in each
-suite. The original compatibility audit remains the source of the pair roster. The independent compatibility registry currently has runtime
-dispatches for only a subset of the 2,938 pairs. The ledger preserves all
-21,276 candidate rows per suite but explicitly marks unsupported dispatches as blocked; the runner
-refuses to launch a stage containing blocked rows. An audit tick is not by
-itself a guarantee that its signal/operator adapter is implemented.
+suite. The active ledger has 21,276 candidate rows per suite. Of those, 36
+remain runtime-blocked in each suite (144 across all four protocols). These
+are Model Fisher (A67) crossed with `mahalanobis`,
+`shrinkage_mahalanobis`, `standardized_max`, and `standardized_rms`,
+each crossed with M1–M3 and k=3, 5, and 7. The expected model score has
+zero mean by construction. All four operators measure a mean displacement,
+so they would return zero even when Fisher covariance differs. They require
+a revised hypothesis before release. The registered covariance-sensitive
+comparisons preserve the original Model Fisher signal.
 
 For the ordered histogram adapters, Gaussian and standardized comparisons
 estimate means and variances from the fixed bin centers on the signed log

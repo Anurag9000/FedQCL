@@ -95,7 +95,7 @@ def extract(ex,c,data,t,r,version,kind):
     if current is not None:groups[t]=current
     layout=[]; values=[]; total=0
     op=getattr(ex.args,"sync_comparison","default")
-    from .comparison_registry import PSD_DISTANCE_OPS
+    from .comparison_registry import PERSISTENCE_IMAGE_OPS, PSD_DISTANCE_OPS
     margin_moment_ops=("standardized_rms",*PSD_DISTANCE_OPS)
     def put(key,group,size,metric,value=None,n=0):
         nonlocal total
@@ -322,6 +322,7 @@ def extract(ex,c,data,t,r,version,kind):
                   "spatial_variogram_profile":6,"feature_split_half_reliability":3}.get(name)
             special={"persistence_landscape":(132,"comparison_persistence_landscape"),"betti_curve":(66,"comparison_betti"),"graph_heat_trace":(5,"comparison_heat_trace")}.get(op) if name in ("feature_rips_persistence","feature_graph_signal_energy") else None
             if name=="feature_rips_persistence" and op=="persistence_silhouette":special=(66,"comparison_silhouette")
+            if name=="feature_rips_persistence" and op in PERSISTENCE_IMAGE_OPS:special=(128,"comparison_profile")
             if name=="reference_interpolation_barrier" and op!="default":special=(5,"comparison_profile")
             if name=="anchor_procrustes_geometry" and op=="orthogonal_procrustes":special=(4*d,"comparison_anchor_matrix")
             if name=="relu_hurdle" and op in ("hellinger_kantorovich","unbalanced_w1"):special=(8,"comparison_submass")
@@ -502,7 +503,12 @@ def extract(ex,c,data,t,r,version,kind):
                         hist(key+"_positive",group,positive)
                     else:put(key+"_positive",group,8,"tv",histogram_rows(positive[:,None]) if len(positive) else None,len(positive))
                     continue
-                elif name=="feature_rips_persistence":q=advanced.persistence_curves(h,op) if special else advanced.persistence_profile(h)
+                elif name=="feature_rips_persistence":
+                    if op in PERSISTENCE_IMAGE_OPS:
+                        from .research_remaining import persistence_image
+                        q=persistence_image(h)
+                        n=min(n,16)
+                    else:q=advanced.persistence_curves(h,op) if special else advanced.persistence_profile(h)
                 elif name=="feature_graph_signal_energy":q=advanced.sample_graph_heat(h) if special else advanced.graph_energy(h,y)
                 elif name=="threeway_kernel_dependence":q=advanced.joint_dependence(h,seed(ex.args.seed,"threeway_kernel"),"lancaster" if op=="lancaster_profile_l2" else "dhsic")
                 elif name=="conditional_coding_gain":q=advanced.coding_gain(h,y,c.classes_per_task)

@@ -11,7 +11,8 @@ from .extra_signals import features
 from .expanded_signals import project
 from .research_functional import public,folded
 from .research_followup import columns,gain_geometry
-from .research_advanced import rips_bars
+from .research_advanced import persistence_curves, rips_bars
+from .comparison_registry import PERSISTENCE_CURVE_METRICS
 from .graph_statistics import pairwise
 from .signals import seed
 
@@ -446,7 +447,9 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     if len(rows)>=4:
                         u=torch.stack([a for a,b in rows]);v=torch.stack([b for a,b in rows])
                         q=summary(torch.stack([corr(u[:,j].square(),v).abs() for j in range(u.shape[1])]))
-                elif i==28:q=persistence_image(h)
+                elif i==28:
+                    q=persistence_curves(h,op) if op in PERSISTENCE_CURVE_METRICS else persistence_image(h)
+                    if op in PERSISTENCE_CURVE_METRICS:n=min(n,16)
                 elif anchor is not None:
                     rx,ry=anchor;rh=features(encoder,rx,c.batch_size);cost["forward_examples"]+=len(rx)
                     rz=project(rh,d,ex.args,"remaining_features")
@@ -534,6 +537,10 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             for idx,tag in enumerate(("reference_singular_values","heldout_correlations")):
                 put(f"task_{k}:{tag}",group,width,"comparison_profile",
                     q[idx*width:(idx+1)*width] if q is not None else None,n if q is not None else 0)
+            continue
+        if i==28 and op in PERSISTENCE_CURVE_METRICS:
+            width=132 if op=="persistence_landscape" else 66
+            put(f"task_{k}:persistence",group,width,PERSISTENCE_CURVE_METRICS[op],q,n if q is not None else 0)
             continue
         matrix=i==13 and getattr(ex.args,"sync_comparison","default")=="resistance_matrix"
         covview=i==21 and getattr(ex.args,"sync_comparison","default")!="default"

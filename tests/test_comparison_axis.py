@@ -21,12 +21,12 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(len(axes["signals"]), 257)
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),8946)
+        self.assertEqual(len(alts),8988)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(len(variants(False,True)),9718)
-        self.assertEqual(len(variants(True,True)),22674)
-        self.assertEqual(len(expected_ids(True,True)),236657)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),453465)
+        self.assertEqual(len(variants(False,True)),9760)
+        self.assertEqual(len(variants(True,True)),22772)
+        self.assertEqual(len(expected_ids(True,True)),237715)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),455425)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -45,6 +45,8 @@ class ComparisonAxis(unittest.TestCase):
             if i in ORDERED_HIST_DISTRIBUTION_IDS:expected.update(ORDERED_HIST_DISTRIBUTION_OPS)
             expected.update(ALIGNED_VECTOR_METRICS.get(i,()))
             if i in KUIPER_HIST_IDS:expected.add("kuiper")
+            if i in TYPED_SINKHORN_IDS:expected.add("sinkhorn")
+            if i in CONDITIONAL_HIST_IDS:expected.update(CONDITIONAL_HIST_OPS)
             self.assertEqual(set(native_operators(i)),expected)
         for i in range(1,96):
             self.assertFalse(set(native_operators(i)) & RETIRED_OPERATORS)
@@ -55,7 +57,7 @@ class ComparisonAxis(unittest.TestCase):
         self.assertFalse(set(native_operators(43)) & set(HIST_OPS))
         self.assertFalse(set(native_operators(94)) & set(TIME))
         self.assertFalse(set(native_operators(55)) & set(DIRECT))
-        self.assertEqual({i for i in range(1,96) if "sinkhorn" in native_operators(i)}, {i for i in SINKHORN_PILOTS if i<96})
+        self.assertEqual({i for i in range(1,96) if "sinkhorn" in native_operators(i)}, {i for i in (*SINKHORN_PILOTS,*TYPED_SINKHORN_IDS) if i<96})
         for row in read_core_signal_entries(True,include_research=True):
             i=int(row["id"].split("-")[0][1:])
             for op in ALL_OPERATORS:
@@ -67,8 +69,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),236657)
-            self.assertEqual(len(jobs),236664)
+            self.assertEqual(len(train),237715)
+            self.assertEqual(len(jobs),237722)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -81,7 +83,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),218728)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),219786)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),780)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),396)
             from research_outcome_analysis import all_subset_selectors
@@ -254,6 +256,52 @@ class ComparisonAxis(unittest.TestCase):
             pooled_report=pooled([rs[0],rs[1]],rs[0])
             np.testing.assert_allclose(pooled_report.counts,(20.,.45,.45,.1))
             self.assertTrue(pooled_report.valid())
+
+    @unittest.skipUnless(os.getenv("FEDQCL_COMPARISON_TRAINING_TEST")=="1","actual extractor tests require training profile")
+    def test_conditional_transport_and_topology_views(self):
+        import torch
+        from flcore.sync.signals import SignalExtractor
+        from flcore.sync.tier_a_reports import blocks
+        from flcore.trainmodel.resnet import ResNet18_dpp
+
+        torch.set_num_threads(1)
+        torch.manual_seed(19)
+        model=ResNet18_dpp(num_tasks=2,num_classes_per_task=2)
+        data=[(torch.randn(3,16,16),torch.tensor(i%2)) for i in range(16)]
+        client=SimpleNamespace(id=0,device=torch.device("cpu"),model=model,classes_per_task=2,
+            num_tasks=2,task_memories={0:data},batch_size=4,current_samples=16,memory_size=16,
+            signal_history={},memory_rounds={0:0})
+        expected={21:CONDITIONAL_HIST_OPS,50:("sinkhorn",),74:("sinkhorn",),
+            136:PERSISTENCE_IMAGE_OPS,164:CONDITIONAL_HIST_OPS,166:CONDITIONAL_HIST_OPS,
+            176:("sinkhorn",),239:PERSISTENCE_CURVE_METRICS}
+        exercised=set()
+        for row in read_core_signal_entries(include_research=True):
+            if row["method"]!="M1":
+                continue
+            signal=int(row["id"].split("-")[0][1:])
+            for operator in expected.get(signal,()):
+                with self.subTest(signal=signal,operator=operator):
+                    client.signal_history={}
+                    args=SimpleNamespace(sync_signal=row["flags"][1],sync_sketch_dim=4,seed=7,device="cpu",
+                        sync_observation_size=16,sync_min_observation=1,sync_native_space=True,sync_history=6,
+                        sync_comparison=operator,sync_comparison_view="native",sync_bank_age=5,
+                        dataset_manifest={"public_probe_per_class":4,"manifest_id":"test_public"})
+                    extractor=SignalExtractor(args,copy.deepcopy(model))
+                    extractor.tier_a_anchor_ready=True
+                    reference=torch.stack([data[j][0] for j in (0,2,4,6,1,3,5,7)])
+                    extractor.tier_a_public_cache={0:reference,1:reference}
+                    report,_=extractor.before(client,data,None,1,0,0)
+                    self.assertIsNotNone(report)
+                    self.assertTrue(report.valid())
+                    other=replace(report,client=1)
+                    self.assertEqual(distance(report,other),0)
+                    self.assertTrue(pooled([report,other],report).valid())
+                    name,_,width,metric,_,_=next(block for block in blocks(report) if block[-2])
+                    a=np.eye(2,width)[0]
+                    b=np.eye(2,width)[1]
+                    self.assertGreater(native_distance(operator,name,metric,a,b,report.kind),0)
+                    exercised.add((signal,operator))
+        self.assertEqual(exercised,{(signal,op) for signal,ops in expected.items() for op in ops})
 
     @unittest.skipUnless(os.getenv("FEDQCL_COMPARISON_TRAINING_TEST")=="1","actual extractor tests require training profile")
     def test_all_special_native_views(self):

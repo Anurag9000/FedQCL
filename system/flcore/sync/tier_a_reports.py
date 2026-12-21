@@ -96,6 +96,8 @@ def valid_layout(report):
                 d=n//5
                 if any(v[j*d+k]>v[(j+1)*d+k]+1e-7 for j in range(4) for k in range(d)):return False
             if metric=="comparison_profile":
+                if op in ("persistence_image_l1","persistence_image_l2") and (n!=128 or (support and min(v)<0)):
+                    return False
                 width=PROFILE_WIDTHS.get(report.kind)
                 signed=False
                 if report.kind=="tier_a_ext_calibration_slope_intercept":

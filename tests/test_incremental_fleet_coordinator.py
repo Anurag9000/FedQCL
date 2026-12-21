@@ -29,6 +29,7 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
     def test_stale_audit_receipt_cannot_undo_queued_or_live_retry(self):
         self.assertTrue(preserve_job_state_while_retrying("NEEDS_AUDIT", "RETRY_READY"))
         self.assertTrue(preserve_job_state_while_retrying("NEEDS_AUDIT", "RUNNING"))
+        self.assertTrue(preserve_job_state_while_retrying("NEEDS_AUDIT", "VERIFIED_COMPLETE"))
         self.assertFalse(preserve_job_state_while_retrying("RUNNING", "RUNNING"))
         self.assertFalse(preserve_job_state_while_retrying("NEEDS_AUDIT", "NEEDS_AUDIT"))
 

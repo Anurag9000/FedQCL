@@ -253,6 +253,8 @@ def use_hist(args,name,names):
     except (AttributeError,ValueError):return False
     return operator in HIST_MOMENT_PAIRS.get(index,()) or (
         index in CHANNEL_QUANTILE_IDS and operator in CHANNEL_QUANTILE_OPS
+    ) or (
+        index in ORDERED_HIST_DISTRIBUTION_IDS and operator in ORDERED_HIST_DISTRIBUTION_OPS
     )
 
 def marginal_row_layout(args):
@@ -479,9 +481,11 @@ def native_distance(op,name,metric,x,y,kind):
     if op=="uncertainty_lcb":
         delta=max(0.,abs(x[0]-y[0])-x[1]-y[1]) # conservative descriptive margin
         return bounded(delta)
-    if op=="conditional_energy":
-        centers=np.array([-3.,-1.5,-.625,-.125,.125,.625,1.5,3.])[:,None]
-        return np.mean([measure("energy",a,b,centers) for a,b in zip(x.reshape(-1,8),y.reshape(-1,8))])
+    if op=="conditional_energy" or (op=="conditional_mmd" and metric=="tv" and signal_index(kind)==185):
+        centers=ordered_mass_centers(signal_index(kind))[:,None]
+        width=len(centers)
+        kernel="energy" if op=="conditional_energy" else "multiscale_mmd"
+        return np.mean([measure(kernel,a,b,centers) for a,b in zip(x.reshape(-1,width),y.reshape(-1,width))])
     if op in ("directed_logdet","von_neumann"):
         if metric=="moments":
             p=len(x)//2

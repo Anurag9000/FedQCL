@@ -111,13 +111,21 @@ PSD_IDS=(15,28,32,52,67,87)
 HIST_IDS=(1,14,22,26,29,34,36,39,40,42,43,45,47,51,57,58,59,60,69,77,82,95)
 # The campaign audit admits Kuiper on these fixed ordered histogram views.
 KUIPER_HIST_IDS=(1,14,22,26,29,34,39,40,42,45,47,51,59,60,69,77,
-                 80,82,84,85,100,103,107,108,115,116,117,134,140,
+                 80,82,84,85,100,103,107,108,115,116,117,134,140,150,
                  166,167,182,183,192,195,222,240,241)
 # Fixed ordered marginal bins support a diagonal moment model. These are
 # separate from adapters that retain sample means or full cross moments.
 HIST_MOMENT_EFFECTS=("shrinkage_mahalanobis","standardized_max","standardized_rms")
 HIST_MOMENT_GAUSSIANS=(*GAUSSIAN_DIVERGENCES,"gaussian_ot","mahalanobis")
-CHANNEL_QUANTILE_IDS=(1,22,26,34,39,40,42,45,47,51,59,60,69,77,82)
+ORDERED_HIST_DISTRIBUTION_OPS=(
+    *PROBABILITY,*CDF,"ball_divergence","bhattacharyya","chernoff","density_power","energy",
+    "gaussian_mmd","jensen_renyi","laplacian_mmd","multiscale_mmd","neyman_chi2","pearson_chi2","w1","w2",
+)
+ORDERED_HIST_DISTRIBUTION_IDS=(82,150,195)
+LOSS_GRADIENT_HIST_OPS=(*ORDERED_HIST_DISTRIBUTION_OPS,"kuiper","conditional_energy","conditional_mmd")
+CONDITIONAL_HIST_IDS=(80,167,185,192)
+CONDITIONAL_HIST_OPS=("conditional_energy","conditional_mmd")
+CHANNEL_QUANTILE_IDS=(1,22,26,34,39,40,42,45,47,51,59,60,62,69,77,82)
 CHANNEL_QUANTILE_OPS=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
 CHANNEL_QUANTILE_WIDTH=21
 ORDERED_MASS_METRICS={18:"comparison_probability_rows",181:"tv",185:"tv"}
@@ -126,7 +134,7 @@ HIST_MOMENT_PAIRS={
     **dict.fromkeys((84,85,100,103,107,108,115,116,117,134),(*HIST_MOMENT_EFFECTS,*HIST_MOMENT_GAUSSIANS)),
     80:("mahalanobis","shrinkage_mahalanobis","standardized_max"),
     140:("shrinkage_mahalanobis","standardized_max",*HIST_MOMENT_GAUSSIANS),
-    **dict.fromkeys((18,82,166,167,181,182,183,185,192,195,222,240,241),
+    **dict.fromkeys((18,82,150,166,167,181,182,183,185,192,195,222,240,241),
                     (*HIST_MOMENT_EFFECTS,*HIST_MOMENT_GAUSSIANS)),
 }
 # Only aligned response views and gradient means enter these vector distances.
@@ -162,6 +170,7 @@ def exclusion_reason(i,op):
     if i in DEFAULT_ONLY and op!="default" and op not in FOLLOWUP_PAIRS.get(i,()) and not (
         (op=="kuiper" and i in KUIPER_HIST_IDS) or op in HIST_MOMENT_PAIRS.get(i,())
         or (i in CHANNEL_QUANTILE_IDS and op in CHANNEL_QUANTILE_OPS)
+        or (i in ORDERED_HIST_DISTRIBUTION_IDS and op in ORDERED_HIST_DISTRIBUTION_OPS)
     ):
         return "estimator reliability: default-only pilot"
     if op=="sinkhorn" and i not in SINKHORN_PILOTS:
@@ -173,8 +182,13 @@ def native_operators(i):
         from .research_registry import research_operators
         supported=(*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,()),*HIST_MOMENT_PAIRS.get(i,()))
         return tuple(x for x in OPERATORS if x in supported or x in ALIGNED_VECTOR_METRICS.get(i,()) or
+                     (i in CONDITIONAL_HIST_IDS and x in CONDITIONAL_HIST_OPS) or
+                     (i in ORDERED_HIST_DISTRIBUTION_IDS and x in ORDERED_HIST_DISTRIBUTION_OPS) or
+                     (i==181 and x=="tv") or
                      (x=="kuiper" and (i in KUIPER_HIST_IDS or i in ORDERED_MASS_METRICS)))
     out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,()))
+    if i==62:out.update((*LOSS_GRADIENT_HIST_OPS,"affine_invariant"))
+    if i in CONDITIONAL_HIST_IDS:out.update(CONDITIONAL_HIST_OPS)
     out.update(HIST_MOMENT_PAIRS.get(i,()))
     if i==21:out.update(COMPOSITION)
     if i in STANDARDIZED_IDS:out.add("standardized_max")
@@ -183,6 +197,7 @@ def native_operators(i):
     if i in COV_IDS:out.update(MATRIX+("gaussian_ot","mahalanobis"))
     if i in PSD_IDS:out.update(MATRIX)
     if i in HIST_IDS:out.update(HIST_OPS)
+    if i in ORDERED_HIST_DISTRIBUTION_IDS:out.update(ORDERED_HIST_DISTRIBUTION_OPS)
     if i in CHANNEL_QUANTILE_IDS:out.update(CHANNEL_QUANTILE_OPS)
     if i in KUIPER_HIST_IDS or i in ORDERED_MASS_METRICS:out.add("kuiper")
     if i in QUANTILE_IDS:out.update(QUANTILE_OPS)
@@ -208,6 +223,11 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if (i==62 and op in LOSS_GRADIENT_HIST_OPS) or (i in CONDITIONAL_HIST_IDS and op in CONDITIONAL_HIST_OPS):
+        return metric==("tv" if i==185 else "comparison_hist")
+    if i==62 and op=="affine_invariant":return metric=="covmom"
+    if i in ORDERED_HIST_DISTRIBUTION_IDS and op in ORDERED_HIST_DISTRIBUTION_OPS:return metric=="comparison_hist"
+    if i==181 and op=="tv":return metric=="tv"
     if i in CHANNEL_QUANTILE_IDS and op in CHANNEL_QUANTILE_OPS:return metric=="comparison_quantile_rows"
     if op in ALIGNED_VECTOR_METRICS.get(i,()):return metric==ALIGNED_VECTOR_METRICS[i][op]
     if op in HIST_MOMENT_PAIRS.get(i,()) or (op=="kuiper" and i in ORDERED_MASS_METRICS):

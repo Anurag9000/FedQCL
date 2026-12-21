@@ -199,6 +199,11 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         update_attempt(self.db, first["attempt_id"], "RUNNING")
         update_attempt(self.db, first["attempt_id"], "STALLED_SUSPECTED")
         self.assertEqual(status(self.db)["live_attempts"], 1)
+        conn = sqlite3.connect(self.db)
+        index_sql = conn.execute("SELECT sql FROM sqlite_master WHERE name=?",
+                                 ("one_live_attempt_per_job_v2",)).fetchone()[0]
+        conn.close()
+        self.assertIn("STALLED_SUSPECTED", index_sql)
         with self.assertRaisesRegex(ValueError, "VRAM admission denied"):
             claim_job(self.db, "held2", host="mtech", gpu_uuid="gpu-0", device_index=0,
                       free_vram_bytes=16, expected_peak_bytes=5)

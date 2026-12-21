@@ -967,7 +967,9 @@ class Coordinator:
                     self.last_cycle.setdefault("warnings", []).append({
                         "job_id": attempt["job_id"], "attempt_id": aid,
                         "host": host_key, "progress_record_error": repr(error)})
-            elif progress is not None:
+            elif (progress is not None
+                  and attempt["state"] in ("STARTING", "RUNNING", "STALLED_SUSPECTED")
+                  and progress.get("read_error") not in (None, "rounds.jsonl not created yet")):
                 self.last_cycle.setdefault("warnings", []).append({
                     "job_id": attempt["job_id"], "attempt_id": aid,
                     "host": host_key, "progress_read_error": progress.get("read_error")})
@@ -1172,7 +1174,7 @@ class Coordinator:
                 if not assigned or assigned[0] != host_key:
                     continue
                 if conn.execute("SELECT 1 FROM attempts WHERE job_id=? AND state IN "
-                                "('CLAIMED','STARTING','RUNNING','AWAITING_VERIFICATION')",
+                                "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
                                 (row["job_id"],)).fetchone():
                     continue
                 deps = json.loads(row["dependencies_json"])

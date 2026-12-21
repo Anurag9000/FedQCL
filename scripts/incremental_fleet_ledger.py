@@ -111,9 +111,9 @@ def initialize(db_path: Path) -> None:
             artifacts_json TEXT,
             UNIQUE(job_id, attempt_no)
         );
-        CREATE UNIQUE INDEX IF NOT EXISTS one_live_attempt_per_job
+        CREATE UNIQUE INDEX IF NOT EXISTS one_live_attempt_per_job_v2
             ON attempts(job_id)
-            WHERE state IN ('CLAIMED','STARTING','RUNNING','AWAITING_VERIFICATION');
+            WHERE state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION');
         CREATE INDEX IF NOT EXISTS ready_job_order ON jobs(state, global_order);
         CREATE TABLE IF NOT EXISTS gpu_snapshots (
             snapshot_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -398,7 +398,7 @@ def ready_jobs(db_path: Path, *, host: str | None = None) -> list[dict[str, Any]
             if host and not _host_has_suite_affinity(conn, row["suite"], host):
                 continue
             if conn.execute("SELECT 1 FROM attempts WHERE job_id=? AND state IN "
-                            "('CLAIMED','STARTING','RUNNING','AWAITING_VERIFICATION')",
+                            "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
                             (row["job_id"],)).fetchone():
                 continue
             deps = json.loads(row["dependencies_json"])
@@ -460,7 +460,8 @@ def claim_job(db_path: Path, job_id: str, *, host: str, gpu_uuid: str | None = N
             if reserved_vram_bytes < expected_peak_bytes:
                 reserved_vram_bytes = expected_peak_bytes
         if conn.execute("SELECT 1 FROM attempts WHERE job_id=? AND state IN "
-                        "('CLAIMED','STARTING','RUNNING','AWAITING_VERIFICATION')", (job_id,)).fetchone():
+                        "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
+                        (job_id,)).fetchone():
             raise ValueError("a live attempt already exists")
         attempt_no = conn.execute(
             "SELECT COALESCE(MAX(attempt_no),0)+1 FROM attempts WHERE job_id=?", (job_id,)

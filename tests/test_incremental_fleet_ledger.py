@@ -1,0 +1,210 @@
+import tempfile
+import unittest
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from incremental_fleet_ledger import (
+    claim_job,
+    import_campaign,
+    initialize,
+    prepare_retry,
+    record_gpu_snapshot,
+    record_host_snapshot,
+    ready_jobs,
+    release_gate,
+    set_suite_host,
+    status,
+    update_attempt,
+    update_vram_reservation,
+)
+
+
+class IncrementalFleetLedgerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.db = self.root / "fleet.sqlite3"
+        self.commit = "a" * 40
+        self.jobs = [
+            {"id": "data", "semantic_id": "suite-data", "stage": "data", "kind": "generate",
+             "config": {"seed": 42}, "dependencies": [], "command": ["python", "generate"],
+             "source_commit": self.commit},
+            {"id": "held", "semantic_id": "suite-held", "stage": "follow-up", "kind": "train",
+             "config": {"seed": 42, "k": 3}, "dependencies": ["data"],
+             "command": ["python", "main.py"], "source_commit": self.commit},
+            {"id": "offline", "semantic_id": "suite-offline", "stage": "offline-only", "kind": "analysis",
+             "config": {"seed": 42}, "dependencies": ["data"],
+             "command": ["python", "analyze.py"], "source_commit": self.commit},
+        ]
+        self.priority = [
+            {"id": "data", "suite": "task_il", "global_order": 1, "execution_status": "released",
+             "dependencies": [], "source_commit": self.commit},
+            {"id": "held", "suite": "task_il", "global_order": 3, "execution_status": "held_for_review",
+             "dependencies": ["data"], "source_commit": self.commit},
+            {"id": "offline", "suite": "task_il", "global_order": 2, "execution_status": "offline_only",
+             "dependencies": ["data"], "source_commit": self.commit},
+        ]
+        self.source_path = self.root / "suite.jsonl"
+        self.priority_path = self.root / "priority.jsonl"
+        self.source_path.write_text("".join(__import__("json").dumps(row) + "\n" for row in self.jobs))
+        self.priority_path.write_text("".join(__import__("json").dumps(row) + "\n" for row in self.priority))
+        initialize(self.db)
+        import_campaign(self.db, [self.source_path], self.priority_path)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def _complete(self, attempt, job_id):
+        update_attempt(self.db, attempt["attempt_id"], "STARTING", pid=120)
+        update_attempt(self.db, attempt["attempt_id"], "RUNNING", session_id="fcl-test")
+        update_attempt(self.db, attempt["attempt_id"], "AWAITING_VERIFICATION", exit_code=0)
+        update_attempt(self.db, attempt["attempt_id"], "VERIFIED_COMPLETE",
+                       verification={"valid": True, "source_commit": self.commit},
+                       artifacts={"sha256": "b" * 64})
+
+    def test_import_is_idempotent_and_preserves_topological_order(self):
+        result = import_campaign(self.db, [self.source_path], self.priority_path)
+        self.assertTrue(result["reused"])
+        self.assertEqual(result["jobs"], 3)
+        self.assertEqual([row["job_id"] for row in ready_jobs(self.db)], ["data"])
+
+    def test_import_rejects_priority_dependencies_that_differ_from_source(self):
+        rows = list(self.priority)
+        rows[1] = {**rows[1], "dependencies": []}
+        self.priority_path.write_text("".join(__import__("json").dumps(row) + "\n" for row in rows))
+        other_db = self.root / "mismatch.sqlite3"
+        initialize(other_db)
+        with self.assertRaisesRegex(ValueError, "priority dependency list differs"):
+            import_campaign(other_db, [self.source_path], self.priority_path)
+
+    def test_atomic_claim_allows_only_one_live_attempt(self):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(claim_job, self.db, "data", host="mtech") for _ in range(2)]
+            outcomes = []
+            for future in futures:
+                try:
+                    outcomes.append(future.result())
+                except ValueError:
+                    outcomes.append(None)
+        self.assertEqual(sum(item is not None for item in outcomes), 1)
+        self.assertEqual(status(self.db)["live_attempts"], 1)
+
+    def test_dependency_and_gate_receipts_control_readiness(self):
+        release_gate(self.db, "held", "released", evidence={"pilot_ids": ["pilot-1"], "valid": True})
+        data = claim_job(self.db, "data", host="mtech")
+        with self.assertRaisesRegex(ValueError, "dependencies are not verified"):
+            claim_job(self.db, "held", host="mtech")
+        self._complete(data, "data")
+        self.assertEqual([row["job_id"] for row in ready_jobs(self.db)], ["offline", "held"])
+
+    def test_offline_analysis_is_mandatory_but_waits_for_dependencies(self):
+        self.assertNotIn("offline", [row["job_id"] for row in ready_jobs(self.db)])
+        data = claim_job(self.db, "data", host="mtech")
+        self._complete(data, "data")
+        ready = [row["job_id"] for row in ready_jobs(self.db)]
+        self.assertEqual(ready, ["offline"])
+        analysis = claim_job(self.db, "offline", host="mtech")
+        self.assertEqual(analysis["job_id"], "offline")
+        self.assertIsNone(analysis["gpu_uuid"])
+
+    def test_gate_review_preserves_missing_evidence_as_needs_audit(self):
+        release_gate(self.db, "held", "held_missing_evidence",
+                     evidence={"reason": "dependency receipt mismatch"})
+        self.assertEqual(status(self.db)["jobs_by_state"]["NEEDS_AUDIT"], 1)
+        self.assertNotIn("held", [row["job_id"] for row in ready_jobs(self.db)])
+
+    def test_failed_attempt_is_preserved_and_retry_gets_new_identity(self):
+        first = claim_job(self.db, "data", host="mtech")
+        update_attempt(self.db, first["attempt_id"], "STARTING", pid=120)
+        update_attempt(self.db, first["attempt_id"], "FAILED", exit_code=1,
+                       failure_class="test", root_cause="intentional test failure")
+        self.assertEqual(status(self.db)["jobs_by_state"]["FAILED"], 1)
+        with self.assertRaisesRegex(ValueError, "diagnosis and correction"):
+            prepare_retry(self.db, "data", diagnosis="", correction="", evidence={})
+        prepare_retry(self.db, "data", diagnosis="test failure reproduced",
+                      correction="test-only corrected input", evidence={"fixture": True})
+        second = claim_job(self.db, "data", host="mtech")
+        self.assertNotEqual(first["attempt_id"], second["attempt_id"])
+        self.assertEqual(second["attempt_no"], 2)
+
+    def test_audited_invalid_receipt_can_be_retried_after_correction(self):
+        first = claim_job(self.db, "data", host="mtech")
+        update_attempt(self.db, first["attempt_id"], "STARTING", pid=120)
+        update_attempt(self.db, first["attempt_id"], "NEEDS_AUDIT", exit_code=0,
+                       root_cause="artifact digest mismatch")
+        prepare_retry(self.db, "data", diagnosis="remote artifact rehash disagreed",
+                      correction="preserved output and repaired copied manifest",
+                      evidence={"verified_sha": "d" * 64})
+        second = claim_job(self.db, "data", host="mtech")
+        self.assertNotEqual(first["attempt_id"], second["attempt_id"])
+        self.assertEqual(second["attempt_no"], 2)
+
+    def test_diagnosed_retry_precedes_earlier_global_order_work(self):
+        data = claim_job(self.db, "data", host="mtech")
+        self._complete(data, "data")
+        release_gate(self.db, "held", "released", evidence={"valid": True})
+        first = claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0",
+                          device_index=0, free_vram_bytes=20, expected_peak_bytes=5)
+        update_attempt(self.db, first["attempt_id"], "STARTING")
+        update_attempt(self.db, first["attempt_id"], "FAILED", exit_code=1,
+                       failure_class="test", root_cause="reproduced")
+        prepare_retry(self.db, "held", diagnosis="confirmed fixture error",
+                      correction="corrected fixture only", evidence={"test": True})
+        self.assertEqual([row["job_id"] for row in ready_jobs(self.db)], ["held", "offline"])
+
+    def test_suite_affinity_is_enforced_at_atomic_claim(self):
+        set_suite_host(self.db, "task_il", "mtech")
+        with self.assertRaisesRegex(ValueError, "assigned to mtech"):
+            claim_job(self.db, "data", host="h100")
+
+    def test_suite_placement_cannot_change_after_assignment(self):
+        set_suite_host(self.db, "task_il", "mtech")
+        with self.assertRaisesRegex(ValueError, "placement is immutable"):
+            set_suite_host(self.db, "task_il", "h100")
+
+    def test_gpu_claim_preserves_floor_and_only_reserves_unseen_growth(self):
+        data = claim_job(self.db, "data", host="mtech")
+        self._complete(data, "data")
+        release_gate(self.db, "held", "released", evidence={"valid": True})
+        with self.assertRaisesRegex(ValueError, "training attempts require"):
+            claim_job(self.db, "held", host="mtech")
+        with self.assertRaisesRegex(ValueError, "VRAM admission denied"):
+            claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
+                      free_vram_bytes=12, expected_peak_bytes=5, vram_floor_bytes=8)
+        attempt = claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
+                            free_vram_bytes=13, expected_peak_bytes=5, vram_floor_bytes=8)
+        update_attempt(self.db, attempt["attempt_id"], "STARTING")
+        remaining = update_vram_reservation(self.db, attempt["attempt_id"], visible_process_bytes=3)
+        self.assertEqual(remaining, 2)
+
+    def test_strict_completion_receipt_must_match_source(self):
+        attempt = claim_job(self.db, "data", host="mtech")
+        update_attempt(self.db, attempt["attempt_id"], "STARTING")
+        update_attempt(self.db, attempt["attempt_id"], "RUNNING")
+        update_attempt(self.db, attempt["attempt_id"], "AWAITING_VERIFICATION", exit_code=0)
+        with self.assertRaisesRegex(ValueError, "source revision differs"):
+            update_attempt(self.db, attempt["attempt_id"], "VERIFIED_COMPLETE",
+                           verification={"valid": True, "source_commit": "c" * 40})
+
+    def test_resource_snapshots_retain_process_and_host_capacity_evidence(self):
+        record_gpu_snapshot(self.db, host="h100", gpu_uuid="gpu-0", device_index=0,
+                            name="H100", total_bytes=1000, used_bytes=100,
+                            free_bytes=900, reservations_bytes=0, context="test",
+                            process_memory=[{"pid": 12, "used_bytes": 100, "campaign": False}])
+        record_host_snapshot(self.db, host="h100", total_ram_bytes=1000,
+                             available_ram_bytes=700, total_disk_bytes=4000,
+                             available_disk_bytes=2000, details={"source_commit": self.commit})
+        conn = sqlite3.connect(self.db)
+        gpu = conn.execute("SELECT process_memory_json FROM gpu_snapshots").fetchone()[0]
+        host = conn.execute("SELECT available_disk_bytes FROM host_snapshots").fetchone()[0]
+        conn.close()
+        self.assertIn('"campaign":false', gpu)
+        self.assertEqual(host, 2000)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

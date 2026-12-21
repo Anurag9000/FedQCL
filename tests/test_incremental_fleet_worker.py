@@ -11,6 +11,14 @@ import incremental_fleet_worker as worker
 
 
 class IncrementalFleetWorkerTests(unittest.TestCase):
+    def test_job_row_hash_changes_when_command_or_artifacts_change(self):
+        job = {"id": "job-1", "command": ["python", "run.py"],
+               "artifacts": ["results/final.json"], "config": {"seed": 42}}
+        original = worker.canonical_job_sha256(job)
+        self.assertEqual(worker.canonical_job_sha256(dict(job)), original)
+        changed = {**job, "command": ["python", "other.py"]}
+        self.assertNotEqual(worker.canonical_job_sha256(changed), original)
+
     def test_revision_identity_keeps_scientific_source_separate_from_control_commit(self):
         job = {"source_commit": "a" * 40}
         with mock.patch.object(worker.subprocess, "check_output", side_effect=["b" * 40, ""]), \

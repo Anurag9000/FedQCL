@@ -1,9 +1,9 @@
 # Multi-Host Incremental FCL Campaign Goal Ledger
 
-**Status:** User activated execution on 2026-12-21; coordinator engineering and remote-only preflight are in progress. No campaign attempt has been launched.
+**Status:** User activated execution on 2026-12-21. Campaign source is pinned to `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`; a receipt/dependency verification defect was found in pre-dispatch tests and is being corrected in the control-plane runtime. No campaign attempt has been launched.
 **Execution boundary:** No experiment, data-generation, smoke, training, or analysis jobs may run on Kakarot or B550; those hosts are control/coordination only.
-**Source base observed:** repository `main`, commit `cc77cab43d6fabbe0e7cfd2ebb8be2e0ff68d010`. Coordinator and worker changes are still uncommitted and unsynced; the immutable execution revision has not yet been frozen.
-**Live inventory snapshot:** 2026-12-21 23:25 Asia/Kolkata. Treat as a preflight snapshot only; refresh resources immediately before dispatch.
+**Runtime revision observed:** repository `main`, commit `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`, with local uncommitted coordinator hardening under test.
+**Live inventory snapshot:** 2026-12-22 00:05 Asia/Kolkata. Treat as a preflight snapshot only; refresh resources immediately before dispatch.
 
 This is the campaign goal ledger and operating plan for the four-suite signal/operator/mechanism campaign. Its purpose is to keep the scientific run set fixed while coordinating work safely across the authorized fleet. It records goals, dependencies, host placement rules, stop conditions, evidence, and current pre-launch blockers. The global JSONL campaign ledger remains the source of exact job IDs and priority order; this document is the source of the operational plan and completion criteria.
 
@@ -78,7 +78,7 @@ There are four suites with 21,249 rows each. The current global priority ledger 
 - `experiments/incremental_campaign_global_priority.jsonl` is the exact 84,996-row priority/dependency plan. It is not a live fleet execution ledger.
 - `experiments/incremental_campaign_released.jsonl` lists the 828 currently mandatory full job specifications. It is not a live status ledger.
 - The per-checkout `run_campaign.py` status JSON and file lock are local to that checkout. Separate local locks on multiple hosts do **not** prevent duplicate cross-host claims.
-- The checked-in campaign rows carry source commit `f687c9dcc1656d380e0d375746a4dd988c3119a4`, while the current checkout is `b3d78da06b8ea60b2508d7af139621679f9f2400`. The current runner checks this provenance. A current-source campaign manifest must be regenerated and reconciled before launch; do not bypass the check.
+- Historical note: older checked-in campaign rows carried `f687c9d`, while an earlier checkout was `b3d78da`. The current local suite and global ledgers identify campaign source `d0f55b6`; final database-to-ledger and host-normalized digest checks remain required before dispatch.
 - The four source ledgers and their expected paths contain Kakarot absolute roots. Server home directories differ. The expected campaign data manifests and current campaign result roots were absent in the inspected checkouts. A direct remote invocation cannot be assumed to resolve Kakarot’s absolute paths.
 
 ### Required coordination implementation before any dispatch
@@ -162,7 +162,7 @@ After execution, report counts by suite and stage, gate-passed/rejected counts, 
 
 | ID | Goal | Evidence required to mark complete | Current status |
 |---|---|---|---|
-| G01 | Pin intended source and immutable run set | Current-source ledger hashes, 84,996 unique rows, stable logical IDs, preserved configs/dependencies | **Open:** checked-in global rows point to older `f687c9d` source |
+| G01 | Pin intended source and immutable run set | Current-source ledger hashes, 84,996 unique rows, stable logical IDs, preserved configs/dependencies | **In progress:** rows now identify `d0f55b6`; exact DB-to-ledger and fleet digest verification remains |
 | G02 | Establish path-portable execution | Host-resolved data/output/log roots; exact manifest and shard identity on each worker | **Open:** Kakarot absolute paths; expected bundles absent on inspected hosts |
 | G03 | Establish single fleet-wide claim authority | Atomic claims, per-attempt IDs, coordinator recovery and duplicate exclusion demonstrated | **Open:** current locks/status files are per checkout |
 | G04 | Preserve and inventory every checkout and workload | Dirty paths/outputs/processes recorded; unrelated work retained | **In progress:** inventory exists; Mtech, L40, H100, and Kakarot have dirty paths to preserve |
@@ -209,16 +209,22 @@ The L40 account route is reachable as `agrim`; its checkout is at `/home/agrim/P
 
 Before first dispatch, the fleet-wide claim coordinator, current host-local ledgers, compatible environments, data/output path mapping, and per-attempt artifact checks remain required. When the fleet is fully healthy and no dispatch or repair work is active, poll all authorized hosts and GPUs every five minutes.
 
-## 12. Live coordinator engineering and host inventory — 2026-12-21
+## 12. Historical coordinator engineering and host inventory — 2026-12-21
 
 The current local control ledger at `/home/anurag-basistha/.local/state/fedqcl/incremental-fcl/fleet.sqlite3` contains 84,996 logical rows, with 828 released rows in `PENDING`, 84,168 conditional rows in `BLOCKED_DEPENDENCY`, and zero attempts. The released count includes eight data jobs, 28 controls, 360 pilots, 144 diagnostics, and 288 offline analyses. Gate-held jobs are not treated as guaranteed training runs.
 
 At 23:08 Asia/Kolkata, the local and all four remote suite ledgers had exactly 21,249 rows per suite. Their complete normalized row digests matched across hosts, including IDs, semantic configuration, dependencies, commands, and artifacts; only host checkout roots and Python executable paths were normalized. The 84,996-row global-priority signature matched on all four GPU servers. All four server checkouts were at `cc77cab43d6fabbe0e7cfd2ebb8be2e0ff68d010`; no foreign Kakarot absolute paths appeared in server ledgers. Released-ledger signature verification was added afterward and must be rechecked in the next preflight.
 
-The remote-only coordinator, host worker, and SQLite claim ledger are being added locally. Thirty-eight focused non-training tests now pass, including atomic claims, gate/dependency readiness, retry lineage, suite-placement immutability, complete host-root-independent row digests, revision identity, and worker receipt handling. The refreshed preflight at 23:25 IST rechecked the full 84,996-row priority signature, all four full suite row digests, and the 828-row released-ledger digest on every GPU server; all matched. The code remains uncommitted and unsynced, so worker readiness remains a dispatch blocker.
+At that time, the remote-only coordinator, host worker, and SQLite claim ledger were being added locally. They were later committed at `d0f55b6` and synced to remote GPU checkouts. The current uncommitted safeguard work is recorded below and remains a dispatch blocker until tested and deployed.
 
 The live path inventory found all four intended generated data roots and their result roots absent on the four GPU servers. Each server already has the CIFAR-100 raw source directory and archive under `data/raw`; source inputs are present, but no suite manifest or generated shard has been created. No matching campaign worker or `fcl_` tmux session exists. Existing user work must remain untouched: Mtech has an unrelated `opf_failed56_fresh_20261213` tmux session and untracked campaign/data/dataset paths; L40 has six running TinyImageNet `main.py` processes and extensive untracked/modified prior artifacts; V100 and H100 have modified generated ledgers to preserve; H100 also has one unrelated process using about 573 MiB on GPU 0. These are not campaign attempts.
 
 The latest free-VRAM snapshot was Mtech 32,497 MiB, V100-server 21,178 MiB, L40 4,472 MiB, H100 GPU 0 94,739 MiB, and H100 GPU 1 95,312 MiB. The L40 is below its 15 GB floor and already running unrelated work. Mtech satisfies its 0 GB floor; the V100-server has no free-VRAM floor; both H100 GPUs satisfy the 15 GB floor. V100's 60-second CPU sample measured 0.0245 busy logical-core equivalents out of 40, below the 20-core ceiling. No GPU utilization was queried. At this point the host ledgers, checkouts and runtimes are available, but the worker is not yet deployed.
 
-Data generation and training have not begun. Kakarot and B550 remain control-only. The coordinator now tolerates a temporarily unreachable host so eligible work on other hosts can continue, prioritizes diagnosed retries, and performs each suite gate review only once. Remaining pre-launch work: finish coordinator safeguards; commit and push only coordinator, worker, tests, and campaign documentation without staging unrelated dirty artifacts; preserve prior generated ledger files, rebuild host-local ledgers at the frozen revision while proving identical logical IDs/configurations/dependencies; sync only the intended files without overwriting server work; run project-required dependency-bearing tests on a GPU server without launching experiments; revalidate path/output/artifact contracts and each host; then start the persistent coordinator.
+Data generation and training have not begun. Kakarot and B550 remain control-only. The coordinator handles temporary host unreachability, diagnosed retry priority, and one-time gate review. Remaining pre-launch work is to finish and deploy receipt/dependency safeguards, reconcile generated ledger snapshots to the authoritative SQLite import, run required dependency-bearing tests without starting experiments, and refresh path, artifact, runtime, resource, and per-host evidence.
+
+## 13. Current execution continuation — 2026-12-22 00:05 IST
+
+The fleet database currently contains 84,996 logical rows: 828 `PENDING`, 84,168 `BLOCKED_DEPENDENCY`, and zero attempts. The ledger stage counts are 8 data jobs, 28 controls, 360 pilots, 144 diagnostics, 288 offline analyses, 360 follow-ups, 4,680 deferred-operator jobs, and 79,128 deferred-signal jobs. The four local suite ledgers and global/released ledgers identify campaign source `d0f55b6`.
+
+At 00:05 IST, live L40 free VRAM was 5,978 MiB, below its 15,000,000,000-byte floor. No FedQCL campaign process or matching tmux session was present there; unrelated workloads were left untouched. A pre-dispatch test exposed that dependency verification queried a nonexistent `jobs.artifacts_json` column. The coordinator now reads checksums from the latest verified attempt, and a regression test checks the exact dependency path-to-hash map. Additional safeguards pin each remote worker to the complete claimed job-row hash after host path resolution and check expected artifact paths, command, and working directory. Twenty-nine focused coordinator, ledger, worker, and registry tests pass. These changes remain uncommitted and unsynced, so no campaign run has launched; refresh all fleet facts before dispatch.

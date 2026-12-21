@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from incremental_fleet_coordinator import (
+    Coordinator,
     HOSTS,
     REMOTE_INVENTORY,
     active_attempt_rows,
@@ -24,6 +25,20 @@ from incremental_fleet_ledger import initialize
 
 
 class IncrementalFleetCoordinatorTests(unittest.TestCase):
+    def test_cycle_result_always_has_stall_list_for_poll_interval_logic(self):
+        coordinator = Coordinator.__new__(Coordinator)
+        coordinator.db = Path("/unused/fleet.sqlite3")
+        with patch.object(coordinator, "verify_database"), \
+             patch.object(coordinator, "refresh_fleet"), \
+             patch.object(coordinator, "assign_suites"), \
+             patch.object(coordinator, "reconcile"), \
+             patch.object(coordinator, "record_gate_reviews"), \
+             patch.object(coordinator, "schedule"), \
+             patch("incremental_fleet_coordinator.status", return_value={"live_attempts": 0}), \
+             patch("incremental_fleet_coordinator.persist_local_campaign_state"):
+            result = coordinator.cycle()
+        self.assertEqual(result["suspected_stalls"], [])
+
     def _write(self, path, root, *, seed=42, python="/usr/bin/python3"):
         row = {
             "id": "job-1", "semantic_id": "suite-run", "stage": "data",

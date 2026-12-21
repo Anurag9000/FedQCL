@@ -1103,7 +1103,8 @@ class Coordinator:
 
     def cycle(self) -> dict[str, Any]:
         self.last_cycle = {"timestamp": utc_now(), "launched": [], "completed": [],
-                           "blocked": [], "failures": [], "audit": [], "warnings": []}
+                           "blocked": [], "failures": [], "audit": [],
+                           "suspected_stalls": [], "warnings": []}
         self.verify_database()
         self.refresh_fleet()
         self.assign_suites()

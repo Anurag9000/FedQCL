@@ -35,6 +35,7 @@ ORCHESTRATION_ONLY_FILES = {
     "scripts/incremental_fleet_coordinator.py",
     "scripts/incremental_fleet_ledger.py",
     "scripts/incremental_fleet_worker.py",
+    "scripts/run_campaign.py",
     "scripts/build_signal_operator_tick_campaign.py",
     "scripts/build_incremental_campaign.py",
     "scripts/run_all_incremental_campaigns.py",

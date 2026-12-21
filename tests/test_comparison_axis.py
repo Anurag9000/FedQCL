@@ -84,7 +84,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
             self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),219786)
-            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),780)
+            self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),1188)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),396)
             from research_outcome_analysis import all_subset_selectors
             self.assertEqual({j["config"]["selector_id"] for j in train if j["config"].get("all_subsets")},

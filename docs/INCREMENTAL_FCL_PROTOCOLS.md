@@ -134,28 +134,43 @@ starts a campaign unless `--execute` is supplied.
 
 ## Release after pilots
 
-After the mandatory stages, both launchers review follow-up, deferred operator,
-and deferred signal jobs. A job uses its own signal's primary pilot when one
-exists. Otherwise it uses the pilots for its scientific group. The mapping,
-matched control IDs, mechanism, and k are recorded in each source ledger.
-The complete 84,168-row mapping is exported in
-`experiments/incremental_campaign_pilot_gate_pairings.csv`. Each row gives the
-held job ID, its one or more pilot job IDs and experiment names, the matched
-random, oldest-first, and full controls, and the gate conditions.
-Regenerate and validate it with
-`python3 scripts/export_pilot_gate_pairings.py`. Cross-signal evidence only
-authorizes testing the related hypothesis.
+After the mandatory stages, the launcher reviews all 84,168 held jobs. Every
+evidence run matches the candidate's protocol, stream, seed, client population,
+mechanism and k. Random and oldest-first controls match k, and the full control
+uses all ten clients. The [complete pairing table](../experiments/incremental_campaign_pilot_gate_pairings.csv)
+records the exact job IDs, experiment names, endpoints and thresholds.
+Regenerate and validate it with `python3 scripts/export_pilot_gate_pairings.py`.
 
-A pilot passes if its completed validation result has accuracy no lower and
-forgetting no higher than both matched random and oldest-first controls, with
-at least one strict gain against each control, and its measured logical bytes
-are lower than full participation. Every linked pilot and control must have a
-completed valid scheduler receipt with matching artifact and dependency
-digests. A held job is released if at least one of its linked pilots passes.
-Missing evidence or no passing pilot leaves it on hold. Unsupported
-dispatches are marked runtime-blocked.
-The runner writes the decision for every candidate and the supporting metrics
-to `*.pilot-review.jsonl` beside the execution ledger.
+| Held hypothesis | Required evidence | Endpoint for each pilot |
+|---|---|---|
+| Follow-up or deferred operator on a pilot signal | Same signal's primary pilot | Accuracy for learning, lower forgetting for retention, either for representativeness |
+| Deferred operator on a diagnostic signal | Same signal's primary diagnostic and all three matched controls | Verified validation results and at least one recorded post-bootstrap comparison, including zero |
+| New representation signal | A01 activation distributions and A05 class prototypes | Accuracy or lower forgetting |
+| New learning signal based on prediction or difficulty | A02 public prediction disagreement and A14 loss tails | Accuracy |
+| New learning signal based on updates, gradients or curvature | A08 replay-aware gradients and A14 loss tails | Accuracy |
+| New retention signal based on gradient interference | A08 replay-aware gradients and A191 task gradient subspace interference | Lower forgetting |
+| New retention signal based on transfer or intervention | A09 virtual SGD and A243 task interference | Lower forgetting |
+| Other new retention signal | A112 held-out retention and A243 task interference | Lower forgetting |
+
+Each required pilot must pass independently. Against **each** matched partial
+control, the pilot must improve its endpoint by at least **0.50 percentage
+points** while losing at most **0.25 percentage points** in the other metric.
+When either endpoint is eligible, one common endpoint must clear the gain
+threshold against both controls. Logical bytes must be strictly below full
+participation. The pilot must record a positive comparison after bootstrap,
+using decision scores for M1/M2 and omitted-client distances for M3.
+
+The thresholds are prespecified screening margins for seed 42. A passed gate
+authorizes an experiment. For a diagnostic alternative, completion with
+observable evidence suffices because the diagnostic measures a nuisance or
+measurement property.
+
+Every required result must have a completed scheduler receipt, finite
+validation metrics and positive measured bytes. The runner checks artifact
+and dependency digests against files and receipts, including upstream
+dependencies. Missing or failed evidence keeps a job on hold. The runner
+writes each decision and its supporting evidence to `*.pilot-review.jsonl`
+beside the execution ledger.
 
 ## Offline report replay
 

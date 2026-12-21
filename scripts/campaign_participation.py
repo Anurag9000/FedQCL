@@ -4,20 +4,49 @@ from collections import Counter
 from pathlib import Path
 import sys
 
-from audit_task_only_tick_campaign import campaign_ticks, signal_groups
+from audit_task_only_tick_campaign import CONTROL, campaign_ticks, signal_groups
 
 MECHANISMS = ("M1", "M2", "M3")
 PARTIAL_K = (3, 5, 7)
 ONLINE_STAGES = ("data", "controls", "pilot", "diagnostic")
 AUTOMATIC_STAGES = (*ONLINE_STAGES, "offline-only")
 REVIEW_STAGES = ("follow-up", "defer-operator", "defer-signal")
-GROUP_PILOTS = {
-    "retention_transfer": (4, 8, 9, 112, 191, 243),
-    "learning": (2, 14),
-    "representativeness": (1, 5),
-    "composition_or_age": (5,),
-    "drift_or_reliability": (112,),
+# Current update, gradient and curvature descriptors need evidence for both
+# update geometry and current difficulty. Other learning probes use the
+# matched prediction and difficulty pilots.
+UPDATE_SIGNALS = {
+    7, 10, 11, 15, 19, 23, 34, 38, 39, 40, 47, 48, 56, 67, 84, 85, 86,
+    87, 88, 89, 99, 105, 125, 126, 127, 128, 147, 148, 149, 157, 162, 163,
+    169, 170, 171, 172, 214, 215, 216, 218, 219, 221, 250,
 }
+RETENTION_GRADIENT_SIGNALS = {3, 62, 66, 165, 190}
+TRANSFER_SIGNALS = {64, 113, 146, 158, 193, 196, 241, 244, 245, 247, 249}
+
+
+def signal_evidence(signal, group):
+    """Prespecify which two pilots justify exploring a new signal."""
+    if group == "representativeness":
+        return "activation_and_prototypes", (1, 5), "either"
+    if group == "learning":
+        if signal in UPDATE_SIGNALS:
+            return "update_geometry_and_difficulty", (8, 14), "accuracy"
+        return "predictions_and_difficulty", (2, 14), "accuracy"
+    if group == "retention_transfer":
+        if signal in RETENTION_GRADIENT_SIGNALS:
+            return "replay_gradient_and_subspace", (8, 191), "forgetting"
+        if signal in TRANSFER_SIGNALS:
+            return "virtual_transfer_and_interference", (9, 243), "forgetting"
+        return "held_out_retention_and_interference", (112, 243), "forgetting"
+    raise ValueError(f"no evidence policy for new signal A{signal:02}")
+
+
+def review_evidence(stage, signal, group):
+    if stage == "defer-signal":
+        return signal_evidence(signal, group)
+    if signal in CONTROL:
+        return "same_signal_diagnostic", (signal,), "complete"
+    endpoint = {"learning": "accuracy", "retention_transfer": "forgetting"}.get(group, "either")
+    return "same_signal_pilot", (signal,), endpoint
 
 
 def wire_diagnostics(jobs):
@@ -51,15 +80,15 @@ def wire_offline(jobs):
 def wire_review(jobs):
     """Pair held jobs with pilots and controls from their own suite and k."""
     groups = signal_groups()
-    pilots = {}
+    predecessors = {}
     controls = {}
     for job in jobs:
         config = job["config"]
-        if job["stage"] == "pilot":
+        if job["stage"] in {"pilot", "diagnostic"}:
             key = (int(config["legacy_signal_family_id"][1:]), config["mechanism"], config["k"])
-            if key in pilots:
-                raise ValueError(f"multiple primary pilots for {key}")
-            pilots[key] = job["id"]
+            if key in predecessors:
+                raise ValueError(f"multiple primary jobs for {key}")
+            predecessors[key] = job["id"]
         elif job["stage"] == "controls":
             controls[config["policy"], config["k"]] = job["id"]
     for job in jobs:
@@ -68,12 +97,18 @@ def wire_review(jobs):
         config = job["config"]
         signal = int(config["legacy_signal_family_id"][1:])
         mechanism, k = config["mechanism"], config["k"]
-        own = pilots.get((signal, mechanism, k))
-        sources = [own] if own else [pilots[i, mechanism, k] for i in GROUP_PILOTS[groups[signal]]]
+        basis, anchors, endpoint = review_evidence(job["stage"], signal, groups[signal])
+        diagnostic = endpoint == "complete"
+        sources = [predecessors[i, mechanism, k] for i in anchors]
         references = {policy: controls[policy, config["clients"] if policy == "full" else k]
                       for policy in ("random", "oldest", "full")}
-        config["pilot_gate"] = {"version": 1, "basis": "same_signal" if own else groups[signal],
-                                "pilots": sources, "controls": references}
+        old_gate = config.get("pilot_gate", {})
+        old_sources = set(old_gate.get("pilots", [])) | set(old_gate.get("diagnostics", []))
+        old_sources.update(old_gate.get("controls", {}).values())
+        config["pilot_gate"] = {"version": 2, "basis": basis, "endpoint": endpoint,
+                                "pilots": [] if diagnostic else sources,
+                                "diagnostics": sources if diagnostic else [], "controls": references}
+        job["dependencies"] = [key for key in job["dependencies"] if key not in old_sources]
         job["dependencies"] = list(dict.fromkeys([*job["dependencies"], *sources, *references.values()]))
 
 

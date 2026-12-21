@@ -3,61 +3,53 @@
 from __future__ import annotations
 
 import csv
-import gzip
-import json
 from pathlib import Path
+
+from incremental_pilot_gate import MAX_LOSS, MIN_GAIN, screen
+from jsonl_io import read_jsonl
+from run_all_incremental_campaigns import LEDGERS
 
 ROOT = Path(__file__).resolve().parents[1]
 GLOBAL = ROOT / "experiments/incremental_campaign_global_priority.jsonl"
-SUITES = (
-    ROOT / "experiments/signal_operator_tick_2938_m123.jsonl.gz",
-    ROOT / "experiments/class_incremental_signal_operator_2938_m123.jsonl.gz",
-    ROOT / "experiments/domain_permuted_cifar100_signal_operator_2938_m123.jsonl.gz",
-    ROOT / "experiments/domain_rotated_cifar100_signal_operator_2938_m123.jsonl.gz",
-)
 OUTPUT = ROOT / "experiments/incremental_campaign_pilot_gate_pairings.csv"
 
 
-def rows(path: Path):
-    opener = gzip.open if path.suffix == ".gz" else open
-    with opener(path, "rt", encoding="utf-8", newline="") as stream:
-        yield from map(json.loads, stream)
-
-
 def main():
-    jobs = {job["id"]: job for path in SUITES for job in rows(path)}
-    index = list(rows(GLOBAL))
-    if len(index) != 84996 or len(jobs) != 84996:
-        raise ValueError("active ledgers do not contain the expected 84,996 jobs")
+    jobs = {job["id"]: job for name in LEDGERS.values()
+            for job in read_jsonl(ROOT / "experiments" / name)}
+    index = read_jsonl(GLOBAL)
+    if len(index) != len(jobs) or {item["id"] for item in index} != jobs.keys():
+        raise ValueError("combined and source ledgers disagree")
+    decisions, _ = screen(jobs.values(), {}, lambda _: False, lambda _: {})
+    held = [item for item in index if item["execution_status"] == "held_for_review"]
+    if {item["id"] for item in held} != decisions.keys():
+        raise ValueError("combined and source ledgers disagree on held jobs")
 
     fields = (
         "held_job_id", "held_experiment_id", "suite", "stage", "signal_id",
         "operator", "mechanism", "k", "gate_basis", "pilot_job_ids",
-        "pilot_experiment_ids", "random_control_job_id",
+        "pilot_experiment_ids", "diagnostic_job_id", "diagnostic_experiment_id",
+        "random_control_job_id",
         "random_control_experiment_id", "oldest_control_job_id",
         "oldest_control_experiment_id", "full_control_job_id",
-        "full_control_experiment_id", "release_conditions",
+        "full_control_experiment_id", "other_dependency_job_ids", "endpoint",
+        "min_gain_pp", "max_loss_pp", "release_conditions",
     )
     output = []
-    held = [item for item in index if item["execution_status"] == "held_for_review"]
+    index_by_id = {item["id"]: item for item in index}
     for item in held:
         job = jobs[item["id"]]
         config = job["config"]
         gate = config["pilot_gate"]
+        if gate["version"] != 2 or item["dependencies"] != job["dependencies"]:
+            raise ValueError("stale gate or dependency index: " + item["job"])
         pilots = [jobs[key] for key in gate["pilots"]]
+        diagnostic = [jobs[key] for key in gate["diagnostics"]]
         controls = {role: jobs[key] for role, key in gate["controls"].items()}
-        required = set(gate["pilots"]) | {value["id"] for value in controls.values()}
-        if not required <= set(job["dependencies"]):
-            raise ValueError("gate references missing from dependencies: " + item["job"])
-        if not pilots or set(controls) != {"random", "oldest", "full"}:
-            raise ValueError("incomplete gate mapping: " + item["job"])
-        if any(p["config"]["mechanism"] != config["mechanism"] or
-               p["config"]["k"] != config["k"] for p in pilots):
-            raise ValueError("pilot mechanism or k mismatch: " + item["job"])
-        if any(c["config"]["policy"] != role or
-               c["config"]["k"] != (10 if role == "full" else config["k"])
-               for role, c in controls.items()):
-            raise ValueError("control policy or k mismatch: " + item["job"])
+        required = {source["id"] for source in [*pilots, *diagnostic, *controls.values()]}
+        if any(index_by_id[key]["execution_status"] != "released" or
+               index_by_id[key]["suite"] != item["suite"] for key in job["dependencies"]):
+            raise ValueError("dependency outside the released suite: " + item["job"])
         output.append({
             "held_job_id": item["id"],
             "held_experiment_id": item["job"],
@@ -70,25 +62,22 @@ def main():
             "gate_basis": gate["basis"],
             "pilot_job_ids": ";".join(p["id"] for p in pilots),
             "pilot_experiment_ids": ";".join(p["semantic_id"] for p in pilots),
+            "diagnostic_job_id": "".join(d["id"] for d in diagnostic),
+            "diagnostic_experiment_id": "".join(d["semantic_id"] for d in diagnostic),
             "random_control_job_id": controls["random"]["id"],
             "random_control_experiment_id": controls["random"]["semantic_id"],
             "oldest_control_job_id": controls["oldest"]["id"],
             "oldest_control_experiment_id": controls["oldest"]["semantic_id"],
             "full_control_job_id": controls["full"]["id"],
             "full_control_experiment_id": controls["full"]["semantic_id"],
-            "release_conditions": (
-                "Each referenced pilot and random/oldest/full control must have a "
-                "completed, valid result with matching artifact digests, dependency "
-                "digests and validation metrics. A pilot passes if its validation "
-                "accuracy is no lower and forgetting no higher than both matched "
-                "random and oldest-first controls, with at least one strict gain "
-                "against each; its measured bytes must be lower than full "
-                "participation. Release if at least one linked pilot passes."
-            ),
+            "other_dependency_job_ids": ";".join(key for key in job["dependencies"] if key not in required),
+            "endpoint": gate["endpoint"],
+            "min_gain_pp": MIN_GAIN * 100 if pilots else "",
+            "max_loss_pp": MAX_LOSS * 100 if pilots else "",
+            "release_conditions": ("All listed pilots must pass against both partial controls and use fewer bytes than full."
+                                   if pilots else "Same-signal diagnostic and all controls must have verified validation results."),
         })
 
-    if len(output) != 84168:
-        raise ValueError("expected 84,168 held jobs, found " + str(len(output)))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")

@@ -460,6 +460,7 @@ def preserve_job_state_while_retrying(attempt_state: str, job_state: str) -> boo
     """Do not let a stale audited receipt undo a queued or live retry."""
     return attempt_state == "NEEDS_AUDIT" and job_state in {
         "RETRY_READY", "CLAIMED", "STARTING", "RUNNING", "AWAITING_VERIFICATION",
+        "VERIFIED_COMPLETE",
     }
 
 

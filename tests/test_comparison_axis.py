@@ -21,12 +21,12 @@ class ComparisonAxis(unittest.TestCase):
         self.assertEqual(len(axes["signals"]), 257)
         self.assertEqual(len(OPERATORS),106)
         rows=read_core_signal_entries(include_research=True);alts=list(comparison_entries(rows))
-        self.assertEqual(len(alts),8700)
+        self.assertEqual(len(alts),8946)
         self.assertEqual(len({r["id"] for r in alts}),len(alts))
-        self.assertEqual(len(variants(False,True)),9472)
-        self.assertEqual(len(variants(True,True)),22100)
-        self.assertEqual(len(expected_ids(True,True)),231225)
-        self.assertEqual(len(expected_ids(True,False,("S14",42))),441985)
+        self.assertEqual(len(variants(False,True)),9718)
+        self.assertEqual(len(variants(True,True)),22674)
+        self.assertEqual(len(expected_ids(True,True)),236657)
+        self.assertEqual(len(expected_ids(True,False,("S14",42))),453465)
         self.assertEqual(set(OPERATORS),{r["comparison"] for r in alts})
         for row in alts:
             self.assertEqual(lookup_comparison_entry(row["id"],rows),row)
@@ -43,6 +43,7 @@ class ComparisonAxis(unittest.TestCase):
             expected=set(FOLLOWUP_PAIRS.get(i,())) | set(HIST_MOMENT_PAIRS.get(i,()))
             if i in CHANNEL_QUANTILE_IDS:expected.update(CHANNEL_QUANTILE_OPS)
             if i in ORDERED_HIST_DISTRIBUTION_IDS:expected.update(ORDERED_HIST_DISTRIBUTION_OPS)
+            expected.update(ALIGNED_VECTOR_METRICS.get(i,()))
             if i in KUIPER_HIST_IDS:expected.add("kuiper")
             self.assertEqual(set(native_operators(i)),expected)
         for i in range(1,96):
@@ -66,8 +67,8 @@ class ComparisonAxis(unittest.TestCase):
             path=Path(tmp)/"ledger.jsonl"
             jobs=build(path,comparison_axis=True,comparison_screen=True)
             train=[j for j in jobs if j["kind"]=="train"]
-            self.assertEqual(len(train),231225)
-            self.assertEqual(len(jobs),231232)
+            self.assertEqual(len(train),236657)
+            self.assertEqual(len(jobs),236664)
             self.assertEqual(sum(j["config"].get("scope")=="final_research_validation" for j in jobs),1)
             control=next(j for j in jobs if j["config"].get("scope")=="reparameterization_control")
             self.assertEqual(len(control["dependencies"]),1)
@@ -80,7 +81,7 @@ class ComparisonAxis(unittest.TestCase):
             self.assertIn(validation["id"],analysis["dependencies"])
             self.assertEqual(sum(j["config"]["mechanism"]=="baseline" for j in train),2)
             self.assertEqual({j["semantic_id"] for j in train},expected_ids(True,True))
-            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),213296)
+            self.assertEqual(sum("--sync-comparison" in j["command"] for j in train),218728)
             self.assertEqual(sum("--sync-research-quantiles" in j["command"] for j in train),780)
             self.assertEqual(sum("--sync-research-quantile-estimator" in j["command"] for j in train),396)
             from research_outcome_analysis import all_subset_selectors
@@ -186,6 +187,14 @@ class ComparisonAxis(unittest.TestCase):
             self.assertGreater(native_distance(op, "x", "covmom", [0., 1.], [0., 2.], signal), 0)
         self.assertFalse(compatible_block("mahalanobis", "covmom", signal))
         self.assertTrue(compatible_block("bures", "comparison_psd", "tier_a_ext_gradient_subspace"))
+
+    def test_vector_groups_do_not_mix_location_and_scale(self):
+        signal = "tier_a_ext_heldout_projection_drift"
+        x, y = [1., 100.], [2., 100.]
+        for op in ("canberra", "bray_curtis"):
+            score = native_distance(op, "x", "comparison_location_scale", x, y, signal)
+            self.assertAlmostEqual(score, 1/6)
+        self.assertFalse(compatible_block("profile_l1", "relative", "tier_a_ext_batchnorm_state_substitution"))
 
     def test_probability_and_distribution(self):
         p=np.array([.7,.2,.1]);q=np.array([.2,.3,.5])

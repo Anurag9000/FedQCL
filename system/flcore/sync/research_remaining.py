@@ -491,7 +491,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                     elif i==26:
                         b=project(features(encoder,x.flip(-1),c.batch_size),d,ex.args,"remaining_features")
                         rb=project(features(encoder,rx.flip(-1),c.batch_size),d,ex.args,"remaining_features")
-                        cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb,getattr(ex.args,"sync_comparison","default")=="cca_profile_l2")
+                        cost["forward_examples"]+=n+len(rx);q=cca(z,b,rz,rb,op in ("cca_profile_l2","profile_l1"))
         if i==4 and op!="default":
             put(f"task_{k}:singular_spectrum",group,4,"comparison_profile",q,n if q is not None else 0);continue
         if i==10 and op!="default":
@@ -529,6 +529,12 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             put(f"task_{k}:robust",group,2*d,"comparison_location_scale",q,n if q is not None else 0);continue
         if i==8 and op!="default":
             put(f"task_{k}:restoration",group,3,"comparison_profile",q,n if q is not None else 0);continue
+        if i==26 and op=="profile_l1":
+            width=min(4,d)
+            for idx,tag in enumerate(("reference_singular_values","heldout_correlations")):
+                put(f"task_{k}:{tag}",group,width,"comparison_profile",
+                    q[idx*width:(idx+1)*width] if q is not None else None,n if q is not None else 0)
+            continue
         matrix=i==13 and getattr(ex.args,"sync_comparison","default")=="resistance_matrix"
         covview=i==21 and getattr(ex.args,"sync_comparison","default")!="default"
         put(f"task_{k}:remaining",group,d*d if matrix or covview else 2*min(4,d) if i==26 and getattr(ex.args,"sync_comparison","default")=="cca_profile_l2" else d if i in (19,20) else SIZES[i],"comparison_resistance" if matrix else "comparison_psd" if covview else "relative",q,n if q is not None else 0)

@@ -106,6 +106,13 @@ channel, including both endpoints. Each operator compares a channel with its
 match and then averages the bounded distances. The tail operators weight
 percentiles toward the selected tail using a normalized cubic weight.
 
+Loss-conditioned gradient comparisons retain separate reports for the fixed
+loss strata. The distribution operators compare the projected gradient
+marginals within each stratum. Affine-invariant distance uses a full second
+moment on those same gradient coordinates. Persistent difficulty compares
+per-example running loss on fixed public probes. Its distribution view
+preserves those running averages before binning.
+
 The supported default execution order is data generation and validation,
 controls, pilots, diagnostics, then offline report replay. Other scientific stages remain explicit and require
 their disposition and runtime gates to be cleared. No command in this document

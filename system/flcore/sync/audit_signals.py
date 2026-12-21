@@ -207,12 +207,16 @@ def extract(ex,c,data,t,r,version,kind):
         sizes[name]=row_width*(3 if name in ("raw_input","conditional_raw_input","input_attribution") else d if name=="robust_shape" else 1);metric=row_metric
     if name=="neural_tangent" and getattr(args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","directed_logdet","von_neumann","shrinkage_bures"):sizes[name]=16;metric="comparison_psd"
     op=getattr(args,"sync_comparison","default")
-    from .comparison_registry import HIST_MOMENT_PAIRS,TWELFTH_AUDIT_PAIRS
+    from .comparison_registry import CHANNEL_QUANTILE_OPS, CONDITIONAL_HIST_OPS, HIST_MOMENT_PAIRS, LOSS_GRADIENT_HIST_OPS,TWELFTH_AUDIT_PAIRS
     quantile_ops=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
     calibration_profile=name=="calibration_errors" and op=="profile_l1"
     calibration_mass=name=="calibration_errors" and op in TWELFTH_AUDIT_PAIRS[65] and not calibration_profile
-    density_typed=name=="density_conditioned_loss" and op in (*TWELFTH_AUDIT_PAIRS[80],*HIST_MOMENT_PAIRS[80],"kuiper")
-    if name=="loss_conditioned_gradient" and op in TWELFTH_AUDIT_PAIRS[62]:metric="moments"
+    density_typed=name=="density_conditioned_loss" and op in (*TWELFTH_AUDIT_PAIRS[80],*HIST_MOMENT_PAIRS[80],*CONDITIONAL_HIST_OPS,"kuiper")
+    if name=="loss_conditioned_gradient":
+        if op in TWELFTH_AUDIT_PAIRS[62]:metric="moments"
+        if op in (*LOSS_GRADIENT_HIST_OPS,*CHANNEL_QUANTILE_OPS):
+            sizes[name]=row_width*d;metric=row_metric
+        if op=="affine_invariant":sizes[name]=d+d*d;metric="covmom"
     if calibration_mass:sizes[name]=4;metric="tv"
     if calibration_profile:
         labels=tuple((label,j) for label in (None,*range(C)) for j in range(4));sizes[name]=1;metric="comparison_profile"
@@ -400,7 +404,11 @@ def extract(ex,c,data,t,r,version,kind):
                 b=torch.bucketize(loss.contiguous(),loss.new_tensor([.5,1.5]))
                 for label in labels:
                     a=g[b==label]
-                    if len(a):result[label]=(flat(a.mean(0),a.square().mean(0)),len(a))
+                    if not len(a):continue
+                    if metric in ("comparison_hist","comparison_quantile_rows"):descriptor=histogram_rows(a)
+                    elif metric=="covmom":descriptor=flat(a.mean(0),a.T@a/len(a))
+                    else:descriptor=flat(a.mean(0),a.square().mean(0))
+                    result[label]=(descriptor,len(a))
             elif name=="calibration_errors":
                 for label in labels:
                     cls,j=label if calibration_profile else (label,None)

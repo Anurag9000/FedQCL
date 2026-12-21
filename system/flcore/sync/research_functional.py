@@ -128,10 +128,12 @@ def cache_influence(ex,c,start,t,r):
 def extract(name,ex,c,m,groups,t,r,cost,put,dim):
     ref=ex.anchor if ex.anchor is not None and getattr(ex,"tier_a_anchor_ready",False) else None
     op=getattr(ex.args,"sync_comparison","default")
+    from .distribution_views import put_distribution
     def emit(k,size,q,n):
         group="current" if k==t else "past"
         if op!="default" and name in ("persistent_example_difficulty","activation_region_crossing","attribution_faithfulness","functional_low_rank_sensitivity","last_download_interpolation"):
-            if name=="persistent_example_difficulty":put(f"task_{k}:difficulty",group,getattr(ex.args,"sync_research_quantiles",21),"comparison_quantile_grid",q,n if q is not None else 0)
+            if name=="persistent_example_difficulty":
+                put_distribution(put,f"task_{k}:difficulty",group,q,op,ex.args,cost=cost)
             elif name=="activation_region_crossing":put(f"task_{k}:transition",group,16,"comparison_probability_rows",q,n if q is not None else 0)
             elif name=="last_download_interpolation":put(f"task_{k}:curve",group,5,"comparison_profile",q,n if q is not None else 0)
             elif name=="attribution_faithfulness":
@@ -215,7 +217,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
             if r>old["round"]:
                 old["sum"]+=v;old["count"]+=1;old["round"]=r;c.signal_history[tag]=old
             avg=old["sum"]/old["count"]
-            q=torch.quantile(avg,torch.linspace(0,1,getattr(ex.args,"sync_research_quantiles",21),dtype=avg.dtype)) if op!="default" else [avg.mean(),avg.std(unbiased=False),old["sum"].mean()]
+            q=avg if op!="default" else [avg.mean(),avg.std(unbiased=False),old["sum"].mean()]
         elif name=="temporal_activation_turnover":
             with torch.no_grad():
                 z=m.bn1(m.conv1(x))[:,::8,::4,::4].detach().cpu()

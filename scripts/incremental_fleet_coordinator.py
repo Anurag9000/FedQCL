@@ -31,6 +31,7 @@ from incremental_fleet_ledger import (  # noqa: E402
     record_host_snapshot, release_gate, set_suite_host, status,
     update_attempt, update_vram_reservation,
 )
+from incremental_fleet_worker import ORCHESTRATION_ONLY_FILES  # noqa: E402
 
 DB = Path.home() / ".local/state/fedqcl/incremental-fcl/fleet.sqlite3"
 GB = 1_000_000_000
@@ -226,6 +227,26 @@ def host_config_sha256(host: Host, job: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(
         resolved, sort_keys=True, separators=(",", ":"), allow_nan=False
     ).encode()).hexdigest()
+
+
+def receipt_runtime_matches(expected_runtime: str | None, observed_runtime: str,
+                            source_commit: str, current_runtime: str) -> bool:
+    """Bind receipts to their launch runtime or a proven compatible ancestor."""
+    if expected_runtime:
+        return observed_runtime == expected_runtime
+    if len(observed_runtime) != 40:
+        return False
+    for older, newer in ((source_commit, observed_runtime), (observed_runtime, current_runtime)):
+        result = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", older, newer], cwd=ROOT,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        if result.returncode != 0:
+            return False
+    changed = subprocess.check_output(
+        ["git", "diff", "--name-only", source_commit, observed_runtime], cwd=ROOT, text=True
+    ).splitlines()
+    return not (set(changed) - ORCHESTRATION_ONLY_FILES)
 
 
 def expected_priority_signature() -> tuple[int, str]:
@@ -762,6 +783,7 @@ class Coordinator:
                 self.db, job["job_id"], host=host_key, gpu_uuid=gpu_uuid,
                 device_index=gpu_index, command=command, attempt_id=attempt_id,
                 environment={"source_commit": self.source_commit,
+                             "runtime_commit": self.runtime_commit,
                              "runtime": host.python, "suite_ledger": suite_ledger_path(host, job["suite"]),
                              "scientific_command": host_command(host, job["job"]["command"]),
                              "host_capacity_rationale": resource_reason, "v100_cpu_sample": cpu,
@@ -833,7 +855,10 @@ class Coordinator:
                     and receipt.get("job_id") == attempt["job_id"]
                     and receipt.get("attempt_id") == aid
                     and receipt.get("source_commit") == self.source_commit
-                    and receipt.get("runtime_commit") == self.runtime_commit
+                    and receipt_runtime_matches(
+                        json.loads(attempt["environment_json"]).get("runtime_commit"),
+                        receipt.get("runtime_commit", ""), self.source_commit, self.runtime_commit,
+                    )
                     and isinstance(receipt.get("config_sha256"), str)
                     and len(receipt.get("config_sha256", "")) == 64
                     and isinstance(receipt.get("artifacts_sha256"), dict)

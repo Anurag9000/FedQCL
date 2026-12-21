@@ -18,6 +18,7 @@ from incremental_fleet_coordinator import (
     host_job,
     host_command,
     host_path,
+    receipt_runtime_matches,
 )
 from incremental_fleet_ledger import initialize
 
@@ -140,6 +141,17 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
                 conn.close()
             rows = active_attempt_rows(db)
             self.assertEqual([row["attempt_id"] for row in rows], ["attempt"])
+
+    def test_receipt_runtime_matches_launch_pin_or_verified_legacy_ancestor(self):
+        self.assertTrue(receipt_runtime_matches("a" * 40, "a" * 40, "b" * 40, "c" * 40))
+        self.assertFalse(receipt_runtime_matches("a" * 40, "c" * 40, "b" * 40, "c" * 40))
+        current = __import__("subprocess").check_output(
+            ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[1], text=True
+        ).strip()
+        self.assertTrue(receipt_runtime_matches(
+            None, "09e17966bbdf0e84f89000ffc8b1e8565dd81530",
+            "d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0", current,
+        ))
 
     def test_dependency_receipt_requires_exact_job_path_to_hash_mapping(self):
         with tempfile.TemporaryDirectory() as directory:

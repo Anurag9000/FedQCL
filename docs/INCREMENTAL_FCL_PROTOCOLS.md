@@ -113,6 +113,12 @@ moment on those same gradient coordinates. Persistent difficulty compares
 per-example running loss on fixed public probes. Its distribution view
 preserves those running averages before binning.
 
+Matrix comparisons use the retained gradient subspace matrices or the
+variance derived from conditioned loss and margin moments. Model Fisher
+reports contain a zero score mean by construction. Their Gaussian covariance
+comparisons can distinguish different Fisher matrices. A distance that uses
+only the difference in means would return zero for every pair of reports.
+
 The supported default execution order is data generation and validation,
 controls, pilots, diagnostics, then offline report replay. Other scientific stages remain explicit and require
 their disposition and runtime gates to be cleared. No command in this document

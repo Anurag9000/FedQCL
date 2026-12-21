@@ -125,6 +125,9 @@ ORDERED_HIST_DISTRIBUTION_IDS=(82,150,195)
 LOSS_GRADIENT_HIST_OPS=(*ORDERED_HIST_DISTRIBUTION_OPS,"kuiper","conditional_energy","conditional_mmd")
 CONDITIONAL_HIST_IDS=(80,167,185,192)
 CONDITIONAL_HIST_OPS=("conditional_energy","conditional_mmd")
+PSD_DISTANCE_OPS=(*MATRIX,"directed_logdet","von_neumann","shrinkage_bures")
+PSD_DISTANCE_IDS=(19,191)
+MOMENT_MATRIX_IDS=(80,140)
 CHANNEL_QUANTILE_IDS=(1,22,26,34,39,40,42,45,47,51,59,60,62,69,77,82)
 CHANNEL_QUANTILE_OPS=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
 CHANNEL_QUANTILE_WIDTH=21
@@ -182,11 +185,15 @@ def native_operators(i):
         from .research_registry import research_operators
         supported=(*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,()),*HIST_MOMENT_PAIRS.get(i,()))
         return tuple(x for x in OPERATORS if x in supported or x in ALIGNED_VECTOR_METRICS.get(i,()) or
+                     (i in (*PSD_DISTANCE_IDS,*MOMENT_MATRIX_IDS) and x in PSD_DISTANCE_OPS) or
+                     (i==232 and x=="shrinkage_bures") or
                      (i in CONDITIONAL_HIST_IDS and x in CONDITIONAL_HIST_OPS) or
                      (i in ORDERED_HIST_DISTRIBUTION_IDS and x in ORDERED_HIST_DISTRIBUTION_OPS) or
                      (i==181 and x=="tv") or
                      (x=="kuiper" and (i in KUIPER_HIST_IDS or i in ORDERED_MASS_METRICS)))
     out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,()))
+    if i in (*PSD_DISTANCE_IDS,*MOMENT_MATRIX_IDS):out.update(PSD_DISTANCE_OPS)
+    if i==67:out.update((*GAUSSIAN_DIVERGENCES,"gaussian_ot"))
     if i==62:out.update((*LOSS_GRADIENT_HIST_OPS,"affine_invariant"))
     if i in CONDITIONAL_HIST_IDS:out.update(CONDITIONAL_HIST_OPS)
     out.update(HIST_MOMENT_PAIRS.get(i,()))
@@ -223,6 +230,10 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if (i in PSD_DISTANCE_IDS and op in PSD_DISTANCE_OPS) or (i==232 and op=="shrinkage_bures"):
+        return metric=="comparison_psd"
+    if i in MOMENT_MATRIX_IDS and op in PSD_DISTANCE_OPS:return metric=="moments"
+    if i==67 and op in (*GAUSSIAN_DIVERGENCES,"gaussian_ot"):return metric=="covmom"
     if (i==62 and op in LOSS_GRADIENT_HIST_OPS) or (i in CONDITIONAL_HIST_IDS and op in CONDITIONAL_HIST_OPS):
         return metric==("tv" if i==185 else "comparison_hist")
     if i==62 and op=="affine_invariant":return metric=="covmom"

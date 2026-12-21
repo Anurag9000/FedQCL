@@ -217,7 +217,7 @@ class Neural(unittest.TestCase):
             from run_campaign import valid
             from flcore.sync.task_il_schedule import digest
             provenance=json.loads((full/"provenance.json").read_text())
-            job=dict(kind="train",source_commit=provenance["commit"],
+            job=dict(kind="train",command=[],source_commit=provenance["commit"],
                      config=dict(campaign="task_il_48",schedule=str(full/"schedule.json"),schedule_sha256=digest(s),
                          resolved_config_sha256=digest(c),manifest_plan_id=digest(plan),data_root=str(root),
                          rounds=s["rounds"],tasks=len(s["tasks"]),clients=2,evaluation_split=c["split"]),

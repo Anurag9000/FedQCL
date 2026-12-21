@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from incremental_fleet_ledger import (  # noqa: E402
     claim_job, import_campaign, initialize, record_gpu_snapshot,
-    record_host_snapshot, release_gate, set_suite_host, status,
+    record_host_snapshot, record_progress_snapshot, release_gate, set_suite_host, status,
     update_attempt, update_vram_reservation,
 )
 from incremental_fleet_worker import ORCHESTRATION_ONLY_FILES  # noqa: E402
@@ -43,6 +43,7 @@ MIN_RAM_HEADROOM = 8 * GIB
 HEALTH_POLL_SECONDS = 300
 ACTIVE_POLL_SECONDS = 20
 STALE_HEARTBEAT_SECONDS = 600
+STALE_PROGRESS_SECONDS = 1800
 
 LEDGERS = {
     "task_il": "experiments/signal_operator_tick_2938_m123.jsonl.gz",
@@ -426,13 +427,56 @@ def attempt_paths(host: Host, attempt_id: str) -> tuple[str, str]:
     return str(base / "heartbeat.json"), str(base / "terminal_receipt.json")
 
 
+def training_progress_spec(host: Host, attempt: dict[str, Any]) -> dict[str, Any] | None:
+    """Resolve the run's durable round file and expected counters on its host."""
+    raw = attempt.get("job_json")
+    if not raw or attempt.get("kind") != "train":
+        return None
+    job = json.loads(raw) if isinstance(raw, str) else raw
+    command = job.get("command", [])
+    try:
+        output = command[command.index("--sync-output") + 1]
+    except (ValueError, IndexError):
+        return {"error": "training command has no --sync-output path"}
+    config = job.get("config", {})
+    expected_rounds = config.get("rounds")
+    expected_tasks = config.get("tasks")
+    if not isinstance(expected_rounds, int) or expected_rounds <= 0:
+        return {"error": "training config has no positive round count"}
+    if not isinstance(expected_tasks, int) or expected_tasks <= 0:
+        return {"error": "training config has no positive task count"}
+    return {"rounds_path": str(Path(host_path(host, output)) / "rounds.jsonl"),
+            "expected_rounds": expected_rounds, "expected_tasks": expected_tasks}
+
+
+def attempt_progress_spec(host: Host, attempt: dict[str, Any]) -> dict[str, Any] | None:
+    """Describe durable output counters for any active campaign attempt."""
+    raw = attempt.get("job_json")
+    if not raw:
+        return None
+    job = json.loads(raw) if isinstance(raw, str) else raw
+    artifacts = [host_path(host, path) for path in job.get("artifacts", [])
+                 if isinstance(path, str)]
+    spec: dict[str, Any] = {"kind": attempt.get("kind"),
+                            "artifact_paths": artifacts,
+                            "expected_artifact_count": len(artifacts)}
+    if attempt.get("kind") == "train":
+        training = training_progress_spec(host, attempt)
+        if training:
+            spec.update(training)
+    return spec
+
+
 def remote_attempt_status(host: Host, attempts: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     ids = [row["attempt_id"] for row in attempts]
-    payload = json.dumps(ids, separators=(",", ":"))
+    progress_specs = {row["attempt_id"]: spec for row in attempts
+                      if (spec := attempt_progress_spec(host, row)) is not None}
+    payload = json.dumps({"attempt_ids": ids, "progress_specs": progress_specs},
+                         separators=(",", ":"))
     reader = r'''python3 - "$@" <<'PY'
 import json,sys
 from pathlib import Path
-ids=json.loads(sys.argv[1]); root=Path(sys.argv[2]); result={}
+payload=json.loads(sys.argv[1]); ids=payload['attempt_ids']; progress_specs=payload['progress_specs']; root=Path(sys.argv[2]); result={}
 for aid in ids:
  d=root/'research_results/.incremental_fleet/attempts'/aid
  row={'heartbeat':None,'receipt':None,'worker_log':None}
@@ -443,6 +487,47 @@ for aid in ids:
    except Exception as e: row[key]={'read_error':repr(e)}
  p=d/'worker.log'
  if p.exists(): row['worker_log_tail']=p.read_text(errors='replace')[-1500:]
+ spec=progress_specs.get(aid)
+ if spec:
+  progress={'kind':spec.get('kind'),'expected_rounds':spec.get('expected_rounds'),
+            'expected_tasks':spec.get('expected_tasks'),
+            'expected_artifact_count':spec.get('expected_artifact_count'),
+            'artifact_count':0,'artifact_bytes':0,'artifact_latest_mtime_ns':None,
+            'round_records':0,'last_round':None,'last_task':None,'round_file_bytes':0,
+            'round_file_mtime_ns':None,'log_bytes':None,'child_pid':None,'child_rss_bytes':None,
+            'read_error':spec.get('error')}
+  try:
+   for name in spec.get('artifact_paths',[]):
+    p=Path(name)
+    if p.is_file():
+     st=p.stat(); progress['artifact_count']+=1; progress['artifact_bytes']+=st.st_size
+     progress['artifact_latest_mtime_ns']=max(progress['artifact_latest_mtime_ns'] or 0,st.st_mtime_ns)
+  except Exception as e: progress['artifact_read_error']=repr(e)
+  if spec.get('rounds_path') and not progress['read_error']:
+   rounds=Path(spec['rounds_path'])
+   try:
+    if rounds.is_file():
+     rows=[json.loads(line) for line in rounds.read_text().splitlines() if line.strip()]
+     st=rounds.stat()
+     progress.update(round_records=len(rows),
+                     last_round=rows[-1].get('round') if rows else None,
+                     last_task=rows[-1].get('task') if rows else None,
+                     round_file_bytes=st.st_size,round_file_mtime_ns=st.st_mtime_ns)
+    else:
+     progress['read_error']='rounds.jsonl not created yet'
+   except Exception as e: progress['read_error']=repr(e)
+  heartbeat=row.get('heartbeat') or {}
+  progress['log_bytes']=heartbeat.get('log_bytes')
+  child_pid=heartbeat.get('child_pid')
+  progress['child_pid']=child_pid
+  if isinstance(child_pid,int):
+   try:
+    for line in Path('/proc',str(child_pid),'status').read_text().splitlines():
+     if line.startswith('VmRSS:'):
+      progress['child_rss_bytes']=int(line.split()[1])*1024
+      break
+   except Exception: pass
+  row['progress']=progress
  row['session_alive']=False
  try:
   import subprocess
@@ -462,6 +547,14 @@ def preserve_job_state_while_retrying(attempt_state: str, job_state: str) -> boo
         "RETRY_READY", "CLAIMED", "STARTING", "RUNNING", "AWAITING_VERIFICATION",
         "VERIFIED_COMPLETE",
     }
+
+
+def next_poll_delay(cycle_seconds: float, result: dict[str, Any]) -> float:
+    """Keep fleet poll starts at the requested cadence, including poll time."""
+    active = bool(result.get("launched") or result.get("failures") or result.get("audit")
+                  or result.get("suspected_stalls"))
+    interval = ACTIVE_POLL_SECONDS if active else HEALTH_POLL_SECONDS
+    return max(0.0, interval - max(0.0, cycle_seconds))
 
 
 def remote_artifacts_match(host: Host, expected: dict[str, str]) -> dict[str, Any]:
@@ -846,6 +939,38 @@ class Coordinator:
             evidence = snapshots.get(aid, {})
             heartbeat = evidence.get("heartbeat") or {}
             receipt = evidence.get("receipt")
+            progress_status = None
+            progress = evidence.get("progress")
+            if (progress is not None
+                    and attempt["state"] in ("STARTING", "RUNNING", "STALLED_SUSPECTED")
+                    and progress.get("read_error") in (
+                        None, "rounds.jsonl not created yet")):
+                expected = {"rounds": progress.get("expected_rounds"),
+                            "tasks": progress.get("expected_tasks"),
+                            "artifacts": progress.get("expected_artifact_count")}
+                observed = {key: progress.get(key) for key in (
+                    "round_records", "last_round", "last_task", "log_bytes",
+                    "artifact_count", "artifact_bytes", "artifact_latest_mtime_ns",
+                    "round_file_bytes", "round_file_mtime_ns", "child_pid", "child_rss_bytes")}
+                try:
+                    progress_status = record_progress_snapshot(
+                        self.db, attempt["job_id"], aid, expected=expected, observed=observed)
+                    self.last_cycle.setdefault("progress", []).append({
+                        "job_id": attempt["job_id"], "attempt_id": aid,
+                        "host": host_key, **progress_status})
+                    if progress_status["counter_regression"]:
+                        self.last_cycle.setdefault("warnings", []).append({
+                            "job_id": attempt["job_id"], "attempt_id": aid,
+                            "host": host_key, "progress_warning": "round/log counter regressed",
+                            "observed": observed})
+                except Exception as error:
+                    self.last_cycle.setdefault("warnings", []).append({
+                        "job_id": attempt["job_id"], "attempt_id": aid,
+                        "host": host_key, "progress_record_error": repr(error)})
+            elif progress is not None:
+                self.last_cycle.setdefault("warnings", []).append({
+                    "job_id": attempt["job_id"], "attempt_id": aid,
+                    "host": host_key, "progress_read_error": progress.get("read_error")})
             if receipt and receipt.get("read_error"):
                 self.last_cycle.setdefault("warnings", []).append({"attempt_id": aid,
                     "host": host_key, "receipt_error": receipt["read_error"]})
@@ -916,7 +1041,7 @@ class Coordinator:
                     update_attempt(self.db, aid, "RUNNING", pid=heartbeat.get("child_pid"),
                                    session_id=attempt.get("session_id"),
                                    process_start=heartbeat.get("started_at"))
-                elif current == "STALLED_SUSPECTED":
+                elif current == "STALLED_SUSPECTED" and progress_status is not None and progress_status["progressed"]:
                     update_attempt(self.db, aid, "RUNNING", pid=heartbeat.get("child_pid"),
                                    session_id=attempt.get("session_id"))
                 elif current == "RUNNING":
@@ -936,6 +1061,14 @@ class Coordinator:
                 if age > STALE_HEARTBEAT_SECONDS and attempt["state"] == "RUNNING":
                     update_attempt(self.db, aid, "STALLED_SUSPECTED",
                                    root_cause=f"worker heartbeat age {age:.0f}s; session still checked")
+                    self.last_cycle.setdefault("suspected_stalls", []).append(aid)
+                elif (progress_status is not None and progress is not None
+                      and progress_status["no_progress_seconds"] > STALE_PROGRESS_SECONDS
+                      and attempt["state"] == "RUNNING"):
+                    update_attempt(self.db, aid, "STALLED_SUSPECTED",
+                                   root_cause=(f"no round/log progress for "
+                                               f"{progress_status['no_progress_seconds']:.0f}s; "
+                                               "worker heartbeat and session remain live"))
                     self.last_cycle.setdefault("suspected_stalls", []).append(aid)
             elif not evidence.get("session_alive"):
                 current = attempt["state"]
@@ -1114,7 +1247,7 @@ class Coordinator:
     def cycle(self) -> dict[str, Any]:
         self.last_cycle = {"timestamp": utc_now(), "launched": [], "completed": [],
                            "blocked": [], "failures": [], "audit": [],
-                           "suspected_stalls": [], "warnings": []}
+                           "suspected_stalls": [], "progress": [], "warnings": []}
         self.verify_database()
         self.refresh_fleet()
         self.assign_suites()
@@ -1144,16 +1277,16 @@ class Coordinator:
                                   "action": "continue on independently eligible hosts"},
                                  sort_keys=True), flush=True)
         while True:
+            cycle_started = time.monotonic()
             result = self.cycle()
             print(json.dumps(result, sort_keys=True), flush=True)
             if self.once:
                 return 0
-            live = result["ledger_status"]["live_attempts"]
             # Active launch, repair, or newly released work is reconciled
-            # promptly. A stable saturated fleet returns to the user's 5 min
-            # all-host monitoring cadence.
-            time.sleep(ACTIVE_POLL_SECONDS if result["launched"] or result["failures"]
-                       or result["audit"] or result["suspected_stalls"] else HEALTH_POLL_SECONDS)
+            # promptly. Stable polling is five minutes start-to-start across
+            # the fleet, not five minutes plus the time spent polling hosts.
+            cycle_seconds = time.monotonic() - cycle_started
+            time.sleep(next_poll_delay(cycle_seconds, result))
 
 
 def main() -> int:

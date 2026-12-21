@@ -39,7 +39,7 @@ def entropy(p):
 def discrete(z):
     # Three binary variables, fixed zero thresholds after explicitly stated
     # transformations in the caller. No independently shuffled pairings.
-    code=z.long()@(2**torch.arange(z.shape[1],device=z.device))
+    code=(z.long()*(2**torch.arange(z.shape[1],device=z.device))).sum(dim=1)
     return torch.bincount(code,minlength=2**z.shape[1]).float()/len(z)
 
 def info(z):
@@ -451,7 +451,9 @@ def extract(ex,c,data,t,r,version,kind):
                     else:q.append(v/max(1,(n-1)**2) if name=="hsic" else (v/(ks[a].norm()*ks[b].norm()).clamp_min(1e-12)).clamp(0,1).sqrt())
                 result[None]=(flat(q),n)
             elif name=="copula":
-                u=torch.stack((ranks(an),ranks(gn),ranks(loss)),1);b=(u*4).long().clamp(0,3);idx=b@torch.tensor([1,4,16],device=b.device)
+                u=torch.stack((ranks(an),ranks(gn),ranks(loss)),1)
+                b=(u*4).long().clamp(0,3)
+                idx=b[:,0]+4*b[:,1]+16*b[:,2]
                 result[None]=(torch.bincount(idx,minlength=64).float()/n,n)
             elif name=="cross_cumulants":
                 a=an-an.mean();b=gn-gn.mean();cc=loss-loss.mean()

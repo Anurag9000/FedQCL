@@ -19,12 +19,19 @@ from incremental_fleet_coordinator import (
     host_job,
     host_command,
     host_path,
+    preserve_job_state_while_retrying,
     receipt_runtime_matches,
 )
 from incremental_fleet_ledger import initialize
 
 
 class IncrementalFleetCoordinatorTests(unittest.TestCase):
+    def test_stale_audit_receipt_cannot_undo_queued_or_live_retry(self):
+        self.assertTrue(preserve_job_state_while_retrying("NEEDS_AUDIT", "RETRY_READY"))
+        self.assertTrue(preserve_job_state_while_retrying("NEEDS_AUDIT", "RUNNING"))
+        self.assertFalse(preserve_job_state_while_retrying("RUNNING", "RUNNING"))
+        self.assertFalse(preserve_job_state_while_retrying("NEEDS_AUDIT", "NEEDS_AUDIT"))
+
     def test_cycle_result_always_has_stall_list_for_poll_interval_logic(self):
         coordinator = Coordinator.__new__(Coordinator)
         coordinator.db = Path("/unused/fleet.sqlite3")

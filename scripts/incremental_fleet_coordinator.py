@@ -352,7 +352,7 @@ def active_attempt_rows(db: Path) -> list[dict[str, Any]]:
     conn.row_factory = sqlite3.Row
     try:
         return [dict(row) for row in conn.execute(
-            "SELECT a.*,j.suite,j.stage,j.kind,j.execution_status,j.job_json "
+            "SELECT a.*,j.suite,j.stage,j.kind,j.execution_status,j.state AS job_state,j.job_json "
             "FROM attempts a JOIN jobs j USING(job_id) "
             "WHERE a.state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED',"
             "'AWAITING_VERIFICATION','NEEDS_AUDIT') "
@@ -454,6 +454,13 @@ print(json.dumps(result))
 PY'''
     out = ssh(host, remote_python(reader, [payload, host.root]), timeout=90)
     return json.loads(out.strip().splitlines()[-1])
+
+
+def preserve_job_state_while_retrying(attempt_state: str, job_state: str) -> bool:
+    """Do not let a stale audited receipt undo a queued or live retry."""
+    return attempt_state == "NEEDS_AUDIT" and job_state in {
+        "RETRY_READY", "CLAIMED", "STARTING", "RUNNING", "AWAITING_VERIFICATION",
+    }
 
 
 def remote_artifacts_match(host: Host, expected: dict[str, str]) -> dict[str, Any]:
@@ -895,10 +902,12 @@ class Coordinator:
                                    artifacts=receipt["artifacts_sha256"])
                     self.last_cycle.setdefault("completed", []).append(attempt["job_id"])
                 else:
-                    update_attempt(self.db, aid, "NEEDS_AUDIT",
-                                   exit_code=receipt.get("exit_code"),
-                                   root_cause="remote terminal receipt, dependency evidence, or artifact checksum failed strict acceptance")
-                    self.last_cycle.setdefault("audit", []).append(attempt["job_id"])
+                    if not preserve_job_state_while_retrying(
+                            attempt["state"], attempt.get("job_state", "")):
+                        update_attempt(self.db, aid, "NEEDS_AUDIT",
+                                       exit_code=receipt.get("exit_code"),
+                                       root_cause="remote terminal receipt, dependency evidence, or artifact checksum failed strict acceptance")
+                        self.last_cycle.setdefault("audit", []).append(attempt["job_id"])
                 continue
             if heartbeat.get("state") in ("RUNNING", "STARTING"):
                 current = attempt["state"]

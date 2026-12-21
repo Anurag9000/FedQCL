@@ -5,7 +5,7 @@
 The campaign expands every in-scope row marked `TICK` in
 `output/audit/independent_valid_pair_ledger.csv` across three mechanisms: M1 (client
 history), M2 (server aggregate history), and M3 (central peer reports). This is
-2,364 × 3 × 3 = 21,276 candidate jobs with k=3, k=5, and k=7. All share the
+2,360 × 3 × 3 = 21,240 candidate jobs with k=3, k=5, and k=7. All share the
 [`TASK_ONLY` stream](../configs/sync/settings/TASK_ONLY.json) at seed 42.
 The training setup uses ten clients, a fixed k per run after the all-client bootstrap,
 CIFAR-100, ResNet-18, 50 rounds, five local epochs, uniform local replay, and
@@ -42,9 +42,9 @@ stream specification hash.
 | 5 | Operator follow-up | 90 | Revisit after the relevant pilot shows a useful signal |
 | 6 | Offline only | 72 | Replay selector decisions on reports recorded by the matching random control |
 | 7 | Deferred operator | 1,170 | Hold until a distinct operator hypothesis is justified |
-| 8 | Deferred signal | 19,818 | Hold until the signal shows added predictive value |
+| 8 | Deferred signal | 19,782 | Hold until the signal shows added predictive value |
 
-The ledger has 21,285 rows, including 21,276 candidates and nine support
+The ledger has 21,249 rows, including 21,240 candidates and nine support
 jobs. Every pilot depends on the matching random and oldest-first runs and the
 shared full control. The
 launcher uses one worker by default. Additional workers can overlap jobs
@@ -77,7 +77,7 @@ The checkout launcher generates current paths and source identity on each
 machine.
 Suites should be compared by their semantic experiment IDs across checkouts.
 
-Of the 21,276 campaign candidates, 36 remain blocked. They cross Model Fisher
-with four mean-displacement operators that return zero on this signal by
-construction. All 90 pilot jobs pass the registry preflight. Registry
-preflight and completed training are tracked separately.
+All 21,240 candidates pass the registry preflight. Four Model Fisher
+pairings (36 jobs) are out of scope because their mean-displacement
+operators always return zero on the expected model score. Registry preflight
+and completed training are tracked separately.

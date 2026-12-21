@@ -1,21 +1,21 @@
 {
   "audit_sha256": "6dc6f2a23acad6d1537ab57456111733cd07e83ec579622cf58a53eb85217ea6",
   "candidate_audit": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/domain_permuted_cifar100_signal_operator_2938_m123.audit.csv",
-  "candidate_training_jobs": 21204,
+  "candidate_training_jobs": 21168,
   "controls": 7,
   "data_jobs": 2,
   "data_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_data/domain_permuted_cifar100-seed42-5bc5017e17b0",
-  "implementation_sha256": "885587c38589bcf7e2537a4604b6e59239d5a9a5392a65500bbfb263cedf15b0",
+  "implementation_sha256": "13652029bb634c66c52015861dae658b629ea68bccfbd0dba7334b0ee8434479",
   "ledger": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/domain_permuted_cifar100_signal_operator_2938_m123.jsonl.gz",
   "mechanisms": {
-    "M1": 7092,
-    "M2": 7092,
-    "M3": 7092
+    "M1": 7080,
+    "M2": 7080,
+    "M3": 7080
   },
   "offline_analysis_jobs": 72,
   "protocol": "domain_permuted",
-  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/domain_permuted_cifar100-signal-operator-2938-0b193735c179-5bc5017e17",
-  "runtime_blocked_jobs": 36,
+  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/domain_permuted_cifar100-signal-operator-2938-08da14bf9940-5bc5017e17",
+  "runtime_blocked_jobs": 0,
   "runtime_enabled_jobs": 21240,
   "selection_ks": [
     3,
@@ -24,17 +24,17 @@
   ],
   "setting_id": "DOMAIN_PERMUTED_CIFAR100",
   "setting_sha256": "5bc5017e17b0217a0b4686cd7a6a19b33688ffd94a94722502df8851be4b4c98",
-  "source_commit": "0b193735c179776fff276fad3478cfda1daad52d",
+  "source_commit": "08da14bf9940e01d53988320b760476905cc98c9",
   "stage_counts": {
     "controls": 7,
     "data": 2,
     "defer-operator": 1170,
-    "defer-signal": 19818,
+    "defer-signal": 19782,
     "diagnostic": 36,
     "follow-up": 90,
     "offline-only": 72,
     "pilot": 90
   },
-  "total_ledger_rows": 21285,
-  "unique_pairs": 2364
+  "total_ledger_rows": 21249,
+  "unique_pairs": 2360
 }

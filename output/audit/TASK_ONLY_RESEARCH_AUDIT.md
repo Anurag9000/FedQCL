@@ -4,7 +4,7 @@ The research question is whether compact evidence available before selection can
 
 ## What is in scope
 
-The 2,364 in-scope signal/operator pairs in the current ledger are covered under each of M1, M2 and M3 at k=3, k=5, and k=7. This is a new assessment of scientific priority for TASK_ONLY. The previous compatibility audit supplied 2,938 pairs. The campaign excludes 574 pairs outside its research scope. Registry support is reported independently. This is a static audit of the design and implementation. A family-level reason is shared across jobs where the same research constraint applies. There are no measured rankings, reports, or training outcomes in this audit.
+The 2,360 in-scope signal/operator pairs in the current ledger are covered under each of M1, M2 and M3 at k=3, k=5, and k=7. This is a new assessment of scientific priority for TASK_ONLY. The previous compatibility audit supplied 2,938 pairs. The campaign excludes 578 pairs outside its research scope. The four excluded Model Fisher mean-displacement comparisons are identically zero. Registry support is reported independently. This is a static audit of the design and implementation. A family-level reason is shared across jobs where the same research constraint applies. There are no measured rankings, reports, or training outcomes in this audit.
 
 The current stream uses independent per-class Dirichlet draws with α = 0.1.
 Clients differ in label mix and workload. Their quotas stay fixed within a task
@@ -41,7 +41,7 @@ M1 scores departure from the client's last synchronized report. M2 scores depart
 
 ## Audit outputs
 
-- [Complete audit with reasons and mechanism conditions](task_only_research_audit_21276.csv)
+- [Complete audit with reasons and mechanism conditions](task_only_research_audit_21240.csv)
 - [Pilot, diagnostic and follow-up rows](task_only_research_shortlist.csv)
 - [Reconciled counts and ledger hash](task_only_research_audit_summary.json)
 - [Audit generator and prespecified choices](../../scripts/audit_task_only_tick_campaign.py)

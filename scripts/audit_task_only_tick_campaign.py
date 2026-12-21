@@ -86,6 +86,13 @@ CONDITIONS = {
 
 
 def classify(index, operator, group):
+    if index == 67 and operator in {
+        "mahalanobis", "shrinkage_mahalanobis", "standardized_max", "standardized_rms",
+    }:
+        return "OUT_OF_SCOPE", (
+            "Model Fisher reports have exactly zero expected score mean. "
+            "This mean-displacement operator returns zero even for different Fisher covariances."
+        ), ""
     if index in PRIMARY and operator == PRIMARY[index][0]:
         return "PILOT", PRIMARY[index][1], CONDITIONS.get(index, "")
     if index in CONTROL and operator == CONTROL[index][0]:

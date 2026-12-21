@@ -6,7 +6,16 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from incremental_fleet_coordinator import REMOTE_INVENTORY, canonical_row_digest
+from incremental_fleet_coordinator import (
+    HOSTS,
+    REMOTE_INVENTORY,
+    canonical_row_digest,
+    dependencies_match,
+    host_job,
+    host_command,
+    host_path,
+)
+from incremental_fleet_ledger import initialize
 
 
 class IncrementalFleetCoordinatorTests(unittest.TestCase):
@@ -57,6 +66,65 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
         self.assertIn("split(bytes([0]))", REMOTE_INVENTORY)
         self.assertIn("Path(arg).name=='incremental_fleet_worker.py'", REMOTE_INVENTORY)
         self.assertNotIn("'incremental_fleet_worker.py' in cmd", REMOTE_INVENTORY)
+
+    def test_remote_path_and_command_mapping_preserve_non_repo_arguments(self):
+        host = HOSTS["mtech"]
+        local_script = str(Path(__file__).resolve().parents[1] / "scripts" / "generate.py")
+        mapped = host_command(host, ["/usr/bin/python3", local_script,
+                                     "--output", "/tmp/external-output"])
+        self.assertEqual(mapped[0], host.python)
+        self.assertEqual(mapped[1], str(Path(host.root) / "scripts" / "generate.py"))
+        self.assertEqual(mapped[3], "/tmp/external-output")
+        self.assertEqual(host_path(host, "/tmp/external-output"), "/tmp/external-output")
+
+    def test_worker_job_hash_uses_host_resolved_nested_paths(self):
+        host = HOSTS["mtech"]
+        local_root = str(Path(__file__).resolve().parents[1])
+        job = {"command": ["/usr/bin/python3", f"{local_root}/scripts/train.py",
+                           "--out", f"{local_root}/research_results/run"],
+               "config": {"data_root": f"{local_root}/research_data/suite"},
+               "artifacts": [f"{local_root}/research_results/run/summary.json"]}
+        resolved = host_job(host, job)
+        self.assertEqual(resolved["command"][0], host.python)
+        self.assertEqual(resolved["config"]["data_root"],
+                         f"{host.root}/research_data/suite")
+        self.assertEqual(resolved["artifacts"][0],
+                         f"{host.root}/research_results/run/summary.json")
+
+    def test_dependency_receipt_requires_exact_job_path_to_hash_mapping(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "fleet.sqlite3"
+            initialize(db)
+            conn = __import__("sqlite3").connect(db)
+            try:
+                now = "2026-12-21T00:00:00+00:00"
+                artifacts = {"/remote/set/manifest.json": "a" * 64}
+                conn.execute(
+                    """INSERT INTO jobs(job_id,semantic_id,suite,stage,kind,global_order,
+                       execution_status,source_commit,config_hash,config_json,dependencies_json,
+                       job_json,state,created_at,updated_at)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    ("dep", "dep", "task_il", "data", "generate", 1, "released", "b" * 40,
+                     "c" * 64, "{}", "[]", "{}", "VERIFIED_COMPLETE", now, now),
+                )
+                conn.execute(
+                    """INSERT INTO attempts(attempt_id,job_id,attempt_no,host,state,
+                       command_json,environment_json,claimed_at,artifacts_json)
+                       VALUES(?,?,?,?,?,?,?,?,?)""",
+                    ("attempt-dep", "dep", 1, "mtech", "VERIFIED_COMPLETE", "[]", "{}",
+                     now, __import__("json").dumps(artifacts)),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+            attempt = {"job_json": __import__("json").dumps({"dependencies": ["dep"]})}
+            receipt = {"dependency_artifacts_sha256": {"dep": artifacts}}
+            self.assertTrue(dependencies_match(db, attempt, receipt))
+            swapped_path = {"/remote/other/manifest.json": "a" * 64}
+            receipt["dependency_artifacts_sha256"] = {"dep": swapped_path}
+            self.assertFalse(dependencies_match(db, attempt, receipt))
+            receipt["dependency_artifacts_sha256"] = {"dep": artifacts, "extra": artifacts}
+            self.assertFalse(dependencies_match(db, attempt, receipt))
 
 
 if __name__ == "__main__":

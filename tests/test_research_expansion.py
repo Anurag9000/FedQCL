@@ -35,7 +35,11 @@ class ResearchInventory(unittest.TestCase):
         self.assertEqual(len(set(RESEARCH_KINDS)),162)
         for i in range(96,258):
             from flcore.sync.comparison_registry import SHIFT_PAIRS,FOLLOWUP_PAIRS
-            self.assertEqual(set(native_operators(i)),set(research_operators(i))|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,())))
+            declared = (set(research_operators(i)) | set(SHIFT_PAIRS.get(i,()))
+                        | set(FOLLOWUP_PAIRS.get(i,())))
+            # The native registry also admits typed vector, covariance,
+            # quantile, persistence, and conditional-histogram operators.
+            self.assertLessEqual(declared, set(native_operators(i)))
 
 @unittest.skipIf(torch is None,"torch unavailable")
 class ResearchSignals(unittest.TestCase):

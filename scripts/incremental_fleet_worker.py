@@ -38,6 +38,17 @@ ORCHESTRATION_ONLY_FILES = {
     "tests/test_incremental_fleet_coordinator.py",
     "tests/test_incremental_fleet_ledger.py",
     "tests/test_incremental_fleet_worker.py",
+    "tests/test_research_expansion.py",
+    "experiments/incremental_campaign_global_priority.jsonl",
+    "experiments/incremental_campaign_released.jsonl",
+    "experiments/signal_operator_tick_2938_m123.jsonl.gz",
+    "experiments/class_incremental_signal_operator_2938_m123.jsonl.gz",
+    "experiments/domain_permuted_cifar100_signal_operator_2938_m123.jsonl.gz",
+    "experiments/domain_permuted_cifar100_signal_operator_2938_m123.summary.json",
+    "experiments/domain_rotated_cifar100_signal_operator_2938_m123.jsonl.gz",
+    "experiments/domain_rotated_cifar100_signal_operator_2938_m123.summary.json",
+    "experiments/class_incremental_signal_operator_2938_m123.summary.json",
+    "experiments/signal_operator_tick_2938_m123.summary.json",
 }
 
 
@@ -58,6 +69,12 @@ def find_job(ledger: Path, job_id: str) -> tuple[list[dict[str, Any]], dict[str,
     if len(matches) != 1:
         raise ValueError(f"expected one job {job_id}, found {len(matches)}")
     return jobs, matches[0]
+
+
+def canonical_job_sha256(job: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(
+        job, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()).hexdigest()
 
 
 def verify_revision_identity(job: dict[str, Any], campaign_source_commit: str,
@@ -155,9 +172,13 @@ def archive_incomplete_output(job: dict[str, Any], attempt_id: str) -> str | Non
 
 def run_one(ledger: Path, job_id: str, attempt_id: str, *, gpu_id: str,
             campaign_source_commit: str, runtime_commit: str,
+            expected_job_sha256: str,
             heartbeat_seconds: float = 15.0) -> int:
     ledger = ledger.resolve()
     jobs, job = find_job(ledger, job_id)
+    actual_job_sha256 = canonical_job_sha256(job)
+    if actual_job_sha256 != expected_job_sha256:
+        raise ValueError("remote job row differs from the fleet ledger claim")
     commit = verify_revision_identity(job, campaign_source_commit, runtime_commit)
     dependency_digests = ensure_dependencies(jobs, job)
     attempt_dir = ROOT / "research_results" / ".incremental_fleet" / "attempts" / attempt_id
@@ -256,11 +277,13 @@ def main() -> int:
     parser.add_argument("--attempt-id", required=True)
     parser.add_argument("--campaign-source-commit", required=True)
     parser.add_argument("--runtime-commit", required=True)
+    parser.add_argument("--expected-job-sha256", required=True)
     parser.add_argument("--gpu-id", default="0")
     args = parser.parse_args()
     return run_one(args.ledger, args.job_id, args.attempt_id, gpu_id=args.gpu_id,
                    campaign_source_commit=args.campaign_source_commit,
-                   runtime_commit=args.runtime_commit)
+                       runtime_commit=args.runtime_commit,
+                       expected_job_sha256=args.expected_job_sha256)
 
 
 if __name__ == "__main__":

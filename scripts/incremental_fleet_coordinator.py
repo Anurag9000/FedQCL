@@ -185,6 +185,41 @@ def suite_ledger_path(host: Host, suite: str) -> str:
     return str(Path(host.root) / LEDGERS[suite])
 
 
+def host_path(host: Host, value: str) -> str:
+    path = Path(value)
+    try:
+        relative = path.relative_to(ROOT)
+    except ValueError:
+        return value
+    return str(Path(host.root) / relative)
+
+
+def host_command(host: Host, command: list[str]) -> list[str]:
+    mapped = [host_path(host, token) if isinstance(token, str) and token.startswith("/") else token
+              for token in command]
+    if mapped and isinstance(mapped[0], str):
+        name = Path(mapped[0]).name
+        if name == "python" or (name.startswith("python") and name[6:].replace(".", "").isdigit()):
+            mapped[0] = host.python
+    return mapped
+
+
+def host_job(host: Host, job: dict[str, Any]) -> dict[str, Any]:
+    """Resolve every checkout-root path in a claimed row for one worker."""
+    def mapped(value: Any) -> Any:
+        if isinstance(value, str) and value.startswith("/"):
+            return host_path(host, value)
+        if isinstance(value, list):
+            return [mapped(item) for item in value]
+        if isinstance(value, dict):
+            return {key: mapped(item) for key, item in value.items()}
+        return value
+
+    result = mapped(job)
+    result["command"] = host_command(host, result["command"])
+    return result
+
+
 def expected_priority_signature() -> tuple[int, str]:
     digest = hashlib.sha256()
     count = 0
@@ -416,20 +451,24 @@ def dependencies_match(db: Path, attempt: dict[str, Any], receipt: dict[str, Any
     observed = receipt.get("dependency_artifacts_sha256")
     if not isinstance(observed, dict) or set(observed) != set(dependencies):
         return False
-    expected_hashes: list[str] = []
     conn = sqlite3.connect(db)
     try:
         for job_id in dependencies:
-            row = conn.execute("SELECT state,artifacts_json FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+            row = conn.execute(
+                """SELECT j.state,a.artifacts_json FROM jobs AS j
+                   JOIN attempts AS a ON a.job_id=j.job_id
+                   WHERE j.job_id=? AND a.state='VERIFIED_COMPLETE'
+                   ORDER BY a.attempt_no DESC LIMIT 1""",
+                (job_id,),
+            ).fetchone()
             if row is None or row[0] != "VERIFIED_COMPLETE" or not row[1]:
                 return False
             artifacts = json.loads(row[1])
-            expected_hashes.extend(str(value) for value in artifacts.values())
+            if not isinstance(observed.get(job_id), dict) or observed[job_id] != artifacts:
+                return False
     finally:
         conn.close()
-    observed_hashes = [str(value) for artifacts in observed.values()
-                       if isinstance(artifacts, dict) for value in artifacts.values()]
-    return sorted(expected_hashes) == sorted(observed_hashes)
+    return True
 
 
 def persist_local_campaign_state(db: Path, state: dict[str, Any]) -> None:
@@ -441,13 +480,14 @@ def persist_local_campaign_state(db: Path, state: dict[str, Any]) -> None:
 
 def remote_launch(host: Host, suite: str, job_id: str, attempt_id: str,
                   gpu_index: int | None, campaign_source_commit: str,
-                  runtime_commit: str) -> tuple[str, int | None]:
+                  runtime_commit: str, expected_job_sha256: str) -> tuple[str, int | None]:
     ledger = suite_ledger_path(host, suite)
     session = "fcl_" + attempt_id.replace("-", "")[:24]
     command = [host.python, "scripts/incremental_fleet_worker.py", "--ledger", ledger,
                "--job-id", job_id, "--attempt-id", attempt_id,
                "--campaign-source-commit", campaign_source_commit,
-               "--runtime-commit", runtime_commit]
+               "--runtime-commit", runtime_commit,
+               "--expected-job-sha256", expected_job_sha256]
     if gpu_index is not None:
         command += ["--gpu-id", str(gpu_index)]
     remote = (f"cd {shlex.quote(host.root)} && tmux new-session -d -s {shlex.quote(session)} -- "
@@ -465,6 +505,12 @@ class Coordinator:
         self.execute = execute
         self.once = once
         self.runtime_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        # Re-importing an existing campaign is an invariant check: the ledger
+        # module rejects any changed row, dependency, configuration, or order.
+        # This prevents a local JSONL edit after initial import from becoming
+        # the coordinator's new expectation silently.
+        import_campaign(self.db, [ROOT / path for path in LEDGERS.values()],
+                        ROOT / "experiments/incremental_campaign_global_priority.jsonl")
         self.source_commit = status(self.db)["source_commit"]
         if not self.source_commit:
             raise RuntimeError("fleet database has no pinned campaign source revision")
@@ -708,7 +754,7 @@ class Coordinator:
                 device_index=gpu_index, command=command, attempt_id=attempt_id,
                 environment={"source_commit": self.source_commit,
                              "runtime": host.python, "suite_ledger": suite_ledger_path(host, job["suite"]),
-                             "scientific_command": job["job"]["command"],
+                             "scientific_command": host_command(host, job["job"]["command"]),
                              "host_capacity_rationale": resource_reason, "v100_cpu_sample": cpu,
                              "reserved_ram_bytes": ram_reservation,
                              "reserved_disk_bytes": disk_reservation},
@@ -724,7 +770,10 @@ class Coordinator:
         update_attempt(self.db, attempt, "STARTING")
         try:
             session, pid = remote_launch(host, job["suite"], job["job_id"], attempt,
-                                         gpu_index, self.source_commit, self.runtime_commit)
+                                         gpu_index, self.source_commit, self.runtime_commit,
+                                         hashlib.sha256(json.dumps(
+                                             host_job(host, job["job"]), sort_keys=True, separators=(",", ":"),
+                                             allow_nan=False).encode()).hexdigest())
             update_attempt(self.db, attempt, "STARTING", pid=pid, session_id=session,
                            process_start=utc_now())
             self.last_cycle.setdefault("launched", []).append({"job_id": job["job_id"],
@@ -782,6 +831,17 @@ class Coordinator:
                     and bool(receipt.get("artifacts_sha256"))
                     and dependencies_match(self.db, attempt, receipt)
                 )
+                if valid_receipt:
+                    job_spec = json.loads(attempt["job_json"])
+                    expected_artifacts = {host_path(host, path) for path in job_spec["artifacts"]}
+                    valid_receipt = set(receipt["artifacts_sha256"]) == expected_artifacts
+                    expected_command = host_command(host, job_spec["command"])
+                    if job_spec["kind"] == "train":
+                        expected_command += ["-dev", "cuda", "-did", str(attempt["device_index"])]
+                    expected_cwd = str(Path(host.root) / "system") if job_spec["kind"] in ("train", "calibration") else host.root
+                    if not receipt.get("reused_existing_valid_artifact"):
+                        valid_receipt = (valid_receipt and receipt.get("command") == expected_command
+                                         and receipt.get("cwd") == expected_cwd)
                 artifact_check = None
                 if valid_receipt:
                     expected_config = hashlib.sha256(json.dumps(

@@ -107,7 +107,7 @@ def extract(ex,c,data,t,r,version,kind):
             put(k,"memory",C+3,flat(counts/counts.sum(),math.log1p(len(items)),math.log1p(age),
                  cost["replay_loss_change_by_task"].get(k,0.)),len(items))
         return finish()
-    from .comparators import marginal_row_layout,marginal_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
+    from .comparators import kernel_embedding,marginal_row_layout,marginal_rows,use_hist,use_time,path_values,WINDOW
     row_width,row_metric=marginal_row_layout(ex.args)
     def histogram_rows(x):return marginal_rows(x,row_width)
     if name=="temporal_trajectory":
@@ -177,13 +177,16 @@ def extract(ex,c,data,t,r,version,kind):
         if getattr(ex.args,"sync_comparison","default") in PSD_DISTANCE_OPS:metric="comparison_psd"
     tail_grid=name=="loss_tails" and getattr(ex.args,"sync_comparison","default") in ("upper_tail_quantile","lower_tail_quantile","quantile_w1","quantile_w2")
     if tail_grid:sizes[name]=getattr(ex.args,"sync_research_quantiles",21);metric="comparison_quantile_grid"
-    multi=name=="kernel_mmd" and getattr(ex.args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
-    if multi:sizes[name]=12*d;metric="comparison_rff"
+    operator=getattr(ex.args,"sync_comparison","default")
+    from .comparison_registry import RFF_MMD_OPS
+    rff=name=="kernel_mmd" and operator in RFF_MMD_OPS
+    if rff:sizes[name]=(12 if operator in ("multiscale_mmd","conditional_mmd") else 4)*d;metric="comparison_rff"
     if name=="conditional_gradients" and getattr(ex.args,"sync_comparison","default") in ("bures","log_euclidean","affine_invariant","logdet","gaussian_ot","mahalanobis","standardized_max","standardized_rms","shrinkage_bures","shrinkage_mahalanobis","gaussian_kl","gaussian_jeffreys","directed_logdet","von_neumann"):metric="moments"
     if name=="support_coverage" and getattr(ex.args,"sync_comparison","default") in ("kl","reverse_kl","jeffreys","js","tv","hellinger","triangular","renyi","chernoff","jensen_renyi","bhattacharyya","pearson_chi2","neyman_chi2","density_power","ks","cvm","anderson_darling","w1","w2","energy","ball_divergence","multiscale_mmd","gaussian_mmd","laplacian_mmd"):metric="comparison_probability_rows"
     if name=="support_coverage":
         from .comparison_registry import HIST_MOMENT_PAIRS
         if ex.args.sync_comparison in (*HIST_MOMENT_PAIRS[18],"kuiper"):metric="comparison_probability_rows"
+        if row_metric=="comparison_quantile_rows":sizes[name]=row_width*d;metric=row_metric
     if name=="sliced_wasserstein" and getattr(ex.args,"sync_comparison","default") in ("w1","w2","sliced_wasserstein","max_sliced_wasserstein","sliced_wasserstein2","max_sliced_wasserstein2"):metric="comparison_quantiles"
     for k in range(t+1):
         pair=groups.get(k); labels=range(C) if conditional else (None,)
@@ -218,7 +221,7 @@ def extract(ex,c,data,t,r,version,kind):
                 gen=torch.Generator().manual_seed(seed(ex.args.seed,"expanded_rff",d))
                 w=torch.randn((d,4*d),generator=gen).to(a)*2
                 phase=torch.rand(4*d,generator=gen).to(a)*2*math.pi
-                q=multiscale_embedding(a,seed(ex.args.seed,"multi_rff",d),"activation",4*d) if multi else (math.sqrt(2/(4*d))*torch.cos(a@w+phase)).mean(0)
+                q=kernel_embedding(a,seed(ex.args.seed,"multi_rff",d),"activation",4*d,operator) if rff else (math.sqrt(2/(4*d))*torch.cos(a@w+phase)).mean(0)
             elif name=="loss_tails":
                 # Five quantiles, mean, empirical top-decile average.
                 tail=n*.1;whole=int(tail);ordered=l.sort(descending=True).values
@@ -235,8 +238,11 @@ def extract(ex,c,data,t,r,version,kind):
             elif name=="support_coverage":
                 # Fixed public RFF-like directions with occupancy bins.
                 u=project(a,d,ex.args,"support")
-                bins=torch.bucketize(u.contiguous(),torch.tensor([-.25,0.,.25],device=u.device))
-                q=F.one_hot(bins,4).float().mean(0).flatten()
+                if metric=="comparison_quantile_rows":
+                    q=marginal_rows(u,row_width)
+                else:
+                    bins=torch.bucketize(u.contiguous(),torch.tensor([-.25,0.,.25],device=u.device))
+                    q=F.one_hot(bins,4).float().mean(0).flatten()
             elif name=="gradient_subspace":
                 _,_,vh=torch.linalg.svd(b-b.mean(0),full_matrices=False)
                 rank=min(3,n-1,d,int(torch.linalg.matrix_rank(b-b.mean(0))))

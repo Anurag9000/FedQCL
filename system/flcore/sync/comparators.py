@@ -72,6 +72,20 @@ def vector(op,x,y):
         return np.abs(x-y).sum()/den if den else 0.
     raise ValueError(op)
 
+def grouped_vector(op,x,y,index,metric):
+    """Compare like coordinates together before averaging physical groups."""
+    if metric=="comparison_location_scale":
+        groups=np.split(np.arange(len(x)),2)
+    elif metric=="comparison_hist":
+        groups=np.arange(len(x)).reshape(-1,8)
+    else:
+        # Mixed statistics in the original fixed descriptor, in emission order.
+        widths={75:(1,1,1,1,1),78:(2,2,1),92:(len(x)-4,1,1,1,1),
+                126:(1,1),147:(1,2),158:(1,2),178:(4,1),180:(2,1),
+                216:(1,2),223:(2,1),235:(3,1),237:(1,2)}
+        groups=np.split(np.arange(len(x)),np.cumsum(widths.get(index,(len(x),)))[:-1])
+    return float(np.mean([vector(op,x[group],y[group]) for group in groups]))
+
 def cdf_distance(op,p,q,locations):
     z,inv=np.unique(locations,return_inverse=True)
     a=np.bincount(inv,weights=p,minlength=len(z));b=np.bincount(inv,weights=q,minlength=len(z))
@@ -291,6 +305,22 @@ def multiscale_embedding(z,seed_value,tag,dim):
     b=torch.rand(dim,generator=gen).to(z)*2*math.pi
     return torch.cat([(math.sqrt(2/(3*dim))*torch.cos(z@w/s+b)).mean(0) for s in (.2,.5,1.)])
 
+def kernel_embedding(z,seed_value,tag,dim,operator):
+    if operator in ("multiscale_mmd","conditional_mmd"):
+        return multiscale_embedding(z,seed_value,tag,dim)
+    if operator not in ("gaussian_mmd","laplacian_mmd"):
+        raise ValueError(operator)
+    import torch
+    from .signals import seed
+    gen=torch.Generator().manual_seed(seed(seed_value,tag,operator,dim))
+    weight=torch.randn((z.shape[1],dim),generator=gen)
+    if operator=="laplacian_mmd":
+        # The isotropic multivariate Cauchy is the spectral measure of
+        # exp(-||x-y|| / .5). Each feature uses one shared scalar divisor.
+        weight=weight/torch.randn(dim,generator=gen).abs().clamp_min(1e-8)
+    phase=torch.rand(dim,generator=gen).to(z)*2*math.pi
+    return (math.sqrt(2/dim)*torch.cos(z@(2*weight.to(z))+phase)).mean(0)
+
 def use_time(args):
     return getattr(args,"sync_comparison","default") in (*TIME,"derivative_functional","sobolev_path")
 
@@ -410,6 +440,7 @@ def native_distance(op,name,metric,x,y,kind):
                "tier_a_ext_calibration_slope_intercept":(.1,.3,.5,.7,.9),
                "tier_a_ext_conditional_conformal_coverage":(.1,.2,.3),
                "tier_a_ext_density_ratio_ess":(2.,4.,8.),
+               "tier_a_ext_selective_risk_profile":(.25,.5,.75,1.),
                "tier_a_ext_directional_reference_coverage":(.5,.75,.9)}
         g=np.asarray(grids[kind],float)
         if len(x)!=len(g):return None
@@ -639,7 +670,11 @@ def native_distance(op,name,metric,x,y,kind):
         # Fixed additive smoothing, explicitly a smoothed composition geometry.
         a,b=np.log(p+EPS),np.log(q+EPS)
         return bounded(norm((a-a.mean())-(b-b.mean())))
-    if op in DIRECT:return vector(op,x,y)
+    if op in DIRECT:
+        index=signal_index(kind)
+        if op in ALIGNED_VECTOR_METRICS.get(index,()):
+            return grouped_vector(op,x,y,index,metric)
+        return vector(op,x,y)
     index=signal_index(kind)
     moment_histogram=op in HIST_MOMENT_PAIRS.get(index,())
     if metric=="comparison_hist" and op in HIST_OPS and not moment_histogram:
@@ -673,7 +708,7 @@ def native_distance(op,name,metric,x,y,kind):
     if op in SUBSPACE and kind in ("tier_a_ext_gradient_subspace","tier_a_ext_task_gradient_subspace_interference"):
         p=math.isqrt(len(x));return subspace(op,x.reshape(p,p),y.reshape(p,p),min(3,p-1))
     if op in BINARY and kind=="tier_a_ext_paired_error_disagreement":return binary(op,x,y)
-    if op in ("multiscale_mmd","conditional_mmd") and metric=="comparison_rff":return bounded(norm(x-y))
+    if op in RFF_MMD_OPS and metric=="comparison_rff":return bounded(norm(x-y))
     if op in TIME and metric=="comparison_path":return trajectory(op,x.reshape(WINDOW,-1),y.reshape(WINDOW,-1))
     if op in QUANTILE_OPS and metric=="comparison_quantiles":
         delta=np.abs(x.reshape(5,-1)-y.reshape(5,-1))

@@ -99,7 +99,7 @@ def folded(conv,bn):
     bias=conv.bias if conv.bias is not None else torch.zeros_like(scale)
     return conv.weight*scale[:,None,None,None],bn.bias+scale*(bias-bn.running_mean)
 
-def folded_blocks(m):
+def folded_blocks(m,separate=False):
     modules=dict(m.named_modules())
     for key,conv in modules.items():
         if not isinstance(conv,torch.nn.Conv2d):continue
@@ -110,7 +110,11 @@ def folded_blocks(m):
         w,b=folded(conv,modules[bnkey])
         w=w.detach().flatten()*math.sqrt(conv.weight[0].numel())
         b=b.detach()
-        yield key,torch.cat((w[choose(len(w),128,w.device)],b[choose(len(b),16,b.device)]))
+        w,b=w[choose(len(w),128,w.device)],b[choose(len(b),16,b.device)]
+        if separate:
+            yield key+":weight",w
+            yield key+":bias",b
+        else:yield key,torch.cat((w,b))
 
 def cache_download(c,round_id=None,version=None):
     if getattr(getattr(c,"research_args",None),"sync_signal",None)=="tier_a_ext_last_download_interpolation":
@@ -148,7 +152,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,dim):
         put(f"task_{k}","current" if k==t else "past",size,"comparison_psd" if name=="class_adjusted_covariance" and getattr(ex.args,"sync_comparison","default")!="default" else "relative",q,n if q is not None else 0)
     if name=="conv_bn_folded_drift":
         with torch.no_grad():
-            for key,v in folded_blocks(m):
+            for key,v in folded_blocks(m,separate=op in ("canberra","bray_curtis")):
                 put(key,"current",len(v),"relative",v,1)
         return
     if name=="class_adjusted_covariance":

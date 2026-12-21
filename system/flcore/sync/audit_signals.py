@@ -199,7 +199,7 @@ def extract(ex,c,data,t,r,version,kind):
     labels=range(C) if name=="conditional_raw_input" else range(3) if name in ("loss_conditioned_gradient","density_conditioned_loss") else range(5) if name=="internal_intervention" else (None,*range(C)) if name=="calibration_errors" else (None,)
     metric={"joint_mmd":"bounded_l2","paired_error_disagreement":"unit_l1","model_fisher":"covmom",
             "output_covariance":"covmom","copula":"tv","mixture_occupancy":"tv"}.get(name,"relative")
-    from .comparators import marginal_row_layout,marginal_rows,use_hist,use_time,path_values,WINDOW,multiscale_embedding
+    from .comparators import kernel_embedding,marginal_row_layout,marginal_rows,use_hist,use_time,path_values,WINDOW
     row_width,row_metric=marginal_row_layout(args)
     def histogram_rows(x):return marginal_rows(x,row_width)
     native_hist=use_hist(args,name,("raw_input","conditional_raw_input","pca_residual","reference_knn","robust_shape","reference_density","boundary_sensitivity","input_attribution"))
@@ -235,8 +235,9 @@ def extract(ex,c,data,t,r,version,kind):
         if op=="graph_diffusion":sizes[name]=d*d;metric="comparison_graph_diffusion"
         elif op=="graph_heat_trace":sizes[name]=5;metric="comparison_heat_trace"
     if use_time(args):sizes[name]=3*WINDOW;metric="comparison_path"
-    multi=name=="joint_mmd" and getattr(args,"sync_comparison","default") in ("multiscale_mmd","conditional_mmd")
-    if multi:sizes[name]=12*d;metric="comparison_rff"
+    from .comparison_registry import RFF_MMD_OPS
+    rff=name=="joint_mmd" and op in RFF_MMD_OPS
+    if rff:sizes[name]=(12 if op in ("multiscale_mmd","conditional_mmd") else 4)*d;metric="comparison_rff"
     # Model Fisher uses a zero-mean + second-moment layout: covariance == Fisher.
     layout=[];values=[];total=0;observations=0
     def put(k,label,v,n):
@@ -399,7 +400,7 @@ def extract(ex,c,data,t,r,version,kind):
                 gen=torch.Generator().manual_seed(seed(args.seed,"joint_rff",d))
                 w=torch.randn((joint.shape[1],4*d),generator=gen).to(joint)
                 b=torch.rand(4*d,generator=gen).to(joint)*2*math.pi
-                result[None]=(multiscale_embedding(joint,seed(args.seed,"multi_joint",d),"joint",4*d) if multi else math.sqrt(2/(4*d))*torch.cos(joint@w+b).mean(0),n)
+                result[None]=(kernel_embedding(joint,seed(args.seed,"multi_joint",d),"joint",4*d,op) if rff else math.sqrt(2/(4*d))*torch.cos(joint@w+b).mean(0),n)
             elif name=="loss_conditioned_gradient":
                 b=torch.bucketize(loss.contiguous(),loss.new_tensor([.5,1.5]))
                 for label in labels:

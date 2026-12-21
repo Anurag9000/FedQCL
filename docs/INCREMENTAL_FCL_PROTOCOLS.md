@@ -119,6 +119,12 @@ reports contain a zero score mean by construction. Their Gaussian covariance
 comparisons can distinguish different Fisher matrices. A distance that uses
 only the difference in means would return zero for every pair of reports.
 
+Vector distances compare aligned coordinates within each report block. Mixed
+descriptors keep losses, rates, scales, and other unlike quantities in
+separate comparison groups. Completed-update reports accumulate evidence
+only from finished client updates. The Gaussian and Laplacian MMD adapters
+use seeded Fourier features shared by all clients.
+
 The supported default execution order is data generation and validation,
 controls, pilots, diagnostics, then offline report replay. Other scientific stages remain explicit and require
 their disposition and runtime gates to be cleared. No command in this document

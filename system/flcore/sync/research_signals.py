@@ -159,9 +159,22 @@ def extract(ex,c,data,t,r,version,kind):
         cost["cached_update_age"]=r-cache["round"] if cache else None
         b=cache["blocks"] if cache else {};n=cache["samples"] if cache else 0
         if name=="completed_update_allocation":
-            for key in stage_keys(model,t):
-                group="past" if key.startswith("heads.") and int(key.split(".")[1])<t else "current"
-                vec(key,group,2,b.get(key),n if key in b else 0)
+            stages=stage_keys(model,t)
+            if op in ("angular","rank_spearman"):
+                # Rank comparable stage quantities independently. The
+                # scale-relative update and allocation mass have different units.
+                for group in ("current","past"):
+                    keys=[key for key in stages if
+                          ("past" if key.startswith("heads.") and int(key.split(".")[1])<t else "current")==group]
+                    if not keys:continue
+                    complete=all(key in b for key in keys)
+                    for idx,tag in enumerate(("relative_update","allocation_mass")):
+                        put(f"{group}:{tag}",group,len(keys),"comparison_profile",
+                            [b[key][idx] for key in keys] if complete else None,n if complete else 0)
+            else:
+                for key in stages:
+                    group="past" if key.startswith("heads.") and int(key.split(".")[1])<t else "current"
+                    vec(key,group,2,b.get(key),n if key in b else 0)
         elif name=="completed_update_turning":
             vec("turning","current",2,b.get("turning"),n if "turning" in b else 0)
         else:

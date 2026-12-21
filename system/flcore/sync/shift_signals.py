@@ -222,7 +222,8 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
     op=getattr(ex.args,"sync_comparison","default")
     from .comparison_registry import PROBABILITY,CHI_OPERATORS,INFORMATION_OPERATORS
     from .distribution_views import put_distribution
-    prob_ops=(*PROBABILITY,*CHI_OPERATORS,*INFORMATION_OPERATORS)
+    prob_ops=(*PROBABILITY,*CHI_OPERATORS,*INFORMATION_OPERATORS,"aitchison")
+    conditional_scale_ops=("robust_standardized_rms","robust_standardized_max","standardized_rms")
     for k in range(t+1):
         pair=groups.get(k);q=None;n=0
         group="current" if k==t else "past";metric="relative";size=SIZES[name]
@@ -294,7 +295,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                     rl=-rp.gather(1,ry[:,None]).clamp_min(1e-12).log()[:,0]
                     a=project(h,d,ex.args,"shift_reference");b=project(rh,d,ex.args,"shift_reference")
                     if name=="composition_conditional_loss":
-                        if op in ("robust_standardized_rms","standardized_rms"):q=conditional_loss_effects(y,l,ry,rl,C,op=="robust_standardized_rms")
+                        if op in conditional_scale_ops:q=conditional_loss_effects(y,l,ry,rl,C,op.startswith("robust_"))
                         elif op in prob_ops:q=torch.bincount(y,minlength=C).float()/len(y)
                         else:q=composition(y,l,ry,rl,C,op!="default")
                     elif name=="gradient_drift_factorization":
@@ -375,7 +376,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
             for j,tag in enumerate(("local_outside_reference","reference_outside_local")):put(key+":"+tag,group,3,"comparison_profile",q[0][j] if q is not None else None,q[1] if q is not None else 0)
         elif name=="composition_conditional_loss" and op in prob_ops:
             put(key+":class_mass",group,c.classes_per_task,"tv",q,n if q is not None else 0)
-        elif op in ("robust_standardized_rms","standardized_rms") and name=="composition_conditional_loss":
+        elif op in conditional_scale_ops and name=="composition_conditional_loss":
             for j in range(c.classes_per_task):
                 v,s=q[j] if q is not None else (None,0)
                 put(f"task_{k}:class_{j}:conditional_loss",group,2,"comparison_location_scale",v,s)

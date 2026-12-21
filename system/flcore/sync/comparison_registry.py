@@ -128,7 +128,7 @@ CONDITIONAL_HIST_OPS=("conditional_energy","conditional_mmd")
 PSD_DISTANCE_OPS=(*MATRIX,"directed_logdet","von_neumann","shrinkage_bures")
 PSD_DISTANCE_IDS=(19,191)
 MOMENT_MATRIX_IDS=(80,140)
-CHANNEL_QUANTILE_IDS=(1,22,26,34,39,40,42,45,47,51,59,60,62,69,77,82)
+CHANNEL_QUANTILE_IDS=(1,18,22,26,34,39,40,42,45,47,51,59,60,62,69,77,82)
 CHANNEL_QUANTILE_OPS=("quantile_w1","quantile_w2","upper_tail_quantile","lower_tail_quantile")
 CHANNEL_QUANTILE_WIDTH=21
 ORDERED_MASS_METRICS={18:"comparison_probability_rows",181:"tv",185:"tv"}
@@ -143,16 +143,33 @@ HIST_MOMENT_PAIRS={
 # Only aligned response views and gradient means enter these vector distances.
 # The gradient view retains its mean coordinates without covariance entries.
 ALIGNED_VECTOR_METRICS={
-    **dict.fromkeys((128,165,179,184,186,189,194,196,198,214,215,219,228,242,246,247,252,253),
+    **dict.fromkeys((128,165,184,186,189,194,196,198,214,215,219,228,242,246,247,252,253),
                     {"canberra":"comparison_profile","bray_curtis":"comparison_profile"}),
-    **dict.fromkeys((164,243),{"canberra":"comparison_profile"}),
+    164:{"canberra":"comparison_profile","robust_standardized_max":"comparison_location_scale","aitchison":"tv"},
+    243:{"canberra":"comparison_profile"},
     **dict.fromkeys((169,170,171,172),{"canberra":"relative","bray_curtis":"relative"}),
+    **dict.fromkeys((71,75,76,78,92,126,146,147,148,149,151,157,158,160,162,177,178,180,
+                     216,223,235),{"canberra":"relative","bray_curtis":"relative"}),
+    163:{"canberra":"comparison_profile","bray_curtis":"comparison_profile"},
+    **dict.fromkeys((168,217),{"canberra":"tv"}),
+    **dict.fromkeys((183,222),{"canberra":"comparison_hist","bray_curtis":"comparison_hist"}),
+    **dict.fromkeys((230,231),{"canberra":"comparison_location_scale","bray_curtis":"comparison_location_scale"}),
+    234:{"canberra":"comparison_location_scale","bray_curtis":"comparison_location_scale",
+         "robust_standardized_max":"comparison_location_scale"},
+    218:{"canberra":"relative","bray_curtis":"relative","profile_l1":"relative"},
+    237:{"canberra":"relative","bray_curtis":"relative","profile_l1":"comparison_profile"},
+    **dict.fromkeys((99,101,119),{"angular":"relative"}),
+    125:{"angular":"comparison_profile","rank_spearman":"comparison_profile"},
+    118:{"profile_l1":"relative","profile_slope":"relative"},
+    143:{"profile_l1":"relative"},
+    179:{"rank_spearman":"comparison_profile","canberra":"comparison_profile","bray_curtis":"comparison_profile"},
 }
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
 TIME_IDS=(33,93,94)
 HIST_OPS=("gaussian_mmd","laplacian_mmd")+PROBABILITY+CHI_OPERATORS+INFORMATION_OPERATORS+GAUSSIAN_DIVERGENCES+("ball_divergence",)+CDF+tuple(x for x in TRANSPORT if x!="sliced_wasserstein")+KERNEL+SUPPORT+("mahalanobis",)
 RFF_IDS=(13,61)
+RFF_MMD_OPS=("multiscale_mmd","conditional_mmd","gaussian_mmd","laplacian_mmd")
 QUANTILE_IDS=(17,)
 QUANTILE_OPS=("sliced_wasserstein",)
 # Audit pruning: preserve the distinct default of every A-series family.
@@ -174,6 +191,7 @@ def exclusion_reason(i,op):
         (op=="kuiper" and i in KUIPER_HIST_IDS) or op in HIST_MOMENT_PAIRS.get(i,())
         or (i in CHANNEL_QUANTILE_IDS and op in CHANNEL_QUANTILE_OPS)
         or (i in ORDERED_HIST_DISTRIBUTION_IDS and op in ORDERED_HIST_DISTRIBUTION_OPS)
+        or op in ALIGNED_VECTOR_METRICS.get(i,())
     ):
         return "estimator reliability: default-only pilot"
     if op=="sinkhorn" and i not in SINKHORN_PILOTS:
@@ -192,6 +210,7 @@ def native_operators(i):
                      (i==181 and x=="tv") or
                      (x=="kuiper" and (i in KUIPER_HIST_IDS or i in ORDERED_MASS_METRICS)))
     out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,()))
+    out.update(ALIGNED_VECTOR_METRICS.get(i,()))
     if i in (*PSD_DISTANCE_IDS,*MOMENT_MATRIX_IDS):out.update(PSD_DISTANCE_OPS)
     if i==67:out.update((*GAUSSIAN_DIVERGENCES,"gaussian_ot"))
     if i==62:out.update((*LOSS_GRADIENT_HIST_OPS,"affine_invariant"))
@@ -211,7 +230,7 @@ def native_operators(i):
     if i in SUBSPACE_IDS:out.update(SUBSPACE)
     if i in BINARY_IDS:out.update(BINARY)
     if i in TIME_IDS:out.update(TIME)
-    if i in RFF_IDS:out.update(("multiscale_mmd","conditional_mmd"))
+    if i in RFF_IDS:out.update(RFF_MMD_OPS)
     return tuple(x for x in OPERATORS if x in out and exclusion_reason(i,x) is None)
 def comparison_entries(rows):
     for row in rows:
@@ -357,7 +376,7 @@ def compatible_block(op,metric,kind):
     if op in MATRIX and metric in ("comparison_psd","cka") and i in PSD_IDS:return True
     if op in SUBSPACE and i in SUBSPACE_IDS and metric=="relative":return True
     if op in BINARY and i in BINARY_IDS and metric=="unit_l1":return True
-    if op in ("multiscale_mmd","conditional_mmd") and metric=="comparison_rff" and i in RFF_IDS:return True
+    if op in RFF_MMD_OPS and metric=="comparison_rff" and i in RFF_IDS:return True
     if op in TIME and metric=="comparison_path" and i in TIME_IDS:return True
     return op in QUANTILE_OPS and metric=="comparison_quantiles" and i in QUANTILE_IDS
 

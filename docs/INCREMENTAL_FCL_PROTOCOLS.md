@@ -138,14 +138,22 @@ After the mandatory stages, both launchers review follow-up, deferred operator,
 and deferred signal jobs. A job uses its own signal's primary pilot when one
 exists. Otherwise it uses the pilots for its scientific group. The mapping,
 matched control IDs, mechanism, and k are recorded in each source ledger.
-Cross-signal evidence only authorizes testing the related hypothesis.
+The complete 84,168-row mapping is exported in
+`experiments/incremental_campaign_pilot_gate_pairings.csv`. Each row gives the
+held job ID, its one or more pilot job IDs and experiment names, the matched
+random, oldest-first, and full controls, and the gate conditions.
+Regenerate and validate it with
+`python3 scripts/export_pilot_gate_pairings.py`. Cross-signal evidence only
+authorizes testing the related hypothesis.
 
-A pilot passes if, on validation, it improves accuracy or reduces forgetting
-against each of the matched random and oldest-first controls without worsening
-the other metric, and uses fewer logical bytes than full participation.
-At least one matched pilot must pass. Each pilot and control must have a
-completed scheduler receipt with matching artifact digests. Unsupported
-dispatches and missing or nonqualifying results leave the candidate on hold.
+A pilot passes if its completed validation result has accuracy no lower and
+forgetting no higher than both matched random and oldest-first controls, with
+at least one strict gain against each control, and its measured logical bytes
+are lower than full participation. Every linked pilot and control must have a
+completed valid scheduler receipt with matching artifact and dependency
+digests. A held job is released if at least one of its linked pilots passes.
+Missing evidence or no passing pilot leaves it on hold. Unsupported
+dispatches are marked runtime-blocked.
 The runner writes the decision for every candidate and the supporting metrics
 to `*.pilot-review.jsonl` beside the execution ledger.
 

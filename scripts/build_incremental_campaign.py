@@ -59,7 +59,7 @@ def implementation_hash() -> str:
     return digest({p:sha((ROOT/p).read_bytes()) for p in paths if (ROOT/p).is_file()})
 
 
-def build(protocol: str, output: Path):
+def build(protocol: str, output: Path, source_commit_override: str | None = None):
     if protocol not in PROTOCOLS: raise ValueError(protocol)
     setting_path=ROOT/"configs/sync/settings"/SETTING_FILES[protocol]
     setting=json.loads(setting_path.read_text());setting_hash=sha(setting_path.read_bytes())
@@ -68,7 +68,10 @@ def build(protocol: str, output: Path):
     rounds, classes = tasks * windows, setting["num_classes"]
     ticks=campaign_ticks()
     audit_hash=sha(TICK_AUDIT.read_bytes())
-    source_commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    source_commit=source_commit_override or subprocess.check_output(
+        ["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    if len(source_commit)!=40 or any(ch not in "0123456789abcdef" for ch in source_commit):
+        raise ValueError("source commit must be a full lowercase Git SHA-1")
     impl_hash=implementation_hash()
     data_root=ROOT/"research_data"/f"{setting['setting_id'].lower()}-seed42-{setting_hash[:12]}"
     result_root=ROOT/"research_results"/f"{setting['setting_id'].lower()}-signal-operator-2938-{source_commit[:12]}-{setting_hash[:10]}"
@@ -223,9 +226,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--protocol",choices=PROTOCOLS,required=True)
     p.add_argument("--output",type=Path)
+    p.add_argument("--source-commit",help="pin scientific source provenance independently of this builder checkout")
     a=p.parse_args()
     output=a.output or ROOT/"experiments"/LEDGER_NAMES[a.protocol]
-    build(a.protocol,output)
+    build(a.protocol,output,a.source_commit)
 
 
 if __name__=="__main__":main()

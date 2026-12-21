@@ -197,6 +197,7 @@ def launcher_locks(execute):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true", help="run globally ordered data, controls, pilots, diagnostics and offline replay")
+    parser.add_argument("--source-commit", help="pin scientific source provenance when rebuilding ledgers")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--gpu-ids", default="0")
     parser.add_argument("--workers", type=int, default=1)
@@ -209,9 +210,9 @@ def main():
         if args.execute:
             from build_signal_operator_tick_campaign import build as build_task_il
             from build_incremental_campaign import build as build_incremental
-            build_task_il(ROOT / "experiments" / LEDGERS["task_il"])
+            build_task_il(ROOT / "experiments" / LEDGERS["task_il"], args.source_commit)
             for suite in ("class_il", "domain_permuted", "domain_rotated"):
-                build_incremental(suite, ROOT / "experiments" / LEDGERS[suite])
+                build_incremental(suite, ROOT / "experiments" / LEDGERS[suite], args.source_commit)
         report = build_priority_ledgers()
         print(json.dumps(report, indent=2), flush=True)
         if args.execute:

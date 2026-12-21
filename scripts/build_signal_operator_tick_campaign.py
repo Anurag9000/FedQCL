@@ -32,7 +32,7 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def build(output):
+def build(output, source_commit_override=None):
     sys.path.insert(0, str(ROOT / "scripts"))
     sys.path.insert(0, str(ROOT / "system"))
     from core_suite import read_core_signal_entries, CORE_RUNTIME_FLAGS
@@ -41,7 +41,10 @@ def build(output):
     from flcore.sync.backbone import BACKBONE
     from flcore.sync.bandwidth import ARTIFACTS as COMM_ARTIFACTS
 
-    source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    source_commit = source_commit_override or subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    if len(source_commit) != 40 or any(ch not in "0123456789abcdef" for ch in source_commit):
+        raise ValueError("source commit must be a full lowercase Git SHA-1")
     by_signal = {}
     for entry in read_core_signal_entries(include_research=True):
         sid = entry["id"].split("-")[0]
@@ -211,8 +214,9 @@ def build(output):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", type=Path, default=ROOT / "experiments" / "signal_operator_tick_2938_m123.jsonl.gz")
+    p.add_argument("--source-commit", help="pin scientific source provenance independently of this builder checkout")
     a = p.parse_args()
-    build(a.output.resolve())
+    build(a.output.resolve(), a.source_commit)
 
 
 if __name__ == "__main__":

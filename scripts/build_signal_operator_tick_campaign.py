@@ -16,7 +16,8 @@ from campaign_participation import control_plan, wire_diagnostics, wire_offline,
 from audit_task_only_tick_campaign import (
     TICK_AUDIT as AUDIT, campaign_ticks, classify, signal_groups, DISPOSITION_ORDER, STAGES,
 )
-from jsonl_io import write_jsonl_atomic
+from jsonl_io import read_jsonl, write_jsonl_atomic
+from campaign_ledger_identity import preserve_logical_ids
 
 ROOT = Path(__file__).resolve().parents[1]
 SETTING = ROOT / "configs/sync/settings/TASK_ONLY.json"
@@ -185,6 +186,8 @@ def build(output):
     for order, job in enumerate(jobs, 1):
         job["suite_order"] = order
     output.parent.mkdir(parents=True, exist_ok=True)
+    previous = read_jsonl(output) if output.is_file() else []
+    jobs = preserve_logical_ids(jobs, previous)
     write_jsonl_atomic(output, jobs)
     blocked = [j for j in all_train if not j["config"]["runtime_compatible"]]
     summary = {"ledger": str(output), "source_commit": source_commit, "audit_tick_pairs": len(ticks),

@@ -17,7 +17,8 @@ from campaign_participation import control_plan, wire_diagnostics, wire_offline,
 from audit_task_only_tick_campaign import TICK_AUDIT, campaign_ticks, classify, signal_groups, PRIMARY, CONTROL, STAGES
 from build_signal_operator_tick_campaign import METHODS
 from incremental_streams import PROTOCOLS
-from jsonl_io import write_jsonl_atomic
+from jsonl_io import read_jsonl, write_jsonl_atomic
+from campaign_ledger_identity import preserve_logical_ids
 
 SETTING_FILES={
     "class_il":"CLASS_INCREMENTAL.json",
@@ -44,6 +45,7 @@ def digest(value) -> str:
 def implementation_hash() -> str:
     paths=("scripts/campaign_participation.py","scripts/dirichlet_partition.py","scripts/incremental_streams.py","scripts/jsonl_io.py","scripts/build_incremental_campaign.py",
            "scripts/run_incremental_campaign.py","scripts/run_campaign.py","scripts/analyze_incremental_offline.py",
+           "scripts/campaign_ledger_identity.py",
            "scripts/incremental_pilot_gate.py",
            "scripts/audit_task_only_tick_campaign.py","scripts/build_signal_operator_tick_campaign.py",
            "scripts/core_suite.py","scripts/selector_naming.py",
@@ -195,6 +197,8 @@ def build(protocol: str, output: Path):
                             j.get("config",{}).get("mechanism","")))
     for order,job in enumerate(jobs,1):job["suite_order"]=order
     output=output.resolve();output.parent.mkdir(parents=True,exist_ok=True)
+    previous=read_jsonl(output) if output.is_file() else []
+    jobs=preserve_logical_ids(jobs,previous)
     write_jsonl_atomic(output, jobs)
     ledger_stem=output.name.removesuffix(".jsonl.gz").removesuffix(".jsonl")
     audit_out=output.with_name(ledger_stem+".audit.csv")

@@ -1,9 +1,9 @@
 # Multi-Host Incremental FCL Campaign Goal Ledger
 
-**Status:** Pre-launch planning. Do not interpret this document as a launch command.
-**No campaign run, data-generation job, smoke run, or training process was started while preparing this ledger.**
-**Plan source:** repository `main`, commit `b3d78da06b8ea60b2508d7af139621679f9f2400`.
-**Live inventory snapshot:** 2026-12-21 17:45 Asia/Kolkata. Resource readings are point-in-time evidence and must be refreshed before dispatch.
+**Status:** User activated execution on 2026-12-21; read-only preflight and remote-only coordination are in progress.
+**Execution boundary:** No experiment, data-generation, smoke, training, or analysis jobs may run on Kakarot or B550; those hosts are control/coordination only.
+**Source base observed:** repository `main`, commit `c34d1b9704692ba61fd572d0dafce8f79d49c293`; current working tree includes uncommitted campaign-ledger reconciliation changes, so this is not yet the frozen execution revision.
+**Live inventory snapshot:** 2026-12-21 21:07 Asia/Kolkata. Refresh resource readings before each dispatch.
 
 This is the campaign goal ledger and operating plan for the four-suite signal/operator/mechanism campaign. Its purpose is to keep the scientific run set fixed while coordinating work safely across the authorized fleet. It records goals, dependencies, host placement rules, stop conditions, evidence, and current pre-launch blockers. The global JSONL campaign ledger remains the source of exact job IDs and priority order; this document is the source of the operational plan and completion criteria.
 
@@ -96,21 +96,21 @@ There are four suites with 21,249 rows each. The current global priority ledger 
 
 GPU admission uses **free VRAM and pending reservations**, not GPU utilization. Before every launch, calculate whether the candidate’s measured or justified peak plus remaining growth of active campaign jobs can fit while retaining the applicable floor. Do not double-count memory already reflected in the device’s current free-VRAM reading. Refresh after launches and reconcile reservations as device allocation appears.
 
-| Device/host | User-specified admission rule | Current observed free VRAM in pre-launch snapshot | Current interpretation/action |
+| Device/host | User-specified admission rule | Latest observed free VRAM (2026-12-21 21:24 Asia/Kolkata) | Current interpretation/action |
 |---|---|---:|---|
 | MtechDEServer V100 | Keep at least **0 GB** free | 32,497 MiB | A candidate may use capacity only if projected free remains nonnegative and no OOM is expected from its peak/reservation |
-| V100-server V100 | “Half CPU cores being used” | 21,178 MiB | Treat as a separate CPU-use limit of one-half of the core capacity; there is no explicit V100 free-VRAM floor in the instruction, so do not invent one. Resolve the precise CPU measure before dispatch |
-| L40 | Keep at least **15 GB** free | 10,318 MiB | Below floor at snapshot; no new job can be admitted until a fresh reading and reservation calculation meet the floor |
-| H100 NVL GPU 0 | Keep at least **20 GB** free | 94,739 MiB | Candidate capacity is bounded by measured free VRAM less 20 GB and active/reserved growth |
-| H100 NVL GPU 1 | Keep at least **20 GB** free | 35,555 MiB | Same floor; leave unrelated workload undisturbed and admit only if the candidate fits above the floor |
-| Kakarot RTX 3050 | No floor supplied | 5,721 MiB | No GPU admission until its floor is defined; do not infer one from another host |
-| B550 | No NVIDIA GPU detected | N/A | Gateway/control-plane or safe CPU-only tasks only, after host/runtime checks |
+| V100-server V100 | “Half CPU cores being used” | 21,178 MiB | Separate CPU ceiling: at most 20 busy logical-core equivalents on its 40 logical CPUs, measured by `/proc/stat` deltas over 60 seconds. No V100 free-VRAM floor was specified |
+| L40 | Keep at least **15 GB** free | 7,404 MiB | Below floor; no new job can be admitted until a fresh reading and reservation calculation meet the floor |
+| H100 NVL GPU 0 | Keep at least **15 GB** free (latest user instruction, 2026-12-21) | 94,739 MiB | Candidate capacity is bounded by measured free VRAM less 15,000,000,000 bytes (14,306 MiB) and active/reserved growth; preserve the unrelated process |
+| H100 NVL GPU 1 | Keep at least **15 GB** free (latest user instruction, 2026-12-21) | 95,312 MiB | Same floor, independently applied to GPU 1 |
+| Kakarot RTX 3050 | Experiment work prohibited by user | 5,721 MiB | Never admit campaign GPU, data, training, or analysis jobs |
+| B550 | Experiment work prohibited by user; no NVIDIA GPU detected | N/A | Control/coordination only; never admit campaign jobs |
 
 ### Authorized fleet routes
 
 Use the existing SSH aliases/routes; keep authentication material only in the approved local credential mechanism. Kakarot is local. B550 is reached from Kakarot and is the gateway for the remote GPU machines. Mtech, V100-server, and L40 use their existing aliases through B550. H100 is reached through B550 using its configured host route. Do not place passwords or private keys in this document, a command log, a ledger, or a shared artifact. Server checkouts were found at `$HOME/Projects/FedQCL_Task`, branch `main`; Kakarot is the repository/source checkout.
 
-The H100 instruction is interpreted as **20 GB free on each of the two H100 GPUs**. The V100 CPU instruction needs an operational definition before launch: physical versus logical cores, and whether “used” means concurrent processes, CPU time over a window, or another measure. Do not silently substitute GPU utilization. The user’s floors are hard admission floors, not targets that authorize oversubscription. A 0 GB floor still requires peak-memory accounting to avoid an OOM.
+The latest user instruction sets **15 GB free on each H100 GPU**, superseding the earlier 20 GB value in the attached objective. Interpret GB as decimal for the conservative 15,000,000,000-byte threshold. The current 1-second V100 sample is provisional; record a 60-second CPU measurement before a launch decision. Do not use GPU utilization. Floors are hard admission limits, not targets that authorize oversubscription. A 0 GB floor still requires peak-memory accounting to avoid OOM.
 
 The master directive also requires host RAM, disk, process-limit, and authorized-storage safety checks as independent hard prerequisites. This does not introduce GPU-utilization scheduling. Preserve all unrelated workloads and do not terminate them to create capacity.
 
@@ -122,7 +122,7 @@ Do not allocate equal job quotas or bind a complete suite to a host. After the d
 2. Preserve the stage and global priority ordering. Within a stage, distribute across suites and methods by the checked-in global order. Completion order may differ; claims may not.
 3. On each GPU without a reliable comparable peak profile, use its first eligible full-configuration production job to measure peak VRAM, runtime, and artifact growth. Record that profile. Then keep admitting distinct ready jobs while projected VRAM remains above the device floor; there is no fixed worker cap.
 4. Re-evaluate all devices after a verified completion or changed capacity. Put corrected retries ahead of new work, then refill freed capacity with the next eligible unique job.
-5. B550 can host coordination or safe CPU-only preparation if persistence and available resources are verified. Kakarot is in fleet inventory, but its GPU floor is unspecified. Data generation, validation, and analysis may use CPU resources only where their runtime, storage, and interference checks pass.
+5. Kakarot and B550 are coordinator/control-only. Do not run campaign data generation, validation, smoke, training, or analysis jobs on either host.
 6. Do not promise a runtime or throughput estimate before representative full jobs provide actual duration, peak-memory, and artifact-size measurements.
 
 The previous snapshot suggests H100 GPU 0 is the first GPU candidate after the coordination/path gate; H100 GPU 1 and other GPUs must be judged independently against their current floors. L40 was below its floor at the recorded snapshot. These are planning observations, not launch assignments; all readings must be refreshed at dispatch time.
@@ -166,7 +166,7 @@ After execution, report counts by suite and stage, gate-passed/rejected counts, 
 | G02 | Establish path-portable execution | Host-resolved data/output/log roots; exact manifest and shard identity on each worker | **Open:** Kakarot absolute paths; expected bundles absent on inspected hosts |
 | G03 | Establish single fleet-wide claim authority | Atomic claims, per-attempt IDs, coordinator recovery and duplicate exclusion demonstrated | **Open:** current locks/status files are per checkout |
 | G04 | Preserve and inventory every checkout and workload | Dirty paths/outputs/processes recorded; unrelated work retained | **In progress:** inventory exists; Mtech, L40, H100, and Kakarot have dirty paths to preserve |
-| G05 | Resolve device policy | Fresh GPU UUID/memory snapshot; V100 CPU rule defined; Kakarot floor provided | **Open:** V100 definition and Kakarot floor missing |
+| G05 | Resolve device policy | Fresh GPU UUID/memory snapshot; V100 CPU rule and all remote floors recorded | **In progress:** H100 floor updated to 15 GB per GPU; V100 needs a fresh 60-second CPU measurement; L40 is below its floor |
 | G06 | Verify runtime and storage capacity | Exact package/runtime versions; required tests; safe output-space plan from artifact sizing | **Open:** not established for all hosts; V100 disk was 98% used in snapshot |
 | G07 | Generate and verify four datasets | Eight data jobs complete, manifests and all shard checksums validate | **Not started:** no campaign manifests found |
 | G08 | Complete controls and pilots | 28 controls and 360 pilots strictly verified | **Not started** |
@@ -177,7 +177,7 @@ After execution, report counts by suite and stage, gate-passed/rejected counts, 
 
 ## 10. Initial audit record
 
-Read-only inventory at 2026-12-21 17:45 Asia/Kolkata found no matching live FedQCL campaign process/session, no campaign status JSON, and no expected four suite data manifests on Kakarot, B550, Mtech, V100, L40, or H100. Expected campaign output roots were absent on the checked server checkouts. This is an initial snapshot, not a substitute for live reconciliation at launch.
+Historical read-only inventory at 2026-12-21 17:45 Asia/Kolkata found no matching live FedQCL campaign process/session, no campaign status JSON, and no expected four suite data manifests on Kakarot, B550, Mtech, V100, L40, or H100. Expected campaign output roots were absent on the checked server checkouts. This is superseded for resource and process state by the 21:07 update below; it remains historical evidence only.
 
 | Machine | Repo revision / dirty paths | GPU UUID and free VRAM; observed compute allocations | Available RAM | Available disk |
 |---|---|---|---:|---:|
@@ -190,6 +190,21 @@ Read-only inventory at 2026-12-21 17:45 Asia/Kolkata found no matching live FedQ
 
 Host RAM was also read as a hard host-safety check. Exact environment versions, persistent supervisor behavior, full storage forecast, and V100 CPU-use interpretation remain to be recorded before production. Do not overwrite dirty paths or interrupt unrelated processes during these steps.
 
-## 11. No-launch boundary for this plan
+## 11. Execution boundary and latest audit update
 
-This document authorizes planning and pre-launch preparation only. It does not start a campaign, data generation, smoke test, or training run. Any later dispatch must use the goal ledger, obey the unresolved pre-launch blockers, and remain within the per-device floors and approved routes. The 5-minute monitoring cadence applies once a campaign is running healthily and fully admitted; no background campaign is active from this planning work.
+Execution has been activated, but no experiment run was launched during the read-only re-audit. Kakarot and B550 remain prohibited experiment hosts. The current-source rebuild of all four ledgers was tested in temporary storage: 21,249 rows per suite, 84,996 total; logical IDs, canonical scientific configs, and dependency identities match the checked-in ledger. The checked-in `source_commit` is still stale (`f687c9d`) and must not be used for launch.
+
+Fresh checks at 2026-12-21 21:24 Asia/Kolkata found no matching campaign process on any checked machine. The exact read-only inventory was:
+
+| Machine | Checkout revision / dirty entries | Free GPU memory | Available RAM / disk | Other live state |
+|---|---|---:|---|---|
+| Kakarot | `c34d1b9` / 27 (preserve all) | RTX 3050: 5,721 MiB | 10 GiB / 498 GiB | No matching campaign process |
+| B550 | `c34d1b9` / 0 | No GPU | 28 GiB / 163 GiB | No matching campaign process; unrelated tmux sessions preserved |
+| Mtech | `c34d1b9` / 20 (preserve all) | V100: 32,497 MiB | 38 GiB / 752 GiB | No matching campaign process; unrelated tmux session preserved |
+| V100-server | `c34d1b9` / 0 | V100: 21,178 MiB | 75 GiB / 85 GiB | No matching campaign process or tmux session |
+| L40 / `iiitd` | `a0939e8` / 0 | L40: 7,404 MiB | 44 GiB / 4.7 TiB | Below the 15 GB floor; unrelated GPU processes preserved |
+| H100 / `gpu2` | `c34d1b9` / 1 (preserve) | GPU 0: 94,739 MiB; GPU 1: 95,312 MiB | 485 GiB / 6.6 TiB | No matching campaign process; unrelated `gmx` uses 564 MiB on GPU 0 |
+
+The L40 account route is reachable as `agrim`; its checkout is at `/home/agrim/Projects/FedQCL_Task`. The first inventory command used the wrong home path and returned permission errors, then the correct account path was verified. L40 is not dispatchable at this snapshot because it is below its free-memory floor. The H100 and L40 unrelated GPU processes must remain untouched.
+
+Before first dispatch, the fleet-wide claim coordinator, current host-local ledgers, compatible environments, data/output path mapping, and per-attempt artifact checks remain required. When the fleet is fully healthy and no dispatch or repair work is active, poll all authorized hosts and GPUs every five minutes.

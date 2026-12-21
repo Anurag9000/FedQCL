@@ -3,6 +3,7 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -96,20 +97,22 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
 
     def test_receipt_config_hash_uses_host_resolved_config_paths(self):
         host = HOSTS["mtech"]
-        local_root = str(Path(__file__).resolve().parents[1] / "fixture-source-root")
-        job = {
-            "command": ["/usr/bin/python3", "scripts/generate.py"],
-            "config": {"data_root": f"{local_root}/research_data/suite", "seed": 42},
-        }
-        resolved = host_job(host, job)["config"]
-        expected = hashlib.sha256(json.dumps(
-            resolved, sort_keys=True, separators=(",", ":"), allow_nan=False
-        ).encode()).hexdigest()
-        original = hashlib.sha256(json.dumps(
-            job["config"], sort_keys=True, separators=(",", ":"), allow_nan=False
-        ).encode()).hexdigest()
-        self.assertNotEqual(expected, original)
-        self.assertEqual(host_config_sha256(host, job), expected)
+        with tempfile.TemporaryDirectory() as directory:
+            local_root = Path(directory) / "kakarot-checkout"
+            job = {
+                "command": ["/usr/bin/python3", "scripts/generate.py"],
+                "config": {"data_root": f"{local_root}/research_data/suite", "seed": 42},
+            }
+            with patch("incremental_fleet_coordinator.ROOT", local_root):
+                resolved = host_job(host, job)["config"]
+                expected = hashlib.sha256(json.dumps(
+                    resolved, sort_keys=True, separators=(",", ":"), allow_nan=False
+                ).encode()).hexdigest()
+                original = hashlib.sha256(json.dumps(
+                    job["config"], sort_keys=True, separators=(",", ":"), allow_nan=False
+                ).encode()).hexdigest()
+                self.assertNotEqual(expected, original)
+                self.assertEqual(host_config_sha256(host, job), expected)
 
     def test_needs_audit_attempts_remain_eligible_for_receipt_reverification(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,0 +1,195 @@
+# Multi-Host Incremental FCL Campaign Goal Ledger
+
+**Status:** Pre-launch planning. Do not interpret this document as a launch command.
+**No campaign run, data-generation job, smoke run, or training process was started while preparing this ledger.**
+**Plan source:** repository `main`, commit `b3d78da06b8ea60b2508d7af139621679f9f2400`.
+**Live inventory snapshot:** 2026-12-21 17:45 Asia/Kolkata. Resource readings are point-in-time evidence and must be refreshed before dispatch.
+
+This is the campaign goal ledger and operating plan for the four-suite signal/operator/mechanism campaign. Its purpose is to keep the scientific run set fixed while coordinating work safely across the authorized fleet. It records goals, dependencies, host placement rules, stop conditions, evidence, and current pre-launch blockers. The global JSONL campaign ledger remains the source of exact job IDs and priority order; this document is the source of the operational plan and completion criteria.
+
+## 1. Mission and completion condition
+
+Execute every eligible job in the checked-in campaign, using the same settings, seeds, data, schedules, algorithms, and output contract. Coordinate unique jobs across all authorized machines; fill each eligible device only while its measured free-VRAM floor and other hard host constraints remain satisfied. Monitor progress and failures, repair real defects without changing scientific meaning, prioritize corrected retries, verify every terminal artifact, and produce reconciled analysis.
+
+The campaign is complete only when:
+
+1. The exact intended job set and dependency graph have been regenerated or verified at the pinned source revision.
+2. Every released job and every conditionally released job whose gate passes has a durable attempt record and strict validation receipt.
+3. Every held job whose gate does not pass is recorded as gate-rejected or not eligible, with its supporting evidence. It is not silently counted as completed.
+4. No intended eligible job remains pending, running, failed, interrupted, retry-ready, or awaiting audit.
+5. Run-level outputs, checksums, stage totals, and final analysis reconcile to the authoritative ledger.
+
+This is a **84,996-row candidate ledger**, not a promise that all 84,996 rows will execute. Held rows are conditional on their declared evidence gates. No missing jobs may be invented to fill capacity, and no eligible unique jobs may be omitted for convenience.
+
+## 2. Scientific invariants
+
+Do not change these while scheduling or repairing infrastructure:
+
+- Four matched suites: Task-IL, Class-IL, Permuted-CIFAR-100 Domain-IL, and Rotated-CIFAR-100 Domain-IL.
+- CIFAR-100 and ResNet-18; ten clients; five sequential tasks; 50 communication rounds; seed 42; SGD at 0.005; five local epochs; batch size 13; 500-example private replay memory per client; uniform replay; sample-weighted complete-state FedAvg.
+- Task-IL retains the documented task heads. Class-IL uses one growing shared 20-to-100 classifier with no task ID at inference. Both Domain-IL streams use one 100-class classifier with no domain ID; the specified task-fixed spatial permutations or rotations remain unchanged.
+- Each suite retains the specified client heterogeneity and data construction, its generated manifest and shard hashes, and the configured k values 3, 5, and 7.
+- Matched controls remain random and oldest-first at each partial k and full participation at k=10. M1, M2, and M3 are separate mechanisms and keep their ledger-defined signals and comparison operators.
+- Do not use test results to select or release methods. Use the declared validation evidence and holdout protocol.
+
+The full protocol description and gate definitions are in [INCREMENTAL_FCL_PROTOCOLS.md](INCREMENTAL_FCL_PROTOCOLS.md). The fleet operating guidance is in [FEDQCL_GPU_CAMPAIGN_RUNBOOK.md](FEDQCL_GPU_CAMPAIGN_RUNBOOK.md).
+
+## 3. Exact campaign inventory
+
+There are four suites with 21,249 rows each. The current global priority ledger contains 84,996 rows in total.
+
+| Stage | Rows total | Per suite | Kind | Release meaning |
+|---|---:|---:|---|---|
+| Data | 8 | 2 | 4 generate + 4 validate | Mandatory input preparation; each validation depends on its matching generation job |
+| Controls | 28 | 7 | Training | Mandatory: random and oldest-first at k=3, 5, and 7; full participation at k=10, per suite |
+| Pilot | 360 | 90 | Training | Mandatory; each depends on same-context random, oldest-first, and full controls |
+| Diagnostic | 144 | 36 | Training | Mandatory measurement jobs; each suite’s diagnostic cohort depends on that suite’s 90 pilots |
+| Offline-only | 288 | 72 | Analysis | Mandatory offline replay; depends on diagnostic evidence and the matching random control |
+| Follow-up | 360 | 90 | Training | Conditional on the same-signal pilot and all matched controls |
+| Defer-operator | 4,680 | 1,170 | Training | Conditional on the same-signal pilot or diagnostic and all matched controls |
+| Defer-signal | 79,128 | 19,782 | Training | Conditional on both specified evidence pilots and all matched controls |
+| **Total** | **84,996** | **21,249** | **84,700 training, 288 analysis, 8 data** | **828 mandatory rows; 84,168 conditional rows** |
+
+### Required execution order
+
+1. **Data:** generate and strictly validate the four immutable suite bundles. Do not overwrite a pre-existing manifest or shard.
+2. **Controls:** run the 28 matched controls.
+3. **Pilots:** run the 360 mandatory pilots after their exact controls validate.
+4. **Diagnostics:** run all 144 diagnostics after their suite’s pilot dependencies validate. Diagnostic success means valid completed evidence; it does not require an efficacy win.
+5. **Offline replay:** run 288 analysis jobs when their declared inputs validate. These analyses replay reports and do not establish the training performance of a newly proposed selector.
+6. **Gate review:** evaluate every held job against the exact dependency IDs, artifact receipts, configuration/context matches, finite validation metrics, byte accounting, and prescribed endpoint threshold.
+7. **Conditional execution:** execute only jobs whose full gate passes. For a deferred signal, both evidence pilots must pass. A rejected or unsupported gate remains recorded as not eligible, not as a failed training run.
+8. **Final analysis:** aggregate only verified outputs and reconcile every result to the immutable job and attempt records.
+
+### Gate thresholds
+
+- Pilot results must be completed, artifact-valid, dependency-digest matched, and contain finite validation metrics and positive measured communication bytes.
+- Against **each** matched random and oldest-first control, the designated endpoint must gain at least **0.50 percentage points**, while the other accuracy/forgetting metric may lose at most **0.25 percentage points**.
+- For an “either” gate, one common endpoint must clear the gain threshold against both partial controls.
+- Pilot logical bytes must be strictly lower than matched full participation.
+- The pilot must have a recorded post-bootstrap comparison: a positive score for M1/M2 or a recorded omitted-client distance for M3.
+- Diagnostic alternatives use completion and observable evidence, including a legitimate zero. They do not need to beat a control on efficacy.
+- Each dependency’s own verified receipt and artifact digest must match. A passing job with a stale, missing, mismatched, or invalid dependency does not release its child.
+
+## 4. Authoritative ledger and coordination requirements
+
+### Current state
+
+- `experiments/incremental_campaign_global_priority.jsonl` is the exact 84,996-row priority/dependency plan. It is not a live fleet execution ledger.
+- `experiments/incremental_campaign_released.jsonl` lists the 828 currently mandatory full job specifications. It is not a live status ledger.
+- The per-checkout `run_campaign.py` status JSON and file lock are local to that checkout. Separate local locks on multiple hosts do **not** prevent duplicate cross-host claims.
+- The checked-in campaign rows carry source commit `f687c9dcc1656d380e0d375746a4dd988c3119a4`, while the current checkout is `b3d78da06b8ea60b2508d7af139621679f9f2400`. The current runner checks this provenance. A current-source campaign manifest must be regenerated and reconciled before launch; do not bypass the check.
+- The four source ledgers and their expected paths contain Kakarot absolute roots. Server home directories differ. The expected campaign data manifests and current campaign result roots were absent in the inspected checkouts. A direct remote invocation cannot be assumed to resolve Kakarot’s absolute paths.
+
+### Required coordination implementation before any dispatch
+
+1. Create one durable, atomic fleet ledger or claim service with unique logical run IDs and unique attempt IDs. A coordinator must be selected only after its persistence, route, storage, and restart behavior are verified. B550 is a candidate control-plane host, not yet a verified durable scheduler.
+2. Make host path mapping explicit. Keep logical IDs and configuration hashes independent of host-local absolute paths. Map data, output, checkpoint, and log roots per host; keep each attempt’s output unique and never overwrite an earlier attempt.
+3. Ensure one live attempt maximum per logical job across all hosts. Atomically claim the job and reserve device memory before launching. Reconcile an ambiguous start against PID/session, device, logs, and outputs before retrying.
+4. Record enough evidence for recovery: source/config/data hashes, dependency receipts, host/account/route, GPU UUID, command and environment fingerprint, run/attempt IDs, paths, PID/session, claim/start/progress/finish/verification times, expected and observed counters, VRAM reservation/peak, exit and failure details, retry lineage, artifact hashes, and validator result.
+5. Use a persistent host supervisor or scheduler so SSH loss does not kill work or lose state. The supervisor must resume reconciliation after coordinator restart without duplicating live work.
+6. Preserve the user’s existing uncommitted files and unrelated artifacts on every checkout. Do not clean or overwrite them as a preparation shortcut.
+
+**Dispatch gate:** no production run may start until cross-host claims are demonstrably exclusive, current source/data paths resolve, the ledger provenance matches, and per-attempt outputs are isolated.
+
+## 5. Host and free-VRAM policy
+
+GPU admission uses **free VRAM and pending reservations**, not GPU utilization. Before every launch, calculate whether the candidate’s measured or justified peak plus remaining growth of active campaign jobs can fit while retaining the applicable floor. Do not double-count memory already reflected in the device’s current free-VRAM reading. Refresh after launches and reconcile reservations as device allocation appears.
+
+| Device/host | User-specified admission rule | Current observed free VRAM in pre-launch snapshot | Current interpretation/action |
+|---|---|---:|---|
+| MtechDEServer V100 | Keep at least **0 GB** free | 32,497 MiB | A candidate may use capacity only if projected free remains nonnegative and no OOM is expected from its peak/reservation |
+| V100-server V100 | “Half CPU cores being used” | 21,178 MiB | Treat as a separate CPU-use limit of one-half of the core capacity; there is no explicit V100 free-VRAM floor in the instruction, so do not invent one. Resolve the precise CPU measure before dispatch |
+| L40 | Keep at least **15 GB** free | 10,318 MiB | Below floor at snapshot; no new job can be admitted until a fresh reading and reservation calculation meet the floor |
+| H100 NVL GPU 0 | Keep at least **20 GB** free | 94,739 MiB | Candidate capacity is bounded by measured free VRAM less 20 GB and active/reserved growth |
+| H100 NVL GPU 1 | Keep at least **20 GB** free | 35,555 MiB | Same floor; leave unrelated workload undisturbed and admit only if the candidate fits above the floor |
+| Kakarot RTX 3050 | No floor supplied | 5,721 MiB | No GPU admission until its floor is defined; do not infer one from another host |
+| B550 | No NVIDIA GPU detected | N/A | Gateway/control-plane or safe CPU-only tasks only, after host/runtime checks |
+
+### Authorized fleet routes
+
+Use the existing SSH aliases/routes; keep authentication material only in the approved local credential mechanism. Kakarot is local. B550 is reached from Kakarot and is the gateway for the remote GPU machines. Mtech, V100-server, and L40 use their existing aliases through B550. H100 is reached through B550 using its configured host route. Do not place passwords or private keys in this document, a command log, a ledger, or a shared artifact. Server checkouts were found at `$HOME/Projects/FedQCL_Task`, branch `main`; Kakarot is the repository/source checkout.
+
+The H100 instruction is interpreted as **20 GB free on each of the two H100 GPUs**. The V100 CPU instruction needs an operational definition before launch: physical versus logical cores, and whether “used” means concurrent processes, CPU time over a window, or another measure. Do not silently substitute GPU utilization. The user’s floors are hard admission floors, not targets that authorize oversubscription. A 0 GB floor still requires peak-memory accounting to avoid an OOM.
+
+The master directive also requires host RAM, disk, process-limit, and authorized-storage safety checks as independent hard prerequisites. This does not introduce GPU-utilization scheduling. Preserve all unrelated workloads and do not terminate them to create capacity.
+
+## 6. Preliminary placement strategy
+
+Do not allocate equal job quotas or bind a complete suite to a host. After the dispatch gate clears:
+
+1. Keep one shared priority queue. A worker on any eligible device claims the highest-priority dependency-ready job that fits that device’s current free VRAM floor and host constraints.
+2. Preserve the stage and global priority ordering. Within a stage, distribute across suites and methods by the checked-in global order. Completion order may differ; claims may not.
+3. On each GPU without a reliable comparable peak profile, use its first eligible full-configuration production job to measure peak VRAM, runtime, and artifact growth. Record that profile. Then keep admitting distinct ready jobs while projected VRAM remains above the device floor; there is no fixed worker cap.
+4. Re-evaluate all devices after a verified completion or changed capacity. Put corrected retries ahead of new work, then refill freed capacity with the next eligible unique job.
+5. B550 can host coordination or safe CPU-only preparation if persistence and available resources are verified. Kakarot is in fleet inventory, but its GPU floor is unspecified. Data generation, validation, and analysis may use CPU resources only where their runtime, storage, and interference checks pass.
+6. Do not promise a runtime or throughput estimate before representative full jobs provide actual duration, peak-memory, and artifact-size measurements.
+
+The previous snapshot suggests H100 GPU 0 is the first GPU candidate after the coordination/path gate; H100 GPU 1 and other GPUs must be judged independently against their current floors. L40 was below its floor at the recorded snapshot. These are planning observations, not launch assignments; all readings must be refreshed at dispatch time.
+
+## 7. Monitoring, progress, and recovery rules
+
+### Polling cadence
+
+- While actively dispatching, profiling, debugging, recovering, or reconciling a completion, poll or inspect as often as needed for that action. Refresh a device immediately before making an admission decision.
+- Once the whole eligible fleet is filled to its memory floors, runs are healthy, no failures or active fixes exist, and monitoring is the only work, poll every **five minutes** across **all** authorized hosts and GPUs, not only currently busy devices.
+- Every poll records a timestamp, per-host job counts/states, expected-versus-observed progress, GPU UUID and free VRAM, pending reservation totals, host RAM/disk safety, process/session state, new failures/completions, and next action. Do not use GPU utilization.
+- On a completion, reconcile and validate its artifacts before marking it complete; release its reservation and promptly dispatch the next ready unique job that fits. If no job fits or all remaining jobs are dependency-blocked, record why and keep monitoring.
+
+### Job states
+
+Use explicit states: `PENDING`, `BLOCKED_DEPENDENCY`, `READY`, `CLAIMED`, `STARTING`, `RUNNING`, `STALLED_SUSPECTED`, `INTERRUPTED`, `FAILED`, `RETRY_READY`, `NEEDS_AUDIT`, `VERIFIED_COMPLETE`, and a distinct gate result such as `GATE_REJECTED` or `NOT_ELIGIBLE`. Do not use `completed` as a synonym for a zero process exit code.
+
+### Failure/retry sequence
+
+1. Confirm the attempt actually stopped or reached terminal state. A lost SSH session or quiet log is not enough.
+2. Preserve the attempt’s logs, partial artifacts, progress, and checkpoint. Do not overwrite it.
+3. Reproduce/classify the failure and locate the root cause. Check dependencies, path/data hashes, device binding, run command/environment, output capacity, progress counters, and stage-specific failure.
+4. Make the smallest valid correction that preserves the scientific configuration. Add/adjust a focused regression check where appropriate and run required project checks before resuming production.
+5. Decide which results are invalidated and record evidence. Do not weaken validators or fabricate receipts.
+6. Create a new attempt ID and output directory; use resume only from a verified compatible checkpoint.
+7. Prioritize the corrected retry, remeasure/reserve memory, confirm no duplicate live attempt, then verify startup and forward progress.
+
+“Immediately” means act promptly after evidence and diagnosis; it never means blindly relaunching while an attempt may still be live or repeating an identical failure without a correction.
+
+## 8. Artifact validation and analysis goals
+
+For each accepted run, validate the exact logical ID, source/configuration hashes, seed, suite, data manifest and split, dependency receipts, complete expected 50-round coverage where applicable, finite required validation metrics, communication/accounting, logs, terminal status, and every required artifact/checksum. Validate held-out test outputs only as specified by the project and only after the run’s training/evaluation contract completes. Store a durable verification receipt in the authoritative ledger.
+
+After execution, report counts by suite and stage, gate-passed/rejected counts, attempts/retries/failures, and artifact verification coverage. For every requested comparable metric report n, mean, sample standard deviation, minimum, and maximum, retaining individual observations and task/round/class/client coordinates. Reconcile all aggregates from verified run-level artifacts. Keep scientific outcomes separate from implementation/runtime evidence.
+
+## 9. Pre-launch goal checklist
+
+| ID | Goal | Evidence required to mark complete | Current status |
+|---|---|---|---|
+| G01 | Pin intended source and immutable run set | Current-source ledger hashes, 84,996 unique rows, stable logical IDs, preserved configs/dependencies | **Open:** checked-in global rows point to older `f687c9d` source |
+| G02 | Establish path-portable execution | Host-resolved data/output/log roots; exact manifest and shard identity on each worker | **Open:** Kakarot absolute paths; expected bundles absent on inspected hosts |
+| G03 | Establish single fleet-wide claim authority | Atomic claims, per-attempt IDs, coordinator recovery and duplicate exclusion demonstrated | **Open:** current locks/status files are per checkout |
+| G04 | Preserve and inventory every checkout and workload | Dirty paths/outputs/processes recorded; unrelated work retained | **In progress:** inventory exists; Mtech, L40, H100, and Kakarot have dirty paths to preserve |
+| G05 | Resolve device policy | Fresh GPU UUID/memory snapshot; V100 CPU rule defined; Kakarot floor provided | **Open:** V100 definition and Kakarot floor missing |
+| G06 | Verify runtime and storage capacity | Exact package/runtime versions; required tests; safe output-space plan from artifact sizing | **Open:** not established for all hosts; V100 disk was 98% used in snapshot |
+| G07 | Generate and verify four datasets | Eight data jobs complete, manifests and all shard checksums validate | **Not started:** no campaign manifests found |
+| G08 | Complete controls and pilots | 28 controls and 360 pilots strictly verified | **Not started** |
+| G09 | Complete diagnostics and offline analyses | 144 diagnostics and 288 offline jobs strictly verified | **Not started** |
+| G10 | Apply all held-job gates | 84,168 decisions recorded with dependency/metric/checksum evidence | **Not started** |
+| G11 | Execute all eligible held jobs | Each passing gate has a verified run; non-passing gates remain explicitly not eligible | **Not started** |
+| G12 | Reconcile final results | Counts, individual records, aggregates, checksums, and analysis all reconcile | **Not started** |
+
+## 10. Initial audit record
+
+Read-only inventory at 2026-12-21 17:45 Asia/Kolkata found no matching live FedQCL campaign process/session, no campaign status JSON, and no expected four suite data manifests on Kakarot, B550, Mtech, V100, L40, or H100. Expected campaign output roots were absent on the checked server checkouts. This is an initial snapshot, not a substitute for live reconciliation at launch.
+
+| Machine | Repo revision / dirty paths | GPU UUID and free VRAM; observed compute allocations | Available RAM | Available disk |
+|---|---|---|---:|---:|
+| Kakarot | `b3d78da` / 19 | RTX 3050 `GPU-afd673d9-2d18-0fe5-f8f6-e506b7bae080`: 5,721 MiB; no compute process returned by query; floor not supplied | 8.7 GB | 534.7 GB |
+| B550 | `b3d78da` / 0 | No `nvidia-smi` device | 30.1 GB | 174.1 GB |
+| Mtech | `b3d78da` / 20 | V100 `GPU-4a3a716d-814a-aa0c-a7ae-9d05bc707ac9`: 32,497 MiB; no compute process returned by query | 41.2 GB | 806.4 GB (93% filesystem used) |
+| V100-server | `b3d78da` / 0 | V100 `GPU-caa08ca6-bf93-0643-1e43-236d1b7eaaf9`: 21,178 MiB; unrelated processes at 10,900 MiB and 410 MiB | 80.9 GB | 90.6 GB (98% filesystem used) |
+| L40 / `iiitd` | `b3d78da` / 42 | L40 `GPU-3140fe39-ae53-5b09-cf69-c14d95dc252a`: 10,318 MiB, below floor; unrelated processes at 28,742 MiB, 2,614 MiB, and 3,802 MiB | 50.1 GB | 5.1 TB |
+| H100 / `gpu2` | `b3d78da` / 1 | GPU 0 `GPU-cd9f5077-eca6-1005-ba3f-70c270c88cfa`: 94,739 MiB, unrelated 564 MiB; GPU 1 `GPU-82a9af1f-2357-f050-8166-0dc1869e3cc9`: 35,555 MiB, unrelated 59,748 MiB | 519.2 GB | 7.2 TB |
+
+Host RAM was also read as a hard host-safety check. Exact environment versions, persistent supervisor behavior, full storage forecast, and V100 CPU-use interpretation remain to be recorded before production. Do not overwrite dirty paths or interrupt unrelated processes during these steps.
+
+## 11. No-launch boundary for this plan
+
+This document authorizes planning and pre-launch preparation only. It does not start a campaign, data generation, smoke test, or training run. Any later dispatch must use the goal ledger, obey the unresolved pre-launch blockers, and remain within the per-device floors and approved routes. The 5-minute monitoring cadence applies once a campaign is running healthily and fully admitted; no background campaign is active from this planning work.

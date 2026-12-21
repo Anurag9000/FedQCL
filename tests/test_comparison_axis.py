@@ -266,9 +266,10 @@ class ComparisonAxis(unittest.TestCase):
 
         torch.set_num_threads(1)
         torch.manual_seed(19)
-        model=ResNet18_dpp(num_tasks=2,num_classes_per_task=2)
+        device=torch.device(os.getenv("FEDQCL_COMPARISON_TEST_DEVICE","cpu"))
+        model=ResNet18_dpp(num_tasks=2,num_classes_per_task=2).to(device)
         data=[(torch.randn(3,16,16),torch.tensor(i%2)) for i in range(16)]
-        client=SimpleNamespace(id=0,device=torch.device("cpu"),model=model,classes_per_task=2,
+        client=SimpleNamespace(id=0,device=device,model=model,classes_per_task=2,
             num_tasks=2,task_memories={0:data},batch_size=4,current_samples=16,memory_size=16,
             signal_history={},memory_rounds={0:0})
         expected={21:CONDITIONAL_HIST_OPS,50:("sinkhorn",),74:("sinkhorn",),
@@ -282,7 +283,7 @@ class ComparisonAxis(unittest.TestCase):
             for operator in expected.get(signal,()):
                 with self.subTest(signal=signal,operator=operator):
                     client.signal_history={}
-                    args=SimpleNamespace(sync_signal=row["flags"][1],sync_sketch_dim=4,seed=7,device="cpu",
+                    args=SimpleNamespace(sync_signal=row["flags"][1],sync_sketch_dim=4,seed=7,device=str(device),
                         sync_observation_size=16,sync_min_observation=1,sync_native_space=True,sync_history=6,
                         sync_comparison=operator,sync_comparison_view="native",sync_bank_age=5,
                         dataset_manifest={"public_probe_per_class":4,"manifest_id":"test_public"})

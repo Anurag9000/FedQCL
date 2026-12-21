@@ -160,13 +160,14 @@ def pattern_rarity(h,rh,seed_value,profile=False):
             # Keep fixed six-bit identities; reference-constant channels
             # produce zero bits rather than changing the codebook.
             weights=2**torch.arange(u.shape[1],device=h.device)
-            code=((u>med)&keep).long()@weights
+            code=(((u>med)&keep)*weights).sum(dim=1)
             vals.append(torch.bincount(code,minlength=64).float()/len(code))
             continue
         if not keep.any():continue
         u=u[:,keep];v=v[:,keep];med=med[keep]
         weights=2**torch.arange(u.shape[1],device=h.device)
-        code=(u>med).long()@weights;rc=(v>med).long()@weights
+        code=((u>med)*weights).sum(dim=1)
+        rc=((v>med)*weights).sum(dim=1)
         K=2**u.shape[1];counts=torch.bincount(rc,minlength=K).float()
         sur=-((counts[code]+.5)/(counts.sum()+.5*K)).log()
         vals.append(torch.stack((sur.mean(),torch.quantile(sur,.9),(counts[code]==0).float().mean())))

@@ -69,7 +69,10 @@ HOSTS = {
                  "/home/anurag24092/.venvs/fedqcl-sync-py312/bin/python", (0,)),
     "l40": Host("l40", ("iiitd",), "/home/anurag/Projects/FedQCL_Task",
                 "/home/anurag/.venvs/fedqcl-taskil-py312/bin/python", (15 * GB,)),
-    "h100": Host("h100", ("-J", "b550", "rl-group4@192.168.3.215"),
+    # Use the configured alias so SSH can reuse its persistent, approved
+    # ProxyJump connection instead of opening a fresh B550 authentication path
+    # for every inventory/progress command.
+    "h100": Host("h100", ("h100",),
                  "/home/rl-group4/Projects/FedQCL_Task",
                  "/home/rl-group4/.venvs/fedqcl-sync-py312/bin/python",
                  (15 * GB, 15 * GB)),

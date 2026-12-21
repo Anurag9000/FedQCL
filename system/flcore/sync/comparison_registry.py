@@ -126,6 +126,14 @@ HIST_MOMENT_PAIRS={
     **dict.fromkeys((18,82,166,167,181,182,183,185,192,195,222,240,241),
                     (*HIST_MOMENT_EFFECTS,*HIST_MOMENT_GAUSSIANS)),
 }
+# Only aligned response views and gradient means enter these vector distances.
+# The gradient view retains its mean coordinates without covariance entries.
+ALIGNED_VECTOR_METRICS={
+    **dict.fromkeys((128,165,179,184,186,189,194,196,198,214,215,219,228,242,246,247,252,253),
+                    {"canberra":"comparison_profile","bray_curtis":"comparison_profile"}),
+    **dict.fromkeys((164,243),{"canberra":"comparison_profile"}),
+    **dict.fromkeys((169,170,171,172),{"canberra":"relative","bray_curtis":"relative"}),
+}
 SUBSPACE_IDS=(19,)
 BINARY_IDS=(63,)
 TIME_IDS=(33,93,94)
@@ -160,7 +168,7 @@ def native_operators(i):
     if i>=96:
         from .research_registry import research_operators
         supported=(*research_operators(i),*SHIFT_PAIRS.get(i,()),*FOLLOWUP_PAIRS.get(i,()),*HIST_MOMENT_PAIRS.get(i,()))
-        return tuple(x for x in OPERATORS if x in supported or
+        return tuple(x for x in OPERATORS if x in supported or x in ALIGNED_VECTOR_METRICS.get(i,()) or
                      (x=="kuiper" and (i in KUIPER_HIST_IDS or i in ORDERED_MASS_METRICS)))
     out=set(DIRECT)|set(SHIFT_PAIRS.get(i,()))|set(FOLLOWUP_PAIRS.get(i,()))
     out.update(HIST_MOMENT_PAIRS.get(i,()))
@@ -195,6 +203,7 @@ def compatible_block(op,metric,kind):
     try:i=signal_index(kind)
     except ValueError:return False
     if op not in native_operators(i):return False
+    if op in ALIGNED_VECTOR_METRICS.get(i,()):return metric==ALIGNED_VECTOR_METRICS[i][op]
     if op in HIST_MOMENT_PAIRS.get(i,()) or (op=="kuiper" and i in ORDERED_MASS_METRICS):
         return metric==ORDERED_MASS_METRICS.get(i,"comparison_hist")
     if op in THIRTEENTH_AUDIT_PAIRS.get(i,()):

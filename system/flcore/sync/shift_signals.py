@@ -226,7 +226,8 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
     for k in range(t+1):
         pair=groups.get(k);q=None;n=0
         group="current" if k==t else "past";metric="relative";size=SIZES[name]
-        if name in NAMES[5:9] and op!="default":size=d if op=="angular" else d+d*d;metric="relative" if op=="angular" else "covmom"
+        gradient_mean=op in ("angular","canberra","bray_curtis")
+        if name in NAMES[5:9] and op!="default":size=d if gradient_mean else d+d*d;metric="relative" if gradient_mean else "covmom"
         if name=="reference_stein_features" and op!="default":size=2*d;metric="relative" if op=="angular" else "comparison_profile"
         if name in ("local_binary_texture","graylevel_cooccurrence","edge_orientation","reference_pit"):metric="tv"
         if pair is not None:
@@ -258,7 +259,7 @@ def extract(name,ex,c,model,groups,t,r,cost,put,d):
                     g=(e[:,:,None]*a[:,None,:]).flatten(1)
                     if op!="default":
                         g=project(g,d,ex.args,"label_free_head_gradient");mu=g.mean(0)
-                        q=mu if op=="angular" else torch.cat((mu,(g.T@g/len(g)).flatten())) if len(g)>=2 else None
+                        q=mu if gradient_mean else torch.cat((mu,(g.T@g/len(g)).flatten())) if len(g)>=2 else None
                     else:q=gradient_profile(g)
             elif ref is not None and (anchor:=public(ex,c,k)) is not None:
                 rx,ry=anchor

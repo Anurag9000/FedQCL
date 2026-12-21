@@ -129,6 +129,23 @@ class ResearchSignals(unittest.TestCase):
                     same=tuple(o for o in ordinary if o not in ("profile_l1","profile_slope"))
                     if same:groups.append(same)
                 elif ordinary:groups.append(ordinary)
+            elif i==125:
+                # Angular/rank use the same per-stage comparison profile.
+                # Canberra/Bray-Curtis use the native relative-update blocks;
+                # extract that representation separately before wrapping it.
+                profile=tuple(o for o in ordinary if o in ("angular","rank_spearman"))
+                vector=tuple(o for o in ordinary if o in ("canberra","bray_curtis"))
+                if profile:groups.append(profile)
+                if vector:groups.append(vector)
+            elif i==239:
+                # Persistence curves and persistence images have different
+                # layouts (132/66 versus 128 coordinates), so each curve
+                # comparator needs its own report; the two image distances
+                # share one profile representation.
+                for op in ("persistence_landscape","betti_curve","persistence_silhouette"):
+                    if op in ordinary:groups.append((op,))
+                images=tuple(op for op in ordinary if op in ("persistence_image_l1","persistence_image_l2"))
+                if images:groups.append(images)
             elif i in (102,136,138,154,159,164,169,170,171,172,177,178,184,188,191,192,194,199,200,202,203,205,209,210,212,217,218,219,220,230,231,232,237,243,246,247,250,252,140,226):groups.extend((op,) for op in ordinary)
             elif ordinary:groups.append(ordinary)
             if grid:groups.append(grid)

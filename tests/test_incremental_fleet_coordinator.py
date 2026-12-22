@@ -37,6 +37,8 @@ from incremental_fleet_coordinator import (
     training_progress_spec,
     implementation_fingerprint_report,
     launch_spacing_remaining,
+    stall_progress_threshold,
+    active_slow_round,
 )
 from incremental_fleet_ledger import initialize
 
@@ -53,6 +55,19 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
         self.assertEqual(launch_spacing_remaining(None, now), 0)
         self.assertEqual(launch_spacing_remaining("2026-12-22T11:59:20+00:00", now), 20)
         self.assertEqual(launch_spacing_remaining("2026-12-22T11:58:59+00:00", now), 0)
+
+    def test_stall_threshold_uses_measured_round_runtime(self):
+        self.assertEqual(stall_progress_threshold({"round_seconds": 4459}, [5200]), 10400)
+        self.assertEqual(stall_progress_threshold({"round_seconds": None}, [4200, 5200]), 10400)
+        self.assertEqual(stall_progress_threshold({"round_seconds": None}, []), 1800)
+
+    def test_suspected_long_round_needs_live_session_heartbeat_and_child(self):
+        status = {"no_progress_seconds": 5200, "progressed": False}
+        progress = {"child_rss_bytes": 2_000_000_000}
+        self.assertTrue(active_slow_round(status, progress, 20, True, 9000))
+        self.assertFalse(active_slow_round(status, progress, 700, True, 9000))
+        self.assertFalse(active_slow_round(status, {"child_rss_bytes": None}, 20, True, 9000))
+        self.assertFalse(active_slow_round(status, progress, 20, False, 9000))
 
     def test_remote_gpu_inventory_queries_only_current_free_vram(self):
         self.assertIn("memory.free", REMOTE_INVENTORY)
@@ -209,7 +224,7 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
                 stream.write(json.dumps({"round": 0, "task": 0}) + "\n")
                 stream.write(json.dumps({"round": 1, "task": 0,
                                          "padding": "x" * (2 * 1024 * 1024)}) + "\n")
-                stream.write(json.dumps({"round": 2, "task": 1}) + "\n")
+                stream.write(json.dumps({"round": 2, "task": 1, "seconds": 4800.0}) + "\n")
             payload = {
                 "attempt_ids": ["attempt"],
                 "progress_specs": {"attempt": {
@@ -227,6 +242,7 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
             self.assertEqual(progress["round_records"], 3)
             self.assertEqual(progress["last_round"], 2)
             self.assertEqual(progress["last_task"], 1)
+            self.assertEqual(progress["round_seconds"], 4800.0)
 
     def test_attempt_progress_spec_tracks_nontraining_artifacts(self):
         root = Path(__file__).resolve().parents[1]

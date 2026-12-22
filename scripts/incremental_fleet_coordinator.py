@@ -609,7 +609,8 @@ for aid in ids:
             'expected_artifact_count':spec.get('expected_artifact_count'),
             'artifact_count':0,'artifact_bytes':0,'artifact_latest_mtime_ns':None,
             'round_records':0,'last_round':None,'last_task':None,'round_file_bytes':0,
-            'round_file_mtime_ns':None,'log_bytes':None,'child_pid':None,'child_rss_bytes':None,
+            'round_file_mtime_ns':None,'round_seconds':None,'log_bytes':None,
+            'child_pid':None,'child_rss_bytes':None,
             'read_error':spec.get('error')}
   try:
    for name in spec.get('artifact_paths',[]):
@@ -650,6 +651,7 @@ for aid in ids:
      progress.update(round_records=record_count,
                      last_round=last_row.get('round') if last_row else None,
                      last_task=last_row.get('task') if last_row else None,
+                     round_seconds=last_row.get('seconds') if last_row else None,
                      round_file_bytes=st.st_size,round_file_mtime_ns=st.st_mtime_ns)
     else:
      progress['read_error']='rounds.jsonl not created yet'
@@ -763,6 +765,40 @@ def launch_spacing_remaining(last_launch_at: str | None,
         # An unreadable timestamp must not accidentally shorten the interval.
         return float(MIN_LAUNCH_SPACING_SECONDS)
     return max(0.0, float(MIN_LAUNCH_SPACING_SECONDS) - elapsed)
+
+
+def stall_progress_threshold(progress: dict[str, Any],
+                             peer_round_seconds: list[float] | tuple[float, ...] = ()) -> float:
+    """Allow measured long rounds to finish before flagging absent round output.
+
+    Gradient-based signals can spend many minutes producing reports for all
+    clients before the next durable round record is written. The fixed
+    threshold classified those healthy rounds as stalled. Use the longest
+    completed round from the same suite/signal in this host reconciliation,
+    which also provides a reference to attempts without a first round yet.
+    """
+    own = progress.get("round_seconds")
+    measured = [float(value) for value in peer_round_seconds
+                if isinstance(value, (int, float)) and not isinstance(value, bool)
+                and value > 0]
+    if isinstance(own, (int, float)) and not isinstance(own, bool) and own > 0:
+        measured.append(float(own))
+    reference = max(measured, default=0.0)
+    return max(float(STALE_PROGRESS_SECONDS), 2.0 * reference)
+
+
+def active_slow_round(progress_status: dict[str, Any] | None,
+                      progress: dict[str, Any] | None,
+                      heartbeat_age: float | None, session_alive: bool,
+                      threshold_seconds: float) -> bool:
+    """Whether a suspected run has evidence of a live child inside a long round."""
+    if progress_status is None or progress is None or heartbeat_age is None:
+        return False
+    rss = progress.get("child_rss_bytes")
+    return (session_alive is True
+            and 0 <= heartbeat_age <= STALE_HEARTBEAT_SECONDS
+            and isinstance(rss, int) and not isinstance(rss, bool) and rss > 0
+            and progress_status.get("no_progress_seconds", float("inf")) <= threshold_seconds)
 
 
 def round_robin_indices(count: int, start_index: int = 0) -> list[int]:
@@ -1310,6 +1346,21 @@ class Coordinator:
         host = HOSTS[host_key]
         snapshots = remote_attempt_status(host, rows)
         inventory = self.host_inventories[host_key]
+        round_profiles: dict[tuple[str, str], list[float]] = {}
+        for candidate in rows:
+            candidate_progress = (snapshots.get(candidate["attempt_id"], {}).get("progress") or {})
+            round_seconds = candidate_progress.get("round_seconds")
+            if not (isinstance(round_seconds, (int, float))
+                    and not isinstance(round_seconds, bool) and round_seconds > 0):
+                continue
+            try:
+                candidate_job = json.loads(candidate["job_json"])
+                signal = candidate_job.get("config", {}).get("signal")
+            except (TypeError, ValueError):
+                signal = None
+            if isinstance(signal, str) and signal:
+                key = (candidate["suite"], signal)
+                round_profiles.setdefault(key, []).append(float(round_seconds))
         for attempt in rows:
             aid = attempt["attempt_id"]
             evidence = snapshots.get(aid, {})
@@ -1327,7 +1378,8 @@ class Coordinator:
                 observed = {key: progress.get(key) for key in (
                     "round_records", "last_round", "last_task", "log_bytes",
                     "artifact_count", "artifact_bytes", "artifact_latest_mtime_ns",
-                    "round_file_bytes", "round_file_mtime_ns", "child_pid", "child_rss_bytes")}
+                    "round_file_bytes", "round_file_mtime_ns", "round_seconds",
+                    "child_pid", "child_rss_bytes")}
                 try:
                     progress_status = record_progress_snapshot(
                         self.db, attempt["job_id"], aid, expected=expected, observed=observed)
@@ -1415,6 +1467,18 @@ class Coordinator:
                 continue
             if heartbeat.get("state") in ("RUNNING", "STARTING"):
                 current = attempt["state"]
+                try:
+                    age = (dt.datetime.now(dt.timezone.utc) -
+                           dt.datetime.fromisoformat(heartbeat["updated_at"])).total_seconds()
+                except Exception:
+                    age = None
+                try:
+                    job_config = json.loads(attempt["job_json"]).get("config", {})
+                    signal_key = (attempt["suite"], job_config.get("signal"))
+                except (TypeError, ValueError):
+                    signal_key = (attempt["suite"], None)
+                threshold = stall_progress_threshold(
+                    progress or {}, round_profiles.get(signal_key, ()))
                 if current == "STARTING" and heartbeat.get("state") == "RUNNING":
                     update_attempt(self.db, aid, "RUNNING", pid=heartbeat.get("child_pid"),
                                    session_id=attempt.get("session_id"),
@@ -1422,24 +1486,34 @@ class Coordinator:
                 elif current == "STALLED_SUSPECTED" and progress_status is not None and progress_status["progressed"]:
                     update_attempt(self.db, aid, "RUNNING", pid=heartbeat.get("child_pid"),
                                    session_id=attempt.get("session_id"))
+                elif (current == "STALLED_SUSPECTED"
+                      and active_slow_round(progress_status, progress, age,
+                                            evidence.get("session_alive") is True, threshold)):
+                    update_attempt(
+                        self.db, aid, "RUNNING", pid=heartbeat.get("child_pid"),
+                        session_id=attempt.get("session_id"),
+                        root_cause=(f"prior no-progress suspicion cleared: worker heartbeat, "
+                                    f"session, and child are live; measured round grace is "
+                                    f"{threshold:.0f}s"))
+                    self.last_cycle.setdefault("slow_round_recovered", []).append({
+                        "job_id": attempt["job_id"], "attempt_id": aid,
+                        "threshold_seconds": threshold,
+                        "no_progress_seconds": progress_status["no_progress_seconds"]})
                 elif current == "RUNNING":
                     update_attempt(self.db, aid, "RUNNING", pid=heartbeat.get("child_pid"),
                                    session_id=attempt.get("session_id"))
-                try:
-                    age = (dt.datetime.now(dt.timezone.utc) -
-                           dt.datetime.fromisoformat(heartbeat["updated_at"])).total_seconds()
-                except Exception:
-                    age = 0
-                if age > STALE_HEARTBEAT_SECONDS and attempt["state"] == "RUNNING":
+                if (age is not None and age > STALE_HEARTBEAT_SECONDS
+                        and attempt["state"] == "RUNNING"):
                     update_attempt(self.db, aid, "STALLED_SUSPECTED",
                                    root_cause=f"worker heartbeat age {age:.0f}s; session still checked")
                     self.last_cycle.setdefault("suspected_stalls", []).append(aid)
                 elif (progress_status is not None and progress is not None
-                      and progress_status["no_progress_seconds"] > STALE_PROGRESS_SECONDS
+                      and progress_status["no_progress_seconds"] > threshold
                       and attempt["state"] == "RUNNING"):
                     update_attempt(self.db, aid, "STALLED_SUSPECTED",
                                    root_cause=(f"no round/log progress for "
                                                f"{progress_status['no_progress_seconds']:.0f}s; "
+                                               f"exceeded measured round grace {threshold:.0f}s; "
                                                "worker heartbeat and session remain live"))
                     self.last_cycle.setdefault("suspected_stalls", []).append(aid)
             elif not evidence.get("session_alive"):

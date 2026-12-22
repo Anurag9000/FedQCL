@@ -28,6 +28,7 @@ from incremental_fleet_coordinator import (
     next_poll_delay,
     preserve_job_state_while_retrying,
     profile_bytes,
+    round_robin_indices,
     receipt_runtime_matches,
     remote_python,
     training_progress_spec,
@@ -39,6 +40,12 @@ from incremental_fleet_ledger import initialize
 
 
 class IncrementalFleetCoordinatorTests(unittest.TestCase):
+    def test_dispatch_device_order_rotates_after_each_launch(self):
+        self.assertEqual(round_robin_indices(4, 0), [0, 1, 2, 3])
+        self.assertEqual(round_robin_indices(4, 1), [1, 2, 3, 0])
+        self.assertEqual(round_robin_indices(2, 2), [0, 1])
+        self.assertEqual(round_robin_indices(0, 0), [])
+
     def test_launch_spacing_is_sixty_seconds_and_recovers_from_durable_timestamp(self):
         now = dt.datetime(2026, 12, 22, 12, 0, 0, tzinfo=dt.timezone.utc)
         self.assertEqual(launch_spacing_remaining(None, now), 0)

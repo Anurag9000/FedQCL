@@ -736,6 +736,14 @@ def launch_spacing_remaining(last_launch_at: str | None,
     return max(0.0, float(MIN_LAUNCH_SPACING_SECONDS) - elapsed)
 
 
+def round_robin_indices(count: int, start_index: int = 0) -> list[int]:
+    """Return one fair device scan, beginning immediately after the last winner."""
+    if count <= 0:
+        return []
+    start = start_index % count
+    return [(start + offset) % count for offset in range(count)]
+
+
 def remote_artifacts_match(host: Host, expected: dict[str, str]) -> dict[str, Any]:
     verifier = r'''python3 - "$@" <<'PY'
 import hashlib,json,sys
@@ -1399,42 +1407,70 @@ class Coordinator:
                     good, _ = self.reserve_disk_ram_ok(host_key, row)
                     if good:
                         self.launch(host_key, row, None)
-        # Refresh memory before each launch decision. Active allocations and
-        # reservations are reconciled by SQLite claim_job's atomic transaction.
-        for host_key, host in HOSTS.items():
-            if not self.host_is_dispatchable(host_key):
-                continue
-            for index in range(len(self.host_inventories[host_key].get("gpus", []))):
-                while True:
-                    try:
-                        info = inventory(host)
-                    except Exception as error:
-                        self.host_inventories[host_key] = {"inventory_error": repr(error),
-                            "checkout_current": False, "ledger_current": False,
-                            "worker_current": False, "root_exists": False, "gpus": []}
-                        self.last_cycle.setdefault("warnings", []).append(
-                            {"host": host_key, "inventory_error": repr(error)})
-                        break
-                    gpu = next((g for g in info.get("gpus", []) if g["index"] == index), None)
-                    if gpu is None:
-                        break
-                    floor = device_floor(host, index)
-                    if gpu["free_mib"] * 1024**2 <= floor:
-                        self.last_cycle.setdefault("blocked", []).append({"host": host_key,
-                            "gpu_uuid": gpu["uuid"], "reason": "free-VRAM floor not met",
-                            "free_mib": gpu["free_mib"], "floor_bytes": floor})
-                        break
-                    candidates = [row for row in self.ready_for(host_key) if row["kind"] == "train"]
-                    if not candidates:
-                        break
-                    selected = candidates[0]
-                    launched = self.launch(host_key, selected, gpu)
-                    if not launched:
-                        break
-                    # Refresh inventory before considering another process on
-                    # this device so its visible allocation is never counted twice.
-                    self.host_inventories[host_key] = inventory(host)
-                    self.reconcile()
+        # Rotate across eligible devices after every successful launch. A
+        # per-device drain loop would otherwise spend the whole dispatch pass
+        # filling the first H100 before ever considering the second one.
+        devices = [
+            (host_key, host, gpu["index"])
+            for host_key, host in HOSTS.items()
+            if self.host_is_dispatchable(host_key)
+            for gpu in self.host_inventories[host_key].get("gpus", [])
+        ]
+        if not devices:
+            return
+        last_index = 0
+        conn = sqlite3.connect(self.db)
+        try:
+            row = conn.execute(
+                "SELECT host,device_index FROM attempts WHERE gpu_uuid IS NOT NULL "
+                "ORDER BY claimed_at DESC LIMIT 1"
+            ).fetchone()
+        finally:
+            conn.close()
+        if row:
+            last_device = next((i for i, (host_key, _, device_index) in enumerate(devices)
+                                if host_key == row[0] and device_index == row[1]), None)
+            if last_device is not None:
+                last_index = (last_device + 1) % len(devices)
+
+        while True:
+            launched_any = False
+            for device_index in round_robin_indices(len(devices), last_index):
+                host_key, host, gpu_index = devices[device_index]
+                if not self.host_is_dispatchable(host_key):
+                    continue
+                try:
+                    info = inventory(host)
+                except Exception as error:
+                    self.host_inventories[host_key] = {"inventory_error": repr(error),
+                        "checkout_current": False, "ledger_current": False,
+                        "worker_current": False, "root_exists": False, "gpus": []}
+                    self.last_cycle.setdefault("warnings", []).append(
+                        {"host": host_key, "inventory_error": repr(error)})
+                    continue
+                self.host_inventories[host_key] = info
+                gpu = next((g for g in info.get("gpus", []) if g["index"] == gpu_index), None)
+                if gpu is None:
+                    continue
+                floor = device_floor(host, gpu_index)
+                if gpu["free_mib"] * 1024**2 <= floor:
+                    self.last_cycle.setdefault("blocked", []).append({"host": host_key,
+                        "gpu_uuid": gpu["uuid"], "reason": "current free-VRAM floor not met",
+                        "free_mib": gpu["free_mib"], "floor_bytes": floor})
+                    continue
+                candidates = [row for row in self.ready_for(host_key) if row["kind"] == "train"]
+                if not candidates:
+                    continue
+                if not self.launch(host_key, candidates[0], gpu):
+                    continue
+                last_index = (device_index + 1) % len(devices)
+                launched_any = True
+                # Launch already refreshed current VRAM for the chosen GPU.
+                # Reconcile before selecting the next unique logical run.
+                self.reconcile()
+                break
+            if not launched_any:
+                break
 
     def ready_for(self, host_key: str) -> list[dict[str, Any]]:
         conn = sqlite3.connect(self.db)

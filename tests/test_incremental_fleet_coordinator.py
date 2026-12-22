@@ -19,6 +19,7 @@ from incremental_fleet_coordinator import (
     active_attempt_rows,
     attempt_progress_spec,
     canonical_row_digest,
+    carry_forward_ledger_validation,
     control_inventory,
     dependencies_match,
     host_config_sha256,
@@ -262,6 +263,24 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
                          f"{host.root}/research_data/suite")
         self.assertEqual(resolved["artifacts"][0],
                          f"{host.root}/research_results/run/summary.json")
+
+    def test_fresh_inventory_keeps_verified_ledger_only_for_same_host_identity(self):
+        previous = {
+            "commit": "a" * 40,
+            "worker_sha256": "b" * 64,
+            "ledger_check": {"valid": True, "suite_fingerprints": {}},
+            "ledger_current": True,
+            "checkout_compatible": True,
+            "checkout_current": False,
+            "worker_current": True,
+        }
+        fresh = {"commit": "a" * 40, "worker_sha256": "b" * 64, "gpus": []}
+        self.assertTrue(carry_forward_ledger_validation(fresh, previous))
+        self.assertTrue(fresh["ledger_check"]["valid"])
+        self.assertTrue(fresh["ledger_current"])
+        changed = {"commit": "c" * 40, "worker_sha256": "b" * 64, "gpus": []}
+        self.assertFalse(carry_forward_ledger_validation(changed, previous))
+        self.assertNotIn("ledger_check", changed)
 
     def test_receipt_config_hash_uses_host_resolved_config_paths(self):
         host = HOSTS["mtech"]

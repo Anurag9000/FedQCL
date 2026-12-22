@@ -302,6 +302,21 @@ def expected_host_job_sha256(host: Host, suite: str, job: dict[str, Any],
     ).encode()).hexdigest()
 
 
+def carry_forward_ledger_validation(fresh: dict[str, Any],
+                                    previously_validated: dict[str, Any]) -> bool:
+    """Retain a ledger receipt only if checkout and worker identity are unchanged."""
+    if (not previously_validated
+            or fresh.get("commit") != previously_validated.get("commit")
+            or fresh.get("worker_sha256") != previously_validated.get("worker_sha256")):
+        return False
+    for key in ("ledger_check", "ledger_current", "checkout_compatible",
+                "checkout_current", "worker_current"):
+        if key in previously_validated:
+            fresh[key] = previously_validated[key]
+    return bool(fresh.get("ledger_current") and fresh.get("checkout_compatible")
+                and fresh.get("worker_current") and fresh.get("ledger_check", {}).get("valid"))
+
+
 def receipt_runtime_matches(expected_runtime: str | None, observed_runtime: str,
                             source_commit: str, current_runtime: str) -> bool:
     """Bind receipts to their launch runtime or a proven compatible ancestor."""
@@ -1137,6 +1152,12 @@ class Coordinator:
             except Exception as error:
                 self.last_cycle.setdefault("warnings", []).append({
                     "host": host_key, "inventory_error_before_launch": repr(error)})
+                return False
+            previous = self.host_inventories.get(host_key, {})
+            if not carry_forward_ledger_validation(fresh, previous):
+                self.last_cycle.setdefault("blocked", []).append({
+                    "job_id": job["job_id"], "host": host_key,
+                    "reason": "host identity changed or ledger validation is unavailable"})
                 return False
             self.host_inventories[host_key] = fresh
             gpu = next((item for item in fresh.get("gpus", [])

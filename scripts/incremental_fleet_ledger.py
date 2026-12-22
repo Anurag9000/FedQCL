@@ -535,6 +535,54 @@ def update_vram_reservation(db_path: Path, attempt_id: str, *, visible_process_b
         conn.close()
 
 
+def recalibrate_vram_reservation(db_path: Path, attempt_id: str, *,
+                                 expected_peak_bytes: int,
+                                 visible_process_bytes: int,
+                                 overrun_margin_bytes: int = 0) -> int:
+    """Rebase a live attempt reservation on the latest measured device profile."""
+    if min(expected_peak_bytes, visible_process_bytes, overrun_margin_bytes) < 0:
+        raise ValueError("VRAM profile values must be nonnegative")
+    if expected_peak_bytes == 0:
+        raise ValueError("expected VRAM peak must be positive")
+    conn = connect(db_path)
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute(
+            "SELECT job_id,state,expected_peak_bytes FROM attempts WHERE attempt_id=?",
+            (attempt_id,),
+        ).fetchone()
+        if row is None:
+            raise KeyError(attempt_id)
+        if row["state"] not in ("CLAIMED", "STARTING", "RUNNING", "STALLED_SUSPECTED",
+                                "AWAITING_VERIFICATION"):
+            raise ValueError("cannot recalibrate a terminal attempt")
+        old_peak = int(row["expected_peak_bytes"])
+        remaining = max(0, expected_peak_bytes - visible_process_bytes)
+        if visible_process_bytes > expected_peak_bytes:
+            remaining = overrun_margin_bytes
+        stamp = utc_now()
+        conn.execute(
+            "UPDATE attempts SET expected_peak_bytes=?,reserved_vram_bytes=?,heartbeat_at=? "
+            "WHERE attempt_id=?",
+            (expected_peak_bytes, remaining, stamp, attempt_id),
+        )
+        _event(conn, "VRAM_PROFILE_RECALIBRATED", job_id=row["job_id"],
+               attempt_id=attempt_id,
+               details={"previous_peak_bytes": old_peak,
+                        "expected_peak_bytes": expected_peak_bytes,
+                        "visible_process_bytes": visible_process_bytes,
+                        "remaining_growth_bytes": remaining,
+                        "overrun_margin_bytes": overrun_margin_bytes})
+        conn.execute("COMMIT")
+        return remaining
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()
+
+
 def update_attempt(db_path: Path, attempt_id: str, state: str, *, pid: int | None = None,
                    session_id: str | None = None, process_start: str | None = None,
                    exit_code: int | None = None, failure_class: str | None = None,

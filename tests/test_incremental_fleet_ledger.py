@@ -18,6 +18,7 @@ from incremental_fleet_ledger import (
     record_host_snapshot,
     ready_jobs,
     release_gate,
+    recalibrate_vram_reservation,
     set_suite_host,
     status,
     update_attempt,
@@ -187,6 +188,44 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         update_attempt(self.db, attempt["attempt_id"], "STARTING")
         remaining = update_vram_reservation(self.db, attempt["attempt_id"], visible_process_bytes=3)
         self.assertEqual(remaining, 2)
+
+    def test_measured_vram_profile_recalibrates_live_attempt_reservation(self):
+        data = claim_job(self.db, "data", host="mtech")
+        self._complete(data, "data")
+        release_gate(self.db, "held", "released", evidence={"valid": True})
+        attempt = claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
+                            free_vram_bytes=40, expected_peak_bytes=8,
+                            vram_floor_bytes=8, uncertainty_margin_bytes=2)
+        update_attempt(self.db, attempt["attempt_id"], "STARTING")
+        update_attempt(self.db, attempt["attempt_id"], "RUNNING")
+        remaining = recalibrate_vram_reservation(
+            self.db, attempt["attempt_id"], expected_peak_bytes=5,
+            visible_process_bytes=2, overrun_margin_bytes=2)
+        self.assertEqual(remaining, 3)
+        conn = sqlite3.connect(self.db)
+        peak, reserved = conn.execute(
+            "SELECT expected_peak_bytes,reserved_vram_bytes FROM attempts WHERE attempt_id=?",
+            (attempt["attempt_id"],),
+        ).fetchone()
+        event, details = conn.execute(
+            "SELECT event,details_json FROM events WHERE attempt_id=? ORDER BY event_id DESC LIMIT 1",
+            (attempt["attempt_id"],),
+        ).fetchone()
+        conn.close()
+        self.assertEqual((peak, reserved), (5, 3))
+        self.assertEqual(event, "VRAM_PROFILE_RECALIBRATED")
+        self.assertIn('"previous_peak_bytes":8', details)
+        remaining = recalibrate_vram_reservation(
+            self.db, attempt["attempt_id"], expected_peak_bytes=6,
+            visible_process_bytes=3, overrun_margin_bytes=2)
+        self.assertEqual(remaining, 3)
+        conn = sqlite3.connect(self.db)
+        peak, reserved = conn.execute(
+            "SELECT expected_peak_bytes,reserved_vram_bytes FROM attempts WHERE attempt_id=?",
+            (attempt["attempt_id"],),
+        ).fetchone()
+        conn.close()
+        self.assertEqual((peak, reserved), (6, 3))
 
     def test_stalled_attempt_keeps_vram_reservation_and_counts_as_live(self):
         data = claim_job(self.db, "data", host="mtech")

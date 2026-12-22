@@ -149,15 +149,17 @@ implementation hash. A pre-change database backup is preserved under
 The fleet coordinator now checks every row in each Class/Domain source ledger
 against the implementation fingerprint computed from the current source before
 any cycle can dispatch. Its focused regression suite passes 21 tests, and the
-database/import invariants pass. The Kakarot coordinator was stopped only for
-the atomic metadata correction; the 18 remote H100 worker sessions were
-confirmed alive afterward and were not stopped or restarted. Restart and
-post-restart adoption checks are pending. At the last completed poll before
-maintenance (09:58:51 IST), the fleet ledger had 47 `VERIFIED_COMPLETE`, 23
-`RUNNING`, 758 `PENDING`, and 84,168 `BLOCKED_DEPENDENCY` jobs. All 18 H100
-attempts had advanced. Mtech and V100 SSH remain blocked by the Tailscale
-additional authorization check; their database `RUNNING` labels are not
-current host evidence. The last direct VRAM readings were L40 4,256 MiB,
-H100 GPU 0 77,153 MiB, and H100 GPU 1 77,193 MiB free; L40 was below its
-15,000,000,000-byte floor, while H100 admission also reserved expected growth
-for active jobs.
+database/import invariants pass. Commit `f66911c2` was pushed to GitHub and
+fast-forwarded on H100 and L40. Both reachable servers rebuilt their three
+Class/Domain ledgers using their own checkout roots; each contains 21,249 rows
+with the current fingerprint. The Kakarot coordinator restarted at 10:09:32
+IST as PID 3769957 with `Restart=on-failure`. Its first full reconciliation
+accepted the corrected DB and source ledgers, adopted the existing live
+attempts, and recorded 18/18 advancing H100 attempts without launching,
+completing, or failing a job. At 10:12:44 IST the ledger remained at 47
+`VERIFIED_COMPLETE`, 23 `RUNNING`, 758 `PENDING`, and 84,168
+`BLOCKED_DEPENDENCY`. L40 had 3,804 MiB free, below its 15,000,000,000-byte
+floor. Both H100 candidates were denied after reserving active growth, an 8 GiB
+candidate peak, the 15 GB floor, and 1 GiB uncertainty. Mtech and V100 SSH
+remain blocked by the Tailscale additional authorization check; their database
+`RUNNING` labels are not current host evidence.

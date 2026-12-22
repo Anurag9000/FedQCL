@@ -261,13 +261,18 @@ The coordinator now checks every Class/Domain row against the current builder
 fingerprint before dispatch. Python compilation and 21 focused coordinator
 tests pass; the database/import invariants pass.
 
-For this correction, only the Kakarot supervisor was stopped. A direct H100
-check afterward found 18 live `fcl_` tmux sessions, and the latest pre-maintenance
-round poll showed all 18 advancing. At 09:58:51 IST the durable ledger had 47
-`VERIFIED_COMPLETE`, 23 `RUNNING`, 758 `PENDING`, and 84,168
-`BLOCKED_DEPENDENCY` jobs. The supervisor restart and live-attempt adoption
-check remain outstanding. Mtech/V100 need Tailscale authorization before their
-three and two recorded attempts can be reconciled; their DB state is not proof
-of current host health. L40 and H100 admission must continue to use live
-free-VRAM floors and reservations; no run has been dispatched on Kakarot or
-B550.
+For this correction, only the Kakarot supervisor was stopped. Commit
+`f66911c2` was pushed to GitHub and fast-forwarded on H100 and L40; both
+servers rebuilt the three affected ledgers with host-local paths and the
+current fingerprint, each at 21,249 rows. The Kakarot supervisor restarted at
+10:09:32 IST as PID 3769957 with `Restart=on-failure`. Its first reconciliation
+accepted the corrected ledger/database invariants, adopted existing attempts,
+and recorded 18/18 advancing H100 workers. At 10:12:44 IST the durable ledger
+remained at 47 `VERIFIED_COMPLETE`, 23 `RUNNING`, 758 `PENDING`, and 84,168
+`BLOCKED_DEPENDENCY`; there were no launches, completions, failures, or
+suspected stalls. L40 had 3,804 MiB free, below its 15,000,000,000-byte floor.
+H100 candidates were denied after active-growth reservations plus an 8 GiB
+candidate peak, the 15 GB floor, and 1 GiB uncertainty. Mtech/V100 need
+Tailscale authorization before their three and two recorded attempts can be
+reconciled; their DB state is not proof of current host health. No run has
+been dispatched on Kakarot or B550.

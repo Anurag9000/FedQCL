@@ -11,6 +11,7 @@ either control host.
 from __future__ import annotations
 
 import argparse
+import ast
 import datetime as dt
 import fcntl
 import hashlib
@@ -36,6 +37,7 @@ from incremental_fleet_ledger import (  # noqa: E402
 from incremental_fleet_worker import ORCHESTRATION_ONLY_FILES  # noqa: E402
 from build_incremental_campaign import implementation_hash  # noqa: E402
 from jsonl_io import read_jsonl  # noqa: E402
+from run_campaign import campaign_runtime_compatible  # noqa: E402
 
 DB = Path.home() / ".local/state/fedqcl/incremental-fcl/fleet.sqlite3"
 GB = 1_000_000_000
@@ -350,6 +352,39 @@ def implementation_fingerprint_report(rows: list[dict[str, Any]], expected: str)
         "observed": observed,
         "mismatched": sum(count for value, count in observed.items() if value != expected),
     }
+
+
+def implementation_hash_at_revision(revision: str) -> str:
+    """Reconstruct the campaign fingerprint from the builder at a recorded revision."""
+    source = subprocess.check_output(
+        ["git", "show", f"{revision}:scripts/build_incremental_campaign.py"],
+        cwd=ROOT, text=True,
+    )
+    tree = ast.parse(source)
+    builder = next((node for node in tree.body
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and node.name == "implementation_hash"), None)
+    if builder is None:
+        raise RuntimeError(f"{revision} has no implementation_hash builder")
+    paths = None
+    for node in builder.body:
+        if isinstance(node, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == "paths"
+                for target in node.targets):
+            paths = ast.literal_eval(node.value)
+            break
+    if not isinstance(paths, (tuple, list)) or not all(isinstance(path, str) for path in paths):
+        raise RuntimeError(f"{revision} has an unreadable implementation path list")
+    files: dict[str, str] = {}
+    for path in paths:
+        result = subprocess.run(
+            ["git", "show", f"{revision}:{path}"], cwd=ROOT,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        )
+        if result.returncode == 0:
+            files[path] = hashlib.sha256(result.stdout).hexdigest()
+    encoded = json.dumps(files, sort_keys=True, separators=(",", ":"), default=str).encode()
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def remote_ledger_check(host: Host, expected_count: int, expected_digest: str,
@@ -764,13 +799,34 @@ class Coordinator:
         if info["total_jobs"] != 84996:
             raise RuntimeError(f"unexpected campaign row count: {info['total_jobs']}")
         current_impl = implementation_hash()
+        conn = sqlite3.connect(self.db)
+        try:
+            attempts = conn.execute("SELECT environment_json FROM attempts").fetchall()
+        finally:
+            conn.close()
+        runtime_revisions = set()
+        for (raw_environment,) in attempts:
+            try:
+                revision = json.loads(raw_environment or "{}").get("runtime_commit")
+            except (TypeError, ValueError):
+                revision = None
+            if (isinstance(revision, str) and len(revision) == 40
+                    and campaign_runtime_compatible(self.source_commit, revision)
+                    and campaign_runtime_compatible(revision, self.runtime_commit)):
+                runtime_revisions.add(revision)
+        compatible_fingerprints = {current_impl}
+        for revision in runtime_revisions:
+            compatible_fingerprints.add(implementation_hash_at_revision(revision))
         for suite in ("class_il", "domain_permuted", "domain_rotated"):
             path = ROOT / LEDGERS[suite]
-            report = implementation_fingerprint_report(read_jsonl(path), current_impl)
-            if not report["rows"] or report["mismatched"]:
+            rows = read_jsonl(path)
+            report = implementation_fingerprint_report(rows, current_impl)
+            observed = set(report["observed"])
+            if (not report["rows"] or len(observed) != 1
+                    or "<missing>" in observed or not observed.issubset(compatible_fingerprints)):
                 raise RuntimeError(
                     f"{suite} implementation fingerprint is stale or mixed: "
-                    f"{report['mismatched']}/{report['rows']} rows differ from {current_impl}"
+                    f"observed={report['observed']}, compatible={sorted(compatible_fingerprints)}"
                 )
 
     def refresh_fleet(self) -> dict[str, Any]:

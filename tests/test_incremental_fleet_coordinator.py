@@ -3,18 +3,20 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from incremental_fleet_coordinator import (
     Coordinator,
+    CONTROL_HOSTS,
     HOSTS,
     REMOTE_INVENTORY,
     active_attempt_rows,
     attempt_progress_spec,
     canonical_row_digest,
+    control_inventory,
     dependencies_match,
     host_config_sha256,
     host_job,
@@ -39,6 +41,7 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
     def test_cycle_result_always_has_stall_list_for_poll_interval_logic(self):
         coordinator = Coordinator.__new__(Coordinator)
         coordinator.db = Path("/unused/fleet.sqlite3")
+        coordinator.control_inventories = {}
         with patch.object(coordinator, "verify_database"), \
              patch.object(coordinator, "refresh_fleet"), \
              patch.object(coordinator, "assign_suites"), \
@@ -52,6 +55,29 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
 
     def test_h100_uses_authorized_persistent_ssh_alias(self):
         self.assertEqual(HOSTS["h100"].ssh_argv, ("h100",))
+
+    def test_kakarot_and_b550_are_control_only_not_dispatch_hosts(self):
+        self.assertEqual(set(CONTROL_HOSTS), {"kakarot", "b550"})
+        self.assertTrue(set(CONTROL_HOSTS).isdisjoint(HOSTS))
+        self.assertEqual(CONTROL_HOSTS["b550"].ssh_argv, ("b550",))
+
+    def test_control_inventory_uses_memory_only_gpu_queries(self):
+        self.assertIn("memory.total,memory.used,memory.free", REMOTE_INVENTORY)
+        self.assertNotIn("utilization.gpu", REMOTE_INVENTORY)
+        self.assertIn("campaign_processes", REMOTE_INVENTORY)
+        payload = {"host": "Kakarot", "gpus": [], "campaign_processes": []}
+        with patch("incremental_fleet_coordinator.subprocess.run",
+                   return_value=Mock(returncode=0, stdout=json.dumps(payload), stderr="")) as run:
+            self.assertEqual(control_inventory(CONTROL_HOSTS["kakarot"]), payload)
+        self.assertEqual(run.call_args.args[0][:2], ["bash", "-lc"])
+        with patch("incremental_fleet_coordinator.subprocess.run",
+                   return_value=Mock(returncode=255, stdout="", stderr="auth required")) as run:
+            with self.assertRaisesRegex(RuntimeError, "b550 control inventory failed"):
+                control_inventory(CONTROL_HOSTS["b550"])
+        argv = run.call_args.args[0]
+        self.assertIn("ConnectTimeout=5", argv)
+        self.assertIn("PasswordAuthentication=no", argv)
+        self.assertEqual(run.call_args.kwargs["timeout"], 15)
 
     def test_poll_delay_includes_time_spent_in_cycle(self):
         stable = {"launched": [], "failures": [], "audit": [], "suspected_stalls": []}

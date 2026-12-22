@@ -358,8 +358,8 @@ def active_attempt_rows(db: Path) -> list[dict[str, Any]]:
         return [dict(row) for row in conn.execute(
             "SELECT a.*,j.suite,j.stage,j.kind,j.execution_status,j.state AS job_state,j.job_json "
             "FROM attempts a JOIN jobs j USING(job_id) "
-            "WHERE a.state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED',"
-            "'AWAITING_VERIFICATION','NEEDS_AUDIT') "
+            "WHERE (a.state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED',"
+            "'AWAITING_VERIFICATION') OR (a.state='NEEDS_AUDIT' AND j.state='NEEDS_AUDIT')) "
             "ORDER BY a.claimed_at")]
     finally:
         conn.close()
@@ -510,11 +510,29 @@ for aid in ids:
    rounds=Path(spec['rounds_path'])
    try:
     if rounds.is_file():
-     rows=[json.loads(line) for line in rounds.read_text().splitlines() if line.strip()]
+     record_count=0
+     last_row=None
+     pending=b''
+     with rounds.open('rb') as stream:
+      while True:
+       chunk=stream.read(8 * 1024 * 1024)
+       if not chunk:
+        break
+       parts=(pending+chunk).split(b'\n')
+       pending=parts.pop()
+       for raw in parts:
+        if raw.strip():
+         record_count+=1
+         last_row=raw
+      if pending.strip():
+       record_count+=1
+       last_row=pending
+     if last_row is not None:
+      last_row=json.loads(last_row)
      st=rounds.stat()
-     progress.update(round_records=len(rows),
-                     last_round=rows[-1].get('round') if rows else None,
-                     last_task=rows[-1].get('task') if rows else None,
+     progress.update(round_records=record_count,
+                     last_round=last_row.get('round') if last_row else None,
+                     last_task=last_row.get('task') if last_row else None,
                      round_file_bytes=st.st_size,round_file_mtime_ns=st.st_mtime_ns)
     else:
      progress['read_error']='rounds.jsonl not created yet'

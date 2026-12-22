@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Durable remote-only supervisor for the four-suite incremental FCL campaign.
+"""Durable supervisor for the four-suite incremental FCL campaign.
 
 The SQLite ledger lives on Kakarot and is the sole claim authority. Work is
-launched through persistent tmux sessions on the authorized GPU hosts. This
-program never starts a model, data, test, smoke, or analysis process locally.
+launched through persistent tmux sessions on the authorized GPU hosts. Kakarot
+and B550 are control-only inventory targets and are never dispatch targets.
+This program never starts a model, data, test, smoke, or analysis process on
+either control host.
 """
 
 from __future__ import annotations
@@ -79,6 +81,21 @@ HOSTS = {
 }
 
 
+@dataclass(frozen=True)
+class ControlHost:
+    key: str
+    ssh_argv: tuple[str, ...]
+    resource_root: str
+
+
+# These hosts are included in health and workload inventory, but deliberately
+# remain outside HOSTS so scheduler code can never assign experiments to them.
+CONTROL_HOSTS = {
+    "kakarot": ControlHost("kakarot", (), str(ROOT)),
+    "b550": ControlHost("b550", ("b550",), "/home/anurag"),
+}
+
+
 def utc_now() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
@@ -146,13 +163,20 @@ sessions=run(['tmux','list-sessions','-F','#{session_name}']) or ''
 try: commit=run(['git','-C',str(root),'rev-parse','HEAD'])
 except Exception: commit=None
 worker_pids=[]
+campaign_processes=[]
 for d in Path('/proc').iterdir():
     if not d.name.isdigit(): continue
     try: argv=(d/'cmdline').read_bytes().split(bytes([0]))
     except Exception: continue
     args=[x.decode(errors='ignore') for x in argv if x]
+    cmd=' '.join(args)[:500]
     if any(Path(arg).name=='incremental_fleet_worker.py' for arg in args):
-        worker_pids.append({'pid':int(d.name),'cmd':' '.join(args)[:500]})
+        worker_pids.append({'pid':int(d.name),'cmd':cmd})
+        campaign_processes.append({'pid':int(d.name),'kind':'worker','cmd':cmd})
+    elif ('incremental_fleet_coordinator' in cmd and
+          ('scripts.incremental_fleet_coordinator' in cmd or
+           Path(args[0]).name=='incremental_fleet_coordinator.py')):
+        campaign_processes.append({'pid':int(d.name),'kind':'coordinator','cmd':cmd})
 worker_path=root/'scripts'/'incremental_fleet_worker.py'
 worker_sha256=None
 if worker_path.is_file():
@@ -169,6 +193,7 @@ except Exception as e: python={'error':repr(e)}
 result={'host':__import__('socket').gethostname(),'root_exists':root.is_dir(),'commit':commit,
         'tmux':shutil.which('tmux'),'sessions':[x for x in sessions.splitlines() if x.startswith('fcl_')],
         'workers':worker_pids,'gpus':gpus,'gpu_processes':apps,
+        'campaign_processes':campaign_processes,
         'worker_sha256':worker_sha256,
         'ram_total_bytes':mem.get('MemTotal',0),'ram_available_bytes':mem.get('MemAvailable',0),
         'disk_total_bytes':sv.f_blocks*sv.f_frsize,'disk_available_bytes':sv.f_bavail*sv.f_frsize,
@@ -183,6 +208,34 @@ def remote_python(script: str, args: list[str]) -> str:
 
 def inventory(host: Host) -> dict[str, Any]:
     raw = ssh(host, remote_python(REMOTE_INVENTORY, [host.root, host.python]), timeout=90)
+    return json.loads(raw.strip().splitlines()[-1])
+
+
+def control_inventory(host: ControlHost) -> dict[str, Any]:
+    args = [host.resource_root, "/usr/bin/python3"]
+    command = remote_python(REMOTE_INVENTORY, args)
+    if host.key == "kakarot":
+        result = subprocess.run(["bash", "-lc", command], text=True,
+                                capture_output=True, timeout=90)
+        if result.returncode:
+            raise RuntimeError(f"local control inventory failed ({result.returncode}): "
+                               f"{result.stderr[-1200:]}")
+        raw = result.stdout
+    else:
+        try:
+            result = subprocess.run(
+                ["ssh", "-o", "BatchMode=yes", "-o", "PreferredAuthentications=publickey",
+                 "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no",
+                 "-o", "ConnectionAttempts=1", "-o", "ConnectTimeout=5",
+                 "-o", "ServerAliveInterval=3", "-o", "ServerAliveCountMax=1",
+                 *host.ssh_argv, command], text=True, capture_output=True,
+                timeout=15, env=os.environ.copy())
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(f"{host.key} control inventory timed out after 15 seconds") from error
+        if result.returncode:
+            raise RuntimeError(f"{host.key} control inventory failed ({result.returncode}): "
+                               f"{result.stderr[-1200:]}")
+        raw = result.stdout
     return json.loads(raw.strip().splitlines()[-1])
 
 
@@ -669,6 +722,7 @@ class Coordinator:
         self.worker_sha256 = hashlib.sha256((ROOT / "scripts/incremental_fleet_worker.py").read_bytes()).hexdigest()
         self.suite_hosts: dict[str, str] = {}
         self.host_inventories: dict[str, dict[str, Any]] = {}
+        self.control_inventories: dict[str, dict[str, Any]] = {}
         self.cpu_sample: tuple[float, int, float] | None = None
         self.cpu_sample_window: float | None = None
         self.cpu_sample_error: str | None = None
@@ -758,6 +812,30 @@ class Coordinator:
                                           "cpu_sample_window_seconds": self.cpu_sample_window if key == "v100" else None,
                                           "cpu_sample_error": self.cpu_sample_error if key == "v100" else None})
             results[key] = info
+        controls: dict[str, dict[str, Any]] = {}
+        for key, host in CONTROL_HOSTS.items():
+            try:
+                info = control_inventory(host)
+            except Exception as error:
+                info = {"host": key, "inventory_error": repr(error), "gpus": [],
+                        "gpu_processes": [], "workers": [], "campaign_processes": [],
+                        "sessions": [], "ram_total_bytes": 0, "ram_available_bytes": 0,
+                        "disk_total_bytes": 0, "disk_available_bytes": 0}
+            info["control_only"] = True
+            controls[key] = info
+            if not info.get("inventory_error"):
+                record_host_snapshot(self.db, host=key,
+                                     total_ram_bytes=info["ram_total_bytes"],
+                                     available_ram_bytes=info["ram_available_bytes"],
+                                     total_disk_bytes=info["disk_total_bytes"],
+                                     available_disk_bytes=info["disk_available_bytes"],
+                                     details={"control_only": True,
+                                              "source_commit": info.get("commit"),
+                                              "campaign_processes": info.get("campaign_processes", []),
+                                              "sessions": info.get("sessions", []),
+                                              "gpus": info.get("gpus", []),
+                                              "gpu_processes": info.get("gpu_processes", [])})
+        self.control_inventories = controls
         self.host_inventories = results
         return results
 
@@ -765,7 +843,7 @@ class Coordinator:
         fleet = self.refresh_fleet()
         report = {"campaign_source_commit": self.source_commit,
                   "runtime_commit": self.runtime_commit, "ledger": status(self.db),
-                  "observed_at": utc_now(), "hosts": {}}
+                  "observed_at": utc_now(), "hosts": {}, "control_hosts": {}}
         for key, info in fleet.items():
             host = HOSTS[key]
             report["hosts"][key] = {
@@ -785,6 +863,16 @@ class Coordinator:
                              ({"error": self.cpu_sample_error} if key == "v100" else None)),
                 "python": info.get("python"), "active_workers": info.get("workers", []),
                 "sessions": info.get("sessions", []),
+                "inventory_error": info.get("inventory_error"),
+            }
+        for key, info in self.control_inventories.items():
+            report["control_hosts"][key] = {
+                "control_only": True, "hostname": info.get("host"),
+                "commit": info.get("commit"), "campaign_processes": info.get("campaign_processes", []),
+                "sessions": info.get("sessions", []), "gpus": info.get("gpus", []),
+                "gpu_processes": info.get("gpu_processes", []),
+                "ram_available_bytes": info.get("ram_available_bytes", 0),
+                "disk_available_bytes": info.get("disk_available_bytes", 0),
                 "inventory_error": info.get("inventory_error"),
             }
         return report
@@ -1273,6 +1361,15 @@ class Coordinator:
                            "suspected_stalls": [], "progress": [], "warnings": []}
         self.verify_database()
         self.refresh_fleet()
+        self.last_cycle["control_hosts"] = {
+            key: {"hostname": info.get("host"), "commit": info.get("commit"),
+                  "control_only": True, "campaign_processes": info.get("campaign_processes", []),
+                  "sessions": info.get("sessions", []), "gpus": info.get("gpus", []),
+                  "gpu_processes": info.get("gpu_processes", []),
+                  "ram_available_bytes": info.get("ram_available_bytes", 0),
+                  "disk_available_bytes": info.get("disk_available_bytes", 0),
+                  "inventory_error": info.get("inventory_error")}
+            for key, info in self.control_inventories.items()}
         self.assign_suites()
         self.reconcile()
         self.record_gate_reviews()

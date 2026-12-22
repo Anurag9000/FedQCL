@@ -1,5 +1,6 @@
 import json
 import hashlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +14,7 @@ from incremental_fleet_coordinator import (
     CONTROL_HOSTS,
     HOSTS,
     REMOTE_INVENTORY,
+    REMOTE_ATTEMPT_STATUS_READER,
     active_attempt_rows,
     attempt_progress_spec,
     canonical_row_digest,
@@ -25,6 +27,7 @@ from incremental_fleet_coordinator import (
     next_poll_delay,
     preserve_job_state_while_retrying,
     receipt_runtime_matches,
+    remote_python,
     training_progress_spec,
 )
 from incremental_fleet_ledger import initialize
@@ -106,6 +109,34 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
             "config": {"rounds": 50, "tasks": 5}, "command": ["python", "main.py"]})}
         self.assertEqual(training_progress_spec(HOSTS["v100"], attempt),
                          {"error": "training command has no --sync-output path"})
+
+    def test_remote_progress_reader_seeks_back_for_last_round_in_large_jsonl(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rounds = root / "research_results" / "run" / "rounds.jsonl"
+            rounds.parent.mkdir(parents=True)
+            with rounds.open("w") as stream:
+                stream.write(json.dumps({"round": 0, "task": 0}) + "\n")
+                stream.write(json.dumps({"round": 1, "task": 0,
+                                         "padding": "x" * (2 * 1024 * 1024)}) + "\n")
+                stream.write(json.dumps({"round": 2, "task": 1}) + "\n")
+            payload = {
+                "attempt_ids": ["attempt"],
+                "progress_specs": {"attempt": {
+                    "kind": "train", "expected_rounds": 50, "expected_tasks": 5,
+                    "expected_artifact_count": 0, "artifact_paths": [],
+                    "rounds_path": str(rounds),
+                }},
+            }
+            command = remote_python(REMOTE_ATTEMPT_STATUS_READER,
+                                    [json.dumps(payload, separators=(",", ":")), str(root)])
+            result = subprocess.run(["bash", "-lc", command], text=True,
+                                    capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            progress = json.loads(result.stdout)["attempt"]["progress"]
+            self.assertEqual(progress["round_records"], 3)
+            self.assertEqual(progress["last_round"], 2)
+            self.assertEqual(progress["last_task"], 1)
 
     def test_attempt_progress_spec_tracks_nontraining_artifacts(self):
         root = Path(__file__).resolve().parents[1]

@@ -523,13 +523,7 @@ def attempt_progress_spec(host: Host, attempt: dict[str, Any]) -> dict[str, Any]
     return spec
 
 
-def remote_attempt_status(host: Host, attempts: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    ids = [row["attempt_id"] for row in attempts]
-    progress_specs = {row["attempt_id"]: spec for row in attempts
-                      if (spec := attempt_progress_spec(host, row)) is not None}
-    payload = json.dumps({"attempt_ids": ids, "progress_specs": progress_specs},
-                         separators=(",", ":"))
-    reader = r'''python3 - "$@" <<'PY'
+REMOTE_ATTEMPT_STATUS_READER = r'''python3 - "$@" <<'PY'
 import json,sys
 from pathlib import Path
 payload=json.loads(sys.argv[1]); ids=payload['attempt_ids']; progress_specs=payload['progress_specs']; root=Path(sys.argv[2]); result={}
@@ -563,25 +557,30 @@ for aid in ids:
    rounds=Path(spec['rounds_path'])
    try:
     if rounds.is_file():
-     record_count=0
-     last_row=None
-     pending=b''
+     # rounds.jsonl is atomically rewritten after each round and contains one
+     # zero-based record per round. Read backward to the prior newline instead
+     # of rescanning multi-gigabyte histories on every fleet heartbeat.
      with rounds.open('rb') as stream:
-      while True:
-       chunk=stream.read(8 * 1024 * 1024)
-       if not chunk:
-        break
-       parts=(pending+chunk).split(b'\n')
-       pending=parts.pop()
-       for raw in parts:
-        if raw.strip():
-         record_count+=1
-         last_row=raw
-      if pending.strip():
-       record_count+=1
-       last_row=pending
-     if last_row is not None:
-      last_row=json.loads(last_row)
+      stream.seek(0,2); end=stream.tell(); cursor=end; step=1024*1024; tail=b''
+      last_raw=None
+      while cursor>0:
+       start=max(0,cursor-step); stream.seek(start)
+       tail=stream.read(cursor-start)+tail
+       trimmed=tail.rstrip(b'\r\n')
+       boundary=trimmed.rfind(b'\n')
+       if boundary>=0:
+        last_raw=trimmed[boundary+1:]; break
+       if start==0:
+        last_raw=trimmed; break
+       cursor=start; step*=2
+     if last_raw:
+      last_row=json.loads(last_raw)
+      last_round=last_row.get('round')
+      if not isinstance(last_round,int) or isinstance(last_round,bool) or last_round<0:
+       raise ValueError('last round record has no valid zero-based round index')
+      record_count=last_round+1
+     else:
+      last_row=None; record_count=0
      st=rounds.stat()
      progress.update(round_records=record_count,
                      last_round=last_row.get('round') if last_row else None,
@@ -611,7 +610,16 @@ for aid in ids:
  result[aid]=row
 print(json.dumps(result))
 PY'''
-    out = ssh(host, remote_python(reader, [payload, host.root]), timeout=90)
+
+
+def remote_attempt_status(host: Host, attempts: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    ids = [row["attempt_id"] for row in attempts]
+    progress_specs = {row["attempt_id"]: spec for row in attempts
+                      if (spec := attempt_progress_spec(host, row)) is not None}
+    payload = json.dumps({"attempt_ids": ids, "progress_specs": progress_specs},
+                         separators=(",", ":"))
+    out = ssh(host, remote_python(REMOTE_ATTEMPT_STATUS_READER,
+                                  [payload, host.root]), timeout=90)
     return json.loads(out.strip().splitlines()[-1])
 
 

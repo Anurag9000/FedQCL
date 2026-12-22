@@ -1090,6 +1090,17 @@ class Coordinator:
                 return
         else:
             cpu = None
+        remote_runtime_commit = self.host_inventories[host_key].get("commit")
+        if (not remote_runtime_commit
+                or not campaign_runtime_compatible(self.source_commit, remote_runtime_commit)
+                or not campaign_runtime_compatible(remote_runtime_commit, self.runtime_commit)):
+            self.last_cycle.setdefault("blocked", []).append({
+                "job_id": job["job_id"], "host": host_key,
+                "reason": "remote checkout has no compatible runtime revision",
+                "remote_commit": remote_runtime_commit,
+                "coordinator_commit": self.runtime_commit,
+            })
+            return False
         gpu_uuid = gpu["uuid"] if gpu else None
         gpu_index = gpu["index"] if gpu else None
         expected_peak = 0
@@ -1107,7 +1118,7 @@ class Coordinator:
                 self.db, job["job_id"], host=host_key, gpu_uuid=gpu_uuid,
                 device_index=gpu_index, command=command, attempt_id=attempt_id,
                 environment={"source_commit": self.source_commit,
-                             "runtime_commit": self.runtime_commit,
+                             "runtime_commit": remote_runtime_commit,
                              "runtime": host.python, "suite_ledger": suite_ledger_path(host, job["suite"]),
                              "scientific_command": host_command(host, job["job"]["command"]),
                              "host_capacity_rationale": resource_reason, "v100_cpu_sample": cpu,
@@ -1128,7 +1139,7 @@ class Coordinator:
         update_attempt(self.db, attempt, "STARTING")
         try:
             session, pid = remote_launch(host, job["suite"], job["job_id"], attempt,
-                                         gpu_index, self.source_commit, self.runtime_commit,
+                                         gpu_index, self.source_commit, remote_runtime_commit,
                                          hashlib.sha256(json.dumps(
                                              host_job(host, job["job"]), sort_keys=True, separators=(",", ":"),
                                              allow_nan=False).encode()).hexdigest())

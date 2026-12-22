@@ -184,7 +184,7 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
                 self.assertNotEqual(expected, original)
                 self.assertEqual(host_config_sha256(host, job), expected)
 
-    def test_needs_audit_attempts_remain_eligible_for_receipt_reverification(self):
+    def test_only_unresolved_needs_audit_attempts_remain_for_receipt_reverification(self):
         with tempfile.TemporaryDirectory() as directory:
             db = Path(directory) / "fleet.sqlite3"
             initialize(db)
@@ -204,6 +204,21 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
                        command_json,environment_json,claimed_at)
                        VALUES(?,?,?,?,?,?,?,?)""",
                     ("attempt", "job", 1, "mtech", "NEEDS_AUDIT", "[]", "{}", now),
+                )
+                conn.execute(
+                    """INSERT INTO jobs(job_id,semantic_id,suite,stage,kind,global_order,
+                       execution_status,source_commit,config_hash,config_json,dependencies_json,
+                       job_json,state,created_at,updated_at)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    ("done-job", "done-job", "domain_permuted", "pilot", "train", 2,
+                     "released", "a" * 40, "b" * 64, "{}", "[]", "{}",
+                     "VERIFIED_COMPLETE", now, now),
+                )
+                conn.execute(
+                    """INSERT INTO attempts(attempt_id,job_id,attempt_no,host,state,
+                       command_json,environment_json,claimed_at)
+                       VALUES(?,?,?,?,?,?,?,?)""",
+                    ("old-attempt", "done-job", 1, "h100", "NEEDS_AUDIT", "[]", "{}", now),
                 )
                 conn.commit()
             finally:

@@ -6,6 +6,60 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from jsonl_io import read_jsonl, write_jsonl_atomic
 
+# The campaign source pins scientific behavior. Later commits may change the
+# coordinator, receipts, validators, or documentation without changing that
+# behavior. Keep this allowlist aligned with incremental_fleet_worker.
+ORCHESTRATION_ONLY_FILES = {
+    "docs/CONTINUOUS_MULTI_HOST_CAMPAIGN_GOAL.md",
+    "docs/MULTI_HOST_INCREMENTAL_CAMPAIGN_GOAL_LEDGER.md",
+    "scripts/incremental_fleet_coordinator.py",
+    "scripts/incremental_fleet_ledger.py",
+    "scripts/incremental_fleet_worker.py",
+    "scripts/run_campaign.py",
+    "scripts/build_signal_operator_tick_campaign.py",
+    "scripts/build_incremental_campaign.py",
+    "scripts/run_all_incremental_campaigns.py",
+    "tests/test_incremental_fleet_coordinator.py",
+    "tests/test_incremental_fleet_ledger.py",
+    "tests/test_incremental_fleet_worker.py",
+    "tests/test_comparison_axis.py",
+    "tests/test_task_il.py",
+    "tests/test_task_il_joint.py",
+    "tests/test_research_expansion.py",
+    "experiments/incremental_campaign_global_priority.jsonl",
+    "experiments/incremental_campaign_released.jsonl",
+    "experiments/signal_operator_tick_2938_m123.jsonl.gz",
+    "experiments/class_incremental_signal_operator_2938_m123.jsonl.gz",
+    "experiments/domain_permuted_cifar100_signal_operator_2938_m123.jsonl.gz",
+    "experiments/domain_permuted_cifar100_signal_operator_2938_m123.summary.json",
+    "experiments/domain_rotated_cifar100_signal_operator_2938_m123.jsonl.gz",
+    "experiments/domain_rotated_cifar100_signal_operator_2938_m123.summary.json",
+    "experiments/class_incremental_signal_operator_2938_m123.summary.json",
+    "experiments/signal_operator_tick_2938_m123.summary.json",
+}
+
+
+def campaign_runtime_compatible(source_commit, runtime_commit):
+    """Allow newer orchestration commits while keeping scientific code pinned."""
+    if (not isinstance(source_commit, str) or len(source_commit) != 40
+            or any(character not in "0123456789abcdef" for character in source_commit)
+            or not isinstance(runtime_commit, str) or len(runtime_commit) != 40
+            or any(character not in "0123456789abcdef" for character in runtime_commit)):
+        return False
+    if source_commit == runtime_commit:
+        return True
+    ancestor = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", source_commit, runtime_commit],
+        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    if ancestor.returncode != 0:
+        return False
+    changed = subprocess.check_output(
+        ["git", "diff", "--name-only", source_commit, runtime_commit],
+        cwd=ROOT, text=True,
+    ).splitlines()
+    return not (set(changed) - ORCHESTRATION_ONLY_FILES)
+
 def sha_file(path):
     digest=hashlib.sha256()
     with Path(path).open("rb") as f:
@@ -459,7 +513,12 @@ def main():
     jobs=([job for source in a.review_source for job in read_jsonl(source)]
           if a.review_source else read_jsonl(a.ledger))
     commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
-    if any(j.get("source_commit")!=commit for j in jobs):raise ValueError("ledger source commit differs; rebuild ledger")
+    source_commits={job.get("source_commit") for job in jobs}
+    if len(source_commits)!=1 or None in source_commits:
+        raise ValueError("ledger has missing or mixed campaign source revisions")
+    campaign_source_commit=next(iter(source_commits))
+    if not campaign_runtime_compatible(campaign_source_commit,commit):
+        raise ValueError("runtime revision is not orchestration-compatible with the campaign source")
     release_ids=None
     if a.release_file:
         release_rows=read_jsonl(a.release_file.resolve())

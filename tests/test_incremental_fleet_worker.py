@@ -21,6 +21,27 @@ class IncrementalFleetWorkerTests(unittest.TestCase):
             rows, summary, {"sync_eval_split": "test"}))
         self.assertFalse(run_campaign.incremental_metrics_use_validation(rows[:49], summary, config))
 
+    def test_campaign_runner_accepts_only_orchestration_commits_after_source_pin(self):
+        self.assertEqual(run_campaign.ORCHESTRATION_ONLY_FILES,
+                         worker.ORCHESTRATION_ONLY_FILES)
+        root = Path(__file__).resolve().parents[1]
+        campaign_pin = "d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0"
+        runtime = run_campaign.subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, text=True,
+        ).strip()
+        self.assertTrue(run_campaign.campaign_runtime_compatible(campaign_pin, runtime))
+        self.assertTrue(run_campaign.campaign_runtime_compatible(runtime, runtime))
+
+    def test_campaign_runner_rejects_nonancestor_or_scientific_runtime_changes(self):
+        with mock.patch.object(run_campaign.subprocess, "run",
+                               return_value=mock.Mock(returncode=1)):
+            self.assertFalse(run_campaign.campaign_runtime_compatible("a" * 40, "b" * 40))
+        with mock.patch.object(run_campaign.subprocess, "run",
+                               return_value=mock.Mock(returncode=0)), \
+                mock.patch.object(run_campaign.subprocess, "check_output",
+                                  return_value="system/flcore/trainmodel/models.py\n"):
+            self.assertFalse(run_campaign.campaign_runtime_compatible("a" * 40, "b" * 40))
+
     def test_campaign_runtime_diff_contains_only_explicitly_allowed_files(self):
         root = Path(__file__).resolve().parents[1]
         campaign_pin = "d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0"

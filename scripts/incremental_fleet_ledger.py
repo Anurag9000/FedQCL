@@ -735,7 +735,10 @@ def record_gpu_snapshot(db_path: Path, *, host: str, gpu_uuid: str, device_index
                         process_memory: list[dict[str, Any]] | None = None) -> None:
     if min(total_bytes, used_bytes, free_bytes, reservations_bytes) < 0:
         raise ValueError("GPU snapshot byte values must be nonnegative")
-    if used_bytes + free_bytes > total_bytes + 1024 * 1024:
+    # A zero total marks an intentionally free-only observation. The fleet
+    # admission path does not query total/used GPU memory, so it cannot apply
+    # the full-capacity consistency check to those snapshots.
+    if total_bytes and used_bytes + free_bytes > total_bytes + 1024 * 1024:
         raise ValueError("GPU snapshot used plus free exceeds total memory")
     conn = connect(db_path)
     try:

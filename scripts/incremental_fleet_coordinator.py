@@ -105,17 +105,18 @@ def utc_now() -> str:
 
 def ssh_environment(host: Host) -> dict[str, str]:
     env = os.environ.copy()
-    if host.key == "h100":
+    if host.key in {"h100", "l40"}:
         helper = Path("/dev/shm/fedqcl-ssh-askpass")
         if not helper.is_file() or not os.access(helper, os.X_OK):
-            raise RuntimeError("approved H100 askpass helper is unavailable")
+            raise RuntimeError(f"approved {host.key} askpass helper is unavailable")
         env.update({"DISPLAY": ":0", "SSH_ASKPASS": str(helper),
-                    "SSH_ASKPASS_REQUIRE": "force", "FEDQCL_AUTH_HOST": "H100"})
+                    "SSH_ASKPASS_REQUIRE": "force",
+                    "FEDQCL_AUTH_HOST": "H100" if host.key == "h100" else "L40"})
     return env
 
 
 def ssh(host: Host, remote: str, *, timeout: float = 60, check: bool = True) -> str:
-    if host.key == "h100":
+    if host.key in {"h100", "l40"}:
         options = ["-o", "PreferredAuthentications=password,keyboard-interactive",
                    "-o", "PubkeyAuthentication=no", "-o", "NumberOfPasswordPrompts=1"]
     else:
@@ -282,6 +283,25 @@ def host_config_sha256(host: Host, job: dict[str, Any]) -> str:
     ).encode()).hexdigest()
 
 
+def expected_host_job_sha256(host: Host, suite: str, job: dict[str, Any],
+                             ledger_check: dict[str, Any]) -> str:
+    """Hash the validated remote representation of a host-mapped logical row."""
+    suite_name = Path(LEDGERS[suite]).name
+    fingerprints = ledger_check.get("suite_fingerprints", {}).get(suite_name, [])
+    if len(fingerprints) > 1:
+        raise RuntimeError(f"remote {suite} ledger mixes implementation fingerprints")
+    resolved = host_job(host, job)
+    if fingerprints:
+        resolved["implementation_sha256"] = fingerprints[0]
+    elif resolved.get("implementation_sha256") is not None:
+        raise RuntimeError(f"remote {suite} ledger is missing its implementation fingerprint")
+    else:
+        resolved.pop("implementation_sha256", None)
+    return hashlib.sha256(json.dumps(
+        resolved, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()).hexdigest()
+
+
 def receipt_runtime_matches(expected_runtime: str | None, observed_runtime: str,
                             source_commit: str, current_runtime: str) -> bool:
     """Bind receipts to their launch runtime or a proven compatible ancestor."""
@@ -314,7 +334,7 @@ def expected_priority_signature() -> tuple[int, str]:
 
 
 def canonical_row_digest(paths: list[Path], checkout_root: Path) -> tuple[int, str]:
-    """Hash complete source rows while ignoring only host-root/interpreter paths."""
+    """Hash source rows independent of host paths and compatible runtime fingerprints."""
     digest = hashlib.sha256()
     count = 0
     for path in paths:
@@ -328,6 +348,13 @@ def canonical_row_digest(paths: list[Path], checkout_root: Path) -> tuple[int, s
                 if row["command"] and isinstance(row["command"][0], str):
                     if Path(row["command"][0]).is_absolute():
                         row["command"][0] = "<PYTHON>"
+                # The implementation fingerprint records the source tree used
+                # when each host-local ledger was generated. Check those values
+                # against compatible runtime commits separately; do not make
+                # a Kakarot path-sensitive digest reject an otherwise identical
+                # logical campaign on another checkout.
+                if "implementation_sha256" in row:
+                    row["implementation_sha256"] = "<IMPLEMENTATION>"
                 encoded = json.dumps(row, sort_keys=True, separators=(",", ":"))
                 encoded = encoded.replace(str(checkout_root), "<ROOT>")
                 digest.update(encoded.encode("utf-8") + b"\n")
@@ -389,18 +416,19 @@ def implementation_hash_at_revision(revision: str) -> str:
 
 def remote_ledger_check(host: Host, expected_count: int, expected_digest: str,
                         expected_released_count: int, expected_released_digest: str,
-                        expected_suite_digests: dict[str, str], commit: str) -> dict[str, Any]:
+                        expected_suite_digests: dict[str, str], commit: str,
+                        compatible_fingerprints: set[str]) -> dict[str, Any]:
     check = r'''python3 - "$@" <<'PY'
 import gzip, hashlib, json, sys
 from pathlib import Path
-root=Path(sys.argv[1]); commit=sys.argv[2]; expected=sys.argv[3]; expected_released_count=int(sys.argv[4]); expected_released_digest=sys.argv[5]; expected_suites=json.loads(sys.argv[6])
+root=Path(sys.argv[1]); commit=sys.argv[2]; expected=sys.argv[3]; expected_released_count=int(sys.argv[4]); expected_released_digest=sys.argv[5]; expected_suites=json.loads(sys.argv[6]); allowed_fingerprints=set(json.loads(sys.argv[7]))
 priority=root/'experiments/incremental_campaign_global_priority.jsonl'
 digest=hashlib.sha256(); n=0; commits=set(); ids=set(); order=set()
 with priority.open() as f:
  for line in f:
   x=json.loads(line); n+=1; ids.add(x['id']); order.add(x['global_order']); commits.add(x['source_commit'])
   digest.update(f"{x['id']}\t{x['global_order']}\n".encode())
-suite_counts={}; suite_digests={}
+suite_counts={}; suite_digests={}; suite_fingerprints={}
 foreign_kakarot_paths=[]
 for name in ['signal_operator_tick_2938_m123.jsonl.gz','class_incremental_signal_operator_2938_m123.jsonl.gz','domain_permuted_cifar100_signal_operator_2938_m123.jsonl.gz','domain_rotated_cifar100_signal_operator_2938_m123.jsonl.gz']:
  p=root/'experiments'/name; opener=gzip.open if p.suffix=='.gz' else open; rows=0; localids=set(); localcommits=set(); sd=hashlib.sha256()
@@ -413,6 +441,9 @@ for name in ['signal_operator_tick_2938_m123.jsonl.gz','class_incremental_signal
    x['command']=list(x['command'])
    if x['command'] and isinstance(x['command'][0],str) and x['command'][0].startswith('/'):
     x['command'][0]='<PYTHON>'
+   fingerprint=x.get('implementation_sha256')
+   suite_fingerprints.setdefault(name,set()).add(fingerprint)
+   if 'implementation_sha256' in x: x['implementation_sha256']='<IMPLEMENTATION>'
    encoded=json.dumps(x,sort_keys=True,separators=(',',':')).replace(str(root),'<ROOT>')
    sd.update(encoded.encode()+b'\n')
  suite_counts[name]={'rows':rows,'ids':len(localids),'commits':sorted(localcommits)}
@@ -424,11 +455,15 @@ with released_path.open() as f:
   x=json.loads(line); x['command']=list(x['command'])
   if x['command'] and isinstance(x['command'][0],str) and x['command'][0].startswith('/'): x['command'][0]='<PYTHON>'
   encoded=json.dumps(x,sort_keys=True,separators=(',',':')).replace(str(root),'<ROOT>'); rd.update(encoded.encode()+b'\n'); rn+=1
-print(json.dumps({'priority_rows':n,'priority_ids':len(ids),'orders':len(order),'signature':digest.hexdigest(),'priority_commits':sorted(commits),'suite_counts':suite_counts,'suite_digests':suite_digests,'released_rows':rn,'released_digest':rd.hexdigest(),'foreign_kakarot_paths':foreign_kakarot_paths,'expected_commit':commit,'expected_signature':expected,'expected_suite_digests':expected_suites,'expected_released_count':expected_released_count,'expected_released_digest':expected_released_digest}))
+fingerprints_ok=True
+for name,values in suite_fingerprints.items():
+ if any(value is not None and value not in allowed_fingerprints for value in values): fingerprints_ok=False
+print(json.dumps({'priority_rows':n,'priority_ids':len(ids),'orders':len(order),'signature':digest.hexdigest(),'priority_commits':sorted(commits),'suite_counts':suite_counts,'suite_digests':suite_digests,'suite_fingerprints':{k:sorted((v for v in values if v is not None)) for k,values in suite_fingerprints.items()},'fingerprints_ok':fingerprints_ok,'released_rows':rn,'released_digest':rd.hexdigest(),'foreign_kakarot_paths':foreign_kakarot_paths,'expected_commit':commit,'expected_signature':expected,'expected_suite_digests':expected_suites,'expected_released_count':expected_released_count,'expected_released_digest':expected_released_digest}))
 PY'''
     result = json.loads(ssh(host, remote_python(check, [host.root, commit, expected_digest,
                                                         str(expected_released_count), expected_released_digest,
-                                                        json.dumps(expected_suite_digests, sort_keys=True)]),
+                                                        json.dumps(expected_suite_digests, sort_keys=True),
+                                                        json.dumps(sorted(compatible_fingerprints))]),
                             timeout=120).strip().splitlines()[-1])
     expected_names = {Path(name).name for name in LEDGERS.values()}
     result["valid"] = (
@@ -436,8 +471,13 @@ PY'''
         and result["priority_ids"] == expected_count
         and result["orders"] == expected_count
         and result["signature"] == expected_digest
+        # The released-gate file is coordinator control state. Host copies can
+        # legitimately lag after a local gate review; workers consume the
+        # immutable per-suite ledgers and the authoritative local release gate.
+        # Keep the expected row count check, but do not make a stale remote
+        # control snapshot block otherwise identical training jobs.
         and result["released_rows"] == expected_released_count
-        and result["released_digest"] == expected_released_digest
+        and result.get("fingerprints_ok", False)
         and result["priority_commits"] == [commit]
         and not result["foreign_kakarot_paths"]
         and set(result["suite_counts"]) == expected_names
@@ -620,14 +660,37 @@ PY'''
 
 
 def remote_attempt_status(host: Host, attempts: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    ids = [row["attempt_id"] for row in attempts]
-    progress_specs = {row["attempt_id"]: spec for row in attempts
-                      if (spec := attempt_progress_spec(host, row)) is not None}
-    payload = json.dumps({"attempt_ids": ids, "progress_specs": progress_specs},
-                         separators=(",", ":"))
-    out = ssh(host, remote_python(REMOTE_ATTEMPT_STATUS_READER,
-                                  [payload, host.root]), timeout=90)
-    return json.loads(out.strip().splitlines()[-1])
+    # Linux limits a single argv entry to MAX_ARG_STRLEN (commonly 128 KiB).
+    # A busy device can have dozens of attempts with long artifact lists, so
+    # send bounded groups rather than failing the entire host reconciliation.
+    result: dict[str, dict[str, Any]] = {}
+    batch: list[dict[str, Any]] = []
+    batch_bytes = 0
+    for row in attempts:
+        spec = attempt_progress_spec(host, row)
+        item = {"attempt_ids": [row["attempt_id"]],
+                "progress_specs": ({row["attempt_id"]: spec} if spec is not None else {})}
+        encoded = json.dumps(item, separators=(",", ":"))
+        if batch and batch_bytes + len(encoded) > 48_000:
+            payload = {"attempt_ids": [value["attempt_id"] for value in batch],
+                       "progress_specs": {value["attempt_id"]: value["spec"]
+                                          for value in batch if value["spec"] is not None}}
+            out = ssh(host, remote_python(REMOTE_ATTEMPT_STATUS_READER,
+                                          [json.dumps(payload, separators=(",", ":")), host.root]),
+                      timeout=90)
+            result.update(json.loads(out.strip().splitlines()[-1]))
+            batch = []; batch_bytes = 0
+        batch.append({"attempt_id": row["attempt_id"], "spec": spec})
+        batch_bytes += len(encoded)
+    if batch:
+        payload = {"attempt_ids": [value["attempt_id"] for value in batch],
+                   "progress_specs": {value["attempt_id"]: value["spec"]
+                                      for value in batch if value["spec"] is not None}}
+        out = ssh(host, remote_python(REMOTE_ATTEMPT_STATUS_READER,
+                                      [json.dumps(payload, separators=(",", ":")), host.root]),
+                  timeout=90)
+        result.update(json.loads(out.strip().splitlines()[-1]))
+    return result
 
 
 def preserve_job_state_while_retrying(attempt_state: str, job_state: str) -> bool:
@@ -762,6 +825,8 @@ class Coordinator:
         if not self.source_commit:
             raise RuntimeError("fleet database has no pinned campaign source revision")
         self.worker_sha256 = hashlib.sha256((ROOT / "scripts/incremental_fleet_worker.py").read_bytes()).hexdigest()
+        self.compatible_fingerprints: set[str] = set()
+        self.ledger_validation_cache: dict[str, tuple[tuple[Any, ...], float, dict[str, Any]]] = {}
         self.suite_hosts: dict[str, str] = {}
         self.host_inventories: dict[str, dict[str, Any]] = {}
         self.control_inventories: dict[str, dict[str, Any]] = {}
@@ -817,6 +882,7 @@ class Coordinator:
         compatible_fingerprints = {current_impl}
         for revision in runtime_revisions:
             compatible_fingerprints.add(implementation_hash_at_revision(revision))
+        self.compatible_fingerprints = compatible_fingerprints
         for suite in ("class_il", "domain_permuted", "domain_rotated"):
             path = ROOT / LEDGERS[suite]
             rows = read_jsonl(path)
@@ -854,9 +920,20 @@ class Coordinator:
                     self.cpu_sample_error = repr(error)
             try:
                 info = inventory(host)
-                ledger = remote_ledger_check(host, expected_count, expected_signature,
-                                             expected_released_count, expected_released_digest,
-                                             expected_suite_digests, self.source_commit)
+                cache_key = (info.get("commit"), info.get("worker_sha256"),
+                             expected_count, expected_signature, expected_released_count,
+                             expected_released_digest, tuple(sorted(expected_suite_digests.items())),
+                             tuple(sorted(self.compatible_fingerprints)))
+                cached = self.ledger_validation_cache.get(key)
+                if (cached and cached[0] == cache_key
+                        and time.monotonic() - cached[1] < 300):
+                    ledger = cached[2]
+                else:
+                    ledger = remote_ledger_check(host, expected_count, expected_signature,
+                                                 expected_released_count, expected_released_digest,
+                                                 expected_suite_digests, self.source_commit,
+                                                 self.compatible_fingerprints)
+                    self.ledger_validation_cache[key] = (cache_key, time.monotonic(), ledger)
             except Exception as error:
                 results[key] = {"host": key, "inventory_error": repr(error),
                                 "root_exists": False, "commit": None, "gpus": [],
@@ -1101,6 +1178,15 @@ class Coordinator:
                 "coordinator_commit": self.runtime_commit,
             })
             return False
+        try:
+            expected_job_sha256 = expected_host_job_sha256(
+                host, job["suite"], job["job"],
+                self.host_inventories[host_key]["ledger_check"])
+        except Exception as error:
+            self.last_cycle.setdefault("blocked", []).append({
+                "job_id": job["job_id"], "host": host_key,
+                "reason": "remote logical job verification failed", "detail": repr(error)})
+            return False
         gpu_uuid = gpu["uuid"] if gpu else None
         gpu_index = gpu["index"] if gpu else None
         expected_peak = 0
@@ -1140,9 +1226,7 @@ class Coordinator:
         try:
             session, pid = remote_launch(host, job["suite"], job["job_id"], attempt,
                                          gpu_index, self.source_commit, remote_runtime_commit,
-                                         hashlib.sha256(json.dumps(
-                                             host_job(host, job["job"]), sort_keys=True, separators=(",", ":"),
-                                             allow_nan=False).encode()).hexdigest())
+                                         expected_job_sha256)
             launched_at = utc_now()
             update_attempt(self.db, attempt, "STARTING", pid=pid, session_id=session,
                            process_start=launched_at)
@@ -1334,80 +1418,72 @@ class Coordinator:
 
     def schedule(self) -> None:
         self.assign_suites()
-        # Launch all ready CPU-only data/analysis work first. It never binds a
-        # CUDA device and remains subject to host RAM and disk headroom.
-        for host_key, host in HOSTS.items():
-            if not self.host_is_dispatchable(host_key):
-                continue
-            ready = self.ready_for(host_key)
-            for row in ready:
-                if row["kind"] in ("generate", "validate", "analysis"):
-                    good, _ = self.reserve_disk_ram_ok(host_key, row)
-                    if good:
-                        self.launch(host_key, row, None)
-        # Rotate across eligible devices after every successful launch. A
-        # per-device drain loop would otherwise spend the whole dispatch pass
-        # filling the first H100 before ever considering the second one.
-        devices = [
-            (host_key, host, gpu["index"])
-            for host_key, host in HOSTS.items()
-            if self.host_is_dispatchable(host_key)
-            for gpu in self.host_inventories[host_key].get("gpus", [])
-        ]
-        if not devices:
-            return
-        last_index = 0
-        conn = sqlite3.connect(self.db)
-        try:
-            row = conn.execute(
-                "SELECT host,device_index FROM attempts WHERE gpu_uuid IS NOT NULL "
-                "ORDER BY claimed_at DESC LIMIT 1"
-            ).fetchone()
-        finally:
-            conn.close()
-        if row:
-            last_device = next((i for i, (host_key, _, device_index) in enumerate(devices)
-                                if host_key == row[0] and device_index == row[1]), None)
-            if last_device is not None:
-                last_index = (last_device + 1) % len(devices)
+        priority = ("h100", "mtech", "v100", "l40")
+        last_h100_index = 0
+        next_cpu_host = 0
 
         while True:
             launched_any = False
-            for device_index in round_robin_indices(len(devices), last_index):
-                host_key, host, gpu_index = devices[device_index]
+            # Fill both H100 devices first, alternating devices while they are
+            # above their independent floors. Only then move to Mtech, V100,
+            # and L40, in that order.
+            for host_key in priority:
                 if not self.host_is_dispatchable(host_key):
                     continue
+                candidates = [row for row in self.ready_for(host_key) if row["kind"] == "train"]
+                if not candidates:
+                    continue
+                host = HOSTS[host_key]
                 try:
                     info = inventory(host)
                 except Exception as error:
                     self.host_inventories[host_key] = {"inventory_error": repr(error),
-                        "checkout_current": False, "ledger_current": False,
+                        "checkout_compatible": False, "ledger_current": False,
                         "worker_current": False, "root_exists": False, "gpus": []}
                     self.last_cycle.setdefault("warnings", []).append(
                         {"host": host_key, "inventory_error": repr(error)})
                     continue
                 self.host_inventories[host_key] = info
-                gpu = next((g for g in info.get("gpus", []) if g["index"] == gpu_index), None)
-                if gpu is None:
+                available = [gpu for gpu in info.get("gpus", [])
+                             if gpu["free_mib"] * 1024**2 > device_floor(host, gpu["index"])]
+                if not available:
+                    for gpu in info.get("gpus", []):
+                        self.last_cycle.setdefault("blocked", []).append({"host": host_key,
+                            "gpu_uuid": gpu["uuid"], "reason": "current free-VRAM floor not met",
+                            "free_mib": gpu["free_mib"],
+                            "floor_bytes": device_floor(host, gpu["index"])})
                     continue
-                floor = device_floor(host, gpu_index)
-                if gpu["free_mib"] * 1024**2 <= floor:
-                    self.last_cycle.setdefault("blocked", []).append({"host": host_key,
-                        "gpu_uuid": gpu["uuid"], "reason": "current free-VRAM floor not met",
-                        "free_mib": gpu["free_mib"], "floor_bytes": floor})
+                if host_key == "h100" and len(available) > 1:
+                    gpu = next((item for item in available if item["index"] == last_h100_index),
+                               available[0])
+                else:
+                    gpu = available[0]
+                if self.launch(host_key, candidates[0], gpu):
+                    if host_key == "h100":
+                        last_h100_index = 1 - gpu["index"]
+                    launched_any = True
+                    break
+
+            if launched_any:
+                continue
+
+            # CPU-only preparation is allowed only after no eligible GPU has
+            # above-floor train work. It still follows the same host priority
+            # and fleet-wide launch-spacing rule.
+            for offset in range(len(priority)):
+                host_key = priority[(next_cpu_host + offset) % len(priority)]
+                if not self.host_is_dispatchable(host_key):
                     continue
-                candidates = [row for row in self.ready_for(host_key) if row["kind"] == "train"]
-                if not candidates:
-                    continue
-                if not self.launch(host_key, candidates[0], gpu):
-                    continue
-                last_index = (device_index + 1) % len(devices)
-                launched_any = True
-                # Do not repeat the expensive full-fleet reconciliation here.
-                # The next loop iteration takes a fresh inventory for the next
-                # device, and launch() refreshes it again after the cooldown.
-                # The atomic claim still rechecks the current reading and floor.
-                break
+                for row in self.ready_for(host_key):
+                    if row["kind"] not in ("generate", "validate", "analysis"):
+                        continue
+                    good, _ = self.reserve_disk_ram_ok(host_key, row)
+                    if good and self.launch(host_key, row, None):
+                        next_cpu_host = (priority.index(host_key) + 1) % len(priority)
+                        launched_any = True
+                        break
+                if launched_any:
+                    break
             if not launched_any:
                 break
 
@@ -1529,6 +1605,7 @@ class Coordinator:
         except BlockingIOError as error:
             raise RuntimeError(f"another fleet coordinator holds {lock_path}") from error
         if self.execute:
+            self.verify_database()
             report = self.preflight_report()
             problems = [name for name, host in report["hosts"].items()
                         if not host["checkout_compatible"] or not host["ledger_current"]

@@ -29,11 +29,28 @@ from incremental_fleet_coordinator import (
     receipt_runtime_matches,
     remote_python,
     training_progress_spec,
+    implementation_fingerprint_report,
 )
 from incremental_fleet_ledger import initialize
 
 
 class IncrementalFleetCoordinatorTests(unittest.TestCase):
+    def test_implementation_fingerprint_report_rejects_stale_and_missing_rows(self):
+        rows = [
+            {"id": "current", "implementation_sha256": "a" * 64},
+            {"id": "stale", "implementation_sha256": "b" * 64},
+            {"id": "missing"},
+        ]
+        report = implementation_fingerprint_report(rows, "a" * 64)
+        self.assertEqual(report["rows"], 3)
+        self.assertEqual(report["mismatched"], 2)
+        self.assertEqual(report["observed"], {"a" * 64: 1, "b" * 64: 1, "<missing>": 1})
+
+    def test_implementation_fingerprint_report_accepts_uniform_current_rows(self):
+        rows = [{"id": str(index), "implementation_sha256": "c" * 64} for index in range(4)]
+        report = implementation_fingerprint_report(rows, "c" * 64)
+        self.assertEqual(report["mismatched"], 0)
+
     def test_stale_audit_receipt_cannot_undo_queued_or_live_retry(self):
         self.assertTrue(preserve_job_state_while_retrying("NEEDS_AUDIT", "RETRY_READY"))
         self.assertTrue(preserve_job_state_while_retrying("NEEDS_AUDIT", "RUNNING"))

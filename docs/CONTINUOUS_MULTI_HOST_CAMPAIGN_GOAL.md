@@ -128,3 +128,36 @@ The user explicitly activated execution on 2026-12-21 and clarified that no expe
 At the 2026-12-22 04:30 IST check, the database contained 84,996 logical jobs: 20 verified complete, 14 marked running, 794 pending, and 84,168 held on conditional evidence gates. The 14 recorded running jobs were assigned to Mtech (3), V100-server (2), and H100 (9). All nine reachable H100 attempts had current round records at 39–40 of 50 with no-progress ages below 140 seconds. Five H100 attempts that had exited with an invalid receipt were requeued under the corrected strict validator; their complete outputs passed validation and all five replacement attempts are now `VERIFIED_COMPLETE` without retraining. Four earlier V100 attempt-1 audit flags also have verified attempt-2 replacements. L40 had no active campaign attempt and its latest recorded free VRAM was 4,055 MiB, below its 15 GB floor. The latest fleet poll could not reconcile Mtech or V100 because SSH through B550 still requires Tailscale authorization; their recorded running labels are not proof of current progress.
 
 The old coordinator slept five minutes after finishing each fleet cycle, extending the interval between host snapshots. It also recorded worker heartbeats but not actual training-round counters. Runtime commit `08213d1809152fc14bd67fe325e74e2834c32793` adds persistent `RUN_PROGRESS` events for round, task, log, and artifact counters; flags prolonged lack of real progress for investigation without terminating attempts; keeps stalled attempts in VRAM, uniqueness, and dispatch guards; measures routine polling five minutes start-to-start; and routes H100 calls through the approved `h100` alias so the persistent SSH control session is reused. Python compilation and the focused coordinator (16 tests) and ledger (16 tests) suites pass. The commit is pushed to GitHub, synced to L40 and H100, and loaded by the active Kakarot coordinator since 04:21 IST. B550, Mtech, and V100 remain unreachable pending Tailscale authorization. The run-verification correction uses the existing checked-in validator change that reads the evaluation split from the resolved config and final summary, instead of requiring it in each server-metrics row. None of these changes alter scientific configurations.
+
+## 2026-12-22 10:00 IST — implementation fingerprint reconciliation
+
+The current code computes Class-IL and Domain-IL implementation fingerprint
+`b0e21b3bbac3ee47dc26272ed49f913447492d51d5710b874c29328212610bfb`, while
+the three checked-in ledgers and their summaries recorded
+`209c0def5daf17b881ff6585b07c3288a27851a2f7d21102dd049c4457bc1900`. The
+individual `run_incremental_campaign.py` preflight would reject those stale
+fingerprints. An offline rebuild of all four ledgers, pinned to the existing
+campaign source and seeded with the existing ledgers for ID reconciliation,
+confirmed 21,249 rows per suite and identical IDs, configurations, commands,
+artifacts, and dependencies. Across the three affected suites, the only row
+field changed by the rebuild was `implementation_sha256`; the task-only ledger
+was equivalent after decompression. The durable SQLite campaign ledger and all
+three Class/Domain summary fingerprints were reconciled to the current
+implementation hash. A pre-change database backup is preserved under
+`~/.local/state/fedqcl/incremental-fcl/implementation-fingerprint-backup-20261222T100005`.
+
+The fleet coordinator now checks every row in each Class/Domain source ledger
+against the implementation fingerprint computed from the current source before
+any cycle can dispatch. Its focused regression suite passes 21 tests, and the
+database/import invariants pass. The Kakarot coordinator was stopped only for
+the atomic metadata correction; the 18 remote H100 worker sessions were
+confirmed alive afterward and were not stopped or restarted. Restart and
+post-restart adoption checks are pending. At the last completed poll before
+maintenance (09:58:51 IST), the fleet ledger had 47 `VERIFIED_COMPLETE`, 23
+`RUNNING`, 758 `PENDING`, and 84,168 `BLOCKED_DEPENDENCY` jobs. All 18 H100
+attempts had advanced. Mtech and V100 SSH remain blocked by the Tailscale
+additional authorization check; their database `RUNNING` labels are not
+current host evidence. The last direct VRAM readings were L40 4,256 MiB,
+H100 GPU 0 77,153 MiB, and H100 GPU 1 77,193 MiB free; L40 was below its
+15,000,000,000-byte floor, while H100 admission also reserved expected growth
+for active jobs.

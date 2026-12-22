@@ -34,6 +34,8 @@ from incremental_fleet_ledger import (  # noqa: E402
     update_attempt, update_vram_reservation,
 )
 from incremental_fleet_worker import ORCHESTRATION_ONLY_FILES  # noqa: E402
+from build_incremental_campaign import implementation_hash  # noqa: E402
+from jsonl_io import read_jsonl  # noqa: E402
 
 DB = Path.home() / ".local/state/fedqcl/incremental-fcl/fleet.sqlite3"
 GB = 1_000_000_000
@@ -341,6 +343,21 @@ def canonical_row_digest(paths: list[Path], checkout_root: Path) -> tuple[int, s
 
 def expected_released_signature() -> tuple[int, str]:
     return canonical_row_digest([ROOT / "experiments/incremental_campaign_released.jsonl"], ROOT)
+
+
+def implementation_fingerprint_report(rows: list[dict[str, Any]], expected: str) -> dict[str, Any]:
+    """Count stale or mixed implementation fingerprints without changing run IDs."""
+    observed: dict[str, int] = {}
+    for row in rows:
+        value = row.get("implementation_sha256")
+        label = value if isinstance(value, str) else "<missing>"
+        observed[label] = observed.get(label, 0) + 1
+    return {
+        "rows": len(rows),
+        "expected": expected,
+        "observed": observed,
+        "mismatched": sum(count for value, count in observed.items() if value != expected),
+    }
 
 
 def remote_ledger_check(host: Host, expected_count: int, expected_digest: str,
@@ -742,6 +759,15 @@ class Coordinator:
             raise RuntimeError("fleet DB source revision differs; re-import current ledgers before any launch")
         if info["total_jobs"] != 84996:
             raise RuntimeError(f"unexpected campaign row count: {info['total_jobs']}")
+        current_impl = implementation_hash()
+        for suite in ("class_il", "domain_permuted", "domain_rotated"):
+            path = ROOT / LEDGERS[suite]
+            report = implementation_fingerprint_report(read_jsonl(path), current_impl)
+            if not report["rows"] or report["mismatched"]:
+                raise RuntimeError(
+                    f"{suite} implementation fingerprint is stale or mixed: "
+                    f"{report['mismatched']}/{report['rows']} rows differ from {current_impl}"
+                )
 
     def refresh_fleet(self) -> dict[str, Any]:
         expected_count, expected_signature = expected_priority_signature()

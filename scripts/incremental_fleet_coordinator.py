@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from incremental_fleet_ledger import (  # noqa: E402
     claim_job, import_campaign, initialize, record_gpu_snapshot,
     record_host_snapshot, record_progress_snapshot, release_gate, set_suite_host, status,
-    update_attempt, update_vram_reservation,
+    update_attempt, update_vram_reservation, recalibrate_vram_reservation,
 )
 from incremental_fleet_worker import ORCHESTRATION_ONLY_FILES  # noqa: E402
 from build_incremental_campaign import implementation_hash  # noqa: E402
@@ -41,6 +41,9 @@ DB = Path.home() / ".local/state/fedqcl/incremental-fcl/fleet.sqlite3"
 GB = 1_000_000_000
 GIB = 1024 ** 3
 DEFAULT_PEAK = 8 * GIB
+MIN_MEASURED_PEAK = 4 * GIB
+MIN_PROFILE_SAMPLES = 20
+MIN_PROFILE_ATTEMPTS = 2
 DEFAULT_MARGIN = 1 * GIB
 MIN_DISK_HEADROOM = 10 * GIB
 MIN_RAM_HEADROOM = 8 * GIB
@@ -440,7 +443,7 @@ def profile_bytes(db: Path, host: str, gpu_uuid: str) -> int:
     try:
         row = conn.execute("SELECT value FROM campaign_meta WHERE key=?",
                           (f"peak_profile_bytes:{host}:{gpu_uuid}",)).fetchone()
-        return max(DEFAULT_PEAK, int(row[0])) if row else DEFAULT_PEAK
+        return max(MIN_MEASURED_PEAK, int(row[0])) if row else DEFAULT_PEAK
     finally:
         conn.close()
 
@@ -458,15 +461,72 @@ def active_vram_reservation(db: Path, host: str, gpu_uuid: str) -> int:
         conn.close()
 
 
-def store_peak_profile(db: Path, host: str, gpu_uuid: str, observed: int) -> None:
+def measured_profile_bytes(observed: int) -> int:
+    raw = (int(observed) * 135 + 99) // 100 + DEFAULT_MARGIN
+    quantum = GIB // 4
+    return max(MIN_MEASURED_PEAK, ((raw + quantum - 1) // quantum) * quantum)
+
+
+def store_peak_profile(db: Path, host: str, gpu_uuid: str, observed: int,
+                       attempt_id: str | None = None) -> None:
     if observed <= 0:
         return
-    peak = max(DEFAULT_PEAK, int(observed * 1.35) + DEFAULT_MARGIN)
     conn = sqlite3.connect(db, timeout=60)
+    conn.row_factory = sqlite3.Row
     try:
+        profile_key = f"peak_profile_bytes:{host}:{gpu_uuid}"
+        row = conn.execute("SELECT value FROM campaign_meta WHERE key=?", (profile_key,)).fetchone()
+        old_profile = int(row["value"]) if row else DEFAULT_PEAK
+        observed_rows = conn.execute(
+            "SELECT a.attempt_id,e.details_json FROM events e "
+            "JOIN attempts a USING(attempt_id) WHERE a.host=? AND a.gpu_uuid=? "
+            "AND e.event='VRAM_RESERVATION_RECONCILED'",
+            (host, gpu_uuid),
+        ).fetchall()
+        samples: list[int] = []
+        sample_attempts: set[str] = set()
+        for sample in observed_rows:
+            try:
+                value = int(json.loads(sample["details_json"]).get("visible_process_bytes", 0))
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+            if value > 0:
+                samples.append(value)
+                sample_attempts.add(sample["attempt_id"])
+        samples.append(int(observed))
+        if attempt_id:
+            sample_attempts.add(attempt_id)
+        if old_profile == DEFAULT_PEAK:
+            if len(samples) < MIN_PROFILE_SAMPLES or len(sample_attempts) < MIN_PROFILE_ATTEMPTS:
+                return
+            peak = measured_profile_bytes(max(samples))
+        else:
+            peak = max(old_profile, measured_profile_bytes(observed))
+        if row and peak == old_profile:
+            return
+        conn.execute("BEGIN IMMEDIATE")
+        stamp = utc_now()
         conn.execute("INSERT INTO campaign_meta(key,value) VALUES(?,?) "
-                     "ON CONFLICT(key) DO UPDATE SET value=MAX(CAST(value AS INTEGER),CAST(excluded.value AS INTEGER))",
-                     (f"peak_profile_bytes:{host}:{gpu_uuid}", str(peak)))
+                     "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                     (profile_key, str(peak)))
+        evidence = {"host": host, "gpu_uuid": gpu_uuid,
+                    "sample_count": len(samples), "attempt_count": len(sample_attempts),
+                    "max_visible_process_bytes": max(samples), "profile_bytes": peak,
+                    "formula": "ceil_to_0.25GiB(max(4GiB,1.35*max_observed+1GiB))",
+                    "minimum_profile_samples": MIN_PROFILE_SAMPLES,
+                    "minimum_profile_attempts": MIN_PROFILE_ATTEMPTS,
+                    "calibrated_at": stamp}
+        evidence_key = f"peak_profile_evidence:{host}:{gpu_uuid}"
+        conn.execute("INSERT INTO campaign_meta(key,value) VALUES(?,?) "
+                     "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                     (evidence_key, json.dumps(evidence, sort_keys=True, separators=(",", ":"))))
+        job_row = conn.execute("SELECT job_id FROM attempts WHERE attempt_id=?", (attempt_id,)).fetchone() if attempt_id else None
+        conn.execute("INSERT INTO events(observed_at,job_id,attempt_id,event,details_json) "
+                     "VALUES(?,?,?,?,?)",
+                     (stamp, job_row["job_id"] if job_row else None, attempt_id,
+                      "VRAM_PROFILE_CALIBRATED", json.dumps(
+                          {**evidence, "previous_profile_bytes": old_profile},
+                          sort_keys=True, separators=(",", ":"))))
         conn.commit()
     finally:
         conn.close()
@@ -1195,9 +1255,15 @@ class Coordinator:
                 child_pid = heartbeat.get("child_pid")
                 if attempt.get("gpu_uuid") and child_pid in by_pid:
                     visible = (by_pid[child_pid].get("used_mib") or 0) * 1024**2
-                    update_vram_reservation(self.db, aid, visible_process_bytes=visible,
-                                            overrun_margin_bytes=DEFAULT_MARGIN)
-                    store_peak_profile(self.db, host_key, attempt["gpu_uuid"], visible)
+                    store_peak_profile(self.db, host_key, attempt["gpu_uuid"], visible, aid)
+                    measured_peak = profile_bytes(self.db, host_key, attempt["gpu_uuid"])
+                    if measured_peak != int(attempt.get("expected_peak_bytes", 0)):
+                        recalibrate_vram_reservation(
+                            self.db, aid, expected_peak_bytes=measured_peak,
+                            visible_process_bytes=visible, overrun_margin_bytes=DEFAULT_MARGIN)
+                    else:
+                        update_vram_reservation(self.db, aid, visible_process_bytes=visible,
+                                                overrun_margin_bytes=DEFAULT_MARGIN)
                 try:
                     age = (dt.datetime.now(dt.timezone.utc) -
                            dt.datetime.fromisoformat(heartbeat["updated_at"])).total_seconds()

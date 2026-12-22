@@ -732,8 +732,16 @@ def next_h100_device_index(last_index: int | None) -> int:
 
 def next_poll_delay(cycle_seconds: float, result: dict[str, Any]) -> float:
     """Keep fleet poll starts at the requested cadence, including poll time."""
+    ledger = result.get("ledger_status", {})
+    jobs = ledger.get("jobs_by_state", {})
+    attempts = ledger.get("attempts_by_state", {})
+    unresolved_state = any(int(jobs.get(state, 0) or 0) > 0 for state in {
+        "STARTING", "STALLED_SUSPECTED", "INTERRUPTED", "FAILED", "RETRY_READY", "NEEDS_AUDIT",
+    }) or any(int(attempts.get(state, 0) or 0) > 0 for state in {
+        "CLAIMED", "STARTING", "STALLED_SUSPECTED", "AWAITING_VERIFICATION",
+    })
     active = bool(result.get("launched") or result.get("failures") or result.get("audit")
-                  or result.get("suspected_stalls"))
+                  or result.get("suspected_stalls") or unresolved_state)
     interval = ACTIVE_POLL_SECONDS if active else HEALTH_POLL_SECONDS
     return max(0.0, interval - max(0.0, cycle_seconds))
 

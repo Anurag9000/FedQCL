@@ -159,6 +159,27 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
         self.assertEqual(next_poll_delay(8, active), 12)
         self.assertEqual(next_poll_delay(25, active), 0)
 
+    def test_poll_delay_stays_active_for_existing_recovery_work(self):
+        stable = {"launched": [], "failures": [], "audit": [], "suspected_stalls": []}
+        stalled = {**stable, "ledger_status": {
+            "jobs_by_state": {"STALLED_SUSPECTED": 1},
+            "attempts_by_state": {"STALLED_SUSPECTED": 1},
+        }}
+        retry_ready = {**stable, "ledger_status": {
+            "jobs_by_state": {"RETRY_READY": 2},
+            "attempts_by_state": {},
+        }}
+        self.assertEqual(next_poll_delay(8, stalled), 12)
+        self.assertEqual(next_poll_delay(8, retry_ready), 12)
+
+    def test_historical_attempt_audits_do_not_keep_polling_active(self):
+        result = {"launched": [], "failures": [], "audit": [], "suspected_stalls": [],
+                  "ledger_status": {
+                      "jobs_by_state": {"VERIFIED_COMPLETE": 3},
+                      "attempts_by_state": {"NEEDS_AUDIT": 18},
+                  }}
+        self.assertEqual(next_poll_delay(180, result), 120)
+
     def test_training_progress_spec_uses_host_mapped_round_file_and_counts(self):
         root = Path(__file__).resolve().parents[1]
         attempt = {"kind": "train", "job_json": json.dumps({

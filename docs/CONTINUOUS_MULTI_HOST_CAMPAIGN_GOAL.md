@@ -33,15 +33,15 @@ The sequence above is a dependency/priority plan, not permission to bypass depen
 
 Monitor every authorized machine and GPU on every monitoring cycle. Use approved SSH routes through B550. Keep credentials outside logs, ledgers, source, and reports. Leave unrelated processes and users’ workloads untouched.
 
-For GPU scheduling, **do not query or use GPU utilization**. Base admission on fresh free-VRAM readings, known reservations, and measured or justified peak-memory needs. Account for a running job’s possible remaining memory growth; once its allocation is visible, remove the corresponding reservation so memory is not double-counted. A new job is admissible only when its projected peak leaves the device at or above the applicable floor. Refresh free VRAM after every launch and after completions.
+For GPU scheduling, **do not query or use GPU utilization**. The user’s latest instruction is to use **current free VRAM only** for GPU admission: take a fresh device reading immediately before each launch and compare it with that device’s floor. Do not subtract active reservations, estimated candidate peaks, forecast growth, or uncertainty margins, and do not block on those projected quantities. A launch is allowed only when the fresh current free VRAM is strictly above the floor; at or below the floor, stop dispatching to that GPU. Keep host RAM/disk/process limits and the V100 CPU ceiling as independent host-safety rules. Leave at least **60 seconds between every two launch attempts fleet-wide**, including CPU-only campaign jobs. After waiting, refresh the GPU reading before claiming a GPU job. Persist the last launch timestamp so coordinator restarts preserve the interval.
 
 | Host/device | User-provided rule | Dispatch rule |
 |---|---|---|
-| MtechDEServer V100 | 0 GB free VRAM floor | Admit only when projected free VRAM after peak and reservations is at least zero and the job is not expected to OOM |
+| MtechDEServer V100 | 0 GB free VRAM floor | Admit only when fresh current free VRAM is greater than zero |
 | V100-server V100 | Half of CPU cores in use | Enforce a maximum of half the host’s defined CPU-core capacity in use. No V100 VRAM floor was specified; do not invent one. Resolve how CPU “in use” is counted before activation |
-| L40 | 15 GB free VRAM floor | Do not dispatch when projected free VRAM would be below 15 GB |
-| H100 NVL GPU 0 | 15 GB free VRAM floor (user update, 2026-12-21) | Do not dispatch when projected free VRAM would be below 15 GB |
-| H100 NVL GPU 1 | 15 GB free VRAM floor (user update, 2026-12-21) | Apply the same floor independently to GPU 1 |
+| L40 | 15 GB free VRAM floor | Admit only when fresh current free VRAM is greater than 15,000,000,000 bytes |
+| H100 NVL GPU 0 | 15 GB free VRAM floor (user update, 2026-12-21) | Admit only when fresh current free VRAM is greater than 15,000,000,000 bytes |
+| H100 NVL GPU 1 | 15 GB free VRAM floor (user update, 2026-12-21) | Apply the same current-reading rule independently to GPU 1 |
 | Kakarot RTX 3050 | Experiment work prohibited by user | Never dispatch campaign runs or data/analysis jobs here |
 | B550 | Experiment work prohibited by user; no NVIDIA GPU detected | Coordination/control only; never dispatch campaign runs or data/analysis jobs here |
 
@@ -71,7 +71,7 @@ The persistent supervisor repeats this loop until the completion gate passes:
 1. **Reconcile:** read the authoritative ledger and every host’s live process/session state, outputs, progress, and failure receipts. Resolve ambiguous launches before issuing another claim.
 2. **Check dependencies:** mark each job blocked, ready, or conditionally ineligible from validated receipts. Preserve the prescribed global priority order among ready work.
 3. **Refresh capacity:** read free VRAM by GPU UUID and host RAM/disk safety. Include pending reservations and remaining growth. Apply the V100 CPU-use rule. Do not read GPU utilization.
-4. **Dispatch:** atomically claim and reserve the next unique job on each device where its projected peak leaves the required floor. Record the attempt and command, launch persistently, then verify process identity, device binding, data load, finite state/loss, and forward progress.
+4. **Dispatch:** serialize all launch attempts with at least 60 seconds between them. On a GPU, read current free VRAM immediately before the claim and dispatch the next unique ready job only when that reading is strictly above the device floor; projected peak/reservation calculations do not gate this decision. Record the current reading and floor, launch persistently, then verify process identity, device binding, data load, finite state/loss, and forward progress.
 5. **Refill:** when a verified terminal attempt releases capacity, release its reservation and immediately dispatch the next eligible job that fits. Give corrected retries priority over new jobs. Do not wait for a whole suite if its declared dependencies permit independent ready work, while preserving the campaign’s global priority policy.
 6. **Recover:** on errors, termination, OOM, or suspected stall, confirm the attempt state, preserve evidence, diagnose the cause, make the smallest valid fix, decide affected-result validity, and create a new attempt/output location. Resume only from a verified compatible checkpoint; otherwise restart fresh and preserve the old attempt.
 7. **Verify:** a successful process exit moves the job to `NEEDS_AUDIT`, not `VERIFIED_COMPLETE`. Strictly validate run identity, source/config/data, dependencies, expected round/task coverage, finite metrics, accounting, required files, checksums, and receipt. Only then mark complete.

@@ -51,6 +51,7 @@ HEALTH_POLL_SECONDS = 300
 ACTIVE_POLL_SECONDS = 20
 STALE_HEARTBEAT_SECONDS = 600
 STALE_PROGRESS_SECONDS = 1800
+MIN_LAUNCH_SPACING_SECONDS = 60
 
 LEDGERS = {
     "task_il": "experiments/signal_operator_tick_2938_m123.jsonl.gz",
@@ -716,6 +717,25 @@ def next_poll_delay(cycle_seconds: float, result: dict[str, Any]) -> float:
     return max(0.0, interval - max(0.0, cycle_seconds))
 
 
+def launch_spacing_remaining(last_launch_at: str | None,
+                             now: dt.datetime | None = None) -> float:
+    """Return the wall-clock remainder of the durable global launch cooldown."""
+    if not last_launch_at:
+        return 0.0
+    try:
+        previous = dt.datetime.fromisoformat(last_launch_at.replace("Z", "+00:00"))
+        if previous.tzinfo is None:
+            previous = previous.replace(tzinfo=dt.timezone.utc)
+        current = now or dt.datetime.now(dt.timezone.utc)
+        if current.tzinfo is None:
+            current = current.replace(tzinfo=dt.timezone.utc)
+        elapsed = (current - previous).total_seconds()
+    except (TypeError, ValueError):
+        # An unreadable timestamp must not accidentally shorten the interval.
+        return float(MIN_LAUNCH_SPACING_SECONDS)
+    return max(0.0, float(MIN_LAUNCH_SPACING_SECONDS) - elapsed)
+
+
 def remote_artifacts_match(host: Host, expected: dict[str, str]) -> dict[str, Any]:
     verifier = r'''python3 - "$@" <<'PY'
 import hashlib,json,sys
@@ -812,6 +832,28 @@ class Coordinator:
         self.cpu_sample_window: float | None = None
         self.cpu_sample_error: str | None = None
         self.last_cycle: dict[str, Any] = {}
+        self.last_launch_at: str | None = self.latest_launch_timestamp()
+
+    def latest_launch_timestamp(self) -> str | None:
+        conn = sqlite3.connect(self.db)
+        try:
+            row = conn.execute(
+                "SELECT claimed_at,process_start FROM attempts ORDER BY claimed_at DESC LIMIT 1"
+            ).fetchone()
+            if not row:
+                return None
+            # process_start is written immediately after the persistent remote
+            # launcher accepts the session; claimed_at is the crash-safe fallback.
+            return row[1] or row[0]
+        finally:
+            conn.close()
+
+    def wait_for_launch_spacing(self) -> None:
+        while True:
+            remaining = launch_spacing_remaining(self.last_launch_at)
+            if remaining <= 0:
+                return
+            time.sleep(remaining)
 
     def verify_database(self) -> None:
         info = status(self.db)
@@ -1056,7 +1098,33 @@ class Coordinator:
                                   "window_seconds": window}
 
     def launch(self, host_key: str, job: dict[str, Any], gpu: dict[str, Any] | None) -> None:
+        # Launches are serialized fleet-wide. Refresh device memory after the
+        # wait so admission is based only on current free VRAM at dispatch.
+        self.wait_for_launch_spacing()
         host = HOSTS[host_key]
+        if gpu:
+            try:
+                fresh = inventory(host)
+            except Exception as error:
+                self.last_cycle.setdefault("warnings", []).append({
+                    "host": host_key, "inventory_error_before_launch": repr(error)})
+                return False
+            self.host_inventories[host_key] = fresh
+            gpu = next((item for item in fresh.get("gpus", [])
+                        if item["index"] == gpu["index"] and item["uuid"] == gpu["uuid"]), None)
+            if gpu is None:
+                self.last_cycle.setdefault("blocked", []).append({
+                    "job_id": job["job_id"], "host": host_key,
+                    "reason": "assigned GPU absent from fresh inventory"})
+                return False
+            floor = device_floor(host, gpu["index"])
+            free_now = int(gpu["free_mib"]) * 1024**2
+            if free_now <= floor:
+                self.last_cycle.setdefault("blocked", []).append({
+                    "job_id": job["job_id"], "host": host_key, "gpu_uuid": gpu["uuid"],
+                    "reason": "current free-VRAM floor not met",
+                    "free_bytes": free_now, "floor_bytes": floor})
+                return False
         good, resource_reason = self.reserve_disk_ram_ok(host_key, job)
         if not good:
             self.last_cycle.setdefault("blocked", []).append({"job_id": job["job_id"],
@@ -1072,7 +1140,7 @@ class Coordinator:
             cpu = None
         gpu_uuid = gpu["uuid"] if gpu else None
         gpu_index = gpu["index"] if gpu else None
-        expected_peak = self.estimate_peak(host_key, gpu) if gpu else 0
+        expected_peak = 0
         floor = device_floor(host, gpu_index) if gpu else 0
         free = gpu["free_mib"] * 1024**2 if gpu else None
         ram_reservation, disk_reservation = self.resource_estimate(job)
@@ -1091,11 +1159,15 @@ class Coordinator:
                              "runtime": host.python, "suite_ledger": suite_ledger_path(host, job["suite"]),
                              "scientific_command": host_command(host, job["job"]["command"]),
                              "host_capacity_rationale": resource_reason, "v100_cpu_sample": cpu,
+                             "gpu_admission_mode": "current_free_floor" if gpu else None,
+                             "free_vram_at_launch_bytes": free,
+                             "vram_floor_bytes": floor,
                              "reserved_ram_bytes": ram_reservation,
                              "reserved_disk_bytes": disk_reservation},
                 free_vram_bytes=free, expected_peak_bytes=expected_peak,
-                reserved_vram_bytes=expected_peak, vram_floor_bytes=floor,
-                uncertainty_margin_bytes=DEFAULT_MARGIN if gpu else 0,
+                reserved_vram_bytes=0, vram_floor_bytes=floor,
+                uncertainty_margin_bytes=0,
+                admission_mode="current_free_floor" if gpu else "projected_peak",
             )
         except ValueError as error:
             self.last_cycle.setdefault("blocked", []).append({"job_id": job["job_id"],
@@ -1109,11 +1181,15 @@ class Coordinator:
                                          hashlib.sha256(json.dumps(
                                              host_job(host, job["job"]), sort_keys=True, separators=(",", ":"),
                                              allow_nan=False).encode()).hexdigest())
+            launched_at = utc_now()
             update_attempt(self.db, attempt, "STARTING", pid=pid, session_id=session,
-                           process_start=utc_now())
+                           process_start=launched_at)
+            self.last_launch_at = launched_at
             self.last_cycle.setdefault("launched", []).append({"job_id": job["job_id"],
                 "attempt_id": attempt, "host": host_key, "gpu_uuid": gpu_uuid,
-                "device_index": gpu_index, "session": session, "peak_reservation_bytes": expected_peak})
+                "device_index": gpu_index, "session": session,
+                "current_free_vram_bytes": free, "vram_floor_bytes": floor,
+                "admission_mode": "current_free_floor" if gpu else "host_only"})
             return True
         except Exception as error:
             # SSH can fail after tmux accepted the request. Reconcile the
@@ -1123,6 +1199,8 @@ class Coordinator:
                 evidence = remote_attempt_status(host, [{"attempt_id": attempt}]).get(attempt, {})
             except Exception:
                 evidence = {"session_alive": None}
+            if evidence.get("session_alive") is True:
+                self.last_launch_at = utc_now()
             if evidence.get("session_alive") is False:
                 update_attempt(self.db, attempt, "FAILED", exit_code=255,
                                failure_class="remote_launch", root_cause=repr(error))
@@ -1253,7 +1331,9 @@ class Coordinator:
                     update_attempt(self.db, aid, "RUNNING", pid=heartbeat.get("child_pid"),
                                    session_id=attempt.get("session_id"))
                 child_pid = heartbeat.get("child_pid")
-                if attempt.get("gpu_uuid") and child_pid in by_pid:
+                env = json.loads(attempt.get("environment_json") or "{}")
+                if (attempt.get("gpu_uuid") and child_pid in by_pid
+                        and env.get("gpu_admission_mode") != "current_free_floor"):
                     visible = (by_pid[child_pid].get("used_mib") or 0) * 1024**2
                     store_peak_profile(self.db, host_key, attempt["gpu_uuid"], visible, aid)
                     measured_peak = profile_bytes(self.db, host_key, attempt["gpu_uuid"])
@@ -1339,7 +1419,7 @@ class Coordinator:
                     if gpu is None:
                         break
                     floor = device_floor(host, index)
-                    if gpu["free_mib"] * 1024**2 < floor:
+                    if gpu["free_mib"] * 1024**2 <= floor:
                         self.last_cycle.setdefault("blocked", []).append({"host": host_key,
                             "gpu_uuid": gpu["uuid"], "reason": "free-VRAM floor not met",
                             "free_mib": gpu["free_mib"], "floor_bytes": floor})
@@ -1347,19 +1427,7 @@ class Coordinator:
                     candidates = [row for row in self.ready_for(host_key) if row["kind"] == "train"]
                     if not candidates:
                         break
-                    selected = None
-                    peak = self.estimate_peak(host_key, gpu)
-                    for candidate in candidates:
-                        if gpu["free_mib"] * 1024**2 >= peak + floor + DEFAULT_MARGIN:
-                            selected = candidate
-                            break
-                    if selected is None:
-                        self.last_cycle.setdefault("blocked", []).append({"host": host_key,
-                            "gpu_uuid": gpu["uuid"], "job_id": candidates[0]["job_id"],
-                            "reason": "candidate peak plus floor and uncertainty exceeds live free VRAM",
-                            "free_mib": gpu["free_mib"], "peak_bytes": peak,
-                            "floor_bytes": floor})
-                        break
+                    selected = candidates[0]
                     launched = self.launch(host_key, selected, gpu)
                     if not launched:
                         break

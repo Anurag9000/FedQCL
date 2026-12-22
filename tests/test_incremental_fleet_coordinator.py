@@ -1,5 +1,6 @@
 import json
 import hashlib
+import datetime as dt
 import subprocess
 import tempfile
 import unittest
@@ -31,12 +32,19 @@ from incremental_fleet_coordinator import (
     remote_python,
     training_progress_spec,
     implementation_fingerprint_report,
+    launch_spacing_remaining,
     store_peak_profile,
 )
 from incremental_fleet_ledger import initialize
 
 
 class IncrementalFleetCoordinatorTests(unittest.TestCase):
+    def test_launch_spacing_is_sixty_seconds_and_recovers_from_durable_timestamp(self):
+        now = dt.datetime(2026, 12, 22, 12, 0, 0, tzinfo=dt.timezone.utc)
+        self.assertEqual(launch_spacing_remaining(None, now), 0)
+        self.assertEqual(launch_spacing_remaining("2026-12-22T11:59:20+00:00", now), 20)
+        self.assertEqual(launch_spacing_remaining("2026-12-22T11:58:59+00:00", now), 0)
+
     def test_measured_vram_profile_can_lower_generic_default_and_only_grows(self):
         with tempfile.TemporaryDirectory() as directory:
             db = Path(directory) / "fleet.sqlite3"

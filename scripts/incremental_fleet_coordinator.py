@@ -599,6 +599,9 @@ for aid in ids:
    except Exception as e: row[key]={'read_error':repr(e)}
  p=d/'worker.log'
  if p.exists(): row['worker_log_tail']=p.read_text(errors='replace')[-1500:]
+ else:
+  p=root/'research_results/.incremental_fleet/launches'/f'{aid}.log'
+  if p.exists(): row['worker_log_tail']=p.read_text(errors='replace')[-1500:]
  spec=progress_specs.get(aid)
  if spec:
   progress={'kind':spec.get('kind'),'expected_rounds':spec.get('expected_rounds'),
@@ -716,6 +719,12 @@ def preserve_job_state_while_retrying(attempt_state: str, job_state: str) -> boo
     }
 
 
+def recovery_barrier_required(job_states: list[str], attempt_states: list[str]) -> bool:
+    """Hold fresh pending work until failed jobs and suspected stalls recover."""
+    return (any(state in {"FAILED", "INTERRUPTED", "NEEDS_AUDIT"} for state in job_states)
+            or any(state == "STALLED_SUSPECTED" for state in attempt_states))
+
+
 def next_poll_delay(cycle_seconds: float, result: dict[str, Any]) -> float:
     """Keep fleet poll starts at the requested cadence, including poll time."""
     active = bool(result.get("launched") or result.get("failures") or result.get("audit")
@@ -808,6 +817,8 @@ def remote_launch(host: Host, suite: str, job_id: str, attempt_id: str,
                   runtime_commit: str, expected_job_sha256: str) -> tuple[str, int | None]:
     ledger = suite_ledger_path(host, suite)
     session = "fcl_" + attempt_id.replace("-", "")[:24]
+    launch_log = str(Path(host.root) / "research_results/.incremental_fleet/launches" /
+                     f"{attempt_id}.log")
     command = [host.python, "scripts/incremental_fleet_worker.py", "--ledger", ledger,
                "--job-id", job_id, "--attempt-id", attempt_id,
                "--campaign-source-commit", campaign_source_commit,
@@ -815,8 +826,14 @@ def remote_launch(host: Host, suite: str, job_id: str, attempt_id: str,
                "--expected-job-sha256", expected_job_sha256]
     if gpu_index is not None:
         command += ["--gpu-id", str(gpu_index)]
-    remote = (f"cd {shlex.quote(host.root)} && tmux new-session -d -s {shlex.quote(session)} -- "
-              + shlex.join(command))
+    # Preserve Python/bootstrap failures too. The worker creates its own
+    # attempt directory only after validating the row, revision, and
+    # dependencies, so redirecting solely to worker.log loses precisely the
+    # failures that happen before those checks complete.
+    wrapper = "exec " + shlex.join(command) + " >> " + shlex.quote(launch_log) + " 2>&1"
+    remote = (f"mkdir -p {shlex.quote(str(Path(launch_log).parent))} && "
+              f"cd {shlex.quote(host.root)} && tmux new-session -d -s {shlex.quote(session)} -- "
+              + "bash -lc " + shlex.quote(wrapper))
     ssh(host, remote, timeout=30)
     pane = ssh(host, f"tmux display-message -p -t {shlex.quote(session)} '#{{pane_pid}}'",
                timeout=15, check=False).strip()
@@ -1443,8 +1460,20 @@ class Coordinator:
         last_h100_index = 0
         next_cpu_host = 0
 
+        def recovery_gate() -> bool:
+            conn = sqlite3.connect(self.db)
+            try:
+                job_states = [row[0] for row in conn.execute(
+                    "SELECT state FROM jobs WHERE state IN ('FAILED','INTERRUPTED','NEEDS_AUDIT')")]
+                attempt_states = [row[0] for row in conn.execute(
+                    "SELECT state FROM attempts WHERE state='STALLED_SUSPECTED'")]
+            finally:
+                conn.close()
+            return recovery_barrier_required(job_states, attempt_states)
+
         while True:
             launched_any = False
+            recoveries_pending = recovery_gate()
             # Fill both H100 devices first, alternating devices while they are
             # above their independent floors. Only then move to Mtech, V100,
             # and L40, in that order.
@@ -1452,6 +1481,8 @@ class Coordinator:
                 if not self.host_is_dispatchable(host_key):
                     continue
                 candidates = [row for row in self.ready_for(host_key) if row["kind"] == "train"]
+                if recoveries_pending:
+                    candidates = [row for row in candidates if row["state"] == "RETRY_READY"]
                 if not candidates:
                     continue
                 host = HOSTS[host_key]
@@ -1463,6 +1494,18 @@ class Coordinator:
                         "worker_current": False, "root_exists": False, "gpus": []}
                     self.last_cycle.setdefault("warnings", []).append(
                         {"host": host_key, "inventory_error": repr(error)})
+                    continue
+                # schedule() refreshes raw telemetry after preflight. Keep the
+                # ledger receipt only across an unchanged checkout and worker;
+                # otherwise the later launch-time refresh cannot verify the
+                # selected row and every candidate is blocked with KeyError.
+                previous = self.host_inventories.get(host_key, {})
+                if not carry_forward_ledger_validation(info, previous):
+                    self.last_cycle.setdefault("blocked", []).append({
+                        "host": host_key,
+                        "job_id": candidates[0]["job_id"],
+                        "reason": "host identity changed or ledger validation is unavailable",
+                    })
                     continue
                 self.host_inventories[host_key] = info
                 available = [gpu for gpu in info.get("gpus", [])
@@ -1496,6 +1539,8 @@ class Coordinator:
                 if not self.host_is_dispatchable(host_key):
                     continue
                 for row in self.ready_for(host_key):
+                    if recoveries_pending and row["state"] != "RETRY_READY":
+                        continue
                     if row["kind"] not in ("generate", "validate", "analysis"):
                         continue
                     good, _ = self.reserve_disk_ram_ok(host_key, row)
@@ -1506,6 +1551,11 @@ class Coordinator:
                 if launched_any:
                     break
             if not launched_any:
+                if recoveries_pending:
+                    self.last_cycle.setdefault("recovery_barrier", {
+                        "reason": "failed, interrupted, needs-audit, or suspected-stalled work remains",
+                        "fresh_pending_dispatch_paused": True,
+                    })
                 break
 
     def ready_for(self, host_key: str) -> list[dict[str, Any]]:

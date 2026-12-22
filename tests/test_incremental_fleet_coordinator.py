@@ -28,8 +28,10 @@ from incremental_fleet_coordinator import (
     host_path,
     next_poll_delay,
     preserve_job_state_while_retrying,
+    recovery_barrier_required,
     round_robin_indices,
     receipt_runtime_matches,
+    remote_launch,
     remote_python,
     training_progress_spec,
     implementation_fingerprint_report,
@@ -80,6 +82,11 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
         self.assertFalse(preserve_job_state_while_retrying("RUNNING", "RUNNING"))
         self.assertFalse(preserve_job_state_while_retrying("NEEDS_AUDIT", "NEEDS_AUDIT"))
 
+    def test_recovery_barrier_blocks_fresh_work_until_failed_or_stalled_work_resolves(self):
+        self.assertTrue(recovery_barrier_required(["FAILED"], []))
+        self.assertTrue(recovery_barrier_required([], ["STALLED_SUSPECTED"]))
+        self.assertFalse(recovery_barrier_required(["RETRY_READY", "RUNNING"], ["RUNNING"]))
+
     def test_cycle_result_always_has_stall_list_for_poll_interval_logic(self):
         coordinator = Coordinator.__new__(Coordinator)
         coordinator.db = Path("/unused/fleet.sqlite3")
@@ -97,6 +104,20 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
 
     def test_h100_uses_authorized_persistent_ssh_alias(self):
         self.assertEqual(HOSTS["h100"].ssh_argv, ("h100",))
+
+    def test_remote_launch_preserves_pre_worker_bootstrap_errors(self):
+        attempt = "12345678-1234-5678-1234-567812345678"
+        with patch("incremental_fleet_coordinator.ssh", side_effect=["", "2468"]) as remote:
+            session, pid = remote_launch(
+                HOSTS["mtech"], "task_il", "job-1", attempt, 0,
+                "d" * 40, "e" * 40, "f" * 64,
+            )
+        self.assertEqual(session, "fcl_123456781234567812345678")
+        self.assertEqual(pid, 2468)
+        command = remote.call_args_list[0].args[1]
+        self.assertIn("research_results/.incremental_fleet/launches/", command)
+        self.assertIn(attempt + ".log", command)
+        self.assertIn("bash -lc", command)
 
     def test_kakarot_and_b550_are_control_only_not_dispatch_hosts(self):
         self.assertEqual(set(CONTROL_HOSTS), {"kakarot", "b550"})

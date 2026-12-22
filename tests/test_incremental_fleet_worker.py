@@ -31,6 +31,8 @@ class IncrementalFleetWorkerTests(unittest.TestCase):
         ).strip()
         self.assertTrue(run_campaign.campaign_runtime_compatible(campaign_pin, runtime))
         self.assertTrue(run_campaign.campaign_runtime_compatible(runtime, runtime))
+        self.assertTrue(run_campaign.campaign_runtime_compatible(
+            campaign_pin, "59c81dcbf4e360fd8b28c39d23f001ee631446dd"))
 
     def test_campaign_runner_rejects_nonancestor_or_scientific_runtime_changes(self):
         with mock.patch.object(run_campaign.subprocess, "run",

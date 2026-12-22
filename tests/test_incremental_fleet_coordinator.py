@@ -27,14 +27,12 @@ from incremental_fleet_coordinator import (
     host_path,
     next_poll_delay,
     preserve_job_state_while_retrying,
-    profile_bytes,
     round_robin_indices,
     receipt_runtime_matches,
     remote_python,
     training_progress_spec,
     implementation_fingerprint_report,
     launch_spacing_remaining,
-    store_peak_profile,
 )
 from incremental_fleet_ledger import initialize
 
@@ -52,49 +50,11 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
         self.assertEqual(launch_spacing_remaining("2026-12-22T11:59:20+00:00", now), 20)
         self.assertEqual(launch_spacing_remaining("2026-12-22T11:58:59+00:00", now), 0)
 
-    def test_measured_vram_profile_can_lower_generic_default_and_only_grows(self):
-        with tempfile.TemporaryDirectory() as directory:
-            db = Path(directory) / "fleet.sqlite3"
-            initialize(db)
-            gpu = "GPU-test"
-            self.assertEqual(profile_bytes(db, "h100", gpu), 8 * 1024**3)
-            store_peak_profile(db, "h100", gpu, 2 * 1024**3)
-            self.assertEqual(profile_bytes(db, "h100", gpu), 8 * 1024**3)
-            conn = __import__("sqlite3").connect(db)
-            for index in range(2):
-                job_id = f"job-{index}"
-                attempt_id = f"attempt-{index}"
-                conn.execute(
-                    "INSERT INTO jobs(job_id,semantic_id,suite,stage,kind,global_order,"
-                    "execution_status,source_commit,config_hash,config_json,dependencies_json,"
-                    "job_json,state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (job_id, job_id, "task_il", "pilot", "train", index, "released",
-                     "a" * 40, "b" * 64, "{}", "[]", "{}", "RUNNING", "now", "now"),
-                )
-                conn.execute(
-                    "INSERT INTO attempts(attempt_id,job_id,attempt_no,host,gpu_uuid,device_index,"
-                    "state,command_json,environment_json,reserved_vram_bytes,expected_peak_bytes,claimed_at) "
-                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (attempt_id, job_id, 1, "h100", gpu, 0, "RUNNING", "[]", "{}",
-                     6 * 1024**3, 8 * 1024**3, "now"),
-                )
-                for sample in range(10):
-                    conn.execute(
-                        "INSERT INTO events(observed_at,job_id,attempt_id,event,details_json) "
-                        "VALUES(?,?,?,?,?)",
-                        ("now", job_id, attempt_id, "VRAM_RESERVATION_RECONCILED",
-                         json.dumps({"visible_process_bytes": 2 * 1024**3})),
-                    )
-            conn.commit()
-            conn.close()
-            store_peak_profile(db, "h100", gpu, 2 * 1024**3, "attempt-0")
-            first = profile_bytes(db, "h100", gpu)
-            self.assertEqual(first, 4 * 1024**3)
-            store_peak_profile(db, "h100", gpu, 3 * 1024**3, "attempt-0")
-            second = profile_bytes(db, "h100", gpu)
-            self.assertGreater(second, first)
-            store_peak_profile(db, "h100", gpu, 1 * 1024**3, "attempt-0")
-            self.assertEqual(profile_bytes(db, "h100", gpu), second)
+    def test_remote_gpu_inventory_queries_only_current_free_vram(self):
+        self.assertIn("memory.free", REMOTE_INVENTORY)
+        self.assertNotIn("memory.used", REMOTE_INVENTORY)
+        self.assertNotIn("memory.total", REMOTE_INVENTORY)
+        self.assertNotIn("query-compute-apps", REMOTE_INVENTORY)
 
     def test_implementation_fingerprint_report_rejects_stale_and_missing_rows(self):
         rows = [
@@ -142,8 +102,11 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
         self.assertTrue(set(CONTROL_HOSTS).isdisjoint(HOSTS))
         self.assertEqual(CONTROL_HOSTS["b550"].ssh_argv, ("b550",))
 
-    def test_control_inventory_uses_memory_only_gpu_queries(self):
-        self.assertIn("memory.total,memory.used,memory.free", REMOTE_INVENTORY)
+    def test_control_inventory_uses_current_free_vram_gpu_queries(self):
+        self.assertIn("memory.free", REMOTE_INVENTORY)
+        self.assertNotIn("memory.total", REMOTE_INVENTORY)
+        self.assertNotIn("memory.used", REMOTE_INVENTORY)
+        self.assertNotIn("query-compute-apps", REMOTE_INVENTORY)
         self.assertNotIn("utilization.gpu", REMOTE_INVENTORY)
         self.assertIn("campaign_processes", REMOTE_INVENTORY)
         payload = {"host": "Kakarot", "gpus": [], "campaign_processes": []}

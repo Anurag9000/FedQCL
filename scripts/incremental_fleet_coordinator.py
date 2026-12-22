@@ -870,6 +870,9 @@ class Coordinator:
                 continue
             info["ledger_check"] = ledger
             info["checkout_current"] = info.get("commit") == self.runtime_commit
+            info["checkout_compatible"] = bool(
+                info.get("commit") and campaign_runtime_compatible(info["commit"], self.runtime_commit)
+            )
             info["ledger_current"] = ledger["valid"]
             info["worker_current"] = info.get("worker_sha256") == self.worker_sha256
             floors = [device_floor(host, gpu["index"]) for gpu in info.get("gpus", [])]
@@ -936,6 +939,7 @@ class Coordinator:
             host = HOSTS[key]
             report["hosts"][key] = {
                 "hostname": info.get("host"), "checkout_current": info["checkout_current"],
+                "checkout_compatible": info.get("checkout_compatible", False),
                 "ledger_current": info["ledger_current"], "worker_current": info["worker_current"],
                 "worker_sha256": info.get("worker_sha256"), "ledger": info["ledger_check"],
                 "tmux": info.get("tmux"), "gpus": [
@@ -994,7 +998,7 @@ class Coordinator:
 
     def host_is_dispatchable(self, key: str) -> bool:
         info = self.host_inventories[key]
-        return bool(info.get("checkout_current") and info.get("ledger_current") and info.get("worker_current")
+        return bool(info.get("checkout_compatible") and info.get("ledger_current") and info.get("worker_current")
                     and info.get("tmux") and info.get("root_exists"))
 
     def active_host_reservations(self, key: str) -> tuple[int, int]:
@@ -1516,7 +1520,7 @@ class Coordinator:
         if self.execute:
             report = self.preflight_report()
             problems = [name for name, host in report["hosts"].items()
-                        if not host["checkout_current"] or not host["ledger_current"]
+                        if not host["checkout_compatible"] or not host["ledger_current"]
                         or not host["worker_current"]
                         or not host["tmux"] or not host["gpus"]]
             if problems:

@@ -244,3 +244,30 @@ Commit `52aa53c2f910f9693394bc3fcd79a63c19ce0497` adds Kakarot and B550 to read-
 This commit was pushed to `anurag9000/main`, fast-forwarded on L40 and H100, and loaded by restarting only the Kakarot coordinator. The existing experiment workers were not restarted. Python compilation and 46 focused coordinator, worker, and ledger tests passed. Live host-snapshot records confirm Kakarot, L40, and H100 at `52aa53c2`. Kakarot inventory identifies the active coordinator, with 5,785 MiB free on the RTX 3050; this GPU remains unscheduled because no Kakarot floor is authorized and the user prohibited local experiments.
 
 The B550 inventory returned the Tailscale additional-check message within 3.6 seconds; no B550 resource/process snapshot could be recorded. Mtech and V100 remain unreachable under the same Tailscale check; their latest host snapshots are stale and are not evidence of current progress. At 2026-12-22 02:17:16 UTC (07:47:16 IST), the coordinator had 18 fresh H100 progress records, all advancing, with last-round values from 41 to 49. No jobs launched or completed that cycle. L40 had 2,312 MiB free, below its 15,000,000,000-byte floor. H100 admission remained denied after accounting for about 79.7–80.3 GB free memory, about 57.7 GB active-growth reservations, 8 GiB candidate peak, 15 GB floors, and 1 GiB uncertainty. The ledger remained 29 verified, 23 running (18 H100, 3 Mtech, 2 V100), 776 pending, and 84,168 dependency-blocked. Mtech/V100 job status remains unverified pending restored Tailscale access.
+
+## 16. Fingerprint correction and current execution state — 2026-12-22 10:00 IST
+
+The Class-IL and two Domain-IL source ledgers had the stale implementation
+fingerprint `209c0def5daf17b881ff6585b07c3288a27851a2f7d21102dd049c4457bc1900`;
+the current builder computes
+`b0e21b3bbac3ee47dc26272ed49f913447492d51d5710b874c29328212610bfb`. Rebuilding
+all four ledgers in temporary storage while seeding each build with its
+current rows preserved all 84,996 logical IDs. The 63,747 Class/Domain rows
+changed only in `implementation_sha256`; configurations, commands, artifacts,
+dependencies, and the global priority order remained unchanged. Their three
+summary files and the SQLite job JSON were updated atomically, with a backup at
+`~/.local/state/fedqcl/incremental-fcl/implementation-fingerprint-backup-20261222T100005`.
+The coordinator now checks every Class/Domain row against the current builder
+fingerprint before dispatch. Python compilation and 21 focused coordinator
+tests pass; the database/import invariants pass.
+
+For this correction, only the Kakarot supervisor was stopped. A direct H100
+check afterward found 18 live `fcl_` tmux sessions, and the latest pre-maintenance
+round poll showed all 18 advancing. At 09:58:51 IST the durable ledger had 47
+`VERIFIED_COMPLETE`, 23 `RUNNING`, 758 `PENDING`, and 84,168
+`BLOCKED_DEPENDENCY` jobs. The supervisor restart and live-attempt adoption
+check remain outstanding. Mtech/V100 need Tailscale authorization before their
+three and two recorded attempts can be reconciled; their DB state is not proof
+of current host health. L40 and H100 admission must continue to use live
+free-VRAM floors and reservations; no run has been dispatched on Kakarot or
+B550.

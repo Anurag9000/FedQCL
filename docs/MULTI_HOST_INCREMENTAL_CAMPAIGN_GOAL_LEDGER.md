@@ -122,7 +122,7 @@ Do not allocate equal job quotas or bind a complete suite to a host. After the d
 
 1. Keep one shared priority queue. A worker on any eligible device claims the highest-priority dependency-ready job that fits that device’s current free VRAM floor and host constraints.
 2. Preserve the stage and global priority ordering. Within a stage, distribute across suites and methods by the checked-in global order. Completion order may differ; claims may not.
-3. For placement and reporting, the coordinator may continue to observe process memory, duration, and artifact growth. For dispatch, however, use only the fresh current free-VRAM value and the device floor; historical profiles and active reservations must not gate launches. Keep admitting distinct ready jobs while current free VRAM is strictly above the device floor; there is no fixed worker cap.
+3. For GPU inventory and dispatch, query only each device's current free-VRAM value; do not query total/used memory, GPU utilization, or per-process GPU memory. Use the fresh free-VRAM value and device floor for GPU admission; historical profiles and active VRAM reservations must not gate launches. Keep admitting distinct ready jobs while current free VRAM is strictly above the device floor; there is no fixed worker cap.
 4. Re-evaluate all devices after a verified completion or changed capacity. Put corrected retries ahead of new work, then refill freed capacity with the next eligible unique job.
 5. Kakarot and B550 are coordinator/control-only. Do not run campaign data generation, validation, smoke, training, or analysis jobs on either host.
 6. Do not promise a runtime or throughput estimate before representative full jobs provide actual duration, peak-memory, and artifact-size measurements.

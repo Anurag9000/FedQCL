@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from incremental_fleet_ledger import (  # noqa: E402
     claim_job, import_campaign, initialize, record_gpu_snapshot,
     record_host_snapshot, record_progress_snapshot, release_gate, set_suite_host, status,
-    update_attempt, update_vram_reservation, recalibrate_vram_reservation,
+    update_attempt,
 )
 from incremental_fleet_worker import ORCHESTRATION_ONLY_FILES  # noqa: E402
 from build_incremental_campaign import implementation_hash  # noqa: E402
@@ -40,11 +40,6 @@ from jsonl_io import read_jsonl  # noqa: E402
 DB = Path.home() / ".local/state/fedqcl/incremental-fcl/fleet.sqlite3"
 GB = 1_000_000_000
 GIB = 1024 ** 3
-DEFAULT_PEAK = 8 * GIB
-MIN_MEASURED_PEAK = 4 * GIB
-MIN_PROFILE_SAMPLES = 20
-MIN_PROFILE_ATTEMPTS = 2
-DEFAULT_MARGIN = 1 * GIB
 MIN_DISK_HEADROOM = 10 * GIB
 MIN_RAM_HEADROOM = 8 * GIB
 HEALTH_POLL_SECONDS = 300
@@ -147,20 +142,13 @@ def run(args):
         return None
 def csv_rows(text):
     return [row for row in csv.reader(text.splitlines()) if row]
-gpus=[]; apps=[]
-raw=run(['nvidia-smi','--query-gpu=uuid,name,memory.total,memory.used,memory.free','--format=csv,noheader,nounits'])
+gpus=[]
+raw=run(['nvidia-smi','--query-gpu=uuid,name,memory.free','--format=csv,noheader,nounits'])
 if raw:
     for i,row in enumerate(csv_rows(raw)):
-        if len(row)>=5:
+        if len(row)>=3:
             gpus.append({'index':i,'uuid':row[0].strip(),'name':row[1].strip(),
-                         'total_mib':int(row[2]),'used_mib':int(row[3]),'free_mib':int(row[4])})
-raw=run(['nvidia-smi','--query-compute-apps=gpu_uuid,pid,process_name,used_memory','--format=csv,noheader,nounits'])
-if raw:
-    for row in csv_rows(raw):
-        if len(row)>=4:
-            try: mem=int(row[3])
-            except ValueError: mem=None
-            apps.append({'gpu_uuid':row[0].strip(),'pid':int(row[1]),'name':row[2].strip(),'used_mib':mem})
+                         'free_mib':int(row[2])})
 mem={}
 for line in Path('/proc/meminfo').read_text().splitlines():
     k,v=line.split(':',1); mem[k]=int(v.split()[0])*1024
@@ -198,7 +186,7 @@ try:
 except Exception as e: python={'error':repr(e)}
 result={'host':__import__('socket').gethostname(),'root_exists':root.is_dir(),'commit':commit,
         'tmux':shutil.which('tmux'),'sessions':[x for x in sessions.splitlines() if x.startswith('fcl_')],
-        'workers':worker_pids,'gpus':gpus,'gpu_processes':apps,
+        'workers':worker_pids,'gpus':gpus,
         'campaign_processes':campaign_processes,
         'worker_sha256':worker_sha256,
         'ram_total_bytes':mem.get('MemTotal',0),'ram_available_bytes':mem.get('MemAvailable',0),
@@ -435,100 +423,6 @@ def active_attempt_rows(db: Path) -> list[dict[str, Any]]:
             "WHERE (a.state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED',"
             "'AWAITING_VERIFICATION') OR (a.state='NEEDS_AUDIT' AND j.state='NEEDS_AUDIT')) "
             "ORDER BY a.claimed_at")]
-    finally:
-        conn.close()
-
-
-def profile_bytes(db: Path, host: str, gpu_uuid: str) -> int:
-    conn = sqlite3.connect(db)
-    try:
-        row = conn.execute("SELECT value FROM campaign_meta WHERE key=?",
-                          (f"peak_profile_bytes:{host}:{gpu_uuid}",)).fetchone()
-        return max(MIN_MEASURED_PEAK, int(row[0])) if row else DEFAULT_PEAK
-    finally:
-        conn.close()
-
-
-def active_vram_reservation(db: Path, host: str, gpu_uuid: str) -> int:
-    conn = sqlite3.connect(db)
-    try:
-        return int(conn.execute(
-            "SELECT COALESCE(SUM(reserved_vram_bytes),0) FROM attempts "
-            "WHERE host=? AND gpu_uuid=? AND state IN "
-            "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
-            (host, gpu_uuid),
-        ).fetchone()[0])
-    finally:
-        conn.close()
-
-
-def measured_profile_bytes(observed: int) -> int:
-    raw = (int(observed) * 135 + 99) // 100 + DEFAULT_MARGIN
-    quantum = GIB // 4
-    return max(MIN_MEASURED_PEAK, ((raw + quantum - 1) // quantum) * quantum)
-
-
-def store_peak_profile(db: Path, host: str, gpu_uuid: str, observed: int,
-                       attempt_id: str | None = None) -> None:
-    if observed <= 0:
-        return
-    conn = sqlite3.connect(db, timeout=60)
-    conn.row_factory = sqlite3.Row
-    try:
-        profile_key = f"peak_profile_bytes:{host}:{gpu_uuid}"
-        row = conn.execute("SELECT value FROM campaign_meta WHERE key=?", (profile_key,)).fetchone()
-        old_profile = int(row["value"]) if row else DEFAULT_PEAK
-        observed_rows = conn.execute(
-            "SELECT a.attempt_id,e.details_json FROM events e "
-            "JOIN attempts a USING(attempt_id) WHERE a.host=? AND a.gpu_uuid=? "
-            "AND e.event='VRAM_RESERVATION_RECONCILED'",
-            (host, gpu_uuid),
-        ).fetchall()
-        samples: list[int] = []
-        sample_attempts: set[str] = set()
-        for sample in observed_rows:
-            try:
-                value = int(json.loads(sample["details_json"]).get("visible_process_bytes", 0))
-            except (TypeError, ValueError, json.JSONDecodeError):
-                continue
-            if value > 0:
-                samples.append(value)
-                sample_attempts.add(sample["attempt_id"])
-        samples.append(int(observed))
-        if attempt_id:
-            sample_attempts.add(attempt_id)
-        if old_profile == DEFAULT_PEAK:
-            if len(samples) < MIN_PROFILE_SAMPLES or len(sample_attempts) < MIN_PROFILE_ATTEMPTS:
-                return
-            peak = measured_profile_bytes(max(samples))
-        else:
-            peak = max(old_profile, measured_profile_bytes(observed))
-        if row and peak == old_profile:
-            return
-        conn.execute("BEGIN IMMEDIATE")
-        stamp = utc_now()
-        conn.execute("INSERT INTO campaign_meta(key,value) VALUES(?,?) "
-                     "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                     (profile_key, str(peak)))
-        evidence = {"host": host, "gpu_uuid": gpu_uuid,
-                    "sample_count": len(samples), "attempt_count": len(sample_attempts),
-                    "max_visible_process_bytes": max(samples), "profile_bytes": peak,
-                    "formula": "ceil_to_0.25GiB(max(4GiB,1.35*max_observed+1GiB))",
-                    "minimum_profile_samples": MIN_PROFILE_SAMPLES,
-                    "minimum_profile_attempts": MIN_PROFILE_ATTEMPTS,
-                    "calibrated_at": stamp}
-        evidence_key = f"peak_profile_evidence:{host}:{gpu_uuid}"
-        conn.execute("INSERT INTO campaign_meta(key,value) VALUES(?,?) "
-                     "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                     (evidence_key, json.dumps(evidence, sort_keys=True, separators=(",", ":"))))
-        job_row = conn.execute("SELECT job_id FROM attempts WHERE attempt_id=?", (attempt_id,)).fetchone() if attempt_id else None
-        conn.execute("INSERT INTO events(observed_at,job_id,attempt_id,event,details_json) "
-                     "VALUES(?,?,?,?,?)",
-                     (stamp, job_row["job_id"] if job_row else None, attempt_id,
-                      "VRAM_PROFILE_CALIBRATED", json.dumps(
-                          {**evidence, "previous_profile_bytes": old_profile},
-                          sort_keys=True, separators=(",", ":"))))
-        conn.commit()
     finally:
         conn.close()
 
@@ -910,7 +804,7 @@ class Coordinator:
             except Exception as error:
                 results[key] = {"host": key, "inventory_error": repr(error),
                                 "root_exists": False, "commit": None, "gpus": [],
-                                "gpu_processes": [], "workers": [], "sessions": [],
+                                "workers": [], "sessions": [],
                                 "ram_total_bytes": 0, "ram_available_bytes": 0,
                                 "disk_total_bytes": 0, "disk_available_bytes": 0,
                                 "python": None, "tmux": None, "worker_sha256": None,
@@ -927,20 +821,15 @@ class Coordinator:
             for gpu in info.get("gpus", []):
                 i = gpu["index"]
                 record_gpu_snapshot(self.db, host=key, gpu_uuid=gpu["uuid"], device_index=i,
-                                    name=gpu["name"], total_bytes=gpu["total_mib"] * 1024**2,
-                                    used_bytes=gpu["used_mib"] * 1024**2,
+                                    name=gpu["name"], total_bytes=0,
+                                    used_bytes=0,
                                     free_bytes=gpu["free_mib"] * 1024**2,
-                                    reservations_bytes=active_vram_reservation(self.db, key, gpu["uuid"]),
+                                    reservations_bytes=0,
                                     context=json.dumps({
                                         "source_commit": info.get("commit"),
                                         "floor_bytes": device_floor(host, i),
                                         "poll": "free_vram_only_admission",
-                                    }),
-                                    process_memory=[{
-                                        "pid": app["pid"], "process_name": app["name"],
-                                        "used_bytes": (app["used_mib"] or 0) * 1024**2,
-                                    } for app in info.get("gpu_processes", [])
-                                    if app["gpu_uuid"] == gpu["uuid"]])
+                                    }))
             record_host_snapshot(self.db, host=key,
                                  total_ram_bytes=info["ram_total_bytes"],
                                  available_ram_bytes=info["ram_available_bytes"],
@@ -962,7 +851,7 @@ class Coordinator:
                 info = control_inventory(host)
             except Exception as error:
                 info = {"host": key, "inventory_error": repr(error), "gpus": [],
-                        "gpu_processes": [], "workers": [], "campaign_processes": [],
+                        "workers": [], "campaign_processes": [],
                         "sessions": [], "ram_total_bytes": 0, "ram_available_bytes": 0,
                         "disk_total_bytes": 0, "disk_available_bytes": 0}
             info["control_only"] = True
@@ -977,8 +866,7 @@ class Coordinator:
                                               "source_commit": info.get("commit"),
                                               "campaign_processes": info.get("campaign_processes", []),
                                               "sessions": info.get("sessions", []),
-                                              "gpus": info.get("gpus", []),
-                                              "gpu_processes": info.get("gpu_processes", [])})
+                                              "gpus": info.get("gpus", [])})
         self.control_inventories = controls
         self.host_inventories = results
         return results
@@ -1014,7 +902,6 @@ class Coordinator:
                 "control_only": True, "hostname": info.get("host"),
                 "commit": info.get("commit"), "campaign_processes": info.get("campaign_processes", []),
                 "sessions": info.get("sessions", []), "gpus": info.get("gpus", []),
-                "gpu_processes": info.get("gpu_processes", []),
                 "ram_available_bytes": info.get("ram_available_bytes", 0),
                 "disk_available_bytes": info.get("disk_available_bytes", 0),
                 "inventory_error": info.get("inventory_error"),
@@ -1053,9 +940,6 @@ class Coordinator:
         info = self.host_inventories[key]
         return bool(info.get("checkout_current") and info.get("ledger_current") and info.get("worker_current")
                     and info.get("tmux") and info.get("root_exists"))
-
-    def estimate_peak(self, key: str, gpu: dict[str, Any]) -> int:
-        return profile_bytes(self.db, key, gpu["uuid"])
 
     def active_host_reservations(self, key: str) -> tuple[int, int]:
         conn = sqlite3.connect(self.db)
@@ -1175,7 +1059,6 @@ class Coordinator:
                 free_vram_bytes=free, expected_peak_bytes=expected_peak,
                 reserved_vram_bytes=0, vram_floor_bytes=floor,
                 uncertainty_margin_bytes=0,
-                admission_mode="current_free_floor" if gpu else "projected_peak",
             )
         except ValueError as error:
             self.last_cycle.setdefault("blocked", []).append({"job_id": job["job_id"],
@@ -1221,8 +1104,6 @@ class Coordinator:
         host = HOSTS[host_key]
         snapshots = remote_attempt_status(host, rows)
         inventory = self.host_inventories[host_key]
-        apps = inventory.get("gpu_processes", [])
-        by_pid = {item["pid"]: item for item in apps}
         for attempt in rows:
             aid = attempt["attempt_id"]
             evidence = snapshots.get(aid, {})
@@ -1338,20 +1219,6 @@ class Coordinator:
                 elif current == "RUNNING":
                     update_attempt(self.db, aid, "RUNNING", pid=heartbeat.get("child_pid"),
                                    session_id=attempt.get("session_id"))
-                child_pid = heartbeat.get("child_pid")
-                env = json.loads(attempt.get("environment_json") or "{}")
-                if (attempt.get("gpu_uuid") and child_pid in by_pid
-                        and env.get("gpu_admission_mode") != "current_free_floor"):
-                    visible = (by_pid[child_pid].get("used_mib") or 0) * 1024**2
-                    store_peak_profile(self.db, host_key, attempt["gpu_uuid"], visible, aid)
-                    measured_peak = profile_bytes(self.db, host_key, attempt["gpu_uuid"])
-                    if measured_peak != int(attempt.get("expected_peak_bytes", 0)):
-                        recalibrate_vram_reservation(
-                            self.db, aid, expected_peak_bytes=measured_peak,
-                            visible_process_bytes=visible, overrun_margin_bytes=DEFAULT_MARGIN)
-                    else:
-                        update_vram_reservation(self.db, aid, visible_process_bytes=visible,
-                                                overrun_margin_bytes=DEFAULT_MARGIN)
                 try:
                     age = (dt.datetime.now(dt.timezone.utc) -
                            dt.datetime.fromisoformat(heartbeat["updated_at"])).total_seconds()
@@ -1465,9 +1332,10 @@ class Coordinator:
                     continue
                 last_index = (device_index + 1) % len(devices)
                 launched_any = True
-                # Launch already refreshed current VRAM for the chosen GPU.
-                # Reconcile before selecting the next unique logical run.
-                self.reconcile()
+                # Do not repeat the expensive full-fleet reconciliation here.
+                # The next loop iteration takes a fresh inventory for the next
+                # device, and launch() refreshes it again after the cooldown.
+                # The atomic claim still rechecks the current reading and floor.
                 break
             if not launched_any:
                 break
@@ -1569,7 +1437,6 @@ class Coordinator:
             key: {"hostname": info.get("host"), "commit": info.get("commit"),
                   "control_only": True, "campaign_processes": info.get("campaign_processes", []),
                   "sessions": info.get("sessions", []), "gpus": info.get("gpus", []),
-                  "gpu_processes": info.get("gpu_processes", []),
                   "ram_available_bytes": info.get("ram_available_bytes", 0),
                   "disk_available_bytes": info.get("disk_available_bytes", 0),
                   "inventory_error": info.get("inventory_error")}

@@ -18,11 +18,9 @@ from incremental_fleet_ledger import (
     record_host_snapshot,
     ready_jobs,
     release_gate,
-    recalibrate_vram_reservation,
     set_suite_host,
     status,
     update_attempt,
-    update_vram_reservation,
 )
 
 
@@ -174,20 +172,25 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "placement is immutable"):
             set_suite_host(self.db, "task_il", "h100")
 
-    def test_gpu_claim_preserves_floor_and_only_reserves_unseen_growth(self):
+    def test_gpu_claim_uses_current_free_bytes_and_ignores_peak_estimates(self):
         data = claim_job(self.db, "data", host="mtech")
         self._complete(data, "data")
         release_gate(self.db, "held", "released", evidence={"valid": True})
         with self.assertRaisesRegex(ValueError, "training attempts require"):
             claim_job(self.db, "held", host="mtech")
-        with self.assertRaisesRegex(ValueError, "VRAM admission denied"):
+        with self.assertRaisesRegex(ValueError, "current free-VRAM floor not met"):
             claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
-                      free_vram_bytes=12, expected_peak_bytes=5, vram_floor_bytes=8)
+                      free_vram_bytes=8, expected_peak_bytes=5, vram_floor_bytes=8)
         attempt = claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
-                            free_vram_bytes=13, expected_peak_bytes=5, vram_floor_bytes=8)
+                            free_vram_bytes=9, expected_peak_bytes=500,
+                            reserved_vram_bytes=100, uncertainty_margin_bytes=500,
+                            vram_floor_bytes=8)
         update_attempt(self.db, attempt["attempt_id"], "STARTING")
-        remaining = update_vram_reservation(self.db, attempt["attempt_id"], visible_process_bytes=3)
-        self.assertEqual(remaining, 2)
+        conn = sqlite3.connect(self.db)
+        values = conn.execute("SELECT expected_peak_bytes,reserved_vram_bytes "
+                              "FROM attempts WHERE attempt_id=?", (attempt["attempt_id"],)).fetchone()
+        conn.close()
+        self.assertEqual(values, (0, 0))
 
     def test_current_free_floor_mode_ignores_all_projected_vram_values(self):
         data = claim_job(self.db, "data", host="mtech")
@@ -198,13 +201,13 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
             self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
             free_vram_bytes=9, expected_peak_bytes=10_000,
             reserved_vram_bytes=10_000, vram_floor_bytes=8,
-            uncertainty_margin_bytes=10_000, admission_mode="current_free_floor",
+            uncertainty_margin_bytes=10_000,
         )
         second = claim_job(
             self.db, "held2", host="mtech", gpu_uuid="gpu-0", device_index=0,
             free_vram_bytes=9, expected_peak_bytes=10_000,
             reserved_vram_bytes=10_000, vram_floor_bytes=8,
-            uncertainty_margin_bytes=10_000, admission_mode="current_free_floor",
+            uncertainty_margin_bytes=10_000,
         )
         self.assertNotEqual(first["attempt_id"], second["attempt_id"])
         conn = sqlite3.connect(self.db)
@@ -215,7 +218,6 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
             claim_job(
                 self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
                 free_vram_bytes=8, vram_floor_bytes=8,
-                admission_mode="current_free_floor",
             )
         conn = sqlite3.connect(self.db)
         values = conn.execute(
@@ -225,45 +227,7 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         conn.close()
         self.assertEqual(values, [(0, 0), (0, 0)])
 
-    def test_measured_vram_profile_recalibrates_live_attempt_reservation(self):
-        data = claim_job(self.db, "data", host="mtech")
-        self._complete(data, "data")
-        release_gate(self.db, "held", "released", evidence={"valid": True})
-        attempt = claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
-                            free_vram_bytes=40, expected_peak_bytes=8,
-                            vram_floor_bytes=8, uncertainty_margin_bytes=2)
-        update_attempt(self.db, attempt["attempt_id"], "STARTING")
-        update_attempt(self.db, attempt["attempt_id"], "RUNNING")
-        remaining = recalibrate_vram_reservation(
-            self.db, attempt["attempt_id"], expected_peak_bytes=5,
-            visible_process_bytes=2, overrun_margin_bytes=2)
-        self.assertEqual(remaining, 3)
-        conn = sqlite3.connect(self.db)
-        peak, reserved = conn.execute(
-            "SELECT expected_peak_bytes,reserved_vram_bytes FROM attempts WHERE attempt_id=?",
-            (attempt["attempt_id"],),
-        ).fetchone()
-        event, details = conn.execute(
-            "SELECT event,details_json FROM events WHERE attempt_id=? ORDER BY event_id DESC LIMIT 1",
-            (attempt["attempt_id"],),
-        ).fetchone()
-        conn.close()
-        self.assertEqual((peak, reserved), (5, 3))
-        self.assertEqual(event, "VRAM_PROFILE_RECALIBRATED")
-        self.assertIn('"previous_peak_bytes":8', details)
-        remaining = recalibrate_vram_reservation(
-            self.db, attempt["attempt_id"], expected_peak_bytes=6,
-            visible_process_bytes=3, overrun_margin_bytes=2)
-        self.assertEqual(remaining, 3)
-        conn = sqlite3.connect(self.db)
-        peak, reserved = conn.execute(
-            "SELECT expected_peak_bytes,reserved_vram_bytes FROM attempts WHERE attempt_id=?",
-            (attempt["attempt_id"],),
-        ).fetchone()
-        conn.close()
-        self.assertEqual((peak, reserved), (6, 3))
-
-    def test_stalled_attempt_keeps_vram_reservation_and_counts_as_live(self):
+    def test_stalled_attempt_is_live_but_legacy_reservation_does_not_gate_current_free(self):
         data = claim_job(self.db, "data", host="mtech")
         self._complete(data, "data")
         release_gate(self.db, "held", "released", evidence={"valid": True})
@@ -279,9 +243,15 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
                                  ("one_live_attempt_per_job_v2",)).fetchone()[0]
         conn.close()
         self.assertIn("STALLED_SUSPECTED", index_sql)
-        with self.assertRaisesRegex(ValueError, "VRAM admission denied"):
-            claim_job(self.db, "held2", host="mtech", gpu_uuid="gpu-0", device_index=0,
-                      free_vram_bytes=16, expected_peak_bytes=5)
+        second = claim_job(self.db, "held2", host="mtech", gpu_uuid="gpu-0", device_index=0,
+                           free_vram_bytes=16, expected_peak_bytes=500,
+                           reserved_vram_bytes=100, uncertainty_margin_bytes=500)
+        self.assertEqual(second["job_id"], "held2")
+        conn = sqlite3.connect(self.db)
+        stored = conn.execute("SELECT expected_peak_bytes,reserved_vram_bytes FROM attempts "
+                              "WHERE attempt_id=?", (second["attempt_id"],)).fetchone()
+        conn.close()
+        self.assertEqual(stored, (0, 0))
 
     def test_strict_completion_receipt_must_match_source(self):
         attempt = claim_job(self.db, "data", host="mtech")

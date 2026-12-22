@@ -406,7 +406,8 @@ def valid(job):
             expected={(r,t) for r in range(n) for t in range(r//(n//tasks)+1)}
             if any(sum(v.values())>job["config"]["memory"] for x in rounds for v in x["memory_sizes"].values()):return False
             if any(o["replay_samples"]>o["optimizer_steps"]*job["config"]["replay_batch"] for x in rounds for o in x["outcomes"]):return False
-        return (provenance["commit"]==job["source_commit"] and status["status"]=="completed"
+        return (campaign_runtime_compatible(job["source_commit"], provenance["commit"])
+                and status["status"]=="completed"
                 and summary["rounds"]==n and len(metrics)==len(expected)
                 and {(x["round"],x["task"]) for x in metrics}==expected
                 and len(rounds)==n and [x["round"] for x in rounds]==list(range(n))

@@ -29,6 +29,7 @@ from incremental_fleet_coordinator import (
     next_poll_delay,
     preserve_job_state_while_retrying,
     recovery_barrier_required,
+    next_h100_device_index,
     round_robin_indices,
     receipt_runtime_matches,
     remote_launch,
@@ -86,6 +87,11 @@ class IncrementalFleetCoordinatorTests(unittest.TestCase):
         self.assertTrue(recovery_barrier_required(["FAILED"], []))
         self.assertTrue(recovery_barrier_required([], ["STALLED_SUSPECTED"]))
         self.assertFalse(recovery_barrier_required(["RETRY_READY", "RUNNING"], ["RUNNING"]))
+
+    def test_h100_rotation_resumes_from_last_durable_attempt(self):
+        self.assertEqual(next_h100_device_index(None), 0)
+        self.assertEqual(next_h100_device_index(0), 1)
+        self.assertEqual(next_h100_device_index(1), 0)
 
     def test_cycle_result_always_has_stall_list_for_poll_interval_logic(self):
         coordinator = Coordinator.__new__(Coordinator)

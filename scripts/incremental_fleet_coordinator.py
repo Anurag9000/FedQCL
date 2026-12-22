@@ -725,6 +725,11 @@ def recovery_barrier_required(job_states: list[str], attempt_states: list[str]) 
             or any(state == "STALLED_SUSPECTED" for state in attempt_states))
 
 
+def next_h100_device_index(last_index: int | None) -> int:
+    """Resume H100 round-robin after a coordinator cycle or restart."""
+    return 1 - last_index if last_index in (0, 1) else 0
+
+
 def next_poll_delay(cycle_seconds: float, result: dict[str, Any]) -> float:
     """Keep fleet poll starts at the requested cadence, including poll time."""
     active = bool(result.get("launched") or result.get("failures") or result.get("audit")
@@ -1457,7 +1462,14 @@ class Coordinator:
     def schedule(self) -> None:
         self.assign_suites()
         priority = ("h100", "mtech", "v100", "l40")
-        last_h100_index = 0
+        conn = sqlite3.connect(self.db)
+        try:
+            row = conn.execute(
+                "SELECT device_index FROM attempts WHERE host='h100' AND device_index IN (0,1) "
+                "ORDER BY claimed_at DESC LIMIT 1").fetchone()
+            last_h100_index = next_h100_device_index(row[0] if row else None)
+        finally:
+            conn.close()
         next_cpu_host = 0
 
         def recovery_gate() -> bool:

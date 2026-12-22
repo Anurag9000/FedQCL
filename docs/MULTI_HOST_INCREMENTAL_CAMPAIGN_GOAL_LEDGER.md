@@ -114,13 +114,15 @@ The latest user instruction sets **15 GB free on each H100 GPU**, superseding th
 
 The master directive also requires host RAM, disk, process-limit, and authorized-storage safety checks as independent hard prerequisites. This does not introduce GPU-utilization scheduling. Preserve all unrelated workloads and do not terminate them to create capacity.
 
+**Current-only admission and launch spacing (user instruction, 2026-12-22):** GPU admission is based strictly on a fresh current free-VRAM reading compared with the device floor. Do not include candidate peak, active reservations, estimated growth, or a safety margin in that admission decision. Stop dispatching when current free VRAM is at or below the floor; dispatch is allowed only when it is above. Host RAM/disk and the V100 CPU ceiling remain separate host constraints. Leave at least 60 seconds between every fleet launch attempt, including CPU-only campaign jobs; persist the latest accepted launch time across supervisor restarts and refresh GPU memory after the wait. The coordinator records `current_free_floor` in the attempt evidence and sets projected peak/reservation fields to zero for these new attempts. Historical attempts keep their original evidence.
+
 ## 6. Preliminary placement strategy
 
 Do not allocate equal job quotas or bind a complete suite to a host. After the dispatch gate clears:
 
 1. Keep one shared priority queue. A worker on any eligible device claims the highest-priority dependency-ready job that fits that device’s current free VRAM floor and host constraints.
 2. Preserve the stage and global priority ordering. Within a stage, distribute across suites and methods by the checked-in global order. Completion order may differ; claims may not.
-3. On each GPU without a reliable comparable peak profile, use its first eligible full-configuration production job to measure peak VRAM, runtime, and artifact growth. Record that profile. Then keep admitting distinct ready jobs while projected VRAM remains above the device floor; there is no fixed worker cap.
+3. For placement and reporting, the coordinator may continue to observe process memory, duration, and artifact growth. For dispatch, however, use only the fresh current free-VRAM value and the device floor; historical profiles and active reservations must not gate launches. Keep admitting distinct ready jobs while current free VRAM is strictly above the device floor; there is no fixed worker cap.
 4. Re-evaluate all devices after a verified completion or changed capacity. Put corrected retries ahead of new work, then refill freed capacity with the next eligible unique job.
 5. Kakarot and B550 are coordinator/control-only. Do not run campaign data generation, validation, smoke, training, or analysis jobs on either host.
 6. Do not promise a runtime or throughput estimate before representative full jobs provide actual duration, peak-memory, and artifact-size measurements.

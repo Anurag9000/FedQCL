@@ -421,6 +421,7 @@ def claim_job(db_path: Path, job_id: str, *, host: str, gpu_uuid: str | None = N
               environment: dict[str, Any] | None = None, free_vram_bytes: int | None = None,
               expected_peak_bytes: int = 0, reserved_vram_bytes: int = 0,
               vram_floor_bytes: int = 0, uncertainty_margin_bytes: int = 0,
+              admission_mode: str = "projected_peak",
               attempt_id: str | None = None) -> dict[str, Any]:
     """Atomically claim one job, incrementing attempt number exactly once."""
     conn = connect(db_path)
@@ -442,23 +443,39 @@ def claim_job(db_path: Path, job_id: str, *, host: str, gpu_uuid: str | None = N
         if row["kind"] == "train" and gpu_uuid is None:
             raise ValueError("training attempts require an explicitly assigned GPU UUID")
         if row["kind"] == "train":
-            if free_vram_bytes is None or expected_peak_bytes <= 0:
-                raise ValueError("GPU claims require a fresh free-VRAM reading and positive peak estimate")
-            active_reservations = conn.execute(
-                "SELECT COALESCE(SUM(reserved_vram_bytes),0) FROM attempts WHERE host=? AND gpu_uuid=? "
-                "AND state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
-                (host, gpu_uuid),
-            ).fetchone()[0]
-            required = (int(active_reservations) + int(expected_peak_bytes)
-                        + int(vram_floor_bytes) + int(uncertainty_margin_bytes))
-            if int(free_vram_bytes) < required:
-                raise ValueError(
-                    f"VRAM admission denied: free={free_vram_bytes}, active_growth={active_reservations}, "
-                    f"candidate_peak={expected_peak_bytes}, floor={vram_floor_bytes}, "
-                    f"uncertainty={uncertainty_margin_bytes}"
-                )
-            if reserved_vram_bytes < expected_peak_bytes:
-                reserved_vram_bytes = expected_peak_bytes
+            if admission_mode not in {"projected_peak", "current_free_floor"}:
+                raise ValueError(f"unknown GPU admission mode: {admission_mode}")
+            if free_vram_bytes is None:
+                raise ValueError("GPU claims require a fresh free-VRAM reading")
+            if admission_mode == "current_free_floor":
+                # User-directed current-only policy: this atomic claim checks
+                # only the fresh device reading against its floor. Forecasts,
+                # reservations, and candidate estimates do not enter admission.
+                if int(free_vram_bytes) <= int(vram_floor_bytes):
+                    raise ValueError(
+                        f"current free-VRAM floor not met: free={free_vram_bytes}, floor={vram_floor_bytes}"
+                    )
+                expected_peak_bytes = 0
+                reserved_vram_bytes = 0
+                uncertainty_margin_bytes = 0
+            else:
+                if expected_peak_bytes <= 0:
+                    raise ValueError("projected GPU claims require a positive peak estimate")
+                active_reservations = conn.execute(
+                    "SELECT COALESCE(SUM(reserved_vram_bytes),0) FROM attempts WHERE host=? AND gpu_uuid=? "
+                    "AND state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
+                    (host, gpu_uuid),
+                ).fetchone()[0]
+                required = (int(active_reservations) + int(expected_peak_bytes)
+                            + int(vram_floor_bytes) + int(uncertainty_margin_bytes))
+                if int(free_vram_bytes) < required:
+                    raise ValueError(
+                        f"VRAM admission denied: free={free_vram_bytes}, active_growth={active_reservations}, "
+                        f"candidate_peak={expected_peak_bytes}, floor={vram_floor_bytes}, "
+                        f"uncertainty={uncertainty_margin_bytes}"
+                    )
+                if reserved_vram_bytes < expected_peak_bytes:
+                    reserved_vram_bytes = expected_peak_bytes
         if conn.execute("SELECT 1 FROM attempts WHERE job_id=? AND state IN "
                         "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
                         (job_id,)).fetchone():
@@ -485,7 +502,8 @@ def claim_job(db_path: Path, job_id: str, *, host: str, gpu_uuid: str | None = N
                         "expected_peak_bytes": expected_peak_bytes,
                         "reserved_vram_bytes": reserved_vram_bytes,
                         "vram_floor_bytes": vram_floor_bytes,
-                        "uncertainty_margin_bytes": uncertainty_margin_bytes})
+                        "uncertainty_margin_bytes": uncertainty_margin_bytes,
+                        "admission_mode": admission_mode})
         conn.execute("COMMIT")
         return {"attempt_id": aid, "attempt_no": attempt_no, "job_id": job_id,
                 "host": host, "gpu_uuid": gpu_uuid, "device_index": device_index,

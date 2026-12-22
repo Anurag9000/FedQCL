@@ -189,6 +189,42 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         remaining = update_vram_reservation(self.db, attempt["attempt_id"], visible_process_bytes=3)
         self.assertEqual(remaining, 2)
 
+    def test_current_free_floor_mode_ignores_all_projected_vram_values(self):
+        data = claim_job(self.db, "data", host="mtech")
+        self._complete(data, "data")
+        release_gate(self.db, "held", "released", evidence={"valid": True})
+        release_gate(self.db, "held2", "released", evidence={"valid": True})
+        first = claim_job(
+            self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
+            free_vram_bytes=9, expected_peak_bytes=10_000,
+            reserved_vram_bytes=10_000, vram_floor_bytes=8,
+            uncertainty_margin_bytes=10_000, admission_mode="current_free_floor",
+        )
+        second = claim_job(
+            self.db, "held2", host="mtech", gpu_uuid="gpu-0", device_index=0,
+            free_vram_bytes=9, expected_peak_bytes=10_000,
+            reserved_vram_bytes=10_000, vram_floor_bytes=8,
+            uncertainty_margin_bytes=10_000, admission_mode="current_free_floor",
+        )
+        self.assertNotEqual(first["attempt_id"], second["attempt_id"])
+        conn = sqlite3.connect(self.db)
+        conn.execute("UPDATE jobs SET state='READY' WHERE job_id='held'")
+        conn.commit()
+        conn.close()
+        with self.assertRaisesRegex(ValueError, "current free-VRAM floor not met"):
+            claim_job(
+                self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
+                free_vram_bytes=8, vram_floor_bytes=8,
+                admission_mode="current_free_floor",
+            )
+        conn = sqlite3.connect(self.db)
+        values = conn.execute(
+            "SELECT expected_peak_bytes,reserved_vram_bytes FROM attempts "
+            "WHERE attempt_id IN (?,?) ORDER BY attempt_no", (first["attempt_id"], second["attempt_id"])
+        ).fetchall()
+        conn.close()
+        self.assertEqual(values, [(0, 0), (0, 0)])
+
     def test_measured_vram_profile_recalibrates_live_attempt_reservation(self):
         data = claim_job(self.db, "data", host="mtech")
         self._complete(data, "data")

@@ -1529,7 +1529,11 @@ class Coordinator:
                     break
 
             if launched_any:
-                continue
+                # Return to the full fleet reconciliation before launching the
+                # next retry/job. The durable spacing still enforces one minute
+                # between launches, while this keeps failures and stalls from
+                # sitting unobserved during a long multi-job dispatch burst.
+                return
 
             # CPU-only preparation is allowed only after no eligible GPU has
             # above-floor train work. It still follows the same host priority

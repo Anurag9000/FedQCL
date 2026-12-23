@@ -320,3 +320,9 @@ This update records current evidence from the local authoritative SQLite ledger,
 - H100's worker script was updated atomically and SHA-256 verified at the remote path, without restarting existing workers. The deployment receipt is retained under `/home/anurag-basistha/.local/state/fedqcl/incremental-fcl/h100-worker-deployment-20261224T025940IST.json`.
 
 Large run outputs remain in their authorized result locations; these tracked manifests and receipts preserve their provenance and retrieval/checksum details without adding oversized result files to Git.
+
+## 19. Retry and checkpoint evidence — 2026-12-23T22:01:52+00:00
+
+The five `RETRY_READY` jobs were inspected against their current ledger attempts. Two H100 domain runs were user-paused on GPU 0 and retain nonempty, hash-verified per-round checkpoints. Their retries must target H100 GPU 1 only and wait until its current free VRAM reaches 10,000,000,000 bytes. The worker's guarded resume path checks that a checkpoint exists, then `system/flcore/sync/engine.py` validates the saved configuration signature before restoring training state. The checkpoint evidence and matching local/remote training-code hashes are recorded in `h100-checkpoint-resume-evidence-20261224.json`. No H100 GPU 0 process was inspected, interrupted, or managed during this check.
+
+The remaining retry-ready jobs are two Mtech CUDA OOM retries (7,000,000,000-byte current-free-VRAM floor) and one V100 CUDA OOM retry (5,000,000,000-byte floor). They remain unreconciled because the B550 Tailscale additional check blocks access.

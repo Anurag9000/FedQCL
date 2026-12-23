@@ -11,6 +11,7 @@ from jsonl_io import read_jsonl, write_jsonl_atomic
 # behavior. Keep this allowlist aligned with incremental_fleet_worker.
 ORCHESTRATION_ONLY_FILES = {
     "docs/CONTINUOUS_MULTI_HOST_CAMPAIGN_GOAL.md",
+    "docs/FEDQCL_GPU_CAMPAIGN_RUNBOOK.md",
     "docs/MULTI_HOST_INCREMENTAL_CAMPAIGN_GOAL_LEDGER.md",
     "scripts/incremental_fleet_coordinator.py",
     "scripts/incremental_fleet_ledger.py",

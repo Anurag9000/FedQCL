@@ -31,6 +31,7 @@ from run_campaign import artifact_digests, valid  # noqa: E402
 
 ORCHESTRATION_ONLY_FILES = {
     "docs/CONTINUOUS_MULTI_HOST_CAMPAIGN_GOAL.md",
+    "docs/FEDQCL_GPU_CAMPAIGN_RUNBOOK.md",
     "docs/MULTI_HOST_INCREMENTAL_CAMPAIGN_GOAL_LEDGER.md",
     "scripts/incremental_fleet_coordinator.py",
     "scripts/incremental_fleet_ledger.py",

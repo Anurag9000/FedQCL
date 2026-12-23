@@ -32,9 +32,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from incremental_fleet_ledger import (  # noqa: E402
     claim_job, import_campaign, initialize, record_gpu_snapshot,
     record_host_snapshot, record_progress_snapshot, release_gate, set_suite_host, status,
-    update_attempt,
+    suite_data_host_attestation, suite_host_authorized, update_attempt,
 )
-from incremental_fleet_worker import ORCHESTRATION_ONLY_FILES  # noqa: E402
+from incremental_fleet_worker import (  # noqa: E402
+    ORCHESTRATION_ONLY_FILES, canonical_job_sha256,
+)
 from build_incremental_campaign import implementation_hash  # noqa: E402
 from jsonl_io import read_jsonl  # noqa: E402
 from run_campaign import campaign_runtime_compatible  # noqa: E402
@@ -43,7 +45,7 @@ DB = Path.home() / ".local/state/fedqcl/incremental-fcl/fleet.sqlite3"
 GB = 1_000_000_000
 GIB = 1024 ** 3
 MIN_DISK_HEADROOM = 10 * GIB
-MIN_RAM_HEADROOM = 8 * GIB
+V100_MIN_DISK_HEADROOM = 8 * GIB
 HEALTH_POLL_SECONDS = 300
 ACTIVE_POLL_SECONDS = 20
 STALE_HEARTBEAT_SECONDS = 600
@@ -80,8 +82,18 @@ HOSTS = {
     "h100": Host("h100", ("h100",),
                  "/home/rl-group4/Projects/FedQCL_Task",
                  "/home/rl-group4/.venvs/fedqcl-sync-py312/bin/python",
-                 (15 * GB, 15 * GB)),
+                 (0, 10 * GB)),
 }
+
+# User-directed permanent withdrawal for this campaign. Keep the endpoint
+# definition for provenance/legacy ledger rows, but never inventory, reconcile,
+# or dispatch work to L40. This also prevents routine coordinator SSH activity
+# from the anurag account on that host.
+DISABLED_EXECUTION_HOSTS = frozenset({"l40"})
+# Preserve H100 GPU 0 for the user's other project runs. Do not inventory,
+# reconcile, launch, resume, or otherwise manage attempts on this device.
+DISABLED_EXECUTION_DEVICES = frozenset({("h100", 0)})
+DEVICE_INVENTORY_INDICES = {"h100": (1,)}
 
 
 @dataclass(frozen=True)
@@ -134,8 +146,11 @@ def ssh(host: Host, remote: str, *, timeout: float = 60, check: bool = True) -> 
 REMOTE_INVENTORY = r'''python3 - "$@" <<'PY'
 import csv, hashlib, json, os, shutil, subprocess
 from pathlib import Path
-root=Path(__import__('sys').argv[1])
-py=Path(__import__('sys').argv[2])
+argv=__import__('sys').argv
+root=Path(argv[1])
+py=Path(argv[2])
+selected_indices={int(x) for x in argv[3].split(',') if x} if len(argv)>3 else set()
+device_args=['-i', ','.join(str(x) for x in sorted(selected_indices))] if selected_indices else []
 def run(args):
     try:
         p=subprocess.run(args, universal_newlines=True, stdout=subprocess.PIPE,
@@ -146,17 +161,25 @@ def run(args):
 def csv_rows(text):
     return [row for row in csv.reader(text.splitlines()) if row]
 gpus=[]
-raw=run(['nvidia-smi','--query-gpu=uuid,name,memory.free','--format=csv,noheader,nounits'])
-if raw:
-    for i,row in enumerate(csv_rows(raw)):
+raw=run(['nvidia-smi',*device_args,'--query-gpu=index,uuid,name,memory.free','--format=csv,noheader,nounits'])
+proc_mem={}
+proc_raw=run(['nvidia-smi',*device_args,'--query-compute-apps=gpu_uuid,pid,used_memory','--format=csv,noheader,nounits'])
+if proc_raw:
+    for row in csv_rows(proc_raw):
         if len(row)>=3:
-            gpus.append({'index':i,'uuid':row[0].strip(),'name':row[1].strip(),
-                         'free_mib':int(row[2])})
+            try: proc_mem.setdefault(row[0].strip(), []).append({'pid':int(row[1]),'used_mib':int(row[2])})
+            except ValueError: pass
+if raw:
+    for row in csv_rows(raw):
+        if len(row)>=4:
+            i=int(row[0])
+            gpus.append({'index':i,'uuid':row[1].strip(),'name':row[2].strip(),
+                         'free_mib':int(row[3]),'process_memory':proc_mem.get(row[1].strip(),[])})
 mem={}
 for line in Path('/proc/meminfo').read_text().splitlines():
     k,v=line.split(':',1); mem[k]=int(v.split()[0])*1024
 sv=os.statvfs(root)
-sessions=run(['tmux','list-sessions','-F','#{session_name}']) or ''
+sessions=(run(['tmux','list-sessions','-F','#{session_name}']) or '') if not selected_indices else ''
 try: commit=run(['git','-C',str(root),'rev-parse','HEAD'])
 except Exception: commit=None
 worker_pids=[]
@@ -167,7 +190,15 @@ for d in Path('/proc').iterdir():
     except Exception: continue
     args=[x.decode(errors='ignore') for x in argv if x]
     cmd=' '.join(args)[:500]
-    if any(Path(arg).name=='incremental_fleet_worker.py' for arg in args):
+    first=Path(args[0]).name if args else ''
+    # A tmux server retains its original command line, including the worker
+    # command used to create a session. Count only a Python process whose own
+    # argv names the worker; otherwise completed sessions look live forever.
+    if first.startswith('python') and any(Path(arg).name=='incremental_fleet_worker.py' for arg in args):
+        if selected_indices and '--gpu-id' in args:
+            try:
+                if int(args[args.index('--gpu-id')+1]) not in selected_indices: continue
+            except (ValueError, IndexError): continue
         worker_pids.append({'pid':int(d.name),'cmd':cmd})
         campaign_processes.append({'pid':int(d.name),'kind':'worker','cmd':cmd})
     elif ('incremental_fleet_coordinator' in cmd and
@@ -204,7 +235,9 @@ def remote_python(script: str, args: list[str]) -> str:
 
 
 def inventory(host: Host) -> dict[str, Any]:
-    raw = ssh(host, remote_python(REMOTE_INVENTORY, [host.root, host.python]), timeout=90)
+    selected = DEVICE_INVENTORY_INDICES.get(host.key)
+    args = [host.root, host.python, ",".join(str(x) for x in selected)] if selected else [host.root, host.python]
+    raw = ssh(host, remote_python(REMOTE_INVENTORY, args), timeout=90)
     return json.loads(raw.strip().splitlines()[-1])
 
 
@@ -273,6 +306,48 @@ def host_job(host: Host, job: dict[str, Any]) -> dict[str, Any]:
     result = mapped(job)
     result["command"] = host_command(host, result["command"])
     return result
+
+
+def rebased_artifact_digests(artifacts: dict[str, str], source_host: str,
+                             target_host: str) -> dict[str, str]:
+    """Map verified artifact paths from their producing checkout to a consumer."""
+    source_root = Path(HOSTS[source_host].root)
+    target_root = Path(HOSTS[target_host].root)
+    rebased: dict[str, str] = {}
+    for raw, digest in artifacts.items():
+        path = Path(raw)
+        try:
+            relative = path.relative_to(source_root)
+        except ValueError as error:
+            raise ValueError(f"verified dependency artifact is outside its host checkout: {raw}") from error
+        rebased[str(target_root / relative)] = digest
+    return rebased
+
+
+def references_dependency_outputs(host: Host, job: dict[str, Any],
+                                  dependency_jobs: list[dict[str, Any]]) -> bool:
+    """Whether a job's command/config reads files produced by its dependencies."""
+    values: list[str] = []
+    def collect(value: Any) -> None:
+        if isinstance(value, str):
+            values.append(value)
+        elif isinstance(value, list):
+            for item in value:
+                collect(item)
+        elif isinstance(value, dict):
+            for item in value.values():
+                collect(item)
+    collect(job.get("command", [])); collect(job.get("config", {}))
+    paths = [Path(value) for value in values if value.startswith("/")]
+    for dep in dependency_jobs:
+        mapped = host_job(host, dep)
+        artifacts = mapped.get("artifacts", [])
+        if not artifacts:
+            continue
+        output_root = Path(artifacts[0]).parent
+        if any(path == output_root or output_root in path.parents for path in paths):
+            return True
+    return False
 
 
 def host_config_sha256(host: Host, job: dict[str, Any]) -> str:
@@ -521,6 +596,124 @@ def device_floor(host: Host, index: int) -> int:
     return host.floors[index] if index < len(host.floors) else 0
 
 
+def admission_floor(host: Host, index: int) -> int:
+    """Return the user-configured current-free-VRAM floor for this device."""
+    return device_floor(host, index)
+
+
+def retry_admission_floor(host: Host, index: int, job: dict[str, Any]) -> int:
+    """Use configured floor plus exact-job OOM evidence for retry placement.
+
+    This remains a current-free-VRAM check: a retry is not launched on a host
+    at or below the highest free-VRAM value at which this exact job already
+    OOMed. No predicted growth or GPU-utilization measure is used.
+    """
+    floor = admission_floor(host, index)
+    if job.get("state") != "RETRY_READY":
+        return floor
+    reason = job.get("reason")
+    if isinstance(reason, str):
+        try:
+            reason = json.loads(reason)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return floor
+    evidence = reason.get("evidence", {}) if isinstance(reason, dict) else {}
+    measured = evidence.get("min_current_free_vram_bytes_by_host", {}) if isinstance(evidence, dict) else {}
+    value = measured.get(host.key, 0) if isinstance(measured, dict) else 0
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return max(floor, value)
+    return floor
+
+
+def measured_device_admission_bar(host: Host, gpu: dict[str, Any], job: dict[str, Any],
+                                 campaign_pids: set[int] | None = None,
+                                 observed_peak_bytes: int = 0) -> tuple[int, dict[str, Any]]:
+    """Return the configured/retry floor for a fresh current-free-VRAM check.
+
+    Per-process current use and high-water evidence are retained for diagnosis,
+    but they do not raise the admission floor. The campaign policy admits from
+    the fresh device-wide free-VRAM reading and configured floor only.
+    """
+    base = retry_admission_floor(host, gpu["index"], job)
+    observed = [int(p["used_mib"]) * 1024**2 for p in gpu.get("process_memory", [])
+                if isinstance(p, dict) and isinstance(p.get("used_mib"), int)
+                and p["used_mib"] > 0
+                and (campaign_pids is None or p.get("pid") in campaign_pids)]
+    current_peak = max(observed, default=0)
+    peak = max(current_peak, max(0, int(observed_peak_bytes)))
+    bar = base
+    return bar, {"configured_or_retry_floor_bytes": base,
+                 "largest_current_live_process_vram_bytes": current_peak,
+                 "largest_live_process_high_water_bytes": peak,
+                 "live_worker_footprints_reserved": 0.0,
+                 "live_process_reserve_bytes": 0,
+                 "measured_admission_bar_bytes": bar}
+
+
+def active_campaign_pids(db: Path, host_key: str) -> set[int]:
+    """Return active worker and child PIDs from the durable campaign ledger."""
+    conn = sqlite3.connect(db)
+    try:
+        rows = conn.execute("SELECT a.attempt_id,a.pid FROM attempts a WHERE a.host=? AND a.state IN "
+                            "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
+                            (host_key,)).fetchall()
+        pids = {int(pid) for _, pid in rows if isinstance(pid, int) and pid > 0}
+        for aid, _ in rows:
+            event = conn.execute("SELECT details_json FROM events WHERE attempt_id=? AND event='RUN_PROGRESS' "
+                                 "ORDER BY event_id DESC LIMIT 1", (aid,)).fetchone()
+            if event:
+                try:
+                    child = json.loads(event[0]).get("observed", {}).get("child_pid")
+                    if isinstance(child, int) and child > 0:
+                        pids.add(child)
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    pass
+        return pids
+    finally:
+        conn.close()
+
+
+def active_campaign_vram_high_water_bytes(db: Path, host_key: str, gpu: dict[str, Any],
+                                         campaign_pids: set[int]) -> int:
+    """Return the greatest persisted VRAM reading for currently live campaign PIDs.
+
+    Snapshots are restricted to the current active-attempt window so a reused
+    OS PID from an older attempt cannot inflate the admission bar.
+    """
+    if not campaign_pids:
+        return 0
+    conn = sqlite3.connect(db)
+    try:
+        active = conn.execute(
+            "SELECT MIN(COALESCE(started_at,claimed_at)) FROM attempts "
+            "WHERE host=? AND state IN ('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED',"
+            "'AWAITING_VERIFICATION')", (host_key,)).fetchone()
+        cutoff = active[0] if active else None
+        if not cutoff:
+            return 0
+        rows = conn.execute(
+            "SELECT process_memory_json FROM gpu_snapshots "
+            "WHERE host=? AND device_index=? AND gpu_uuid=? AND observed_at>=? "
+            "ORDER BY snapshot_id", (host_key, gpu["index"], gpu["uuid"], cutoff))
+        peak_mib = 0
+        for (raw,) in rows:
+            try:
+                processes = json.loads(raw or "[]")
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+            for process in processes:
+                if not isinstance(process, dict) or process.get("pid") not in campaign_pids:
+                    continue
+                try:
+                    used_mib = int(process.get("used_mib", 0))
+                except (TypeError, ValueError):
+                    continue
+                peak_mib = max(peak_mib, used_mib)
+        return peak_mib * 1024**2
+    finally:
+        conn.close()
+
+
 def cpu_busy_sample(host: Host) -> tuple[int, float, float]:
     script = r'''python3 - <<'PY'
 import os,time,json
@@ -564,7 +757,10 @@ def training_progress_spec(host: Host, attempt: dict[str, Any]) -> dict[str, Any
     if not isinstance(expected_tasks, int) or expected_tasks <= 0:
         return {"error": "training config has no positive task count"}
     return {"rounds_path": str(Path(host_path(host, output)) / "rounds.jsonl"),
-            "expected_rounds": expected_rounds, "expected_tasks": expected_tasks}
+            "output_dir": str(Path(host_path(host, output))),
+            "expected_rounds": expected_rounds, "expected_tasks": expected_tasks,
+            "counterfactual_rounds": config.get("counterfactual_rounds", []),
+            "rounds_per_task": (expected_rounds + expected_tasks - 1) // expected_tasks}
 
 
 def attempt_progress_spec(host: Host, attempt: dict[str, Any]) -> dict[str, Any] | None:
@@ -586,9 +782,25 @@ def attempt_progress_spec(host: Host, attempt: dict[str, Any]) -> dict[str, Any]
 
 
 REMOTE_ATTEMPT_STATUS_READER = r'''python3 - "$@" <<'PY'
-import json,sys
+import json,os,stat,sys
 from pathlib import Path
 payload=json.loads(sys.argv[1]); ids=payload['attempt_ids']; progress_specs=payload['progress_specs']; root=Path(sys.argv[2]); result={}
+def recent_jsonl_rows(path,count):
+ with path.open('rb') as stream:
+  stream.seek(0,2); cursor=stream.tell(); step=1024*1024; tail=b''
+  while True:
+   start=max(0,cursor-step); stream.seek(start)
+   tail=stream.read(cursor-start)+tail
+   trimmed=tail.rstrip(b'\r\n'); parts=trimmed.splitlines()
+   complete=parts if start==0 else parts[1:]
+   complete=[raw for raw in complete if raw.strip()]
+   if len(complete)>=count or start==0:
+    rows=[]
+    for raw in complete[-count:]:
+     try: rows.append(json.loads(raw))
+     except Exception: pass
+    return rows
+   cursor=start; step*=2
 for aid in ids:
  d=root/'research_results/.incremental_fleet/attempts'/aid
  row={'heartbeat':None,'receipt':None,'worker_log':None}
@@ -607,12 +819,29 @@ for aid in ids:
   progress={'kind':spec.get('kind'),'expected_rounds':spec.get('expected_rounds'),
             'expected_tasks':spec.get('expected_tasks'),
             'expected_artifact_count':spec.get('expected_artifact_count'),
-            'artifact_count':0,'artifact_bytes':0,'artifact_latest_mtime_ns':None,
+            'artifact_count':0,'artifact_bytes':0,'output_tree_file_count':0,
+            'output_tree_bytes':0,'artifact_latest_mtime_ns':None,
             'round_records':0,'last_round':None,'last_task':None,'round_file_bytes':0,
             'round_file_mtime_ns':None,'round_seconds':None,'log_bytes':None,
-            'child_pid':None,'child_rss_bytes':None,
+            'counterfactual_pending':False,'max_counterfactual_seconds':None,
+            'max_counterfactual_task':None,'child_pid':None,'child_rss_bytes':None,
             'read_error':spec.get('error')}
+  progress['counterfactual_rounds']=spec.get('counterfactual_rounds',[])
+  progress['rounds_per_task']=spec.get('rounds_per_task')
   try:
+   output_dir=spec.get('output_dir')
+   if output_dir:
+    for current,dirs,files in os.walk(output_dir,followlinks=False):
+     dirs[:]=[name for name in dirs if not (Path(current)/name).is_symlink()]
+     for name in files:
+      p=Path(current)/name
+      try:
+       st=p.lstat()
+       if stat.S_ISREG(st.st_mode):
+        progress['output_tree_file_count']+=1
+        progress['output_tree_bytes']+=getattr(st,'st_blocks',0)*512 or st.st_size
+      except OSError:
+       continue
    for name in spec.get('artifact_paths',[]):
     p=Path(name)
     if p.is_file():
@@ -624,23 +853,14 @@ for aid in ids:
    try:
     if rounds.is_file():
      # rounds.jsonl is atomically rewritten after each round and contains one
-     # zero-based record per round. Read backward to the prior newline instead
-     # of rescanning multi-gigabyte histories on every fleet heartbeat.
-     with rounds.open('rb') as stream:
-      stream.seek(0,2); end=stream.tell(); cursor=end; step=1024*1024; tail=b''
-      last_raw=None
-      while cursor>0:
-       start=max(0,cursor-step); stream.seek(start)
-       tail=stream.read(cursor-start)+tail
-       trimmed=tail.rstrip(b'\r\n')
-       boundary=trimmed.rfind(b'\n')
-       if boundary>=0:
-        last_raw=trimmed[boundary+1:]; break
-       if start==0:
-        last_raw=trimmed; break
-       cursor=start; step*=2
-     if last_raw:
-      last_row=json.loads(last_raw)
+     # zero-based record per round. Read only the tail needed for the current
+     # round and (when the next round is counterfactual) the last two prior
+     # scheduled counterfactual records. Large records can exceed a read chunk;
+     # discard a partial first line and extend the tail until complete records
+     # are available, rather than losing all history on one JSON parse error.
+     last_rows=recent_jsonl_rows(rounds,1)
+     if last_rows:
+      last_row=last_rows[-1]
       last_round=last_row.get('round')
       if not isinstance(last_round,int) or isinstance(last_round,bool) or last_round<0:
        raise ValueError('last round record has no valid zero-based round index')
@@ -648,6 +868,20 @@ for aid in ids:
      else:
       last_row=None; record_count=0
      st=rounds.stat()
+     next_round=(last_round+1) if last_row else 0
+     cf_schedule=set(progress.get('counterfactual_rounds') or [])
+     prior_cf=sorted(r for r in cf_schedule if isinstance(r,int) and r<= (last_round if last_row else -1))[-2:]
+     history_count=(last_round-prior_cf[0]+1
+                    if next_round in cf_schedule and prior_cf and last_row else 1)
+     history=recent_jsonl_rows(rounds,history_count)
+     cf_rows=[item for item in history
+              if isinstance(item.get('counterfactual_seconds'),(int,float))
+              and not isinstance(item.get('counterfactual_seconds'),bool)
+              and item['counterfactual_seconds']>0]
+     max_cf=max(cf_rows,key=lambda item:float(item['counterfactual_seconds']),default=None)
+     progress.update(counterfactual_pending=next_round in cf_schedule,
+                     max_counterfactual_seconds=(float(max_cf['counterfactual_seconds']) if max_cf else None),
+                     max_counterfactual_task=(max_cf.get('task') if max_cf else None))
      progress.update(round_records=record_count,
                      last_round=last_row.get('round') if last_row else None,
                      last_task=last_row.get('task') if last_row else None,
@@ -722,14 +956,64 @@ def preserve_job_state_while_retrying(attempt_state: str, job_state: str) -> boo
 
 
 def recovery_barrier_required(job_states: list[str], attempt_states: list[str]) -> bool:
-    """Hold fresh pending work until failed jobs and suspected stalls recover."""
-    return (any(state in {"FAILED", "INTERRUPTED", "NEEDS_AUDIT"} for state in job_states)
-            or any(state == "STALLED_SUSPECTED" for state in attempt_states))
+    """Hold fresh work until diagnosed retries have shown forward progress."""
+    return (any(state in {"FAILED", "INTERRUPTED", "NEEDS_AUDIT", "RETRY_READY"}
+                for state in job_states)
+            or any(state in {"STALLED_SUSPECTED", "RETRY_UNPROVEN"}
+                   for state in attempt_states))
+
+
+def recovery_dispatch_candidates(ready: list[dict[str, Any]], host_blocked: bool) -> list[dict[str, Any]]:
+    """Prioritize retries per host without idling unrelated eligible devices.
+
+    A retry takes precedence on every host that can legally run it. A blocked
+    retry or audit on another host must not prevent independent fresh work.
+    """
+    retries = [row for row in ready if row.get("state") == "RETRY_READY"]
+    if retries:
+        return retries
+    return [] if host_blocked else ready
+
+
+def retry_reuse_only(job: dict[str, Any]) -> bool:
+    """Recognize a receipt-only retry with measured headroom below its 1 GiB reservation."""
+    if job.get("state") != "RETRY_READY":
+        return False
+    try:
+        details = json.loads(job.get("reason") or "{}")
+        evidence = details.get("evidence", {})
+        peak_kib = evidence.get("reuse_validator_peak_rss_kib")
+        return bool(
+            evidence.get("reuse_output_strictly_valid") is True
+            and isinstance(peak_kib, int) and not isinstance(peak_kib, bool)
+            # A 1 GiB RAM reservation covers the measured validator peak plus
+            # headroom. 512 MiB was below a real 529 MiB peak and incorrectly
+            # turned an artifact-only retry into a full training rerun.
+            and 0 < peak_kib <= 768 * 1024
+            and evidence.get("receipt_valid") is False
+            and evidence.get("receipt_artifact_count") == 0
+            and evidence.get("expected_artifact_count", 0) > 0
+        )
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return False
 
 
 def next_h100_device_index(last_index: int | None) -> int:
     """Resume H100 round-robin after a coordinator cycle or restart."""
     return 1 - last_index if last_index in (0, 1) else 0
+
+
+def dispatch_host_priority(last_round_robin_host: str | None) -> tuple[str, ...]:
+    """Dispatch only to hosts still authorized for this campaign."""
+    del last_round_robin_host
+    return ("h100", "mtech", "v100")
+
+
+def retry_first_host_order(priority: tuple[str, ...], retry_hosts: set[str]) -> tuple[str, ...]:
+    """Give every eligible corrected retry precedence over fresh work fleet-wide."""
+    return tuple(key for key in priority if key in retry_hosts) + tuple(
+        key for key in priority if key not in retry_hosts
+    )
 
 
 def next_poll_delay(cycle_seconds: float, result: dict[str, Any]) -> float:
@@ -768,7 +1052,9 @@ def launch_spacing_remaining(last_launch_at: str | None,
 
 
 def stall_progress_threshold(progress: dict[str, Any],
-                             peer_round_seconds: list[float] | tuple[float, ...] = ()) -> float:
+                             peer_round_seconds: list[float] | tuple[float, ...] = (),
+                             peer_counterfactuals: list[tuple[float, int | None]] | tuple[tuple[float, int | None], ...] = (),
+                             suite_peer_round_seconds: list[float] | tuple[float, ...] = ()) -> float:
     """Allow measured long rounds to finish before flagging absent round output.
 
     Gradient-based signals can spend many minutes producing reports for all
@@ -784,7 +1070,35 @@ def stall_progress_threshold(progress: dict[str, Any],
     if isinstance(own, (int, float)) and not isinstance(own, bool) and own > 0:
         measured.append(float(own))
     reference = max(measured, default=0.0)
-    return max(float(STALE_PROGRESS_SECONDS), 2.0 * reference)
+    threshold = max(float(STALE_PROGRESS_SECONDS), 2.0 * reference)
+    if progress.get("counterfactual_pending"):
+        suite_rounds = [float(value) for value in suite_peer_round_seconds
+                        if isinstance(value, (int, float)) and not isinstance(value, bool)
+                        and value > 0]
+        if suite_rounds:
+            # A pending counterfactual may be the first expensive operation for
+            # its signal, so same-signal history can be too short to estimate
+            # its duration. Use the slowest measured round in the same suite as
+            # a conservative baseline, with the same 2x grace used elsewhere.
+            threshold = max(threshold, 2.0 * max(suite_rounds))
+        cf_profiles = list(peer_counterfactuals)
+        own_cf = progress.get("max_counterfactual_seconds")
+        own_task = progress.get("max_counterfactual_task")
+        if isinstance(own_cf, (int, float)) and not isinstance(own_cf, bool) and own_cf > 0:
+            cf_profiles.append((float(own_cf), own_task if isinstance(own_task, int) else None))
+        next_round = progress.get("last_round")
+        rounds_per_task = progress.get("rounds_per_task")
+        tasks = progress.get("expected_tasks")
+        next_task = (min((int(next_round) + 1) // int(rounds_per_task), int(tasks) - 1)
+                     if isinstance(next_round, int) and isinstance(rounds_per_task, int)
+                     and rounds_per_task > 0 and isinstance(tasks, int) and tasks > 0 else None)
+        for seconds, reference_task in cf_profiles:
+            task_scale = 1.0
+            if (next_task is not None and isinstance(reference_task, int)
+                    and reference_task >= 0):
+                task_scale = (next_task + 1) / (reference_task + 1)
+            threshold = max(threshold, 2.0 * float(seconds) * task_scale)
+    return threshold
 
 
 def active_slow_round(progress_status: dict[str, Any] | None,
@@ -799,6 +1113,18 @@ def active_slow_round(progress_status: dict[str, Any] | None,
             and 0 <= heartbeat_age <= STALE_HEARTBEAT_SECONDS
             and isinstance(rss, int) and not isinstance(rss, bool) and rss > 0
             and progress_status.get("no_progress_seconds", float("inf")) <= threshold_seconds)
+
+
+def progress_event_observed(progress: dict[str, Any]) -> dict[str, Any]:
+    """Select progress fields persisted for stall and active-resource accounting."""
+    fields = (
+        "round_records", "last_round", "last_task", "log_bytes",
+        "artifact_count", "artifact_bytes", "artifact_latest_mtime_ns",
+        "output_tree_file_count", "output_tree_bytes",
+        "round_file_bytes", "round_file_mtime_ns", "round_seconds",
+        "child_pid", "child_rss_bytes",
+    )
+    return {key: progress.get(key) for key in fields}
 
 
 def round_robin_indices(count: int, start_index: int = 0) -> list[int]:
@@ -838,7 +1164,7 @@ def dependencies_match(db: Path, attempt: dict[str, Any], receipt: dict[str, Any
     try:
         for job_id in dependencies:
             row = conn.execute(
-                """SELECT j.state,a.artifacts_json FROM jobs AS j
+                """SELECT j.state,a.artifacts_json,a.host FROM jobs AS j
                    JOIN attempts AS a ON a.job_id=j.job_id
                    WHERE j.job_id=? AND a.state='VERIFIED_COMPLETE'
                    ORDER BY a.attempt_no DESC LIMIT 1""",
@@ -846,7 +1172,10 @@ def dependencies_match(db: Path, attempt: dict[str, Any], receipt: dict[str, Any
             ).fetchone()
             if row is None or row[0] != "VERIFIED_COMPLETE" or not row[1]:
                 return False
-            artifacts = json.loads(row[1])
+            try:
+                artifacts = rebased_artifact_digests(json.loads(row[1]), row[2], attempt["host"])
+            except (KeyError, TypeError, ValueError):
+                return False
             if not isinstance(observed.get(job_id), dict) or observed[job_id] != artifacts:
                 return False
     finally:
@@ -863,7 +1192,11 @@ def persist_local_campaign_state(db: Path, state: dict[str, Any]) -> None:
 
 def remote_launch(host: Host, suite: str, job_id: str, attempt_id: str,
                   gpu_index: int | None, campaign_source_commit: str,
-                  runtime_commit: str, expected_job_sha256: str) -> tuple[str, int | None]:
+                  runtime_commit: str, expected_job_sha256: str,
+                  dependency_manifest_json: str | None = None,
+                  dependency_manifest_sha256: str | None = None,
+                  reuse_only: bool = False,
+                  resume_checkpoint: bool = False) -> tuple[str, int | None]:
     ledger = suite_ledger_path(host, suite)
     session = "fcl_" + attempt_id.replace("-", "")[:24]
     launch_log = str(Path(host.root) / "research_results/.incremental_fleet/launches" /
@@ -873,14 +1206,32 @@ def remote_launch(host: Host, suite: str, job_id: str, attempt_id: str,
                "--campaign-source-commit", campaign_source_commit,
                "--runtime-commit", runtime_commit,
                "--expected-job-sha256", expected_job_sha256]
+    manifest_path = None
+    manifest_setup = ""
+    if dependency_manifest_json is not None:
+        if not dependency_manifest_sha256:
+            raise ValueError("secondary-host launch lacks a dependency manifest digest")
+        manifest_path = str(Path(host.root) / "research_results/.incremental_fleet/dependency_manifests" /
+                            f"{attempt_id}.json")
+        command += ["--dependency-manifest", manifest_path,
+                    "--dependency-manifest-sha256", dependency_manifest_sha256]
+        import base64
+        encoded = base64.b64encode(dependency_manifest_json.encode("utf-8")).decode("ascii")
+        manifest_setup = (f"mkdir -p {shlex.quote(str(Path(manifest_path).parent))} && "
+                          f"test ! -e {shlex.quote(manifest_path)} && "
+                          f"printf %s {shlex.quote(encoded)} | base64 -d > {shlex.quote(manifest_path)} && ")
     if gpu_index is not None:
         command += ["--gpu-id", str(gpu_index)]
+    if reuse_only:
+        command.append("--reuse-only")
+    if resume_checkpoint:
+        command.append("--resume-checkpoint")
     # Preserve Python/bootstrap failures too. The worker creates its own
     # attempt directory only after validating the row, revision, and
     # dependencies, so redirecting solely to worker.log loses precisely the
     # failures that happen before those checks complete.
     wrapper = "exec " + shlex.join(command) + " >> " + shlex.quote(launch_log) + " 2>&1"
-    remote = (f"mkdir -p {shlex.quote(str(Path(launch_log).parent))} && "
+    remote = (manifest_setup + f"mkdir -p {shlex.quote(str(Path(launch_log).parent))} && "
               f"cd {shlex.quote(host.root)} && tmux new-session -d -s {shlex.quote(session)} -- "
               + "bash -lc " + shlex.quote(wrapper))
     ssh(host, remote, timeout=30)
@@ -991,6 +1342,20 @@ class Coordinator:
             expected_suite_digests[Path(relative).name] = digest
         results: dict[str, Any] = {}
         for key, host in HOSTS.items():
+            if key in DISABLED_EXECUTION_HOSTS:
+                results[key] = {"host": key, "disabled_by_user": True,
+                                "inventory_error": "execution host withdrawn by user",
+                                "root_exists": False, "commit": None, "gpus": [],
+                                "workers": [], "sessions": [], "ram_total_bytes": 0,
+                                "ram_available_bytes": 0, "disk_total_bytes": 0,
+                                "disk_available_bytes": 0, "python": None, "tmux": None,
+                                "worker_sha256": None,
+                                "ledger_check": {"valid": False,
+                                                  "error": "execution host withdrawn by user"},
+                                "checkout_current": False, "checkout_compatible": False,
+                                "ledger_current": False, "worker_current": False,
+                                "device_floors_bytes": []}
+                continue
             if key == "v100" and (self.cpu_sample is None or time.monotonic() - self.cpu_sample[0] > 300):
                 try:
                     cores, busy, window = cpu_busy_sample(host)
@@ -1042,6 +1407,7 @@ class Coordinator:
                                     used_bytes=0,
                                     free_bytes=gpu["free_mib"] * 1024**2,
                                     reservations_bytes=0,
+                                    process_memory=gpu.get("process_memory", []),
                                     context=json.dumps({
                                         "source_commit": info.get("commit"),
                                         "floor_bytes": device_floor(host, i),
@@ -1128,8 +1494,8 @@ class Coordinator:
 
     def assign_suites(self) -> None:
         # Keep every suite's datasets and dependency artifacts on one host.
-        # Use L40 for the rotated domain suite only if its user floor is met
-        # before that suite has started; otherwise its paired H100 can host it.
+        # L40 is withdrawn from this campaign; place any unassigned rotated
+        # domain suite on H100 without querying L40.
         current = sqlite3.connect(self.db)
         try:
             for suite in LEDGERS:
@@ -1144,12 +1510,9 @@ class Coordinator:
             if missing:
                 raise RuntimeError(f"partial suite-host placement needs reconciliation: {sorted(missing)}")
             return
-        l40 = self.host_inventories["l40"]
-        l40_ready = bool(l40.get("gpus") and
-                         l40["gpus"][0]["free_mib"] * 1024**2 >= HOSTS["l40"].floors[0])
         placement = {"task_il": "mtech", "class_il": "v100",
                      "domain_permuted": "h100",
-                     "domain_rotated": "l40" if l40_ready else "h100"}
+                     "domain_rotated": "h100"}
         for suite, host in placement.items():
             set_suite_host(self.db, suite, host)
         self.suite_hosts = placement
@@ -1162,33 +1525,108 @@ class Coordinator:
     def active_host_reservations(self, key: str) -> tuple[int, int]:
         conn = sqlite3.connect(self.db)
         try:
-            rows = conn.execute("SELECT environment_json FROM attempts WHERE host=? AND state IN "
+            rows = conn.execute("SELECT a.attempt_id, a.state, a.environment_json, j.suite, j.kind "
+                                "FROM attempts a JOIN jobs j ON j.job_id=a.job_id "
+                                "WHERE a.host=? AND a.state IN "
                                 "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
                                 (key,)).fetchall()
             ram = disk = 0
-            for (raw,) in rows:
+            for attempt_id, state, raw, suite, kind in rows:
                 env = json.loads(raw)
-                ram += int(env.get("reserved_ram_bytes", 0))
-                disk += int(env.get("reserved_disk_bytes", 0))
+                # available_ram_bytes already reflects each live process's
+                # current RSS. Reserve only the estimated growth from its
+                # latest fresh RSS to the per-job RAM estimate; subtracting
+                # the full estimate again double-counts resident memory and
+                # can strand otherwise admissible capacity.
+                ram_reserve = int(env.get("reserved_ram_bytes", 0))
+                if state == "RUNNING" and ram_reserve:
+                    progress = conn.execute(
+                        "SELECT observed_at, details_json FROM events "
+                        "WHERE attempt_id=? AND event='RUN_PROGRESS' ORDER BY event_id DESC LIMIT 1",
+                        (attempt_id,)).fetchone()
+                    if progress:
+                        observed_at, details_raw = progress
+                        try:
+                            observed_time = dt.datetime.fromisoformat(observed_at)
+                            age = (dt.datetime.now(dt.timezone.utc) - observed_time).total_seconds()
+                            details = json.loads(details_raw)
+                            rss = int(details.get("observed", {}).get("child_rss_bytes", 0))
+                            if 0 <= age <= STALE_HEARTBEAT_SECONDS and rss > 0:
+                                ram_reserve = max(0, ram_reserve - rss)
+                        except (TypeError, ValueError, json.JSONDecodeError):
+                            pass
+                ram += ram_reserve
+                disk_reserve = int(env.get("reserved_disk_bytes", 0))
+                if suite == "class_il" and kind == "train" and not env.get("reuse_only"):
+                    disk_reserve = min(disk_reserve, 3 * GIB // 2)
+                # statvfs already reflects bytes written by a live run. Reserve
+                # only the unused portion of its disk allowance, using the
+                # latest fresh artifact-size measurement just as RAM accounting
+                # uses the latest RSS measurement. Keep the full allowance if
+                # progress is missing or stale.
+                if state in ("RUNNING", "STALLED_SUSPECTED", "AWAITING_VERIFICATION") and disk_reserve:
+                    progress = conn.execute(
+                        "SELECT observed_at, details_json FROM events "
+                        "WHERE attempt_id=? AND event='RUN_PROGRESS' ORDER BY event_id DESC LIMIT 1",
+                        (attempt_id,)).fetchone()
+                    if progress:
+                        observed_at, details_raw = progress
+                        try:
+                            observed_time = dt.datetime.fromisoformat(observed_at)
+                            age = (dt.datetime.now(dt.timezone.utc) - observed_time).total_seconds()
+                            details = json.loads(details_raw)
+                            observed = details.get("observed", {})
+                            # The configured artifact list omits evolving large
+                            # files such as checkpoint.pt. statvfs already
+                            # includes the whole output tree, so subtract its
+                            # measured allocated bytes, not only the smaller
+                            # finalized-artifact subset.
+                            measured_tree = observed.get("output_tree_bytes")
+                            if not isinstance(measured_tree, int) or measured_tree < 0:
+                                measured_tree = observed.get("artifact_bytes", 0)
+                            artifact_bytes = int(measured_tree)
+                            if 0 <= age <= STALE_HEARTBEAT_SECONDS and artifact_bytes >= 0:
+                                disk_reserve = max(0, disk_reserve - artifact_bytes)
+                        except (TypeError, ValueError, json.JSONDecodeError):
+                            pass
+                disk += disk_reserve
             return ram, disk
         finally:
             conn.close()
 
     @staticmethod
     def resource_estimate(job: dict[str, Any]) -> tuple[int, int]:
-        disk = GIB if job["kind"] in ("analysis", "validate") else 2 * GIB
-        ram = 2 * GIB if job["kind"] in ("generate", "validate", "analysis") else 4 * GIB
+        # Twelve strictly verified V100 class-IL outputs measured 655-947 MiB.
+        # A 1.5 GiB allowance leaves at least ~58% above that observed maximum.
+        # Seven strictly verified V100 Task-IL output trees measured up to
+        # 1,015,306,709 bytes. A 1.25 GiB allowance leaves about 32% headroom.
+        if job["kind"] in ("analysis", "validate"):
+            disk = GIB
+        elif job.get("suite") == "class_il" and job["kind"] == "train":
+            disk = 3 * GIB // 2
+        elif job.get("suite") == "task_il" and job["kind"] == "train":
+            disk = 5 * GIB // 4
+        else:
+            disk = 2 * GIB
+        if job["kind"] in ("generate", "validate", "analysis"):
+            ram = 2 * GIB
+        elif retry_reuse_only(job):
+            # Measured strict validator peak was ~49 MiB. The worker streams
+            # artifact hashes and --reuse-only fails closed before training.
+            ram = GIB
+        else:
+            ram = 4 * GIB
         return ram, disk
 
     def reserve_disk_ram_ok(self, key: str, job: dict[str, Any]) -> tuple[bool, str]:
         info = self.host_inventories[key]
-        ram_estimate, disk_estimate = self.resource_estimate(job)
-        ram_reserved, disk_reserved = self.active_host_reservations(key)
-        if info["disk_available_bytes"] - disk_reserved < MIN_DISK_HEADROOM + disk_estimate:
+        _, disk_estimate = self.resource_estimate(job)
+        _, disk_reserved = self.active_host_reservations(key)
+        disk_headroom = V100_MIN_DISK_HEADROOM if key == "v100" else MIN_DISK_HEADROOM
+        if info["disk_available_bytes"] - disk_reserved < disk_headroom + disk_estimate:
             return False, "disk headroom below mandatory reserve plus attempt estimate"
-        if info["ram_available_bytes"] - ram_reserved < MIN_RAM_HEADROOM + ram_estimate:
-            return False, "available RAM below mandatory reserve plus attempt estimate"
-        return True, "host RAM and disk headroom pass"
+        return True, (f"disk headroom passes with {disk_headroom} byte floor; "
+                      "RAM admission disabled by user instruction; monitor for OOM")
 
     def latest_v100_cpu_ok(self) -> tuple[bool, dict[str, Any]]:
         now = time.monotonic()
@@ -1207,7 +1645,66 @@ class Coordinator:
         return busy <= cores / 2, {"logical_cpus": cores, "busy_core_equivalents": busy,
                                   "window_seconds": window}
 
+    def verified_dependency_manifest(self, host: Host,
+                                     job: dict[str, Any]) -> dict[str, Any] | None:
+        """Build a host-path-mapped manifest from authoritative verified receipts.
+
+        Primary suite hosts continue to revalidate their local dependency
+        outputs in the worker. Secondary hosts receive the exact artifact
+        digests already accepted by the central ledger; this avoids copying
+        large checkpoint files merely to re-prove the same dependency.
+        """
+        primary = self.suite_hosts.get(job["suite"])
+        if primary == host.key:
+            return None
+        conn = sqlite3.connect(self.db)
+        conn.row_factory = sqlite3.Row
+        entries: dict[str, Any] = {}
+        try:
+            for dep_id in job.get("dependencies", []):
+                dep_row = conn.execute("SELECT job_json,source_commit FROM jobs WHERE job_id=?",
+                                       (dep_id,)).fetchone()
+                attempt = conn.execute(
+                    "SELECT attempt_id,host,artifacts_json,state FROM attempts "
+                    "WHERE job_id=? AND state='VERIFIED_COMPLETE' ORDER BY attempt_no DESC LIMIT 1",
+                    (dep_id,)).fetchone()
+                if dep_row is None or attempt is None or not attempt["artifacts_json"]:
+                    raise ValueError(f"dependency {dep_id} lacks an authoritative verified artifact receipt")
+                source_host = attempt["host"]
+                if source_host not in HOSTS:
+                    raise ValueError(f"dependency {dep_id} was produced on an unknown host {source_host}")
+                source_artifacts = json.loads(attempt["artifacts_json"])
+                if not isinstance(source_artifacts, dict) or not source_artifacts:
+                    raise ValueError(f"dependency {dep_id} has an empty artifact receipt")
+                mapped_job = host_job(host, json.loads(dep_row["job_json"]))
+                ledger_check = self.host_inventories[host.key].get("ledger_check", {})
+                suite_name = Path(LEDGERS[job["suite"]]).name
+                fingerprints = ledger_check.get("suite_fingerprints", {}).get(suite_name, [])
+                if len(fingerprints) > 1:
+                    raise ValueError(f"remote {job['suite']} ledger has mixed implementation fingerprints")
+                if fingerprints:
+                    mapped_job["implementation_sha256"] = fingerprints[0]
+                mapped_artifacts = rebased_artifact_digests(source_artifacts, source_host, host.key)
+                if set(mapped_artifacts) != set(mapped_job.get("artifacts", [])):
+                    raise ValueError(f"dependency {dep_id} artifact paths do not map to the secondary host")
+                entries[dep_id] = {
+                    "source_attempt_id": attempt["attempt_id"],
+                    "source_host": source_host,
+                    "job_sha256": canonical_job_sha256(mapped_job),
+                    "artifact_sha256": mapped_artifacts,
+                }
+        finally:
+            conn.close()
+        return {"schema": 1, "job_id": job["job_id"],
+                "source_commit": self.source_commit, "dependencies": entries}
+
     def launch(self, host_key: str, job: dict[str, Any], gpu: dict[str, Any] | None) -> None:
+        if gpu is not None and (host_key, int(gpu["index"])) in DISABLED_EXECUTION_DEVICES:
+            self.last_cycle.setdefault("blocked", []).append({
+                "job_id": job["job_id"], "host": host_key,
+                "gpu_uuid": gpu.get("uuid"),
+                "reason": "device excluded to protect unrelated user workloads"})
+            return False
         # Launches are serialized fleet-wide. Refresh device memory after the
         # wait so admission is based only on current free VRAM at dispatch.
         self.wait_for_launch_spacing()
@@ -1233,13 +1730,20 @@ class Coordinator:
                     "job_id": job["job_id"], "host": host_key,
                     "reason": "assigned GPU absent from fresh inventory"})
                 return False
-            floor = device_floor(host, gpu["index"])
+            live_campaign_pids = active_campaign_pids(self.db, host_key)
+            live_peak_bytes = active_campaign_vram_high_water_bytes(
+                self.db, host_key, gpu, live_campaign_pids)
+            floor, admission_evidence = measured_device_admission_bar(
+                host, gpu, job, live_campaign_pids, live_peak_bytes)
+            admission_evidence["campaign_pids"] = sorted(live_campaign_pids)
+            gpu["admission_bar"] = admission_evidence
             free_now = int(gpu["free_mib"]) * 1024**2
             if free_now <= floor:
                 self.last_cycle.setdefault("blocked", []).append({
                     "job_id": job["job_id"], "host": host_key, "gpu_uuid": gpu["uuid"],
-                    "reason": "current free-VRAM floor not met",
-                    "free_bytes": free_now, "floor_bytes": floor})
+                    "reason": "current free VRAM does not clear measured live-worker admission bar",
+                    "free_bytes": free_now, "floor_bytes": floor,
+                    "admission_evidence": admission_evidence})
                 return False
         good, resource_reason = self.reserve_disk_ram_ok(host_key, job)
         if not good:
@@ -1277,13 +1781,39 @@ class Coordinator:
         gpu_uuid = gpu["uuid"] if gpu else None
         gpu_index = gpu["index"] if gpu else None
         expected_peak = 0
-        floor = device_floor(host, gpu_index) if gpu else 0
+        floor = (int(gpu["admission_bar"]["measured_admission_bar_bytes"])
+                 if gpu else 0)
         free = gpu["free_mib"] * 1024**2 if gpu else None
+        reuse_only = retry_reuse_only(job)
         ram_reservation, disk_reservation = self.resource_estimate(job)
         attempt_id = str(uuid.uuid4())
+        try:
+            dependency_manifest = self.verified_dependency_manifest(host, job)
+            dependency_manifest_json = (json.dumps(dependency_manifest, sort_keys=True,
+                                                   separators=(",", ":"))
+                                        if dependency_manifest is not None else None)
+            dependency_manifest_sha256 = (hashlib.sha256(dependency_manifest_json.encode()).hexdigest()
+                                          if dependency_manifest_json is not None else None)
+        except Exception as error:
+            self.last_cycle.setdefault("blocked", []).append({
+                "job_id": job["job_id"], "host": host_key,
+                "reason": "central dependency receipt mapping failed", "detail": repr(error)})
+            return False
+        conn = sqlite3.connect(self.db)
+        try:
+            data_attestation = suite_data_host_attestation(conn, job["suite"], host_key)
+        finally:
+            conn.close()
         command = [host.python, "scripts/incremental_fleet_worker.py", "--ledger",
                    suite_ledger_path(host, job["suite"]), "--job-id", job["job_id"],
                    "--attempt-id", attempt_id]
+        if reuse_only:
+            command.append("--reuse-only")
+        if dependency_manifest_json is not None:
+            manifest_path = str(Path(host.root) / "research_results/.incremental_fleet/dependency_manifests" /
+                                f"{attempt_id}.json")
+            command += ["--dependency-manifest", manifest_path,
+                        "--dependency-manifest-sha256", dependency_manifest_sha256]
         if gpu:
             command += ["--gpu-id", str(gpu_index)]
         try:
@@ -1294,10 +1824,14 @@ class Coordinator:
                              "runtime_commit": remote_runtime_commit,
                              "runtime": host.python, "suite_ledger": suite_ledger_path(host, job["suite"]),
                              "scientific_command": host_command(host, job["job"]["command"]),
+                             "suite_data_host_attestation": data_attestation,
+                             "dependency_manifest_sha256": dependency_manifest_sha256,
                              "host_capacity_rationale": resource_reason, "v100_cpu_sample": cpu,
-                             "gpu_admission_mode": "current_free_floor" if gpu else None,
+                             "gpu_admission_mode": "current_free_plus_live_worker_bar" if gpu else None,
                              "free_vram_at_launch_bytes": free,
                              "vram_floor_bytes": floor,
+                             "gpu_admission_evidence": gpu.get("admission_bar") if gpu else None,
+                             "reuse_only": reuse_only,
                              "reserved_ram_bytes": ram_reservation,
                              "reserved_disk_bytes": disk_reservation},
                 free_vram_bytes=free, expected_peak_bytes=expected_peak,
@@ -1313,7 +1847,10 @@ class Coordinator:
         try:
             session, pid = remote_launch(host, job["suite"], job["job_id"], attempt,
                                          gpu_index, self.source_commit, remote_runtime_commit,
-                                         expected_job_sha256)
+                                         expected_job_sha256, dependency_manifest_json,
+                                         dependency_manifest_sha256,
+                                         reuse_only=reuse_only,
+                                         resume_checkpoint=job.get("state") == "RETRY_READY")
             launched_at = utc_now()
             update_attempt(self.db, attempt, "STARTING", pid=pid, session_id=session,
                            process_start=launched_at)
@@ -1322,6 +1859,7 @@ class Coordinator:
                 "attempt_id": attempt, "host": host_key, "gpu_uuid": gpu_uuid,
                 "device_index": gpu_index, "session": session,
                 "current_free_vram_bytes": free, "vram_floor_bytes": floor,
+                "reuse_only": reuse_only,
                 "admission_mode": "current_free_floor" if gpu else "host_only"})
             return True
         except Exception as error:
@@ -1347,12 +1885,11 @@ class Coordinator:
         snapshots = remote_attempt_status(host, rows)
         inventory = self.host_inventories[host_key]
         round_profiles: dict[tuple[str, str], list[float]] = {}
+        suite_round_profiles: dict[str, list[float]] = {}
+        counterfactual_profiles: dict[tuple[str, str], list[tuple[float, int | None]]] = {}
         for candidate in rows:
             candidate_progress = (snapshots.get(candidate["attempt_id"], {}).get("progress") or {})
             round_seconds = candidate_progress.get("round_seconds")
-            if not (isinstance(round_seconds, (int, float))
-                    and not isinstance(round_seconds, bool) and round_seconds > 0):
-                continue
             try:
                 candidate_job = json.loads(candidate["job_json"])
                 signal = candidate_job.get("config", {}).get("signal")
@@ -1360,7 +1897,16 @@ class Coordinator:
                 signal = None
             if isinstance(signal, str) and signal:
                 key = (candidate["suite"], signal)
-                round_profiles.setdefault(key, []).append(float(round_seconds))
+                if (isinstance(round_seconds, (int, float))
+                        and not isinstance(round_seconds, bool) and round_seconds > 0):
+                    round_profiles.setdefault(key, []).append(float(round_seconds))
+                    suite_round_profiles.setdefault(candidate["suite"], []).append(float(round_seconds))
+                cf_seconds = candidate_progress.get("max_counterfactual_seconds")
+                cf_task = candidate_progress.get("max_counterfactual_task")
+                if (isinstance(cf_seconds, (int, float))
+                        and not isinstance(cf_seconds, bool) and cf_seconds > 0):
+                    counterfactual_profiles.setdefault(key, []).append(
+                        (float(cf_seconds), cf_task if isinstance(cf_task, int) else None))
         for attempt in rows:
             aid = attempt["attempt_id"]
             evidence = snapshots.get(aid, {})
@@ -1375,11 +1921,7 @@ class Coordinator:
                 expected = {"rounds": progress.get("expected_rounds"),
                             "tasks": progress.get("expected_tasks"),
                             "artifacts": progress.get("expected_artifact_count")}
-                observed = {key: progress.get(key) for key in (
-                    "round_records", "last_round", "last_task", "log_bytes",
-                    "artifact_count", "artifact_bytes", "artifact_latest_mtime_ns",
-                    "round_file_bytes", "round_file_mtime_ns", "round_seconds",
-                    "child_pid", "child_rss_bytes")}
+                observed = progress_event_observed(progress)
                 try:
                     progress_status = record_progress_snapshot(
                         self.db, attempt["job_id"], aid, expected=expected, observed=observed)
@@ -1478,7 +2020,9 @@ class Coordinator:
                 except (TypeError, ValueError):
                     signal_key = (attempt["suite"], None)
                 threshold = stall_progress_threshold(
-                    progress or {}, round_profiles.get(signal_key, ()))
+                    progress or {}, round_profiles.get(signal_key, ()),
+                    counterfactual_profiles.get(signal_key, ()),
+                    suite_round_profiles.get(attempt["suite"], ()))
                 if current == "STARTING" and heartbeat.get("state") == "RUNNING":
                     update_attempt(self.db, aid, "RUNNING", pid=heartbeat.get("child_pid"),
                                    session_id=attempt.get("session_id"),
@@ -1532,7 +2076,10 @@ class Coordinator:
     def reconcile(self) -> None:
         rows = active_attempt_rows(self.db)
         for host_key in HOSTS:
-            host_rows = [row for row in rows if row["host"] == host_key]
+            if host_key in DISABLED_EXECUTION_HOSTS:
+                continue
+            host_rows = [row for row in rows if row["host"] == host_key
+                         and (host_key, row.get("device_index")) not in DISABLED_EXECUTION_DEVICES]
             if host_rows:
                 try:
                     self.reconcile_host(host_key, host_rows)
@@ -1543,40 +2090,87 @@ class Coordinator:
 
     def schedule(self) -> None:
         self.assign_suites()
-        priority = ("h100", "mtech", "v100", "l40")
+        # Keep H100 and Mtech first. After those higher-priority checks, rotate
+        # L40 and V100 so a long ready queue on either host cannot starve the
+        # other eligible device. The global one-minute launch spacing remains.
         conn = sqlite3.connect(self.db)
         try:
             row = conn.execute(
                 "SELECT device_index FROM attempts WHERE host='h100' AND device_index IN (0,1) "
                 "ORDER BY claimed_at DESC LIMIT 1").fetchone()
             last_h100_index = next_h100_device_index(row[0] if row else None)
+            row = conn.execute(
+                "SELECT a.host FROM attempts a JOIN jobs j USING(job_id) "
+                "WHERE a.host IN ('l40','v100') AND a.device_index IS NOT NULL "
+                "AND j.kind='train' ORDER BY a.claimed_at DESC LIMIT 1").fetchone()
+            priority = dispatch_host_priority(row[0] if row else None)
         finally:
             conn.close()
         next_cpu_host = 0
 
-        def recovery_gate() -> bool:
+        def recovery_blocked_hosts() -> set[str]:
             conn = sqlite3.connect(self.db)
             try:
-                job_states = [row[0] for row in conn.execute(
-                    "SELECT state FROM jobs WHERE state IN ('FAILED','INTERRUPTED','NEEDS_AUDIT')")]
-                attempt_states = [row[0] for row in conn.execute(
-                    "SELECT state FROM attempts WHERE state='STALLED_SUSPECTED'")]
+                blocked: set[str] = set()
+                unresolved = conn.execute(
+                    "SELECT job_id FROM jobs WHERE state IN ('FAILED','INTERRUPTED','NEEDS_AUDIT')"
+                ).fetchall()
+                for (job_id,) in unresolved:
+                    latest = conn.execute(
+                        "SELECT host FROM attempts WHERE job_id=? ORDER BY attempt_no DESC LIMIT 1",
+                        (job_id,)).fetchone()
+                    if latest and latest[0] in HOSTS:
+                        blocked.add(latest[0])
+                    else:
+                        # Without an attempt host, preserve the global safety
+                        # barrier because the affected execution host is unknown.
+                        blocked.update(HOSTS)
+                blocked.update(row[0] for row in conn.execute(
+                    "SELECT DISTINCT host FROM attempts WHERE state='STALLED_SUSPECTED' "
+                    "AND host IN ('mtech','v100','h100')"))
+                retries = conn.execute(
+                    "SELECT attempt_id,host FROM attempts WHERE attempt_no>1 AND state IN "
+                    "('CLAIMED','STARTING','RUNNING','AWAITING_VERIFICATION')"
+                ).fetchall()
+                for attempt_id, host in retries:
+                    progress = conn.execute(
+                        "SELECT details_json FROM events WHERE attempt_id=? AND event='RUN_PROGRESS' "
+                        "ORDER BY event_id DESC", (attempt_id,)).fetchall()
+                    healthy_progress = False
+                    for (details_json,) in progress:
+                        try:
+                            if json.loads(details_json).get("progressed") is True:
+                                healthy_progress = True
+                                break
+                        except (TypeError, ValueError, json.JSONDecodeError):
+                            continue
+                    if not healthy_progress:
+                        if host in HOSTS:
+                            blocked.add(host)
+                        else:
+                            blocked.update(HOSTS)
             finally:
                 conn.close()
-            return recovery_barrier_required(job_states, attempt_states)
+            return blocked
 
         while True:
             launched_any = False
-            recoveries_pending = recovery_gate()
-            # Fill both H100 devices first, alternating devices while they are
-            # above their independent floors. Only then move to Mtech, V100,
-            # and L40, in that order.
+            blocked_hosts = recovery_blocked_hosts()
+            ready_by_host: dict[str, list[dict[str, Any]]] = {}
             for host_key in priority:
                 if not self.host_is_dispatchable(host_key):
                     continue
-                candidates = [row for row in self.ready_for(host_key) if row["kind"] == "train"]
-                if recoveries_pending:
-                    candidates = [row for row in candidates if row["state"] == "RETRY_READY"]
+                ready = [row for row in self.ready_for(host_key)
+                         if row["kind"] == "train"]
+                candidates = recovery_dispatch_candidates(ready, host_key in blocked_hosts)
+                ready_by_host[host_key] = candidates
+            retry_hosts = {host_key for host_key, rows in ready_by_host.items()
+                           if any(row["state"] == "RETRY_READY" for row in rows)}
+            host_order = retry_first_host_order(priority, retry_hosts)
+            # Fill both H100 devices first, alternating devices while they are
+            # above their independent floors. Then use Mtech, L40, and V100.
+            for host_key in host_order:
+                candidates = ready_by_host.get(host_key, [])
                 if not candidates:
                     continue
                 host = HOSTS[host_key]
@@ -1602,14 +2196,30 @@ class Coordinator:
                     })
                     continue
                 self.host_inventories[host_key] = info
-                available = [gpu for gpu in info.get("gpus", [])
-                             if gpu["free_mib"] * 1024**2 > device_floor(host, gpu["index"])]
+                available = []
+                live_campaign_pids = active_campaign_pids(self.db, host_key)
+                for gpu in info.get("gpus", []):
+                    if (host_key, int(gpu["index"])) in DISABLED_EXECUTION_DEVICES:
+                        continue
+                    live_peak_bytes = active_campaign_vram_high_water_bytes(
+                        self.db, host_key, gpu, live_campaign_pids)
+                    bar, bar_evidence = measured_device_admission_bar(
+                        host, gpu, candidates[0], live_campaign_pids, live_peak_bytes)
+                    bar_evidence["campaign_pids"] = sorted(live_campaign_pids)
+                    gpu["admission_bar"] = bar_evidence
+                    if gpu["free_mib"] * 1024**2 > bar:
+                        available.append(gpu)
                 if not available:
                     for gpu in info.get("gpus", []):
+                        live_peak_bytes = active_campaign_vram_high_water_bytes(
+                            self.db, host_key, gpu, live_campaign_pids)
+                        bar, bar_evidence = measured_device_admission_bar(
+                            host, gpu, candidates[0], live_campaign_pids, live_peak_bytes)
+                        bar_evidence["campaign_pids"] = sorted(live_campaign_pids)
                         self.last_cycle.setdefault("blocked", []).append({"host": host_key,
                             "gpu_uuid": gpu["uuid"], "reason": "current free-VRAM floor not met",
                             "free_mib": gpu["free_mib"],
-                            "floor_bytes": device_floor(host, gpu["index"])})
+                            "floor_bytes": bar, "admission_evidence": bar_evidence})
                     continue
                 if host_key == "h100" and len(available) > 1:
                     gpu = next((item for item in available if item["index"] == last_h100_index),
@@ -1636,11 +2246,10 @@ class Coordinator:
                 host_key = priority[(next_cpu_host + offset) % len(priority)]
                 if not self.host_is_dispatchable(host_key):
                     continue
-                for row in self.ready_for(host_key):
-                    if recoveries_pending and row["state"] != "RETRY_READY":
-                        continue
-                    if row["kind"] not in ("generate", "validate", "analysis"):
-                        continue
+                cpu_ready = [row for row in self.ready_for(host_key)
+                             if row["kind"] in ("generate", "validate", "analysis")]
+                cpu_ready = recovery_dispatch_candidates(cpu_ready, host_key in blocked_hosts)
+                for row in cpu_ready:
                     good, _ = self.reserve_disk_ram_ok(host_key, row)
                     if good and self.launch(host_key, row, None):
                         next_cpu_host = (priority.index(host_key) + 1) % len(priority)
@@ -1649,10 +2258,14 @@ class Coordinator:
                 if launched_any:
                     break
             if not launched_any:
-                if recoveries_pending:
+                retry_hosts = {host_key for host_key, rows in ready_by_host.items()
+                               if any(row["state"] == "RETRY_READY" for row in rows)}
+                if blocked_hosts or retry_hosts:
                     self.last_cycle.setdefault("recovery_barrier", {
-                        "reason": "failed, interrupted, needs-audit, or suspected-stalled work remains",
-                        "fresh_pending_dispatch_paused": True,
+                        "reason": "recovery work remains on the listed hosts; unrelated hosts remain dispatchable",
+                        "blocked_hosts": sorted(blocked_hosts),
+                        "retry_hosts_waiting_for_capacity": sorted(retry_hosts),
+                        "fresh_pending_dispatch_paused": False,
                     })
                 break
 
@@ -1666,9 +2279,7 @@ class Coordinator:
                 "ORDER BY CASE WHEN state='RETRY_READY' THEN 0 ELSE 1 END,global_order").fetchall()
             result = []
             for row in rows:
-                assigned = conn.execute("SELECT value FROM campaign_meta WHERE key=?",
-                                        (f"suite_host:{row['suite']}",)).fetchone()
-                if not assigned or assigned[0] != host_key:
+                if not suite_host_authorized(conn, row["suite"], host_key):
                     continue
                 if conn.execute("SELECT 1 FROM attempts WHERE job_id=? AND state IN "
                                 "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
@@ -1679,6 +2290,19 @@ class Coordinator:
                        != "VERIFIED_COMPLETE" for dep in deps):
                     continue
                 spec = json.loads(row["job_json"])
+                assigned = conn.execute("SELECT value FROM campaign_meta WHERE key=?",
+                                        (f"suite_host:{row['suite']}",)).fetchone()
+                if assigned is not None and assigned[0] != host_key:
+                    dependency_specs = []
+                    for dep_id in deps:
+                        dep_row = conn.execute("SELECT job_json FROM jobs WHERE job_id=?",
+                                               (dep_id,)).fetchone()
+                        if dep_row is None:
+                            dependency_specs = []
+                            break
+                        dependency_specs.append(json.loads(dep_row[0]))
+                    if references_dependency_outputs(HOSTS[host_key], spec, dependency_specs):
+                        continue
                 result.append({**dict(row), "config": json.loads(row["config_json"]),
                                "dependencies": deps, "job": spec})
             return result

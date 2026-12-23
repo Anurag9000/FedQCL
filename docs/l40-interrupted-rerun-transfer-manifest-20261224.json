@@ -1,0 +1,1289 @@
+{
+  "artifact_reconciliation": "completed rerun artifacts are not copied to Kakarot yet; files0 lists and SHA256 values prepared",
+  "campaign_ledger": "/home/anurag-basistha/.local/state/fedqcl/incremental-fcl/fleet.sqlite3",
+  "completed_reruns": [
+    {
+      "artifact_count": 25,
+      "artifacts": [
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/analysis/ground_truth_comparison.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/analysis/ground_truth_comparison.json",
+          "sha256": "56e8a4565d1597e976c40cb04fa4bd8e6466c7809539f993d6cae0a8ac095c34"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/communication_clients.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/communication_clients.jsonl",
+          "sha256": "ff3e2b175355a720a6efd53098ed994392a7d4657a28e09709b424530cb38465"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/communication_events.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/communication_events.jsonl",
+          "sha256": "18210be9e0d239a7b0cdb7432bd7cc5ce9ce91fc95e95102f2d9f0fcb549ee44"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/communication_rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/communication_rounds.jsonl",
+          "sha256": "f51a2aee8415456fb4c54b1aaf72121d648a5088e5dfbd8549acc6edeb38a917"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/communication_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/communication_summary.json",
+          "sha256": "826a8aa864a23b738e95565b3db0d915a2dab022e5304cf726e147b6f9705dc0"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/config.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/config.json",
+          "sha256": "3f4148f275703d7c9def7c28c7483ca1c9a46b0c3958ced3a92b5458b2d118dd"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/counterfactuals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/counterfactuals.jsonl",
+          "sha256": "59524266bd1850adb27c2576e70657f8c2afb080f3d4975a72158f38f3a366ad"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/decisions.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/decisions.jsonl",
+          "sha256": "19246062455fe775645d872ac0cb1f5bcb30750f69f023e1e451cc8c23b676cc"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/final_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/final_summary.json",
+          "sha256": "a54ff250c60325201a64dbad8fd4a0b93e817948f131d628125d993b435deb62"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/allocation_index.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/allocation_index.npz",
+          "sha256": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/dataset_manifest.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/dataset_manifest.json",
+          "sha256": "5ed625cf32ed14fdc87f9e9496d9ea71babc1f152299a519ffd168e2847717c8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/distributions.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/distributions.npz",
+          "sha256": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/specification.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/specification.json",
+          "sha256": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/validation_receipt.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/ground_truth/validation_receipt.json",
+          "sha256": "2f39688da5ddb4b1235493bc9930e3b3a5008208e83512c4d565a33b4a9444b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/heldout_test_metrics.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/heldout_test_metrics.json",
+          "sha256": "0a5e5694f30150758d3f7bf265aff1737d529a264de4b72f47fde40f6097c79c"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/matched_byte_count_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/matched_byte_count_schedule.json",
+          "sha256": "5803540811c722cab017c99969b6413422ba09752fcd51052ec914c10965019f"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/matched_byte_plan.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/matched_byte_plan.json",
+          "sha256": "75ce8cadbb18589f20c9b4e308bfcc29e711f19de22601f34d512397ada7abd4"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/model_wire_schema.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/model_wire_schema.json",
+          "sha256": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/participation_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/participation_schedule.json",
+          "sha256": "99cd28c36ed1e0535417389ad132da5c2f6dcad633ffdf126df313618f44c024"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/provenance.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/provenance.json",
+          "sha256": "f0ca730c2e653f8d33c5aa8d8b1a6385904b88c62ee266be12b8cc3175533010"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/report_arrivals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/report_arrivals.jsonl",
+          "sha256": "5063078fdae760319e286521656c02bc78dac73885a15b44fd48ae9ab3b7f2b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/rounds.jsonl",
+          "sha256": "16c389e73f9e0a734bbb07d9acfbf47c96a1e45981a444dbe413c2c9e520ca86"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/server.pt",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/server.pt",
+          "sha256": "9d22dc7ec7f17167f3bf92730fd7e4b06d4fec62ce5197b5429b846235cad84d"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/server_metrics.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/server_metrics.jsonl",
+          "sha256": "f2891474638b99f27c6a4d917746137a35f85973be710ce958986f9be6b09104"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/status.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2/status.json",
+          "sha256": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+        }
+      ],
+      "job_id": "3aee191f1322623e",
+      "job_state": "VERIFIED_COMPLETE",
+      "l40_interrupted_attempt_id": "f44b16c8-91eb-424e-9bad-cbbdb142f6fb",
+      "latest_attempt_id": "a3c602fa-6749-44a3-809e-e44b0c187acd",
+      "latest_attempt_no": 4,
+      "latest_host": "v100",
+      "latest_state": "VERIFIED_COMPLETE",
+      "semantic_id": "TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M2"
+    },
+    {
+      "artifact_count": 25,
+      "artifacts": [
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/analysis/ground_truth_comparison.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/analysis/ground_truth_comparison.json",
+          "sha256": "27ef3d0a60ddaeefaba61440d26087b7b4360bc78413f9d1e144150095f97dac"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/communication_clients.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/communication_clients.jsonl",
+          "sha256": "b86ad4e40beec36c6558d16b7d25e96923c956b3d99e7a3e01678676a2e06ea8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/communication_events.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/communication_events.jsonl",
+          "sha256": "35136763f6a425bc0a95466fe041bf690a6cfa13d9539272820d1c65d6bafe1e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/communication_rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/communication_rounds.jsonl",
+          "sha256": "7191b3054ce2b4bbb753efc7e13448afbfeea97315d356f2f5c78a15f9b8d8ac"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/communication_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/communication_summary.json",
+          "sha256": "ba46655203257402eada9edd83da89a17ce6cb0455296bf664aa306c948d3809"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/config.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/config.json",
+          "sha256": "e45dd697643e39cbeefdf155a1fc23b99a366c730e2316035b2a997187b850b2"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/counterfactuals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/counterfactuals.jsonl",
+          "sha256": "c31325413b9b9d1f25f508132e30e7642a1f310070e868a68aa00af04fdcb43b"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/decisions.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/decisions.jsonl",
+          "sha256": "05811defcb29c0a97c976312662a1454f2293e0570a6cca6fe74b6e0298ddbc5"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/final_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/final_summary.json",
+          "sha256": "b9f40a060e481de00e633414cafde19aadc8d04a23ee71e3825bc9763a3765f9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/allocation_index.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/allocation_index.npz",
+          "sha256": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/dataset_manifest.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/dataset_manifest.json",
+          "sha256": "5ed625cf32ed14fdc87f9e9496d9ea71babc1f152299a519ffd168e2847717c8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/distributions.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/distributions.npz",
+          "sha256": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/specification.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/specification.json",
+          "sha256": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/validation_receipt.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/ground_truth/validation_receipt.json",
+          "sha256": "2f39688da5ddb4b1235493bc9930e3b3a5008208e83512c4d565a33b4a9444b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/heldout_test_metrics.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/heldout_test_metrics.json",
+          "sha256": "8c93750d5a2421cf258cda5120b37e5051901c3156c8f201bb4087584ac54642"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/matched_byte_count_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/matched_byte_count_schedule.json",
+          "sha256": "f0c6ae41a9b3209c7d5bc5a6ba1e6c9787ccdebfcc9acf1ff89fdf9d3e377d6a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/matched_byte_plan.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/matched_byte_plan.json",
+          "sha256": "0077e4e15b8b15a8079cd6e34600ee035f962c36dd82aac6af99334e575350db"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/model_wire_schema.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/model_wire_schema.json",
+          "sha256": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/participation_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/participation_schedule.json",
+          "sha256": "891c3877c401dd52963c7d4e080c1bdb700cc06ff09000ede7a9ac8ab3fef28e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/provenance.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/provenance.json",
+          "sha256": "61ff974b2d14335106038d0a3fef346da8b23f5c06cd2e3c61e7c26d126e24ce"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/report_arrivals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/report_arrivals.jsonl",
+          "sha256": "b7160cef970a8a5c7364fd025ae3a75a6dc6498c34f8a8d3bb45b7bb7625ba14"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/rounds.jsonl",
+          "sha256": "b702327a24ce0c942ede3ff62a8d9707eb4b16f64bc02e79b74a489b1c8a657d"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/server.pt",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/server.pt",
+          "sha256": "12def765f60ab47e96f5e64f6fcda4e0c96cbc95c53799878ac1d17304992688"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/server_metrics.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/server_metrics.jsonl",
+          "sha256": "214f82c2f056d5df6c85ee3c22443040ea5e9b63bb05d3fc848e65c15ecd664b"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/status.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2/status.json",
+          "sha256": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+        }
+      ],
+      "job_id": "bbac6074ecde947c",
+      "job_state": "VERIFIED_COMPLETE",
+      "l40_interrupted_attempt_id": "026aac86-2491-4b75-91b7-7b87f7225829",
+      "latest_attempt_id": "254696d4-6c8c-4aa4-8576-bd50859da895",
+      "latest_attempt_no": 4,
+      "latest_host": "mtech",
+      "latest_state": "VERIFIED_COMPLETE",
+      "semantic_id": "TASK_ONLY-seed42-k7-signal-A02-operator-hellinger-M2"
+    },
+    {
+      "artifact_count": 25,
+      "artifacts": [
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/analysis/ground_truth_comparison.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/analysis/ground_truth_comparison.json",
+          "sha256": "f3eae4122839a82092470907f58690a4ad37faa0fa3244d56c6fd8938d900742"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/communication_clients.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/communication_clients.jsonl",
+          "sha256": "f4cae9a407321fac49f6bb4c0fa1a3d5a4eda515af543d7454c360c0908233ac"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/communication_events.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/communication_events.jsonl",
+          "sha256": "c447514c212bb8ad589ae8a97c9d7d1ee30a6ca88a480489b4101b73794e7e04"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/communication_rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/communication_rounds.jsonl",
+          "sha256": "21140216f57962ea34ebd5125e34291ac226b1b162771346aca738807b8bbe81"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/communication_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/communication_summary.json",
+          "sha256": "328eb2c4e96d2e202aba0218aaa3294699ee18889f3af8ab6da3ab8d8e7f24a1"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/config.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/config.json",
+          "sha256": "3c9830cf3577a82503643efe682284538fe6be250fdba6099c314865a4d741f0"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/counterfactuals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/counterfactuals.jsonl",
+          "sha256": "50c4b4d2131ce0e102b6a379c16e88077280f67d49f7ef54af684337788c8220"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/decisions.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/decisions.jsonl",
+          "sha256": "7bb9ebc5e0eb3e64df2fd88c6ad0c3f215767f114ed4278442ee5558ed19e4ba"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/final_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/final_summary.json",
+          "sha256": "5ccac0163c0cc24f6d5efb82612e3cdf33654ace41e9a1f020578ce0b961b6ac"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/allocation_index.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/allocation_index.npz",
+          "sha256": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/dataset_manifest.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/dataset_manifest.json",
+          "sha256": "5ed625cf32ed14fdc87f9e9496d9ea71babc1f152299a519ffd168e2847717c8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/distributions.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/distributions.npz",
+          "sha256": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/specification.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/specification.json",
+          "sha256": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/validation_receipt.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/ground_truth/validation_receipt.json",
+          "sha256": "2f39688da5ddb4b1235493bc9930e3b3a5008208e83512c4d565a33b4a9444b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/heldout_test_metrics.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/heldout_test_metrics.json",
+          "sha256": "7ee90dc05c999a5304ad8d4249d2f094465181eb444e677e0e2f37d781b6c946"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/matched_byte_count_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/matched_byte_count_schedule.json",
+          "sha256": "dc92ed23093d82f9f0dfe5773ccdca51b0985ff68b34927a4c53a24913c0fcc4"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/matched_byte_plan.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/matched_byte_plan.json",
+          "sha256": "0e386626dba84028440d74f6d8bf3f31dcc4d5811544b574347611dcb833f53e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/model_wire_schema.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/model_wire_schema.json",
+          "sha256": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/participation_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/participation_schedule.json",
+          "sha256": "22199d91ff879889cf51485b07ce02649f1a18ee8339dee57899bb7f8ab82584"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/provenance.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/provenance.json",
+          "sha256": "8e76914e07c94ea4f6453c8af72a04860697796ddcbc03925d4bb96e96945009"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/report_arrivals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/report_arrivals.jsonl",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/rounds.jsonl",
+          "sha256": "82af4acbb2c76e6d2625eb77c0ee87abb0b60e0dea08ebf6f1f190801cb050db"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/server.pt",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/server.pt",
+          "sha256": "c742db3f7e77b1e50551d11d91a47626dc530bb03c4123f491efdec513cacc63"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/server_metrics.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/server_metrics.jsonl",
+          "sha256": "7accbd9995f4dac82bf70d50cf4be8d1e38b1857886188c164b54e0523a3ab5f"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/status.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3/status.json",
+          "sha256": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+        }
+      ],
+      "job_id": "d77b3776b9a25b5f",
+      "job_state": "VERIFIED_COMPLETE",
+      "l40_interrupted_attempt_id": "fa8cbffc-838f-4c68-990a-fdd8baf61b5b",
+      "latest_attempt_id": "f90392cd-f789-4a92-b32a-03e643c47536",
+      "latest_attempt_no": 3,
+      "latest_host": "mtech",
+      "latest_state": "VERIFIED_COMPLETE",
+      "semantic_id": "TASK_ONLY-seed42-k3-signal-A02-operator-hellinger-M3"
+    },
+    {
+      "artifact_count": 25,
+      "artifacts": [
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/analysis/ground_truth_comparison.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/analysis/ground_truth_comparison.json",
+          "sha256": "05677e95ac5d16190c47963554e3f1bc26b733326293e39314a8fe476254986e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/communication_clients.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/communication_clients.jsonl",
+          "sha256": "88be15e297844ea5271dd6de3e4b90b1c93fe141d8c646eb6ef6a6e27371bcd9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/communication_events.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/communication_events.jsonl",
+          "sha256": "cc31c20584164ce5fe7d6a31037f6678c0a5701cdd6a80187cfdb3b94982bcca"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/communication_rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/communication_rounds.jsonl",
+          "sha256": "c1a6930a6c7ada11b790f0143a0a1de21d70372c3ae4d5c375a6dbae2f61bea6"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/communication_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/communication_summary.json",
+          "sha256": "258e002b7ee2442f84da153f7c902c54a14f1770110e528f439f3b265c5e6a64"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/config.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/config.json",
+          "sha256": "6e7eee82114ea6327474d17b3e295aca238b013c6412ebb3836133649a23fc63"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/counterfactuals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/counterfactuals.jsonl",
+          "sha256": "31879610df1a1f71541993ec971c8c00f73cc22532343deb9c490a404e8c9b2b"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/decisions.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/decisions.jsonl",
+          "sha256": "a49c5cb0275b7469f6d2ce8378a3e229bed96cfcfb4ebeeace46fed1cf6855d0"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/final_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/final_summary.json",
+          "sha256": "0b021bacb7d719ead23fbac7bb0c312a519333571ef0fcb961e1d6dcf4d917aa"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/allocation_index.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/allocation_index.npz",
+          "sha256": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/dataset_manifest.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/dataset_manifest.json",
+          "sha256": "5ed625cf32ed14fdc87f9e9496d9ea71babc1f152299a519ffd168e2847717c8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/distributions.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/distributions.npz",
+          "sha256": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/specification.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/specification.json",
+          "sha256": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/validation_receipt.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/ground_truth/validation_receipt.json",
+          "sha256": "2f39688da5ddb4b1235493bc9930e3b3a5008208e83512c4d565a33b4a9444b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/heldout_test_metrics.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/heldout_test_metrics.json",
+          "sha256": "3513a2a003ec9e5911508ce6d40f944510b13571a797d6f24a563c778a25e070"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/matched_byte_count_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/matched_byte_count_schedule.json",
+          "sha256": "5803540811c722cab017c99969b6413422ba09752fcd51052ec914c10965019f"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/matched_byte_plan.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/matched_byte_plan.json",
+          "sha256": "dc2f2fc3917f736edcaa0b9fcf0ecbf2b7479b029f462f3e6013520808f0fb5f"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/model_wire_schema.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/model_wire_schema.json",
+          "sha256": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/participation_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/participation_schedule.json",
+          "sha256": "99cd28c36ed1e0535417389ad132da5c2f6dcad633ffdf126df313618f44c024"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/provenance.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/provenance.json",
+          "sha256": "67f2fe0b7dd7efc80212866689ad463ed6c5880cb83184c90dcfd9c0d32d8802"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/report_arrivals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/report_arrivals.jsonl",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/rounds.jsonl",
+          "sha256": "d3dd33aeedaf6ba0d62d9296178fcf03d8e15c87fc523f3e84a4eefa1632c91b"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/server.pt",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/server.pt",
+          "sha256": "3b668bc36181255e195683629b98b74a017bec00e51e7183cd39c76d17b1e79e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/server_metrics.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/server_metrics.jsonl",
+          "sha256": "b1a300d06d2b7003c5d99a3a85a4caa5287f915ebfb1f738c1937b30ac06bb8b"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/status.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3/status.json",
+          "sha256": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+        }
+      ],
+      "job_id": "e39dd8e3dadc9868",
+      "job_state": "VERIFIED_COMPLETE",
+      "l40_interrupted_attempt_id": "c6d2eb8b-63c8-4546-b563-9b95b702e6a2",
+      "latest_attempt_id": "79647788-22bc-4a7e-a3ce-3fa361a37200",
+      "latest_attempt_no": 3,
+      "latest_host": "v100",
+      "latest_state": "VERIFIED_COMPLETE",
+      "semantic_id": "TASK_ONLY-seed42-k5-signal-A02-operator-hellinger-M3"
+    },
+    {
+      "artifact_count": 25,
+      "artifacts": [
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/analysis/ground_truth_comparison.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/analysis/ground_truth_comparison.json",
+          "sha256": "2e812908b185da720b8a8bcfbddfcf783fabd5e5f403bbefbdac55c39c5ee77f"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/communication_clients.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/communication_clients.jsonl",
+          "sha256": "24ba7084aa478ae9c65a6702b4fe1be28c11fbd731f365603f547aad8028438b"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/communication_events.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/communication_events.jsonl",
+          "sha256": "81bd025651002d2734a7fd3390ae1a26e8f09818f6959d92473a0b7c7ade0310"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/communication_rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/communication_rounds.jsonl",
+          "sha256": "07f2f9a9f3c2b4e598127406f70105c8e2ede81260fd4242ed21216e2fdaeb54"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/communication_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/communication_summary.json",
+          "sha256": "a50689340da16de091c6ec9dbad867f05f968b76d3e695e4e3fd087ab6a345e3"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/config.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/config.json",
+          "sha256": "067543129e2a73ef08ada841c5596d598829c388811193350a842159dcb1cdb5"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/counterfactuals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/counterfactuals.jsonl",
+          "sha256": "ac33f79c494b73cecd2170a7ec7328f95520c97e451906741bc48c8f385e58da"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/decisions.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/decisions.jsonl",
+          "sha256": "b3dc69865139e52f7d9a1fdd7b05ad2044f58a14caabcc73ee985703d46145bf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/final_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/final_summary.json",
+          "sha256": "1479f5b74b52571720a8183366b1609fae39b015c90f130c182fb8d01bbeaff7"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/allocation_index.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/allocation_index.npz",
+          "sha256": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/dataset_manifest.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/dataset_manifest.json",
+          "sha256": "5ed625cf32ed14fdc87f9e9496d9ea71babc1f152299a519ffd168e2847717c8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/distributions.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/distributions.npz",
+          "sha256": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/specification.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/specification.json",
+          "sha256": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/validation_receipt.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/ground_truth/validation_receipt.json",
+          "sha256": "2f39688da5ddb4b1235493bc9930e3b3a5008208e83512c4d565a33b4a9444b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/heldout_test_metrics.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/heldout_test_metrics.json",
+          "sha256": "182af94973fb6443d80b64ed92d8792fa5ef9189a529cd9894273819c2fccd76"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/matched_byte_count_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/matched_byte_count_schedule.json",
+          "sha256": "f0c6ae41a9b3209c7d5bc5a6ba1e6c9787ccdebfcc9acf1ff89fdf9d3e377d6a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/matched_byte_plan.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/matched_byte_plan.json",
+          "sha256": "a465ba825db1e03ed1ae239f02362aab3aa3b5d13aff61faa9153cf7fbf02ca1"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/model_wire_schema.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/model_wire_schema.json",
+          "sha256": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/participation_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/participation_schedule.json",
+          "sha256": "891c3877c401dd52963c7d4e080c1bdb700cc06ff09000ede7a9ac8ab3fef28e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/provenance.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/provenance.json",
+          "sha256": "226bcb6a8f08bcc122bdeb72c25d7034dd146f6e2550f830b2b19b32af212f18"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/report_arrivals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/report_arrivals.jsonl",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/rounds.jsonl",
+          "sha256": "db09de8eef1a226478feec4b79de01dd1bf6b681cd10f0626678415ad7d10d04"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/server.pt",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/server.pt",
+          "sha256": "f04814a7e2058df61703333129d20d9ad841c7a2e45720762f9731c351884c47"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/server_metrics.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/server_metrics.jsonl",
+          "sha256": "260f2b3a30252d9952c572e09cbf4e81d1a0020827331aa03c12c180a7544e46"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/status.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3/status.json",
+          "sha256": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+        }
+      ],
+      "job_id": "f8adfb4e56b78cac",
+      "job_state": "VERIFIED_COMPLETE",
+      "l40_interrupted_attempt_id": "75a0537d-168c-4dda-b2e8-4f5945ca332a",
+      "latest_attempt_id": "ba552fd4-aefd-4602-9d80-72a281ab39a2",
+      "latest_attempt_no": 3,
+      "latest_host": "v100",
+      "latest_state": "VERIFIED_COMPLETE",
+      "semantic_id": "TASK_ONLY-seed42-k7-signal-A08-operator-angular-M3"
+    },
+    {
+      "artifact_count": 25,
+      "artifacts": [
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/analysis/ground_truth_comparison.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/analysis/ground_truth_comparison.json",
+          "sha256": "3274ff055f9ce8dedf51072dffa54d90e9190755f8e31748175008102974ab78"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/communication_clients.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/communication_clients.jsonl",
+          "sha256": "a911f379342be56fa6a78a6f2e2afdb1d742fbb4073eef13f052b9808ddbc77f"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/communication_events.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/communication_events.jsonl",
+          "sha256": "c463719ee92c015aae6e4d42ab44ca14e4ba6c581fac7f3ba1c19b276debd1ff"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/communication_rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/communication_rounds.jsonl",
+          "sha256": "d3c8cad3aa7eff55db7404c42f74131d38d93e2882eb1b581328b2f8c82b0a07"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/communication_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/communication_summary.json",
+          "sha256": "cf5ab12289a1015fb09ac72508f58f18032ae8074116fd9f66004f32f41a5426"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/config.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/config.json",
+          "sha256": "484dcba1c02bd60a45d93891dad22d2fe8de066a71f21d63fa5037fb94287502"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/counterfactuals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/counterfactuals.jsonl",
+          "sha256": "7696ffe28cd9dfd4b3b7ecd8ef1c211f0ecba9d277da8634c038d1ab51b0860a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/decisions.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/decisions.jsonl",
+          "sha256": "a7885f7f073d6c1f8b204e6b988bdcf64e55977c8b13785cea83decb7c634b11"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/final_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/final_summary.json",
+          "sha256": "b55267ba884265092e4a1707e9ed3bb2f1603d5464ddc9c2efce980e1a8830d1"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/allocation_index.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/allocation_index.npz",
+          "sha256": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/dataset_manifest.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/dataset_manifest.json",
+          "sha256": "5ed625cf32ed14fdc87f9e9496d9ea71babc1f152299a519ffd168e2847717c8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/distributions.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/distributions.npz",
+          "sha256": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/specification.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/specification.json",
+          "sha256": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/validation_receipt.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/ground_truth/validation_receipt.json",
+          "sha256": "2f39688da5ddb4b1235493bc9930e3b3a5008208e83512c4d565a33b4a9444b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/heldout_test_metrics.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/heldout_test_metrics.json",
+          "sha256": "d644de5939d7341dc4f39787164457b27aa20ce67572b001ddcb616726a6a4d7"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/matched_byte_count_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/matched_byte_count_schedule.json",
+          "sha256": "f0c6ae41a9b3209c7d5bc5a6ba1e6c9787ccdebfcc9acf1ff89fdf9d3e377d6a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/matched_byte_plan.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/matched_byte_plan.json",
+          "sha256": "aae0c7c9995d8477fb83fcf3af7ef8137b962820f511624e72e1c36508feec66"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/model_wire_schema.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/model_wire_schema.json",
+          "sha256": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/participation_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/participation_schedule.json",
+          "sha256": "891c3877c401dd52963c7d4e080c1bdb700cc06ff09000ede7a9ac8ab3fef28e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/provenance.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/provenance.json",
+          "sha256": "0e90c9de23f372f902d7793a9ac414c345e9703c3fe2c0006c43303c4da74c04"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/report_arrivals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/report_arrivals.jsonl",
+          "sha256": "34d2372b4372948ab782e5ebb6abc23d61332119e30cde9ffc04214d35c05363"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/rounds.jsonl",
+          "sha256": "15dd2f5216dd5f98e9e884f9175a9419da01755afcac240dec985be0a092192a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/server.pt",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/server.pt",
+          "sha256": "dfd891b63cf02a7817f4a0c3e37da73438219c1ad2b9bf8366ef9a08033db453"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/server_metrics.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/server_metrics.jsonl",
+          "sha256": "51a0b1bbfa0da42e9fe85639b58afe610b03574a1074607e3ac664e8d64b91bd"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/status.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2/status.json",
+          "sha256": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+        }
+      ],
+      "job_id": "bf3a70ff60783ae5",
+      "job_state": "VERIFIED_COMPLETE",
+      "l40_interrupted_attempt_id": "afff4d16-6058-456e-9520-2a250f581d90",
+      "latest_attempt_id": "2851e299-1cc1-4134-b98b-f4911dcf2ba7",
+      "latest_attempt_no": 2,
+      "latest_host": "mtech",
+      "latest_state": "VERIFIED_COMPLETE",
+      "semantic_id": "TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M2"
+    },
+    {
+      "artifact_count": 25,
+      "artifacts": [
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/analysis/ground_truth_comparison.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/analysis/ground_truth_comparison.json",
+          "sha256": "0f27eb48965702cd59db5353105a5e6f37c62ba74bc5532114304d268f699325"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/communication_clients.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/communication_clients.jsonl",
+          "sha256": "0e962c360f90ae8b9a1445c541226577e1e611355260a0c2ea177633c1933e9a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/communication_events.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/communication_events.jsonl",
+          "sha256": "40ca3e72dde4d9078b35726d84c7e846c8043aa3879f751fd622526d8b00214c"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/communication_rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/communication_rounds.jsonl",
+          "sha256": "b596529f8067fb479d4c52972a3d2f1c19b83c8c477cb21fe5d53054274b30a0"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/communication_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/communication_summary.json",
+          "sha256": "a534641dab8c31949df2ff69180965671e3da96c7d41d03f42efc49f4296d083"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/config.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/config.json",
+          "sha256": "ad86f6d999b642f9c00855dadea221013ed90996284430c97230cca32a1499e6"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/counterfactuals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/counterfactuals.jsonl",
+          "sha256": "9276e57986267df26fcdcc8ad13b6c8ee3cfe9b33954a13021c02a18d68ee8b2"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/decisions.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/decisions.jsonl",
+          "sha256": "31484c534edfab1dad75600f312b4947b785828710267b40da330238de4410be"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/final_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/final_summary.json",
+          "sha256": "ec7c64958d88e1d0ffcbcba3091a9bd6eb06e520ac9c701ac4c07e7bca979015"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/allocation_index.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/allocation_index.npz",
+          "sha256": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/dataset_manifest.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/dataset_manifest.json",
+          "sha256": "5ed625cf32ed14fdc87f9e9496d9ea71babc1f152299a519ffd168e2847717c8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/distributions.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/distributions.npz",
+          "sha256": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/specification.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/specification.json",
+          "sha256": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/validation_receipt.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/ground_truth/validation_receipt.json",
+          "sha256": "2f39688da5ddb4b1235493bc9930e3b3a5008208e83512c4d565a33b4a9444b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/heldout_test_metrics.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/heldout_test_metrics.json",
+          "sha256": "a40352c4fdbf6d5b81956a051bcf0aec95c2dd1667a74e8b8ad4edadcfb3f82f"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/matched_byte_count_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/matched_byte_count_schedule.json",
+          "sha256": "f0c6ae41a9b3209c7d5bc5a6ba1e6c9787ccdebfcc9acf1ff89fdf9d3e377d6a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/matched_byte_plan.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/matched_byte_plan.json",
+          "sha256": "0183d9dd8f07ccb0554b3a5da356403247c62a5ed52c62c54d89e0aa31e7a0a0"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/model_wire_schema.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/model_wire_schema.json",
+          "sha256": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/participation_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/participation_schedule.json",
+          "sha256": "891c3877c401dd52963c7d4e080c1bdb700cc06ff09000ede7a9ac8ab3fef28e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/provenance.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/provenance.json",
+          "sha256": "f54a577e33ce89ef1c8f2c563bcd9bc7a8b151ddd944cdad2dae3ddfd6a91e62"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/report_arrivals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/report_arrivals.jsonl",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/rounds.jsonl",
+          "sha256": "0953c4d3af036227cc2a3e6a5cc7a17a42d03d8c274c9dc4c0e611d8bc14d6d5"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/server.pt",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/server.pt",
+          "sha256": "bfbed2d640f33c7211e751a840f704e508877c3d880151c055b483b5072760f8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/server_metrics.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/server_metrics.jsonl",
+          "sha256": "496da718efb62600d7c916aea4c3162b5753dbc04c0400a7cce8cd262e00a5d1"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/status.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3/status.json",
+          "sha256": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+        }
+      ],
+      "job_id": "dfd6235b03eb4560",
+      "job_state": "VERIFIED_COMPLETE",
+      "l40_interrupted_attempt_id": "27a64846-d9ba-4386-bea8-5d189470ddc7",
+      "latest_attempt_id": "e92d4d9e-79c2-41df-a04f-ccf9cc6098c1",
+      "latest_attempt_no": 5,
+      "latest_host": "v100",
+      "latest_state": "VERIFIED_COMPLETE",
+      "semantic_id": "TASK_ONLY-seed42-k7-signal-A14-operator-quantile_w1-M3"
+    },
+    {
+      "artifact_count": 25,
+      "artifacts": [
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/analysis/ground_truth_comparison.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/analysis/ground_truth_comparison.json",
+          "sha256": "a0a2724ce0f3605822d6a4f2d45248af3e81d34017bc64d716a6a0321e225f11"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/communication_clients.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/communication_clients.jsonl",
+          "sha256": "6a88afb2918b6265cfb98f64282dfafda0f630e7ac659d4840fa822f4145615c"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/communication_events.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/communication_events.jsonl",
+          "sha256": "632d86a35b123bc3cb3545e73a52ddc54c0aaafcf66c3139f5542c7ddd9a52b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/communication_rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/communication_rounds.jsonl",
+          "sha256": "4db735e97e5ac1482938655158a0936ab5b0f9c74a1d146fbb14f0051818d469"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/communication_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/communication_summary.json",
+          "sha256": "c007ddcf5829c3cbcee6dfdfc8be613513f11391f050b9c1f4db3e4920b6262f"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/config.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/config.json",
+          "sha256": "091240981a9f8b168052586f3cea2eacef49cabe23a3591a1111a9e19a545bff"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/counterfactuals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/counterfactuals.jsonl",
+          "sha256": "1b2ad911af2d4c0da4cfa7724ec4bbe61a000563f8ac3bef6ffcaed801bb672a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/decisions.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/decisions.jsonl",
+          "sha256": "828b1316ac05ba2373d1623b8dcedeec378d8f2aab7e2173d4848f783e4855c6"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/final_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/final_summary.json",
+          "sha256": "ae0ba336c8a23e7c90c6340dfa79194e5acbb8c45437070419be61e2a6334364"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/allocation_index.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/allocation_index.npz",
+          "sha256": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/dataset_manifest.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/dataset_manifest.json",
+          "sha256": "5ed625cf32ed14fdc87f9e9496d9ea71babc1f152299a519ffd168e2847717c8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/distributions.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/distributions.npz",
+          "sha256": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/specification.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/specification.json",
+          "sha256": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/validation_receipt.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/ground_truth/validation_receipt.json",
+          "sha256": "2f39688da5ddb4b1235493bc9930e3b3a5008208e83512c4d565a33b4a9444b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/heldout_test_metrics.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/heldout_test_metrics.json",
+          "sha256": "65b5a9695568c70ebe2dbb2a8defdb4cad54e0f47b4e46e70c078a9f049dfe6d"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/matched_byte_count_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/matched_byte_count_schedule.json",
+          "sha256": "f0c6ae41a9b3209c7d5bc5a6ba1e6c9787ccdebfcc9acf1ff89fdf9d3e377d6a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/matched_byte_plan.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/matched_byte_plan.json",
+          "sha256": "58f7980d8aeb1190095fd8252182f13a1821fae8739734fe2f82dab80cecf006"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/model_wire_schema.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/model_wire_schema.json",
+          "sha256": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/participation_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/participation_schedule.json",
+          "sha256": "891c3877c401dd52963c7d4e080c1bdb700cc06ff09000ede7a9ac8ab3fef28e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/provenance.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/provenance.json",
+          "sha256": "0516672dbcdfef63d5aa6f2ba1605fa7a742f804439a04d5e977d29dc503fe68"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/report_arrivals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/report_arrivals.jsonl",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/rounds.jsonl",
+          "sha256": "49df6f3642ad1aeca094fd3a8bbdd51e151a71abc777817e1bc268ef07512b3b"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/server.pt",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/server.pt",
+          "sha256": "4bbef7654f67235a5520fd2571b0491bc2814ea37764aa05fbee000a96d1bc83"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/server_metrics.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/server_metrics.jsonl",
+          "sha256": "8ecb6cd754a7cb313cadf4c349c85ab79e293a0f9785e03c6ae4b873f8d5acc8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/status.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1/status.json",
+          "sha256": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+        }
+      ],
+      "job_id": "c5ce11c9ec474a6d",
+      "job_state": "VERIFIED_COMPLETE",
+      "l40_interrupted_attempt_id": "0f6adf84-6dda-4b5c-bc4e-e04b82119394",
+      "latest_attempt_id": "78ee56f7-9e96-40c3-887c-963f04d893b9",
+      "latest_attempt_no": 4,
+      "latest_host": "v100",
+      "latest_state": "VERIFIED_COMPLETE",
+      "semantic_id": "TASK_ONLY-seed42-k7-signal-A112-operator-bray_curtis-M1"
+    },
+    {
+      "artifact_count": 25,
+      "artifacts": [
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/analysis/ground_truth_comparison.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/analysis/ground_truth_comparison.json",
+          "sha256": "f9d96ab812c298147b99d2908b72c140c89f78d3fad272f7b5e5467027f71942"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/communication_clients.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/communication_clients.jsonl",
+          "sha256": "9c4d25ee89ba83ab6b3038dc62398081343d4412b81863162ed32f06ef69bc80"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/communication_events.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/communication_events.jsonl",
+          "sha256": "5456ee423a64e96cbaa48bfd66c2e419c5f076adf672344bccded0492aa87d1e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/communication_rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/communication_rounds.jsonl",
+          "sha256": "e0ba1df2857e76168009e92e9eac651727c626ca1ccf4085feb905e6a2d29492"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/communication_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/communication_summary.json",
+          "sha256": "3221b5f917f79118049c5c9394bd35b537b23fca34afab6f25002aa07761c640"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/config.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/config.json",
+          "sha256": "fe25f71844c2057f04a1f73fadb71396ea53e17ac4f1a92aa13c4ab65afd1db4"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/counterfactuals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/counterfactuals.jsonl",
+          "sha256": "8c8d30414f837b754a6ae153019375cc60adf565d266852339d9d398fc10bdf4"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/decisions.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/decisions.jsonl",
+          "sha256": "ad808150c1404cfe21cc00fd5610362308e479168c672da4f9ed7ba070d356a8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/final_summary.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/final_summary.json",
+          "sha256": "9783f4339a179459e95812ff5c9030b4c64a48ff70ffee66c96282559abb6f1e"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/allocation_index.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/allocation_index.npz",
+          "sha256": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/dataset_manifest.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/dataset_manifest.json",
+          "sha256": "5ed625cf32ed14fdc87f9e9496d9ea71babc1f152299a519ffd168e2847717c8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/distributions.npz",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/distributions.npz",
+          "sha256": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/specification.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/specification.json",
+          "sha256": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/validation_receipt.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/ground_truth/validation_receipt.json",
+          "sha256": "2f39688da5ddb4b1235493bc9930e3b3a5008208e83512c4d565a33b4a9444b9"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/heldout_test_metrics.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/heldout_test_metrics.json",
+          "sha256": "8f6d884eee6ba4e2a48db6a310d45d12b4501c6845ecb09d24352e8af10dfe5f"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/matched_byte_count_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/matched_byte_count_schedule.json",
+          "sha256": "dc92ed23093d82f9f0dfe5773ccdca51b0985ff68b34927a4c53a24913c0fcc4"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/matched_byte_plan.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/matched_byte_plan.json",
+          "sha256": "103b33b8c24ac69f8590e300f21c95bfaea4badb8f722c5ba242eb01d4e16a03"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/model_wire_schema.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/model_wire_schema.json",
+          "sha256": "ea489f241339359d7408998763b4bd056a0fa0685e26e6b5614cec2c1c0bba97"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/participation_schedule.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/participation_schedule.json",
+          "sha256": "22199d91ff879889cf51485b07ce02649f1a18ee8339dee57899bb7f8ab82584"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/provenance.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/provenance.json",
+          "sha256": "d57b2de1fea1946c56708701011185ba485e18fe807722350ec1076cfc1b678b"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/report_arrivals.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/report_arrivals.jsonl",
+          "sha256": "6d78f405b5bfdf3627dcc8c18b0d155a520433c475fd3a410e577905b1002480"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/rounds.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/rounds.jsonl",
+          "sha256": "083206301c0e02b54a030c2001ec726158325e371fc15109adc7a54ec7bf30b8"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/server.pt",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/server.pt",
+          "sha256": "3dc8895c20c3c019b73dd80f280edb947135550d976ecde068eabc7c028ed66a"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/server_metrics.jsonl",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/server_metrics.jsonl",
+          "sha256": "ded820d25cc34ae901061d5c2002677a94565d6b8cc5c8af84c879fa3f2805ff"
+        },
+        {
+          "relative_path": "research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/status.json",
+          "remote_path": "/home/anurag24092/Projects/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819/TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2/status.json",
+          "sha256": "7ccc76c79702d3036f1f73acdf5cc4c333fa7d9721df7437015a74558db32533"
+        }
+      ],
+      "job_id": "4bf9e14448da689f",
+      "job_state": "VERIFIED_COMPLETE",
+      "l40_interrupted_attempt_id": "6bc285fd-ab5b-479c-8c8c-0f70a2c3fb0c",
+      "latest_attempt_id": "77e0f732-0201-4acc-b3f4-437c0f1d7225",
+      "latest_attempt_no": 4,
+      "latest_host": "v100",
+      "latest_state": "VERIFIED_COMPLETE",
+      "semantic_id": "TASK_ONLY-seed42-k3-signal-A112-operator-bray_curtis-M2"
+    }
+  ],
+  "created_at_utc": "2026-12-23T21:54:26+00:00",
+  "l40_jobs_launched": false,
+  "running_reruns": [
+    {
+      "job_id": "967066ae5e9acbf8",
+      "job_state": "RUNNING",
+      "l40_interrupted_attempt_id": "73dbbbe0-0e13-45a2-8468-db8495dcd24c",
+      "latest_attempt_id": "b63a1738-5d84-4afd-9bfa-2eeb788ac715",
+      "latest_attempt_no": 4,
+      "latest_host": "v100",
+      "latest_state": "RUNNING",
+      "semantic_id": "TASK_ONLY-seed42-k5-signal-A112-operator-bray_curtis-M1"
+    },
+    {
+      "job_id": "315f9125c7bcc3e4",
+      "job_state": "RUNNING",
+      "l40_interrupted_attempt_id": "26535962-8850-4204-bea7-2f9a768915db",
+      "latest_attempt_id": "7eb9c4c9-d7b2-447e-952b-5bca0a6f3c47",
+      "latest_attempt_no": 4,
+      "latest_host": "v100",
+      "latest_state": "RUNNING",
+      "semantic_id": "TASK_ONLY-seed42-k5-signal-A112-operator-bray_curtis-M2"
+    }
+  ],
+  "schema": "fedqcl-interrupted-l40-rerun-transfer-manifest-v1",
+  "source_hosts": {
+    "mtech": {
+      "account": "anurag24092",
+      "artifact_count": 75,
+      "files_from": "/home/anurag-basistha/.local/state/fedqcl/incremental-fcl/l40-interrupted-completed-mtech-files_20261224.txt",
+      "jobs": 3,
+      "root": "/home/anurag24092/Projects/FedQCL_Task"
+    },
+    "v100": {
+      "account": "anurag24092",
+      "artifact_count": 150,
+      "files_from": "/home/anurag-basistha/.local/state/fedqcl/incremental-fcl/l40-interrupted-completed-v100-files_20261224.txt",
+      "jobs": 6,
+      "root": "/home/anurag24092/Projects/FedQCL_Task"
+    }
+  }
+}

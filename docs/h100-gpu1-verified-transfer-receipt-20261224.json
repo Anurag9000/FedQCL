@@ -1,0 +1,23 @@
+{
+  "bytes_hashed": 67220255406,
+  "complete": true,
+  "destination": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task",
+  "device_index": 1,
+  "error_examples": [],
+  "expected_artifacts": 1316,
+  "logical_jobs": 78,
+  "manifest_sha256": "24ef0af667f1319d50124a194063965a44cdd945fd4126764f95aa75b0cfcb1f",
+  "mismatch_count": 0,
+  "mismatch_examples": [],
+  "missing_count": 0,
+  "missing_examples": [],
+  "present_and_hashed": 1316,
+  "read_errors": 0,
+  "rsync_exit_code": 0,
+  "rsync_reported_transferred_bytes": 65731084349,
+  "schema": "fedqcl-verified-artifact-transfer-receipt-v1",
+  "source": "h100:/home/rl-group4/Projects/FedQCL_Task/",
+  "source_commit": "d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0",
+  "transfer_id": "h100-gpu1-verified-transfer-20261224T004548-78b4b8d6",
+  "verified_at_utc": "2026-12-23T21:52:45+00:00"
+}

@@ -16,7 +16,7 @@ from incremental_fleet_coordinator import (  # noqa: E402
     REMOTE_ATTEMPT_STATUS_READER,
     rebased_artifact_digests, references_dependency_outputs, stall_progress_threshold,
     progress_event_observed,
-    active_campaign_vram_high_water_bytes, admission_floor, retry_admission_floor,
+    active_campaign_vram_high_water_bytes, device_floor, admission_floor, retry_admission_floor,
     measured_device_admission_bar, next_poll_delay, recovery_barrier_required,
     recovery_dispatch_candidates,
     dispatch_host_priority, retry_first_host_order, retry_reuse_only,
@@ -250,9 +250,11 @@ class RecoveryBarrierTests(unittest.TestCase):
         self.assertEqual(DEVICE_INVENTORY_INDICES["h100"], (1,))
 
     def test_admission_uses_the_configured_current_free_floor(self):
-        self.assertEqual(admission_floor(HOSTS["mtech"], 0), 0)
+        self.assertEqual(device_floor(HOSTS["mtech"], 0), 0)
+        self.assertEqual(admission_floor(HOSTS["mtech"], 0), 7_000_000_000)
         self.assertEqual(admission_floor(HOSTS["l40"], 0), HOSTS["l40"].floors[0])
-        self.assertEqual(admission_floor(HOSTS["v100"], 0), HOSTS["v100"].floors[0])
+        self.assertEqual(device_floor(HOSTS["v100"], 0), 0)
+        self.assertEqual(admission_floor(HOSTS["v100"], 0), 5_000_000_000)
         self.assertEqual(admission_floor(HOSTS["h100"], 0), 0)
         self.assertEqual(admission_floor(HOSTS["h100"], 1), 10_000_000_000)
 
@@ -264,18 +266,18 @@ class RecoveryBarrierTests(unittest.TestCase):
                 "min_current_free_vram_bytes_by_host": {"mtech": floor, "v100": 1_184_890_880}
             }}),
         }
-        self.assertEqual(retry_admission_floor(HOSTS["mtech"], 0, job), floor)
-        self.assertEqual(retry_admission_floor(HOSTS["v100"], 0, job), 1_184_890_880)
+        self.assertEqual(retry_admission_floor(HOSTS["mtech"], 0, job), 7_000_000_000)
+        self.assertEqual(retry_admission_floor(HOSTS["v100"], 0, job), 5_000_000_000)
         self.assertEqual(retry_admission_floor(HOSTS["h100"], 0, job), 0)
         self.assertEqual(retry_admission_floor(HOSTS["h100"], 1, job), 10_000_000_000)
         job["state"] = "PENDING"
-        self.assertEqual(retry_admission_floor(HOSTS["mtech"], 0, job), 0)
+        self.assertEqual(retry_admission_floor(HOSTS["mtech"], 0, job), 7_000_000_000)
 
     def test_live_process_vram_is_recorded_without_raising_current_free_floor(self):
         gpu = {"index": 0, "process_memory": [{"pid": 1, "used_mib": 3400},
                                                {"pid": 2, "used_mib": 1000}]}
         bar, evidence = measured_device_admission_bar(HOSTS["mtech"], gpu, {"state": "PENDING"})
-        self.assertEqual(bar, HOSTS["mtech"].floors[0])
+        self.assertEqual(bar, 7_000_000_000)
         self.assertEqual(evidence["live_worker_footprints_reserved"], 0.0)
         self.assertEqual(evidence["live_process_reserve_bytes"], 0)
         self.assertEqual(evidence["largest_current_live_process_vram_bytes"], 3400 * 1024**2)
@@ -284,7 +286,7 @@ class RecoveryBarrierTests(unittest.TestCase):
         gpu = {"index": 0, "process_memory": [{"pid": 1, "used_mib": 3400},
                                                {"pid": 99, "used_mib": 10900}]}
         bar, evidence = measured_device_admission_bar(HOSTS["v100"], gpu, {"state": "PENDING"}, {1})
-        self.assertEqual(bar, HOSTS["v100"].floors[0])
+        self.assertEqual(bar, 5_000_000_000)
         self.assertEqual(evidence["largest_current_live_process_vram_bytes"], 3400 * 1024**2)
 
     def test_admission_bar_preserves_floor_despite_live_worker_high_water(self):

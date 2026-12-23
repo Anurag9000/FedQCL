@@ -326,3 +326,11 @@ Large run outputs remain in their authorized result locations; these tracked man
 The five `RETRY_READY` jobs were inspected against their current ledger attempts. Two H100 domain runs were user-paused on GPU 0 and retain nonempty, hash-verified per-round checkpoints. Their retries must target H100 GPU 1 only and wait until its current free VRAM reaches 10,000,000,000 bytes. The worker's guarded resume path checks that a checkpoint exists, then `system/flcore/sync/engine.py` validates the saved configuration signature before restoring training state. The checkpoint evidence and matching local/remote training-code hashes are recorded in `h100-checkpoint-resume-evidence-20261224.json`. No H100 GPU 0 process was inspected, interrupted, or managed during this check.
 
 The remaining retry-ready jobs are two Mtech CUDA OOM retries (7,000,000,000-byte current-free-VRAM floor) and one V100 CUDA OOM retry (5,000,000,000-byte floor). They remain unreconciled because the B550 Tailscale additional check blocks access.
+
+## 20. Remaining verified-run artifact recovery — 2026-12-23T22:08+00:00 UTC
+
+A path-level audit of the 299 currently verified jobs found their latest-attempt artifacts on Kakarot as follows: H100 GPU 1: 1,316/1,316 present and checksum-verified; L40: 612/612 present and checksum-verified; H100 GPU 0: 0/1,325 present; Mtech: 0/637 present; V100: 0/1,289 present; and host-level data/validation outputs: H100 0/4, Mtech 0/5, V100 0/2 present.
+
+- A non-destructive H100 retrieval is active for the 79 verified GPU 0 runs and four H100 host-level data/validation jobs, totaling 1,329 artifacts. It reads only manifest-listed outputs from `VERIFIED_COMPLETE` attempts; it does not query GPU 0 telemetry or process state, launch or stop work, or modify any active run. At the latest observation it had copied 2,359,710,537 bytes (3%). Final SHA-256 verification is required after rsync completes.
+- Host-specific manifests for this H100 transfer and for verified Mtech/V100 artifacts are in this directory. The Mtech manifest covers 29 jobs/642 artifacts; the V100 manifest covers 73 jobs/1,291 artifacts. These remote pulls have not started because Mtech/V100/B550 still fail the Tailscale additional check.
+- All actual `.pt` model files remain out of GitHub. Only path/checksum manifests and transfer receipts are tracked.

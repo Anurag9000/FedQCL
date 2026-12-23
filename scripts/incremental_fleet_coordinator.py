@@ -94,6 +94,12 @@ DISABLED_EXECUTION_HOSTS = frozenset({"l40"})
 # reconcile, launch, resume, or otherwise manage attempts on this device.
 DISABLED_EXECUTION_DEVICES = frozenset({("h100", 0)})
 DEVICE_INVENTORY_INDICES = {"h100": (1,)}
+# These are measured current-free-VRAM safety bars after confirmed CUDA OOMs,
+# not predictions or reservations. Mtech OOMed with 4.08 GB and 0.58 GB free;
+# 7 GB adds nearly 3 GB over the highest observed failing admission. V100
+# OOMed below 1 GB; the same-suite retry profile supports a 5 GB current-free
+# bar. Recalibrate only from new terminal evidence, never GPU utilization.
+OOM_CALIBRATED_FLOORS_BYTES = {"mtech": 7_000_000_000, "v100": 5_000_000_000}
 
 
 @dataclass(frozen=True)
@@ -597,8 +603,8 @@ def device_floor(host: Host, index: int) -> int:
 
 
 def admission_floor(host: Host, index: int) -> int:
-    """Return the user-configured current-free-VRAM floor for this device."""
-    return device_floor(host, index)
+    """Return the stricter configured or empirically calibrated free-VRAM floor."""
+    return max(device_floor(host, index), OOM_CALIBRATED_FLOORS_BYTES.get(host.key, 0))
 
 
 def retry_admission_floor(host: Host, index: int, job: dict[str, Any]) -> int:
@@ -642,7 +648,9 @@ def measured_device_admission_bar(host: Host, gpu: dict[str, Any], job: dict[str
     current_peak = max(observed, default=0)
     peak = max(current_peak, max(0, int(observed_peak_bytes)))
     bar = base
-    return bar, {"configured_or_retry_floor_bytes": base,
+    return bar, {"configured_floor_bytes": device_floor(host, gpu["index"]),
+                 "oom_calibrated_floor_bytes": OOM_CALIBRATED_FLOORS_BYTES.get(host.key, 0),
+                 "configured_or_retry_floor_bytes": base,
                  "largest_current_live_process_vram_bytes": current_peak,
                  "largest_live_process_high_water_bytes": peak,
                  "live_worker_footprints_reserved": 0.0,
@@ -1398,7 +1406,7 @@ class Coordinator:
             )
             info["ledger_current"] = ledger["valid"]
             info["worker_current"] = info.get("worker_sha256") == self.worker_sha256
-            floors = [device_floor(host, gpu["index"]) for gpu in info.get("gpus", [])]
+            floors = [admission_floor(host, gpu["index"]) for gpu in info.get("gpus", [])]
             info["device_floors_bytes"] = floors
             for gpu in info.get("gpus", []):
                 i = gpu["index"]
@@ -1410,7 +1418,8 @@ class Coordinator:
                                     process_memory=gpu.get("process_memory", []),
                                     context=json.dumps({
                                         "source_commit": info.get("commit"),
-                                        "floor_bytes": device_floor(host, i),
+                                        "configured_floor_bytes": device_floor(host, i),
+                                        "effective_floor_bytes": admission_floor(host, i),
                                         "poll": "free_vram_only_admission",
                                     }))
             record_host_snapshot(self.db, host=key,
@@ -1467,8 +1476,9 @@ class Coordinator:
                 "ledger_current": info["ledger_current"], "worker_current": info["worker_current"],
                 "worker_sha256": info.get("worker_sha256"), "ledger": info["ledger_check"],
                 "tmux": info.get("tmux"), "gpus": [
-                    {**gpu, "floor_bytes": device_floor(host, gpu["index"]),
-                     "floor_met_now": gpu["free_mib"] * 1024**2 >= device_floor(host, gpu["index"])}
+                    {**gpu, "configured_floor_bytes": device_floor(host, gpu["index"]),
+                     "floor_bytes": admission_floor(host, gpu["index"]),
+                     "floor_met_now": gpu["free_mib"] * 1024**2 >= admission_floor(host, gpu["index"])}
                     for gpu in info.get("gpus", [])],
                 "ram_available_bytes": info.get("ram_available_bytes", 0),
                 "disk_available_bytes": info.get("disk_available_bytes", 0),

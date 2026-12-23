@@ -33,19 +33,19 @@ The sequence above is a dependency/priority plan, not permission to bypass depen
 
 Monitor every authorized machine and GPU on every monitoring cycle. Use approved SSH routes through B550. Keep credentials outside logs, ledgers, source, and reports. Leave unrelated processes and users’ workloads untouched.
 
-For GPU scheduling, **do not query or use GPU utilization**. The user’s latest instruction is to use **current free VRAM only** for GPU admission: take a fresh device reading immediately before each launch and compare it with that device’s floor. Do not subtract active reservations, estimated candidate peaks, forecast growth, or uncertainty margins, and do not block on those projected quantities. A launch is allowed only when the fresh current free VRAM is strictly above the floor; at or below the floor, stop dispatching to that GPU. Keep host RAM/disk/process limits and the V100 CPU ceiling as independent host-safety rules. Leave at least **60 seconds between every two launch attempts fleet-wide**, including CPU-only campaign jobs. After waiting, refresh the GPU reading before claiming a GPU job. Persist the last launch timestamp so coordinator restarts preserve the interval.
+For GPU scheduling, **do not query or use GPU utilization**. Take fresh current free-VRAM and per-process-VRAM readings before every launch decision. Persist the snapshots and compute each active campaign PID's observed VRAM high-water mark. The admission threshold is the greater of the configured device floor and the exact-retry OOM floor, plus twice the largest high-water allocation among currently live campaign processes on that GPU. This reserve covers one incoming job footprint and an additional equal-sized phase-growth margin while keeping the configured free-VRAM floor available. Count only campaign-owned PIDs in this reserve; unrelated processes already reduce current free VRAM and do not inflate it. After the fleet-wide 60-second launch spacing, refresh the current readings and recheck the threshold immediately before claiming. The empirical reserve is conservative, not an OOM guarantee. On 2026-12-23 the user explicitly removed available-system-RAM admission checks on every host. Do not block launches or reserve projected growth based on RAM; continue observing RAM and diagnose actual OOM events. Keep disk/process limits and the V100 CPU ceiling as independent host-safety rules. Leave at least **60 seconds between every two launch attempts fleet-wide**, including CPU-only campaign jobs. Persist the last launch timestamp so coordinator restarts preserve the interval.
 
 | Host/device | User-provided rule | Dispatch rule |
 |---|---|---|
-| MtechDEServer V100 | 0 GB free VRAM floor | Admit only when fresh current free VRAM is greater than zero |
-| V100-server V100 | Half of CPU cores in use | Enforce a maximum of half the host’s defined CPU-core capacity in use. No V100 VRAM floor was specified; do not invent one. Resolve how CPU “in use” is counted before activation |
-| L40 | 15 GB free VRAM floor | Admit only when fresh current free VRAM is greater than 15,000,000,000 bytes |
-| H100 NVL GPU 0 | 15 GB free VRAM floor (user update, 2026-12-21) | Admit only when fresh current free VRAM is greater than 15,000,000,000 bytes |
-| H100 NVL GPU 1 | 15 GB free VRAM floor (user update, 2026-12-21) | Apply the same current-reading rule independently to GPU 1 |
+| MtechDEServer V100 | 0 GB configured floor | Require current free VRAM above the configured/retry floor plus the live-process reserve when campaign work is active |
+| V100-server V100 | Half of CPU cores in use; no configured VRAM floor | Enforce the CPU ceiling separately and require current free VRAM above the live-process reserve when campaign work is active |
+| L40 | 15 GB configured floor | No campaign inventory, dispatch, or other activity: the user permanently withdrew L40 from this campaign |
+| H100 NVL GPU 0 | Excluded from all FedQCL operations (user instruction, 2026-12-23) | Reserve for other projects; do not inventory, reconcile, launch, resume, stop, or otherwise manage its runs |
+| H100 NVL GPU 1 | 10 GB configured floor | Require current free VRAM above 10 GB plus the live-process reserve |
 | Kakarot RTX 3050 | Experiment work prohibited by user | Never dispatch campaign runs or data/analysis jobs here |
 | B550 | Experiment work prohibited by user; no NVIDIA GPU detected | Coordination/control only; never dispatch campaign runs or data/analysis jobs here |
 
-Use the latest user-specified H100 floor of 15 GB on each H100 GPU; it supersedes the earlier 20 GB value in the attached objective. Interpret each “GB” floor as 15,000,000,000 bytes (14,306 MiB) unless the user specifies GiB. Keep thresholds in exact bytes internally and report native MiB as well. The floors are minimum-free-memory constraints, not permission to oversubscribe or induce OOM. The master directive’s host RAM, disk, process-limit, and authorized-storage checks remain hard launch prerequisites. GPU utilization remains excluded.
+The latest user instruction reserves H100 GPU 0 entirely for other projects and sets a 10 GB free-VRAM floor on the one eligible H100 GPU, GPU 1. Interpret GB as decimal, so the threshold is 10,000,000,000 bytes (9,537 MiB). Do not inventory, reconcile, launch, resume, stop, or otherwise manage workloads on GPU 0. RAM is not an admission requirement on any host; monitor it for OOM diagnosis only. Disk, process-limit, and authorized-storage checks remain hard launch prerequisites. GPU utilization remains excluded.
 
 For V100-server, operationalize “half the CPU cores in use” as a ceiling of 20 busy logical-core equivalents on its 40 logical CPUs, measured from `/proc/stat` deltas over a 60-second window. This is separate from GPU admission; do not query GPU utilization. Refresh the CPU window before dispatch and during health checks.
 
@@ -70,8 +70,8 @@ The persistent supervisor repeats this loop until the completion gate passes:
 
 1. **Reconcile:** read the authoritative ledger and every host’s live process/session state, outputs, progress, and failure receipts. Resolve ambiguous launches before issuing another claim.
 2. **Check dependencies:** mark each job blocked, ready, or conditionally ineligible from validated receipts. Preserve the prescribed global priority order among ready work.
-3. **Refresh capacity:** read free VRAM by GPU UUID and host RAM/disk safety. Include pending reservations and remaining growth. Apply the V100 CPU-use rule. Do not read GPU utilization.
-4. **Dispatch:** serialize all launch attempts with at least 60 seconds between them. On a GPU, read current free VRAM immediately before the claim and dispatch the next unique ready job only when that reading is strictly above the device floor; projected peak/reservation calculations do not gate this decision. Record the current reading and floor, launch persistently, then verify process identity, device binding, data load, finite state/loss, and forward progress.
+3. **Refresh capacity:** read current free VRAM by GPU UUID and disk safety. Do not use projected VRAM reservations or growth for admission. RAM may be observed for OOM monitoring only, never as an admission gate. Apply the V100 CPU-use rule. Do not read GPU utilization.
+4. **Dispatch:** serialize all launch attempts with at least 60 seconds between them. On a GPU, read current free VRAM and active-process VRAM immediately before the claim. Dispatch the next unique ready job only when free VRAM is strictly above the configured/retry floor plus twice the largest observed high-water allocation of a currently live campaign process on that GPU. Record both the current reading and the full threshold evidence, launch persistently, then verify process identity, device binding, data load, finite state/loss, and forward progress.
 5. **Refill:** when a verified terminal attempt releases capacity, release its reservation and immediately dispatch the next eligible job that fits. Give corrected retries priority over new jobs. Do not wait for a whole suite if its declared dependencies permit independent ready work, while preserving the campaign’s global priority policy.
 6. **Recover:** on errors, termination, OOM, or suspected stall, confirm the attempt state, preserve evidence, diagnose the cause, make the smallest valid fix, decide affected-result validity, and create a new attempt/output location. Resume only from a verified compatible checkpoint; otherwise restart fresh and preserve the old attempt.
 7. **Verify:** a successful process exit moves the job to `NEEDS_AUDIT`, not `VERIFIED_COMPLETE`. Strictly validate run identity, source/config/data, dependencies, expected round/task coverage, finite metrics, accounting, required files, checksums, and receipt. Only then mark complete.
@@ -117,7 +117,7 @@ The final report must include intended and executed counts by suite/stage, gate 
 - [ ] Host-local path mapping is safe; all required data manifests/shard hashes and output roots are verified on assigned workers.
 - [ ] Confirm Kakarot and B550 remain coordinator-only; V100’s 60-second CPU measurement and exact byte-normalized VRAM floors are recorded.
 - [ ] Every environment/runtime, required test, schedule/data check, and representative smoke check required by the project has passed without counting smoke as production.
-- [ ] Fresh device inventory and floor/reservation calculations support each first dispatch; host RAM/disk/storage checks pass.
+- [ ] Fresh free-VRAM readings support each dispatch; disk/storage checks pass; RAM is not used as an admission gate and OOM monitoring is active.
 - [ ] Existing dirty files, results, checkpoints, sessions, and unrelated workloads are inventoried and protected.
 - [ ] Durable artifact and checkpoint retention/transfer destinations have enough verified capacity.
 
@@ -163,3 +163,26 @@ floor. Both H100 candidates were denied after reserving active growth, an 8 GiB
 candidate peak, the 15 GB floor, and 1 GiB uncertainty. Mtech and V100 SSH
 remain blocked by the Tailscale additional authorization check; their database
 `RUNNING` labels are not current host evidence.
+## 2026-12-23 — user-directed L40 withdrawal
+
+The user withdrew L40 from this campaign and ordered termination of all jobs running under the `anurag` or `agrim` accounts there, with no future campaign launches or activity on L40. The coordinator was paused, all 11 campaign `fcl_*` sessions were terminated, and a follow-up process scan found no remaining campaign workers or `fcl_*` sessions. Their attempts are recorded as `INTERRUPTED` and each logical job is queued for a same-configuration retry on an attested non-L40 host. The coordinator now excludes L40 from host priority, inventory, and reconciliation. Other-host workers were left running.
+
+## 2026-12-23 — host-scoped retry barrier and H100 GPU 0 reservation
+
+The user reserved H100 GPU 0 for other projects and prohibited campaign activity
+that could affect those jobs. The coordinator therefore inventories only H100
+GPU 1, skips reconciliation for H100 GPU 0 attempts, and refuses any dispatch
+to H100 GPU 0. L40 remains excluded from campaign inventory, reconciliation,
+and dispatch.
+
+A live-ledger review found two domain pilot retries that are eligible only on
+H100, where GPU 1 was below its configured 10 GB free-VRAM floor. The prior
+fleet-wide recovery barrier consequently held 49 unrelated fresh Task-IL jobs
+that were eligible for Mtech or V100. Recovery is now host-scoped: retries keep
+priority on hosts authorized to run them, and a host with unresolved or
+unproven recovery work is held locally while independent eligible hosts can
+continue. No scientific configuration or dependency gate changes. The focused
+coordinator tests pass, including a regression case for an H100 retry blocked
+by its device floor while a V100 fresh job remains dispatchable. The new
+coordinator revision must be loaded by the persistent supervisor before this
+dispatch correction is active.

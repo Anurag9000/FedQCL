@@ -4,14 +4,14 @@
 
 Minimize elapsed time from the first dispatch to the last verified job. Use every authorized, compatible GPU across the fleet. Run multiple distinct jobs on the same GPU whenever measured memory capacity supports them. Apply **no fixed worker caps per GPU, per host, or across the fleet**. Avoid one-job-per-GPU assumptions, fixed free-memory cutoffs, and equal job quotas across machines.
 
-**Live VRAM is the sole GPU admission measure.** Exclude GPU utilization percentages from scheduling and health decisions. Check host RAM, writable storage, dependencies and runtime compatibility as separate launch prerequisites. Measure job progress through the work it completes. Refresh the relevant live evidence before each operational decision.
+**Current free VRAM is the GPU admission measure.** Exclude GPU utilization percentages from scheduling and health decisions. On 2026-12-23 the user removed available-system-RAM admission checks for every host: do not block launches or reserve forecast RAM growth, but monitor for actual OOM and diagnose/retry if one occurs. Check writable storage, dependencies, runtime compatibility, and other explicitly retained host limits. Measure job progress through the work it completes. Refresh the relevant live evidence before each operational decision.
 
 ## 2. Discover capacity and reconcile existing work
 
 - Identify authorized hosts, access routes, persistent execution facilities, supported runtimes, and writable output volumes. Discover each GPU's UUID, index, model, capacity, and current memory. Treat devices on the same host independently unless a job requires multiple GPUs.
 - Inspect existing jobs, sessions, exit receipts, output directories, and checkpoints before launching. Reconcile existing attempts to the queue and resolve duplicate or ambiguous claims. Preserve unrelated workloads.
 - Verify the launch manifest, dependency graph, eligible devices, runtime and input versions, and expected output contract. Resolve host-specific paths before dispatch. Keep preparation, validation, and dependency work moving alongside GPU execution when practical.
-- Check host RAM and filesystem capacity at the intended working and output locations. Use isolated environments where needed and record differences that affect compatibility. Keep credentials out of commands, logs, and execution records.
+- Check writable filesystem capacity at the intended working and output locations. RAM may be observed for OOM monitoring, but it is not an admission criterion. Use isolated environments where needed and record differences that affect compatibility. Keep credentials out of commands, logs, and execution records.
 
 ## 3. Coordinate one queue across the fleet
 
@@ -24,30 +24,26 @@ Dispatch corrected retries first once their preceding attempt is confirmed termi
 
 ## 4. Admit jobs using measured VRAM
 
-Read current device free and used memory and, where available, per-process VRAM. Use bytes for reservations. Estimate the candidate's peak on the intended device from comparable runs. Capture CUDA initialization, training, evaluation, checkpointing, and any other phase that can increase allocation. For unfamiliar workloads, observe a representative job while continuing independent dispatch elsewhere. Update profiles as new peaks appear.
+Read fresh current device free VRAM immediately before each launch. Do not query GPU utilization or use model-based VRAM forecasts. Admission compares the fresh free-VRAM reading with the configured floor plus a reserve derived from observed live campaign-process VRAM. Continue recording memory observations for diagnosis and retry planning. Check writable storage and other retained host constraints separately. RAM is not an admission criterion; observe it only to diagnose actual OOM events.
+
+The configured per-device floor is the base admission threshold. A prior OOM and its observed free-VRAM value may raise the base threshold for that exact retry. For active campaign jobs, persist per-process VRAM snapshots and use the largest current or observed high-water allocation for a still-live campaign PID. Require fresh current free VRAM to exceed the exact-retry/configured floor plus twice that measured allocation. This reserves room for an incoming peer and an additional equal-sized growth or phase-spike margin. Preserve the job's scientific configuration.
 
 ```text
-VRAM available for candidate =
-    current device-reported free VRAM
-    - expected remaining growth of work already visible on that GPU
-    - pending reservation amounts not yet visible in device usage
-    - margin justified by measured variation and uncovered phases
-
-admit if candidate expected peak VRAM <= VRAM available for candidate
+admit if fresh current device-reported free VRAM > max(configured floor, retry OOM floor) + 2 * largest observed VRAM allocation of a currently live campaign process on that GPU
 ```
 
-Current free VRAM already accounts for visible allocations and unrelated processes. Reconcile reservations as usage becomes visible so the same bytes are accounted for once. For example, if the previous launch uses 2 GiB now and is expected to peak at 6 GiB, account for up to 4 GiB of additional growth before fitting another job. Distinguish device usage, per-process memory, and framework allocator records. A startup snapshot alone cannot establish peak memory.
+Use the fresh current free reading as reported by the device, including visible allocations and unrelated processes. Query per-process VRAM, but never GPU utilization. Only campaign-owned processes on the target device set the live-process reserve; unrelated allocations already reduce current free VRAM and are not used to inflate it. Persist each snapshot, the active-PID high-water evidence, and the threshold used for each claim. The two-footprint reserve is a conservative empirical margin, not a mathematical guarantee against OOM. Refresh the reading and live-process bar after the 60-second fleet launch spacing and immediately before claiming; stop dispatching to that device if free VRAM is at or below the effective threshold.
 
 ### Repeat on every eligible GPU
 
 1. Reconcile job claims and read fresh device memory before deciding.
 2. Select the highest-priority ready candidate that fits. Confirm its inputs, environment, output space, target device, and absence of another live attempt.
 3. Persist the claim and reservation, launch, then confirm the process and its GPU assignment.
-4. Read VRAM again for the next decision. Reconcile what the new attempt has allocated and what it may still need.
+4. Read current free VRAM and per-process allocations again for the next decision; recompute the live-process bar and do not subtract forecast growth or reservations.
 5. **Launch the next fitting job immediately.** Repeat across all eligible GPUs. Check smaller candidates when the next priority job is too large.
 6. End the current admission pass only when no ready candidate fits anywhere, no ready jobs remain, or verified host or dependency blockers prevent otherwise fitting launches. Record the reason. Reopen admission on confirmed capacity, dependency, or retry changes.
 
-An unavailable or stale reading holds only the affected device's admission decision. Keep working on other eligible devices. Host resource constraints merit evidence and a placement or recovery decision. They do not justify an arbitrary worker cap. Preserve run parameters when changing placement, timing, or concurrency.
+An unavailable or stale VRAM reading holds only the affected device's admission decision. Keep working on other eligible devices. Disk, process, V100 CPU, dependency, and runtime constraints remain evidence-based launch checks. RAM never blocks admission; monitor it for actual OOM. Preserve run parameters when changing placement, timing, or concurrency.
 
 ## 5. Launch persistently and monitor
 
@@ -71,6 +67,46 @@ Use process identity, work counters, evaluation progress, logs, checkpoint and o
 5. Move the corrected job to the front of the eligible queue. Poll again, verify there is no live duplicate, reserve capacity, relaunch, and confirm startup and healthy progress. A recurring identical failure calls for a new diagnosis before another retry.
 
 If the coordinator restarts, reconstruct live attempts and reservations from durable records and the hosts before dispatching replacements. Preserve running sessions, logs, checkpoints, retry evidence, polling state and next actions.
+
+### Worker CPU thread oversubscription
+
+On 2026-12-24, a read-only H100 GPU 1 process audit found 36 ledger-matched
+workers, each with 131 threads, on a host exposing 64 logical CPU cores. Their
+completed-round records included 10,802 to 26,478 seconds for sampled active
+runs; those workers were still alive and consuming CPU, so this is not evidence
+that they had exited. The observed thread count is severe oversubscription and
+is a credible cause of poor throughput, although it does not by itself prove
+the full cause of every long round.
+
+The fleet worker now gives launched training children one intra-op and one
+inter-op PyTorch thread, and sets the common OMP, MKL, OpenBLAS, and NumExpr
+thread limits to one. The model, data, seed, and schedule are unchanged. The
+worker unit suite verifies environment setup and bootstrap argument handling.
+This local correction does not change already-running workers; remote runtime
+deployment and a measured post-fix retry remain outstanding. Resume only from a
+verified per-round checkpoint with the same job signature.
+
+### Worker CPU thread oversubscription
+
+On 2026-12-24, a read-only H100 GPU 1 process audit found 36 ledger-matched
+workers, each with 131 threads, on a host exposing 64 logical CPU cores. Their
+completed-round records included 10,802 to 26,478 seconds for sampled active
+runs; those workers were still alive and consuming CPU, so this is not evidence
+that they had exited. The observed thread count is severe oversubscription and
+is a credible cause of poor throughput, although it does not by itself prove
+the full cause of every long round.
+
+The fleet worker now gives launched training children one intra-op and one
+inter-op PyTorch thread, and sets the common OMP, MKL, OpenBLAS, and NumExpr
+thread limits to one. The model, data, seed, and schedule are unchanged. The
+worker unit suite verifies environment setup and bootstrap argument handling.
+This local correction does not change already-running workers; remote runtime
+deployment and a measured post-fix retry remain outstanding. Resume only from a
+verified per-round checkpoint with the same job signature.
+
+## 8. User-directed L40 withdrawal — 2026-12-23
+
+The user has withdrawn L40 from this campaign permanently and directed that no job from either the `anurag` or `agrim` account remain running there. Stop the campaign's L40 sessions, record those attempts as `INTERRUPTED`, preserve their partial artifacts, and queue same-configuration retries only for attested non-L40 hosts when their gates pass. The coordinator must not inventory, reconcile, or dispatch to L40. Keep unrelated system and other-user processes untouched. This restriction applies for the rest of this campaign.
 
 ## 7. Verify every result before returning
 

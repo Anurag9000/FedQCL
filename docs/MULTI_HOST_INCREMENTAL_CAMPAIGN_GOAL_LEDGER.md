@@ -5,6 +5,14 @@
 **Runtime revision observed:** repository `main`, runtime `08213d1809152fc14bd67fe325e74e2834c32793` loaded by the active Kakarot coordinator since 04:21 IST. Progress-counter, stalled-reservation, live-attempt uniqueness, audit-state, start-to-start polling, and persistent H100 SSH alias changes are pushed to GitHub and synced to L40 and H100. They pass the focused coordinator (16 tests) and ledger (16 tests) suites. B550, Mtech, and V100 remain inaccessible pending Tailscale authorization. The campaign source revision remains `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`.
 **Live inventory snapshot:** 2026-12-22 04:30 Asia/Kolkata. Nine H100 attempts had round counters at 39–40/50, with five additional H100 outputs strictly verified by replacement attempts. Mtech/V100 progress is unverified due to the SSH authorization blocker; do not treat their ledger `RUNNING` state as current host progress. L40 was below its 15 GB free-VRAM floor. Refresh every host and GPU before each admission decision.
 
+## Current execution evidence — 2026-12-24 02:03 IST
+
+- The local coordinator process was live and writing the ledger. At its latest recorded cycle, the 84,996 jobs were: 299 `VERIFIED_COMPLETE`, 85 `RUNNING`, 439 `PENDING`, 5 `RETRY_READY`, and 84,168 `BLOCKED_DEPENDENCY`.
+- Fresh H100 GPU 1 telemetry reported 2,220 MiB free, below the user's 10 GB floor. Do not launch there until a fresh reading meets the floor. Thirty-six GPU 1 compute PIDs exactly matched the 36 ledger-running attempts assigned to that device. H100 GPU 0 was not queried or managed.
+- A read-only H100 GPU 1 CPU process check found 36 workers with 131 threads each (4,716 threads across 64 logical CPU cores). Sampled current round records took 10,802–26,478 seconds; the workers were alive and CPU-active. This is severe oversubscription and a credible throughput cause, not proof that every long round is a hang. A worker-only thread cap was added locally and its 18 focused worker tests pass; it has not yet been deployed, and it cannot affect already-running processes.
+- Mtech and V100 still fail SSH with Tailscale's additional-auth check. Their 9 and 6 `RUNNING` ledger attempts remain unverified against live hosts; do not duplicate them. L40 remains excluded from launches; a read-only connection timed out. No launch was made on Kakarot or B550.
+- The H100 GPU 1 artifact transfer was active at 29,862,623,672 bytes (44%). Of 1,316 manifest artifacts, 726 local files totaling 28,986,675,520 bytes matched their SHA-256 entries, with zero mismatches; 590 paths were still absent. Progress and verification are recorded in the state sidecar under `/home/anurag-basistha/.local/state/fedqcl/incremental-fcl/`.
+
 This is the campaign goal ledger and operating plan for the four-suite signal/operator/mechanism campaign. Its purpose is to keep the scientific run set fixed while coordinating work safely across the authorized fleet. It records goals, dependencies, host placement rules, stop conditions, evidence, and current pre-launch blockers. The global JSONL campaign ledger remains the source of exact job IDs and priority order; this document is the source of the operational plan and completion criteria.
 
 ## 1. Mission and completion condition
@@ -89,6 +97,21 @@ There are four suites with 21,249 rows each. The current global priority ledger 
 4. Record enough evidence for recovery: source/config/data hashes, dependency receipts, host/account/route, GPU UUID, command and environment fingerprint, run/attempt IDs, paths, PID/session, claim/start/progress/finish/verification times, expected and observed counters, VRAM reservation/peak, exit and failure details, retry lineage, artifact hashes, and validator result.
 5. Use a persistent host supervisor or scheduler so SSH loss does not kill work or lose state. The supervisor must resume reconciliation after coordinator restart without duplicating live work.
 6. Preserve the user’s existing uncommitted files and unrelated artifacts on every checkout. Do not clean or overwrite them as a preparation shortcut.
+
+### Verified cross-host dataset reuse
+
+Suite placement records the original dependency and dataset host; it does not
+by itself reserve every job in that suite to that machine. A second execution
+host may claim a unique, ready job only after the complete generated dataset
+bundle has been copied from the primary host, its manifest and validation
+receipt match, and the full source and destination file trees have matching
+relative paths, sizes, and SHA-256 hashes. The authoritative fleet ledger stores
+an immutable per-suite/per-host attestation, and each launch records that
+attestation in its attempt environment. Missing or changed attestations reject
+claims. This permits safe capacity sharing while keeping the scientific job,
+seed, dependencies, data identity, and global one-live-attempt rule unchanged.
+Because device models may differ, retain host and GPU identity in every result
+and call out hardware differences in analyses that compare runs across hosts.
 
 **Dispatch gate:** no production run may start until cross-host claims are demonstrably exclusive, current source/data paths resolve, the ledger provenance matches, and per-attempt outputs are isolated.
 
@@ -278,3 +301,9 @@ candidate peak, the 15 GB floor, and 1 GiB uncertainty. Mtech/V100 need
 Tailscale authorization before their three and two recorded attempts can be
 reconciled; their DB state is not proof of current host health. No run has
 been dispatched on Kakarot or B550.
+## 17. User-directed L40 withdrawal — 2026-12-23
+
+- User instruction: no job may remain running on L40 under either `anurag` or `agrim`, and no future campaign activity or launch may target L40.
+- The coordinator was stopped before L40 workers were terminated. All 11 campaign tmux sessions with the `fcl_` prefix were killed; the account process scan then found no remaining `incremental_fleet_worker.py` or campaign training processes and no `fcl_` sessions. The L40 GPU reported 40,829 MiB free after termination.
+- The 11 active attempts were recorded as `INTERRUPTED`, with provenance-preserving retry diagnoses queued on non-L40 hosts. Their partial artifacts remain intact.
+- Coordinator policy now excludes L40 from dispatch order, remote inventory, and reconciliation. L40 stays excluded for the rest of this campaign; Mtech, V100, and H100 continue to be coordinated.

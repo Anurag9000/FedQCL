@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +15,102 @@ import run_campaign
 
 
 class IncrementalFleetWorkerTests(unittest.TestCase):
+    def test_child_execution_env_bounds_cpu_thread_pools(self):
+        env = worker.child_execution_env({"PATH": "/bin", "OMP_NUM_THREADS": "64",
+                                          "MKL_NUM_THREADS": "64", "CUSTOM": "kept"})
+        self.assertEqual(env["PATH"], "/bin")
+        self.assertEqual(env["CUSTOM"], "kept")
+        for key in ("FEDQCL_WORKER_CPU_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+                    "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+            self.assertEqual(env[key], "1")
+
+    def test_child_training_command_sets_torch_thread_limits_before_entrypoint(self):
+        command = ["/venv/bin/python", "main.py", "-data", "bundle", "-seed", "42"]
+        launched = worker.child_execution_command(command, "train")
+        self.assertEqual(launched[:2], ["/venv/bin/python", "-c"])
+        self.assertIn("torch.set_num_threads(n)", launched[2])
+        self.assertIn("torch.set_num_interop_threads(n)", launched[2])
+        self.assertEqual(launched[3:], command[1:])
+        self.assertEqual(worker.child_execution_command(command, "validate"), command)
+
+    def test_child_training_bootstrap_applies_limits_and_preserves_arguments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            trace = root / "thread-calls.txt"
+            (root / "torch.py").write_text(
+                "import os\n"
+                "def _write(name, value):\n"
+                " with open(os.environ['TORCH_TRACE'], 'a') as stream: stream.write(f'{name}={value}\\n')\n"
+                "def set_num_threads(value): _write('intra', value)\n"
+                "def set_num_interop_threads(value): _write('interop', value)\n"
+            )
+            entry = root / "entry.py"
+            entry.write_text("import json,sys; print('ARGS='+json.dumps(sys.argv[1:]))\n")
+            command = worker.child_execution_command(
+                [sys.executable, str(entry), "--seed", "42"], "train")
+            env = worker.child_execution_env({
+                **os.environ, "PYTHONPATH": str(root), "TORCH_TRACE": str(trace),
+            })
+            result = subprocess.run(command, cwd=root, env=env, capture_output=True,
+                                    text=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), 'ARGS=["--seed", "42"]')
+            self.assertEqual(trace.read_text().splitlines(), ["intra=1", "interop=1"])
+
+    def test_reuse_only_retry_fails_closed_instead_of_retraining(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            job = {"id": "job", "kind": "train", "artifacts": [str(root / "out" / "final.json")],
+                   "command": ["python", "main.py"], "dependencies": [], "config": {}}
+            with (
+                mock.patch.object(worker, "ROOT", root),
+                mock.patch.object(worker, "find_job", return_value=([], job)),
+                mock.patch.object(worker, "canonical_job_sha256", return_value="b" * 64),
+                mock.patch.object(worker, "verify_revision_identity", return_value="d" * 40),
+                mock.patch.object(worker, "ensure_dependencies", return_value={}),
+                mock.patch.object(worker, "valid", return_value=False),
+                mock.patch.object(worker, "archive_incomplete_output") as archive,
+            ):
+                with self.assertRaisesRegex(ValueError, "reuse-only"):
+                    worker.run_one(
+                        root / "ledger.jsonl", "job", "attempt-1", gpu_id="0",
+                        campaign_source_commit="c" * 40, runtime_commit="d" * 40,
+                        expected_job_sha256="b" * 64, reuse_only=True,
+                    )
+                archive.assert_not_called()
+
+    def test_reuse_only_retry_reissues_receipt_without_gpu_or_training(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            artifact = root / "out" / "final.json"
+            artifact.parent.mkdir()
+            artifact.write_text("valid")
+            job = {"id": "job", "kind": "train", "artifacts": [str(artifact)],
+                   "command": ["python", "main.py"], "dependencies": [], "config": {}}
+            with (
+                mock.patch.object(worker, "ROOT", root),
+                mock.patch.object(worker, "find_job", return_value=([job], job)),
+                mock.patch.object(worker, "canonical_job_sha256", return_value="b" * 64),
+                mock.patch.object(worker, "verify_revision_identity", return_value="d" * 40),
+                mock.patch.object(worker, "ensure_dependencies", return_value={}),
+                mock.patch.object(worker, "valid", return_value=True),
+                mock.patch.object(worker, "artifact_digests", return_value={str(artifact): "a" * 64}),
+                mock.patch.object(worker.subprocess, "Popen") as popen,
+            ):
+                code = worker.run_one(
+                    root / "ledger.jsonl", "job", "attempt-1", gpu_id="0",
+                    campaign_source_commit="c" * 40, runtime_commit="d" * 40,
+                    expected_job_sha256="b" * 64, reuse_only=True,
+                )
+                self.assertEqual(code, 0)
+                popen.assert_not_called()
+            state = json.loads((root / "ledger.status.json").read_text())
+            self.assertEqual(state["job"]["device"], "cpu-reuse")
+            self.assertIsNone(state["job"]["device_slot"])
+            receipt = json.loads((root / "research_results/.incremental_fleet/attempts/attempt-1/terminal_receipt.json").read_text())
+            self.assertTrue(receipt["valid"])
+            self.assertTrue(receipt["reused_existing_valid_artifact"])
+
     def test_incremental_validation_uses_the_engine_split_contract(self):
         rows = [{"round": index, "accuracy": 0.5} for index in range(50)]
         summary = {"evaluation_split": "validation"}
@@ -96,6 +195,35 @@ class IncrementalFleetWorkerTests(unittest.TestCase):
         with mock.patch.object(worker, "valid", return_value=False):
             with self.assertRaisesRegex(ValueError, "dependency is missing or fails strict validation"):
                 worker.ensure_dependencies(jobs, jobs[1])
+
+    def test_central_dependency_manifest_reuses_verified_hashes_without_local_outputs(self):
+        dependency = {"id": "dep", "command": ["python", "control.py"],
+                      "artifacts": ["/remote/results/control/summary.json"],
+                      "config": {"seed": 42}}
+        job = {"id": "child", "dependencies": ["dep"]}
+        manifest = {
+            "schema": 1, "job_id": "child", "source_commit": "a" * 40,
+            "dependencies": {"dep": {
+                "job_sha256": worker.canonical_job_sha256(dependency),
+                "artifact_sha256": {"/remote/results/control/summary.json": "b" * 64},
+            }},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dependency.json"
+            raw = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+            path.write_bytes(raw)
+            digest = __import__("hashlib").sha256(raw).hexdigest()
+            result = worker.ensure_dependencies(
+                [dependency, job], job, manifest_path=path,
+                manifest_sha256=digest, campaign_source_commit="a" * 40,
+            )
+            self.assertEqual(result, {"dep": manifest["dependencies"]["dep"]["artifact_sha256"]})
+            path.write_bytes(raw + b" ")
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                worker.ensure_dependencies(
+                    [dependency, job], job, manifest_path=path,
+                    manifest_sha256=digest, campaign_source_commit="a" * 40,
+                )
 
     def test_incomplete_outputs_are_archived_and_valid_outputs_are_left_alone(self):
         with tempfile.TemporaryDirectory() as directory:

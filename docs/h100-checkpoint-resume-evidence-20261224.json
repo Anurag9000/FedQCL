@@ -1,0 +1,34 @@
+{
+  "checkpoints": [
+    {
+      "job_id": "01598268873a4cd9",
+      "path": "/home/rl-group4/Projects/FedQCL_Task/research_results/domain_rotated_cifar100-signal-operator-2938-d0f55b6cb6ed-acad74a30d/domain_rotated_cifar100-seed42-k3-signal-A04-operator-bray_curtis-M1/checkpoint.pt",
+      "prior_attempt_id": "f6cd5fee-2d03-441d-9c5d-fd5652c72170",
+      "semantic_id": "domain_rotated_cifar100-seed42-k3-signal-A04-operator-bray_curtis-M1",
+      "sha256": "ee539f520997fdd92da093d44a879be7a475ea5ce1842b37b04134a931375528",
+      "size_bytes": 559460790
+    },
+    {
+      "job_id": "285e13c9c2da3676",
+      "path": "/home/rl-group4/Projects/FedQCL_Task/research_results/domain_permuted_cifar100-signal-operator-2938-d0f55b6cb6ed-5bc5017e17/domain_permuted_cifar100-seed42-k5-signal-A04-operator-bray_curtis-M3/checkpoint.pt",
+      "prior_attempt_id": "4c145e92-5a0c-4c65-8cd3-71130a0380ca",
+      "semantic_id": "domain_permuted_cifar100-seed42-k5-signal-A04-operator-bray_curtis-M3",
+      "sha256": "6951f7e68e92a3852106a4facadb31a62519dbb63de309f71fb38fe5af0c3687",
+      "size_bytes": 559665590
+    }
+  ],
+  "current_admission": "retry waits for H100 GPU 1 current free VRAM >= 10000000000 bytes",
+  "h100_gpu0_management": "excluded; checkpoint files were read-only hashed only",
+  "host": "h100",
+  "launch_performed": false,
+  "local_and_remote_h100_code_sha256": {
+    "system/flcore/sync/config.py": "3e70a19a6d3f2e71d6958d3226beda00b23b8751843d58d663e76cf50583ed76",
+    "system/flcore/sync/engine.py": "be58498b9cdab4d0b12dd3321d629ec1c1e326831c6f72be4f184b98f71197f2",
+    "system/flcore/sync/signals.py": "cbe4b4fbd67a2958a33ce057011cc5c4b4b323214652d6ae1e23530ed80d19de"
+  },
+  "paused_device_index": 0,
+  "resume_guard": "fleet worker adds --sync-resume only when the saved checkpoint exists and is nonempty; training engine compares the checkpoint configuration signature and fails closed on mismatch",
+  "retry_target_device_index": 1,
+  "schema": "fedqcl-checkpoint-resume-evidence-v1",
+  "timestamp_utc": "2026-12-23T22:01:52+00:00"
+}

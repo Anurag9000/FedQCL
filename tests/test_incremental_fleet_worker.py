@@ -143,6 +143,26 @@ class IncrementalFleetWorkerTests(unittest.TestCase):
                                   return_value="system/flcore/trainmodel/models.py\n"):
             self.assertFalse(run_campaign.campaign_runtime_compatible("a" * 40, "b" * 40))
 
+    def test_campaign_runtime_ignores_generated_artifacts_but_checks_source(self):
+        with mock.patch.object(run_campaign.subprocess, "run",
+                               return_value=mock.Mock(returncode=0)), \
+                mock.patch.object(
+                    run_campaign.subprocess, "check_output",
+                    return_value=("research_results/run/final_summary.json\n"
+                                  "research_data/run/manifest.json\n"
+                                  "docs/runbook.md\n"),
+                ):
+            self.assertTrue(run_campaign.campaign_runtime_compatible("a" * 40, "b" * 40))
+        self.assertEqual(
+            run_campaign.runtime_relevant_changes([
+                "research_results/run/final_summary.json",
+                "research_data/run/manifest.json",
+                "system/flcore/trainmodel/models.py",
+                "requirements.txt",
+            ]),
+            {"system/flcore/trainmodel/models.py", "requirements.txt"},
+        )
+
     def test_campaign_runtime_diff_contains_only_explicitly_allowed_files(self):
         root = Path(__file__).resolve().parents[1]
         campaign_pin = "d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0"
@@ -150,8 +170,9 @@ class IncrementalFleetWorkerTests(unittest.TestCase):
             ["git", "diff", "--name-only", campaign_pin, "HEAD"],
             cwd=root, text=True,
         ).splitlines())
-        self.assertFalse(changed - worker.ORCHESTRATION_ONLY_FILES,
-                         sorted(changed - worker.ORCHESTRATION_ONLY_FILES))
+        relevant = run_campaign.runtime_relevant_changes(changed)
+        self.assertFalse(relevant - worker.ORCHESTRATION_ONLY_FILES,
+                         sorted(relevant - worker.ORCHESTRATION_ONLY_FILES))
 
     def test_job_row_hash_changes_when_command_or_artifacts_change(self):
         job = {"id": "job-1", "command": ["python", "run.py"],

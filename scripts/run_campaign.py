@@ -13,6 +13,16 @@ ORCHESTRATION_ONLY_FILES = {
     "docs/CONTINUOUS_MULTI_HOST_CAMPAIGN_GOAL.md",
     "docs/FEDQCL_GPU_CAMPAIGN_RUNBOOK.md",
     "docs/MULTI_HOST_INCREMENTAL_CAMPAIGN_GOAL_LEDGER.md",
+    # Machine-generated transfer and checkpoint receipts are provenance, not
+    # scientific implementation inputs. Their addition must not invalidate
+    # fingerprints recorded by the active campaign's earlier runtime commits.
+    "docs/h100-checkpoint-resume-evidence-20261224.json",
+    "docs/h100-gpu1-verified-transfer-manifest-20261224.json",
+    "docs/h100-gpu1-verified-transfer-receipt-20261224.json",
+    "docs/h100-verified-non-gpu1-transfer-manifest-20261224.json",
+    "docs/l40-interrupted-rerun-transfer-manifest-20261224.json",
+    "docs/mtech-verified-transfer-manifest-20261224.json",
+    "docs/v100-verified-transfer-manifest-20261224.json",
     "scripts/incremental_fleet_coordinator.py",
     "scripts/incremental_fleet_ledger.py",
     "scripts/incremental_fleet_worker.py",
@@ -40,6 +50,30 @@ ORCHESTRATION_ONLY_FILES = {
 }
 
 
+def runtime_relevant_changes(changed_paths):
+    """Keep generated artifacts out of the source-compatibility decision.
+
+    Campaign rows, dataset manifests, and result artifacts are validated by
+    their own signatures and receipts. Later commits that only record those
+    artifacts must not make an otherwise compatible runtime appear to change
+    scientific code. Source and environment configuration files remain gated.
+    """
+    root_configs = {
+        "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt",
+        "environment.yml", "environment.yaml", "Pipfile", "Pipfile.lock",
+    }
+    relevant = set()
+    for raw_path in changed_paths:
+        path = str(raw_path).replace("\\", "/")
+        name = Path(path).name
+        if (path.startswith(("scripts/", "system/", "config/", "configs/"))
+                or path.endswith((".py", ".sh"))
+                or name in root_configs
+                or (name.startswith("requirements") and name.endswith(".txt"))):
+            relevant.add(path)
+    return relevant
+
+
 def campaign_runtime_compatible(source_commit, runtime_commit):
     """Allow newer orchestration commits while keeping scientific code pinned."""
     if (not isinstance(source_commit, str) or len(source_commit) != 40
@@ -59,7 +93,7 @@ def campaign_runtime_compatible(source_commit, runtime_commit):
         ["git", "diff", "--name-only", source_commit, runtime_commit],
         cwd=ROOT, text=True,
     ).splitlines()
-    return not (set(changed) - ORCHESTRATION_ONLY_FILES)
+    return not (runtime_relevant_changes(changed) - ORCHESTRATION_ONLY_FILES)
 
 def sha_file(path):
     digest=hashlib.sha256()

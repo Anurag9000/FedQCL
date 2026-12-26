@@ -1,0 +1,2894 @@
+{
+  "schema": 1,
+  "scope": "frozen_random_control",
+  "signal": "A93",
+  "operator": "functional",
+  "policy": "peer",
+  "k": 5,
+  "rounds": [
+    {
+      "round": 0,
+      "task": 0,
+      "proposed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "bootstrap": true,
+      "realized": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "reports": 0,
+      "scores": {},
+      "references": {},
+      "coverage": {}
+    },
+    {
+      "round": 1,
+      "task": 0,
+      "proposed": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "reports": 0,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "5": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "6": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "7": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "8": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "9": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        }
+      }
+    },
+    {
+      "round": 2,
+      "task": 0,
+      "proposed": [
+        1,
+        6,
+        7,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        2,
+        4,
+        5,
+        7
+      ],
+      "reports": 0,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "2": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "3": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "4": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "5": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        }
+      }
+    },
+    {
+      "round": 3,
+      "task": 0,
+      "proposed": [
+        0,
+        3,
+        6,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        4,
+        8,
+        9
+      ],
+      "reports": 0,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "2": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "4": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "5": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "7": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        }
+      }
+    },
+    {
+      "round": 4,
+      "task": 0,
+      "proposed": [
+        1,
+        3,
+        5,
+        6,
+        7
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        4,
+        5,
+        7,
+        8
+      ],
+      "reports": 0,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "2": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "4": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "8": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        },
+        "9": {
+          "representative": null,
+          "distance": null,
+          "covered": false
+        }
+      }
+    },
+    {
+      "round": 5,
+      "task": 0,
+      "proposed": [
+        1,
+        3,
+        4,
+        6,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        4,
+        6,
+        7,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 4,
+          "distance": 0.08544359394304403,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 4,
+          "distance": 0.08729474726964141,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 4,
+          "distance": 0.07725776659410802,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 1,
+          "distance": 0.08199136753631141,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 9,
+          "distance": 0.06890766575899711,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 6,
+      "task": 0,
+      "proposed": [
+        3,
+        5,
+        6,
+        7,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        2,
+        3,
+        6,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.09653393580714542,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "1": {
+          "representative": 7,
+          "distance": 0.07973689701483015,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 3,
+          "distance": 0.10095171329576465,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 3,
+          "distance": 0.10023960767397314,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 8,
+          "distance": 0.10196979526199561,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 7,
+      "task": 0,
+      "proposed": [
+        4,
+        6,
+        7,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        3,
+        4,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 4,
+          "distance": 0.1083939265788985,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "1": {
+          "representative": 7,
+          "distance": 0.08798410712614305,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 4,
+          "distance": 0.08927321673407752,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 4,
+          "distance": 0.10188853343853431,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 4,
+          "distance": 0.10345420982679743,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 8,
+      "task": 0,
+      "proposed": [
+        1,
+        5,
+        6,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        3,
+        4,
+        7,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.10748349801634356,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 1,
+          "distance": 0.08809519572119233,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.11502834555861047,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 1,
+          "distance": 0.09400997788066516,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 1,
+          "distance": 0.09615027110686773,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 9,
+      "task": 0,
+      "proposed": [
+        2,
+        5,
+        6,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        3,
+        5,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.11309882806380425,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "1": {
+          "representative": 2,
+          "distance": 0.08632899905261059,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 9,
+          "distance": 0.09870536947231401,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 2,
+          "distance": 0.09152442088633599,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 9,
+          "distance": 0.10057377718553073,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 10,
+      "task": 1,
+      "proposed": [
+        0,
+        2,
+        6,
+        7,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        4,
+        5,
+        6
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 2,
+          "distance": 0.08239640764476654,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 9,
+          "distance": 0.09092181622836075,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 2,
+          "distance": 0.08405548313091857,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 2,
+          "distance": 0.08900906329499579,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 0,
+          "distance": 0.10699223153415137,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 11,
+      "task": 1,
+      "proposed": [
+        0,
+        1,
+        5,
+        7,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        2,
+        3,
+        5,
+        6,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.09977238480586408,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.09790298354696592,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 1,
+          "distance": 0.11019128325073689,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.08374544642750081,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.10499792742045254,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 12,
+      "task": 1,
+      "proposed": [
+        0,
+        4,
+        6,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        3,
+        4,
+        6,
+        7
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 6,
+          "distance": 0.11148535838379928,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 6,
+          "distance": 0.08563745203062635,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 9,
+          "distance": 0.09220232159458935,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 4,
+          "distance": 0.10748129156540953,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 9,
+          "distance": 0.11776413179378974,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 13,
+      "task": 1,
+      "proposed": [
+        2,
+        3,
+        5,
+        7,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.11996764276972868,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "1": {
+          "representative": 3,
+          "distance": 0.11528574336548818,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.11804455049868058,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 2,
+          "distance": 0.09525983205848329,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 3,
+          "distance": 0.10889709347147328,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 14,
+      "task": 1,
+      "proposed": [
+        1,
+        2,
+        5,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        1,
+        2,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.11218617628486884,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.1329499458405297,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.09908571571291609,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 2,
+          "distance": 0.1061044466865973,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 5,
+          "distance": 0.11739271072402563,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 15,
+      "task": 1,
+      "proposed": [
+        2,
+        3,
+        5,
+        6,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        5,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.1311823174344825,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "1": {
+          "representative": 9,
+          "distance": 0.11438457179946263,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.0962127684734005,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 5,
+          "distance": 0.10419647963205703,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 9,
+          "distance": 0.11447985520830323,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 16,
+      "task": 1,
+      "proposed": [
+        0,
+        2,
+        5,
+        6,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        4,
+        6,
+        7,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 8,
+          "distance": 0.13135656269787038,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 8,
+          "distance": 0.1413350419657668,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.097827621284817,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 5,
+          "distance": 0.11150780052234519,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 8,
+          "distance": 0.11023364748669351,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 17,
+      "task": 1,
+      "proposed": [
+        2,
+        3,
+        5,
+        6,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        3,
+        4,
+        7,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.13278357625738993,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "1": {
+          "representative": 8,
+          "distance": 0.11867508060113507,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.1132335106275776,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 5,
+          "distance": 0.11325069246319347,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 8,
+          "distance": 0.11380719535691258,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 18,
+      "task": 1,
+      "proposed": [
+        2,
+        3,
+        5,
+        6,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        6,
+        7,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.11451540081690485,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "1": {
+          "representative": 8,
+          "distance": 0.10806527336561554,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.11665170910125561,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 5,
+          "distance": 0.11329249020370753,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 8,
+          "distance": 0.10847043482339383,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 19,
+      "task": 1,
+      "proposed": [
+        2,
+        3,
+        5,
+        6,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        5,
+        7,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.12527883139288812,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "1": {
+          "representative": 8,
+          "distance": 0.09915645496004427,
+          "covered": true,
+          "observed_covered": true,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.12231684601535014,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 5,
+          "distance": 0.12550670373999157,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 8,
+          "distance": 0.11538980199262856,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 20,
+      "task": 2,
+      "proposed": [
+        0,
+        2,
+        6,
+        7,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        2,
+        3,
+        4,
+        7,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 8,
+          "distance": 0.10580353208490685,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 8,
+          "distance": 0.12218068033333487,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 8,
+          "distance": 0.1335273314209001,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 0,
+          "distance": 0.13196640187159792,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 8,
+          "distance": 0.13142883622255708,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 21,
+      "task": 2,
+      "proposed": [
+        0,
+        1,
+        2,
+        6,
+        7
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        4,
+        6,
+        7
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "3": {
+          "representative": 1,
+          "distance": 0.14065674848537887,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 1,
+          "distance": 0.13697943160690482,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 0,
+          "distance": 0.13993192653240835,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 1,
+          "distance": 0.11929306858242086,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.1417992670361339,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 22,
+      "task": 2,
+      "proposed": [
+        1,
+        2,
+        5,
+        6,
+        7
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 5,
+          "distance": 0.14916240183333748,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.1251974800125824,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.13745337966761895,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 1,
+          "distance": 0.12216173681873257,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.13876991410287876,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 23,
+      "task": 2,
+      "proposed": [
+        0,
+        1,
+        2,
+        5,
+        7
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        1,
+        3,
+        7,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "3": {
+          "representative": 1,
+          "distance": 0.13663061010415964,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.13822720809768715,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.1527309780530847,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 1,
+          "distance": 0.13386950556064298,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.12999924145765684,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 24,
+      "task": 2,
+      "proposed": [
+        1,
+        2,
+        5,
+        6,
+        7
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        4,
+        5,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 1,
+          "distance": 0.15514177032232554,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.14443185936823566,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 5,
+          "distance": 0.1539809995991112,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 6,
+          "distance": 0.13897048144824642,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.15275412132797056,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 25,
+      "task": 2,
+      "proposed": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        3,
+        6,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 1,
+          "distance": 0.14217999962789252,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 3,
+          "distance": 0.13432084286608398,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.15490940491238075,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.13317942084094778,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 5,
+          "distance": 0.14770674239227546,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 26,
+      "task": 2,
+      "proposed": [
+        0,
+        2,
+        3,
+        6,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        1,
+        2,
+        4,
+        6
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 2,
+          "distance": 0.14162936500423928,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 3,
+          "distance": 0.14307081515549896,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 2,
+          "distance": 0.13817100906871305,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.12673507428031783,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 2,
+          "distance": 0.13153640760424237,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 27,
+      "task": 2,
+      "proposed": [
+        0,
+        2,
+        3,
+        6,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        3,
+        5,
+        7,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 2,
+          "distance": 0.13409799861921984,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 3,
+          "distance": 0.14300009597379512,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 2,
+          "distance": 0.14478694916281187,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.12580789864821135,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 2,
+          "distance": 0.1403701307477891,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 28,
+      "task": 2,
+      "proposed": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        2,
+        4,
+        5,
+        7
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 2,
+          "distance": 0.13265157715855258,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 4,
+          "distance": 0.1550483887191972,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 2,
+          "distance": 0.15344467478593843,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 2,
+          "distance": 0.131139359987738,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 2,
+          "distance": 0.13509918833136558,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 29,
+      "task": 2,
+      "proposed": [
+        1,
+        3,
+        4,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        4,
+        5,
+        6,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 1,
+          "distance": 0.14452925550645285,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 1,
+          "distance": 0.12698238029042103,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 1,
+          "distance": 0.143930655628161,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.1523450848668313,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.13606047774659558,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 30,
+      "task": 3,
+      "proposed": [
+        0,
+        1,
+        3,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        5,
+        7,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.12727075109008543,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 3,
+          "distance": 0.16117763520456801,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 1,
+          "distance": 0.14565584433072035,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.15785110968716481,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.14833759079653683,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 31,
+      "task": 3,
+      "proposed": [
+        0,
+        1,
+        3,
+        5,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        3,
+        6,
+        7,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.12718184959453552,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 3,
+          "distance": 0.16061860939211758,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.15205190548488365,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.15288935682145818,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 5,
+          "distance": 0.14221104033204832,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 32,
+      "task": 3,
+      "proposed": [
+        0,
+        2,
+        4,
+        5,
+        6
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        3,
+        5,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 2,
+          "distance": 0.12273146818823921,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 4,
+          "distance": 0.15419977779711927,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 2,
+          "distance": 0.13243701876501887,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 4,
+          "distance": 0.16634325072229142,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 5,
+          "distance": 0.13336643265041703,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 33,
+      "task": 3,
+      "proposed": [
+        0,
+        1,
+        4,
+        6,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        1,
+        4,
+        7,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.12836083315026806,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 4,
+          "distance": 0.1539089671694154,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 1,
+          "distance": 0.1384173078829089,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 1,
+          "distance": 0.14284498159326472,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.15645848490346873,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 34,
+      "task": 3,
+      "proposed": [
+        0,
+        1,
+        3,
+        6,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        4,
+        5,
+        6,
+        7
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.1349424910659405,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 3,
+          "distance": 0.1359180982224609,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 1,
+          "distance": 0.13689847558400017,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 1,
+          "distance": 0.13430686590312926,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.14508652444644662,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 35,
+      "task": 3,
+      "proposed": [
+        0,
+        1,
+        4,
+        5,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.11942756689246149,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.1414457147443698,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.15489672957073877,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 1,
+          "distance": 0.14188334569884617,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.1309608838913628,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 36,
+      "task": 3,
+      "proposed": [
+        0,
+        4,
+        5,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        3,
+        7,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 9,
+          "distance": 0.12926128243373278,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 9,
+          "distance": 0.14413840458329333,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 9,
+          "distance": 0.12445470453204116,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 9,
+          "distance": 0.15657440800750022,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 9,
+          "distance": 0.1330956664954731,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 37,
+      "task": 3,
+      "proposed": [
+        4,
+        5,
+        6,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "0": {
+          "representative": 6,
+          "distance": 0.1578034392289912,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "1": {
+          "representative": 9,
+          "distance": 0.1288887694022719,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 6,
+          "distance": 0.13995743968328606,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 9,
+          "distance": 0.1284262741591395,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 9,
+          "distance": 0.1364008315732743,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 38,
+      "task": 3,
+      "proposed": [
+        0,
+        1,
+        4,
+        5,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        2,
+        4,
+        5,
+        7,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.15931053779623727,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.12295423912331199,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.13952978808222594,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 1,
+          "distance": 0.13505371434267885,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.12871052562781038,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 39,
+      "task": 3,
+      "proposed": [
+        0,
+        1,
+        4,
+        5,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        3,
+        4,
+        5,
+        7,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.16027007002068444,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.10766307317530172,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.1346674133971241,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 1,
+          "distance": 0.12476076410592403,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.126754493407843,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 40,
+      "task": 4,
+      "proposed": [
+        0,
+        3,
+        4,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        3,
+        4,
+        7,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 3,
+          "distance": 0.1411737408665322,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 9,
+          "distance": 0.12949536890395208,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 9,
+          "distance": 0.158953931341188,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 3,
+          "distance": 0.16400777436153136,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.13192089750286123,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 41,
+      "task": 4,
+      "proposed": [
+        0,
+        3,
+        4,
+        8,
+        9
+      ],
+      "bootstrap": false,
+      "realized": [
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 9,
+          "distance": 0.1491412412659696,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 9,
+          "distance": 0.13124611588005916,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "5": {
+          "representative": 9,
+          "distance": 0.16682704650833635,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 3,
+          "distance": 0.1644632516972539,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.12874827625431254,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 42,
+      "task": 4,
+      "proposed": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        1,
+        5,
+        7,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.1612872669359981,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 3,
+          "distance": 0.16331167515380668,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.13417193112104459,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 3,
+          "distance": 0.17224802484865326,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.15585172387999857,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 43,
+      "task": 4,
+      "proposed": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        1,
+        3,
+        6,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.14998681990657747,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 3,
+          "distance": 0.16564568926427603,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.14066065702276606,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 3,
+          "distance": 0.1665924948442639,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.15457642372243796,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 44,
+      "task": 4,
+      "proposed": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        4,
+        5,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.1461533750427794,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 3,
+          "distance": 0.16130655946907602,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "7": {
+          "representative": 3,
+          "distance": 0.15166869202800304,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 3,
+          "distance": 0.17227250585556345,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.15417521304657905,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 45,
+      "task": 4,
+      "proposed": [
+        0,
+        1,
+        3,
+        5,
+        7
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        2,
+        3,
+        4,
+        7
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.13838557270094248,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 3,
+          "distance": 0.15848375644264867,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 3,
+          "distance": 0.15150331772244918,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 3,
+          "distance": 0.16058783897533874,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.15656581347985937,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 46,
+      "task": 4,
+      "proposed": [
+        0,
+        1,
+        5,
+        6,
+        7
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        1,
+        2,
+        6,
+        7
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.14201107342517172,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 6,
+          "distance": 0.1519092469243124,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 1,
+          "distance": 0.17039486363863254,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 6,
+          "distance": 0.17043277489204975,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.15603782685458323,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 47,
+      "task": 4,
+      "proposed": [
+        0,
+        1,
+        5,
+        7,
+        8
+      ],
+      "bootstrap": false,
+      "realized": [
+        3,
+        5,
+        6,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.1578901077296774,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.15913971380386405,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "4": {
+          "representative": 1,
+          "distance": 0.16660665292825114,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.14621831966291288,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.1640675848209912,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 48,
+      "task": 4,
+      "proposed": [
+        0,
+        1,
+        4,
+        5,
+        7
+      ],
+      "bootstrap": false,
+      "realized": [
+        3,
+        5,
+        6,
+        8,
+        9
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "2": {
+          "representative": 1,
+          "distance": 0.16180897917713236,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 1,
+          "distance": 0.15715108194519278,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "6": {
+          "representative": 1,
+          "distance": 0.14623124483824415,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 1,
+          "distance": 0.16217903704794395,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 1,
+          "distance": 0.16581617809032417,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    },
+    {
+      "round": 49,
+      "task": 4,
+      "proposed": [
+        0,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bootstrap": false,
+      "realized": [
+        0,
+        5,
+        6,
+        7,
+        8
+      ],
+      "reports": 10,
+      "scores": {},
+      "references": {},
+      "coverage": {
+        "1": {
+          "representative": 6,
+          "distance": 0.14723810857311487,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "2": {
+          "representative": 5,
+          "distance": 0.1671613224380006,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "3": {
+          "representative": 6,
+          "distance": 0.15262255231393212,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "8": {
+          "representative": 6,
+          "distance": 0.16705151868591125,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        },
+        "9": {
+          "representative": 4,
+          "distance": 0.17233662032400224,
+          "covered": false,
+          "observed_covered": false,
+          "support_fraction": 1.0
+        }
+      }
+    }
+  ]
+}

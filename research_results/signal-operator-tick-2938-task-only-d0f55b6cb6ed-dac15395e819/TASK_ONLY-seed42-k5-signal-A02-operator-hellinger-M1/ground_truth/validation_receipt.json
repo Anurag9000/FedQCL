@@ -1,0 +1,15 @@
+{
+  "ground_truth_files": {
+    "allocation_index.npz": "24621778bb7ab99eb0ecd45a7df805b626cf43bbd84b4839715e62789116fbdf",
+    "distributions.npz": "a8404fc131583cbd5cf2fe764153aed9815de32f8d7226a82f44ce974dbf25ae",
+    "specification.json": "c1552d5632792051297627382f7f3b87c70240b7006c44b0685f84bde091b2b8"
+  },
+  "ground_truth_hash": "643b0a0666f15c244a265ef43ec7cba2271f661f20b88f608bf519b5749c68ec",
+  "manifest_id": "164617336f037e59cca69db87d87245321c98f7ff82e2c92271d86d28250c4a5",
+  "public_probe": 500,
+  "source_verified": true,
+  "test": 10000,
+  "train_and_validation": 49500,
+  "valid": true,
+  "verified_source_examples": 60000
+}

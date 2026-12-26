@@ -1,0 +1,7490 @@
+{
+  "encoding": "ordered dense native dtype state",
+  "id": "85346ea4705b04e39907904fa764d48333638e167ab7f1b8f3fb7985db7a60de",
+  "round_schemas": {
+    "-1": {
+      "encoding": "ordered dense native dtype state",
+      "id": "2f6ea2df74b2ff2aba99f5d648e8a83454d914f33533c172e60720530295aa94",
+      "tensor_bytes": 44754928,
+      "tensors": [
+        {
+          "bytes": 6912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1728,
+          "name": "conv1.weight",
+          "shape": [
+            64,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 294912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 73728,
+          "name": "layer2.0.conv1.weight",
+          "shape": [
+            128,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.0.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 32768,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 8192,
+          "name": "layer2.0.downsample.0.weight",
+          "shape": [
+            128,
+            64,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv1.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 1179648,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 294912,
+          "name": "layer3.0.conv1.weight",
+          "shape": [
+            256,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.0.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 131072,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 32768,
+          "name": "layer3.0.downsample.0.weight",
+          "shape": [
+            256,
+            128,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv1.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 4718592,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1179648,
+          "name": "layer4.0.conv1.weight",
+          "shape": [
+            512,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.0.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 524288,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 131072,
+          "name": "layer4.0.downsample.0.weight",
+          "shape": [
+            512,
+            256,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv1.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 40960,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 10240,
+          "name": "heads.0.weight",
+          "shape": [
+            20,
+            512
+          ]
+        },
+        {
+          "bytes": 80,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 20,
+          "name": "heads.0.bias",
+          "shape": [
+            20
+          ]
+        }
+      ]
+    },
+    "10": {
+      "encoding": "ordered dense native dtype state",
+      "id": "b05760d1082250b5fa3b6c9ab39b8615367c9f9bf8c61554416c2b2cd55a9292",
+      "tensor_bytes": 44795968,
+      "tensors": [
+        {
+          "bytes": 6912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1728,
+          "name": "conv1.weight",
+          "shape": [
+            64,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 294912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 73728,
+          "name": "layer2.0.conv1.weight",
+          "shape": [
+            128,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.0.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 32768,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 8192,
+          "name": "layer2.0.downsample.0.weight",
+          "shape": [
+            128,
+            64,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv1.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 1179648,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 294912,
+          "name": "layer3.0.conv1.weight",
+          "shape": [
+            256,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.0.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 131072,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 32768,
+          "name": "layer3.0.downsample.0.weight",
+          "shape": [
+            256,
+            128,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv1.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 4718592,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1179648,
+          "name": "layer4.0.conv1.weight",
+          "shape": [
+            512,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.0.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 524288,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 131072,
+          "name": "layer4.0.downsample.0.weight",
+          "shape": [
+            512,
+            256,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv1.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 81920,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 20480,
+          "name": "heads.0.weight",
+          "shape": [
+            40,
+            512
+          ]
+        },
+        {
+          "bytes": 160,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 40,
+          "name": "heads.0.bias",
+          "shape": [
+            40
+          ]
+        }
+      ]
+    },
+    "20": {
+      "encoding": "ordered dense native dtype state",
+      "id": "69b34745d8dbdf2037981e5476130c88a78ae1856c39e5e8c91d428e374abb14",
+      "tensor_bytes": 44837008,
+      "tensors": [
+        {
+          "bytes": 6912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1728,
+          "name": "conv1.weight",
+          "shape": [
+            64,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 294912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 73728,
+          "name": "layer2.0.conv1.weight",
+          "shape": [
+            128,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.0.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 32768,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 8192,
+          "name": "layer2.0.downsample.0.weight",
+          "shape": [
+            128,
+            64,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv1.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 1179648,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 294912,
+          "name": "layer3.0.conv1.weight",
+          "shape": [
+            256,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.0.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 131072,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 32768,
+          "name": "layer3.0.downsample.0.weight",
+          "shape": [
+            256,
+            128,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv1.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 4718592,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1179648,
+          "name": "layer4.0.conv1.weight",
+          "shape": [
+            512,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.0.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 524288,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 131072,
+          "name": "layer4.0.downsample.0.weight",
+          "shape": [
+            512,
+            256,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv1.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 122880,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 30720,
+          "name": "heads.0.weight",
+          "shape": [
+            60,
+            512
+          ]
+        },
+        {
+          "bytes": 240,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 60,
+          "name": "heads.0.bias",
+          "shape": [
+            60
+          ]
+        }
+      ]
+    },
+    "30": {
+      "encoding": "ordered dense native dtype state",
+      "id": "582f8e5e4dd285d34d3398490eaf3533a497cf64a0f2d7f2cf2117e6b24c41f4",
+      "tensor_bytes": 44878048,
+      "tensors": [
+        {
+          "bytes": 6912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1728,
+          "name": "conv1.weight",
+          "shape": [
+            64,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 294912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 73728,
+          "name": "layer2.0.conv1.weight",
+          "shape": [
+            128,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.0.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 32768,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 8192,
+          "name": "layer2.0.downsample.0.weight",
+          "shape": [
+            128,
+            64,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv1.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 1179648,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 294912,
+          "name": "layer3.0.conv1.weight",
+          "shape": [
+            256,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.0.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 131072,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 32768,
+          "name": "layer3.0.downsample.0.weight",
+          "shape": [
+            256,
+            128,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv1.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 4718592,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1179648,
+          "name": "layer4.0.conv1.weight",
+          "shape": [
+            512,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.0.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 524288,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 131072,
+          "name": "layer4.0.downsample.0.weight",
+          "shape": [
+            512,
+            256,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv1.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 163840,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 40960,
+          "name": "heads.0.weight",
+          "shape": [
+            80,
+            512
+          ]
+        },
+        {
+          "bytes": 320,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 80,
+          "name": "heads.0.bias",
+          "shape": [
+            80
+          ]
+        }
+      ]
+    },
+    "40": {
+      "encoding": "ordered dense native dtype state",
+      "id": "85346ea4705b04e39907904fa764d48333638e167ab7f1b8f3fb7985db7a60de",
+      "tensor_bytes": 44919088,
+      "tensors": [
+        {
+          "bytes": 6912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1728,
+          "name": "conv1.weight",
+          "shape": [
+            64,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.0.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.0.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv1.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn1.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 147456,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 36864,
+          "name": "layer1.1.conv2.weight",
+          "shape": [
+            64,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.weight",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.bias",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_mean",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 256,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 64,
+          "name": "layer1.1.bn2.running_var",
+          "shape": [
+            64
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer1.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 294912,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 73728,
+          "name": "layer2.0.conv1.weight",
+          "shape": [
+            128,
+            64,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.0.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 32768,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 8192,
+          "name": "layer2.0.downsample.0.weight",
+          "shape": [
+            128,
+            64,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.0.downsample.1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv1.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn1.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 589824,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 147456,
+          "name": "layer2.1.conv2.weight",
+          "shape": [
+            128,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.weight",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.bias",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_mean",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 512,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 128,
+          "name": "layer2.1.bn2.running_var",
+          "shape": [
+            128
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer2.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 1179648,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 294912,
+          "name": "layer3.0.conv1.weight",
+          "shape": [
+            256,
+            128,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.0.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 131072,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 32768,
+          "name": "layer3.0.downsample.0.weight",
+          "shape": [
+            256,
+            128,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.0.downsample.1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv1.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn1.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 2359296,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 589824,
+          "name": "layer3.1.conv2.weight",
+          "shape": [
+            256,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.weight",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.bias",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_mean",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 1024,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 256,
+          "name": "layer3.1.bn2.running_var",
+          "shape": [
+            256
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer3.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 4718592,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 1179648,
+          "name": "layer4.0.conv1.weight",
+          "shape": [
+            512,
+            256,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.0.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 524288,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 131072,
+          "name": "layer4.0.downsample.0.weight",
+          "shape": [
+            512,
+            256,
+            1,
+            1
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.0.downsample.1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.0.downsample.1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv1.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn1.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn1.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 9437184,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 2359296,
+          "name": "layer4.1.conv2.weight",
+          "shape": [
+            512,
+            512,
+            3,
+            3
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.weight",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.bias",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_mean",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 2048,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 512,
+          "name": "layer4.1.bn2.running_var",
+          "shape": [
+            512
+          ]
+        },
+        {
+          "bytes": 8,
+          "dtype": "torch.int64",
+          "element_bytes": 8,
+          "elements": 1,
+          "name": "layer4.1.bn2.num_batches_tracked",
+          "shape": []
+        },
+        {
+          "bytes": 204800,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 51200,
+          "name": "heads.0.weight",
+          "shape": [
+            100,
+            512
+          ]
+        },
+        {
+          "bytes": 400,
+          "dtype": "torch.float32",
+          "element_bytes": 4,
+          "elements": 100,
+          "name": "heads.0.bias",
+          "shape": [
+            100
+          ]
+        }
+      ]
+    }
+  },
+  "tensor_bytes": 44919088,
+  "tensors": [
+    {
+      "bytes": 6912,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 1728,
+      "name": "conv1.weight",
+      "shape": [
+        64,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "bn1.weight",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "bn1.bias",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "bn1.running_mean",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "bn1.running_var",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "bn1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 147456,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 36864,
+      "name": "layer1.0.conv1.weight",
+      "shape": [
+        64,
+        64,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.0.bn1.weight",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.0.bn1.bias",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.0.bn1.running_mean",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.0.bn1.running_var",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer1.0.bn1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 147456,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 36864,
+      "name": "layer1.0.conv2.weight",
+      "shape": [
+        64,
+        64,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.0.bn2.weight",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.0.bn2.bias",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.0.bn2.running_mean",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.0.bn2.running_var",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer1.0.bn2.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 147456,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 36864,
+      "name": "layer1.1.conv1.weight",
+      "shape": [
+        64,
+        64,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.1.bn1.weight",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.1.bn1.bias",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.1.bn1.running_mean",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.1.bn1.running_var",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer1.1.bn1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 147456,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 36864,
+      "name": "layer1.1.conv2.weight",
+      "shape": [
+        64,
+        64,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.1.bn2.weight",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.1.bn2.bias",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.1.bn2.running_mean",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 256,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 64,
+      "name": "layer1.1.bn2.running_var",
+      "shape": [
+        64
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer1.1.bn2.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 294912,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 73728,
+      "name": "layer2.0.conv1.weight",
+      "shape": [
+        128,
+        64,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.bn1.weight",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.bn1.bias",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.bn1.running_mean",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.bn1.running_var",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer2.0.bn1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 589824,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 147456,
+      "name": "layer2.0.conv2.weight",
+      "shape": [
+        128,
+        128,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.bn2.weight",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.bn2.bias",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.bn2.running_mean",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.bn2.running_var",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer2.0.bn2.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 32768,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 8192,
+      "name": "layer2.0.downsample.0.weight",
+      "shape": [
+        128,
+        64,
+        1,
+        1
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.downsample.1.weight",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.downsample.1.bias",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.downsample.1.running_mean",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.0.downsample.1.running_var",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer2.0.downsample.1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 589824,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 147456,
+      "name": "layer2.1.conv1.weight",
+      "shape": [
+        128,
+        128,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.1.bn1.weight",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.1.bn1.bias",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.1.bn1.running_mean",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.1.bn1.running_var",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer2.1.bn1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 589824,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 147456,
+      "name": "layer2.1.conv2.weight",
+      "shape": [
+        128,
+        128,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.1.bn2.weight",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.1.bn2.bias",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.1.bn2.running_mean",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 512,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 128,
+      "name": "layer2.1.bn2.running_var",
+      "shape": [
+        128
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer2.1.bn2.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 1179648,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 294912,
+      "name": "layer3.0.conv1.weight",
+      "shape": [
+        256,
+        128,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.bn1.weight",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.bn1.bias",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.bn1.running_mean",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.bn1.running_var",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer3.0.bn1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 2359296,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 589824,
+      "name": "layer3.0.conv2.weight",
+      "shape": [
+        256,
+        256,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.bn2.weight",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.bn2.bias",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.bn2.running_mean",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.bn2.running_var",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer3.0.bn2.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 131072,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 32768,
+      "name": "layer3.0.downsample.0.weight",
+      "shape": [
+        256,
+        128,
+        1,
+        1
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.downsample.1.weight",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.downsample.1.bias",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.downsample.1.running_mean",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.0.downsample.1.running_var",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer3.0.downsample.1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 2359296,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 589824,
+      "name": "layer3.1.conv1.weight",
+      "shape": [
+        256,
+        256,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.1.bn1.weight",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.1.bn1.bias",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.1.bn1.running_mean",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.1.bn1.running_var",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer3.1.bn1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 2359296,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 589824,
+      "name": "layer3.1.conv2.weight",
+      "shape": [
+        256,
+        256,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.1.bn2.weight",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.1.bn2.bias",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.1.bn2.running_mean",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 1024,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 256,
+      "name": "layer3.1.bn2.running_var",
+      "shape": [
+        256
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer3.1.bn2.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 4718592,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 1179648,
+      "name": "layer4.0.conv1.weight",
+      "shape": [
+        512,
+        256,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.bn1.weight",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.bn1.bias",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.bn1.running_mean",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.bn1.running_var",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer4.0.bn1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 9437184,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 2359296,
+      "name": "layer4.0.conv2.weight",
+      "shape": [
+        512,
+        512,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.bn2.weight",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.bn2.bias",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.bn2.running_mean",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.bn2.running_var",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer4.0.bn2.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 524288,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 131072,
+      "name": "layer4.0.downsample.0.weight",
+      "shape": [
+        512,
+        256,
+        1,
+        1
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.downsample.1.weight",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.downsample.1.bias",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.downsample.1.running_mean",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.0.downsample.1.running_var",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer4.0.downsample.1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 9437184,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 2359296,
+      "name": "layer4.1.conv1.weight",
+      "shape": [
+        512,
+        512,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.1.bn1.weight",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.1.bn1.bias",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.1.bn1.running_mean",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.1.bn1.running_var",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer4.1.bn1.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 9437184,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 2359296,
+      "name": "layer4.1.conv2.weight",
+      "shape": [
+        512,
+        512,
+        3,
+        3
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.1.bn2.weight",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.1.bn2.bias",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.1.bn2.running_mean",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 2048,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 512,
+      "name": "layer4.1.bn2.running_var",
+      "shape": [
+        512
+      ]
+    },
+    {
+      "bytes": 8,
+      "dtype": "torch.int64",
+      "element_bytes": 8,
+      "elements": 1,
+      "name": "layer4.1.bn2.num_batches_tracked",
+      "shape": []
+    },
+    {
+      "bytes": 204800,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 51200,
+      "name": "heads.0.weight",
+      "shape": [
+        100,
+        512
+      ]
+    },
+    {
+      "bytes": 400,
+      "dtype": "torch.float32",
+      "element_bytes": 4,
+      "elements": 100,
+      "name": "heads.0.bias",
+      "shape": [
+        100
+      ]
+    }
+  ]
+}

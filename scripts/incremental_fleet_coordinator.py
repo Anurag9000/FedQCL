@@ -51,6 +51,8 @@ ACTIVE_POLL_SECONDS = 20
 STALE_HEARTBEAT_SECONDS = 600
 STALE_PROGRESS_SECONDS = 1800
 MIN_LAUNCH_SPACING_SECONDS = 60
+SSH_CONNECT_TIMEOUT_SECONDS = 30
+MAX_ATTEMPTS_PER_STATUS_BATCH = 3
 
 LEDGERS = {
     "task_il": "experiments/signal_operator_tick_2938_m123.jsonl.gz",
@@ -82,24 +84,27 @@ HOSTS = {
     "h100": Host("h100", ("h100",),
                  "/home/rl-group4/Projects/FedQCL_Task",
                  "/home/rl-group4/.venvs/fedqcl-sync-py312/bin/python",
-                 (0, 10 * GB)),
+                 (0, 0)),
 }
 
-# User-directed permanent withdrawal for this campaign. Keep the endpoint
-# definition for provenance/legacy ledger rows, but never inventory, reconcile,
-# or dispatch work to L40. This also prevents routine coordinator SSH activity
-# from the anurag account on that host.
+# User-directed permanent withdrawal: do not contact or inventory L40 for this
+# campaign, and never dispatch, resume, reconcile, or manage work there.
 DISABLED_EXECUTION_HOSTS = frozenset({"l40"})
-# Preserve H100 GPU 0 for the user's other project runs. Do not inventory,
-# reconcile, launch, resume, or otherwise manage attempts on this device.
+# Preserve H100 GPU 0 for the user's other projects. Do not query, reconcile,
+# launch, resume, stop, or otherwise manage work on that device.
 DISABLED_EXECUTION_DEVICES = frozenset({("h100", 0)})
 DEVICE_INVENTORY_INDICES = {"h100": (1,)}
-# These are measured current-free-VRAM safety bars after confirmed CUDA OOMs,
-# not predictions or reservations. Mtech OOMed with 4.08 GB and 0.58 GB free;
-# 7 GB adds nearly 3 GB over the highest observed failing admission. V100
-# OOMed below 1 GB; the same-suite retry profile supports a 5 GB current-free
-# bar. Recalibrate only from new terminal evidence, never GPU utilization.
-OOM_CALIBRATED_FLOORS_BYTES = {"mtech": 7_000_000_000, "v100": 5_000_000_000}
+# Admission uses only the user's configured current-free-VRAM floor. Historical
+# OOM evidence remains attached to attempts for diagnosis, but it does not add
+# a hidden global or per-retry floor. In particular, Mtech's configured floor
+# is 0 bytes and V100 has no configured VRAM floor; V100's CPU ceiling is
+# enforced separately. H100 GPU 1's configured floor is 0 bytes.
+OOM_CALIBRATED_FLOORS_BYTES: dict[str, int] = {}
+
+
+def inventory_host_keys() -> tuple[str, ...]:
+    """Return only hosts the user has not withdrawn from campaign activity."""
+    return tuple(key for key in HOSTS if key not in DISABLED_EXECUTION_HOSTS)
 
 
 @dataclass(frozen=True)
@@ -123,24 +128,27 @@ def utc_now() -> str:
 
 def ssh_environment(host: Host) -> dict[str, str]:
     env = os.environ.copy()
-    if host.key in {"h100", "l40"}:
-        helper = Path("/dev/shm/fedqcl-ssh-askpass")
+    if host.key in {"mtech", "v100", "l40", "h100"}:
+        helper = Path.home() / ".local/libexec/fedqcl-ssh-askpass"
         if not helper.is_file() or not os.access(helper, os.X_OK):
-            raise RuntimeError(f"approved {host.key} askpass helper is unavailable")
+            raise RuntimeError("approved local SSH askpass helper is unavailable")
         env.update({"DISPLAY": ":0", "SSH_ASKPASS": str(helper),
                     "SSH_ASKPASS_REQUIRE": "force",
-                    "FEDQCL_AUTH_HOST": "H100" if host.key == "h100" else "L40"})
+                    "FEDQCL_AUTH_HOST": host.key})
     return env
 
 
-def ssh(host: Host, remote: str, *, timeout: float = 60, check: bool = True) -> str:
-    if host.key in {"h100", "l40"}:
+def ssh(host: Host, remote: str, *, timeout: float = 60, check: bool = True,
+        input_text: str | None = None) -> str:
+    if host.key in {"mtech", "v100", "l40", "h100"}:
         options = ["-o", "PreferredAuthentications=password,keyboard-interactive",
-                   "-o", "PubkeyAuthentication=no", "-o", "NumberOfPasswordPrompts=1"]
+                   "-o", "PubkeyAuthentication=yes", "-o", "BatchMode=no",
+                   "-o", "NumberOfPasswordPrompts=1"]
     else:
         options = ["-o", "BatchMode=yes"]
-    command = ["ssh", *options, "-o", "ConnectTimeout=12", *host.ssh_argv, remote]
-    result = subprocess.run(command, text=True, capture_output=True, timeout=timeout,
+    command = ["ssh", *options, "-o", f"ConnectTimeout={SSH_CONNECT_TIMEOUT_SECONDS}",
+               *host.ssh_argv, remote]
+    result = subprocess.run(command, input=input_text, text=True, capture_output=True, timeout=timeout,
                             env=ssh_environment(host))
     if check and result.returncode:
         raise RuntimeError(f"{host.key} SSH command failed ({result.returncode}): {result.stderr[-1200:]}")
@@ -603,32 +611,14 @@ def device_floor(host: Host, index: int) -> int:
 
 
 def admission_floor(host: Host, index: int) -> int:
-    """Return the stricter configured or empirically calibrated free-VRAM floor."""
-    return max(device_floor(host, index), OOM_CALIBRATED_FLOORS_BYTES.get(host.key, 0))
+    """Return only the user-configured free-VRAM floor for this device."""
+    return device_floor(host, index)
 
 
 def retry_admission_floor(host: Host, index: int, job: dict[str, Any]) -> int:
-    """Use configured floor plus exact-job OOM evidence for retry placement.
-
-    This remains a current-free-VRAM check: a retry is not launched on a host
-    at or below the highest free-VRAM value at which this exact job already
-    OOMed. No predicted growth or GPU-utilization measure is used.
-    """
-    floor = admission_floor(host, index)
-    if job.get("state") != "RETRY_READY":
-        return floor
-    reason = job.get("reason")
-    if isinstance(reason, str):
-        try:
-            reason = json.loads(reason)
-        except (TypeError, ValueError, json.JSONDecodeError):
-            return floor
-    evidence = reason.get("evidence", {}) if isinstance(reason, dict) else {}
-    measured = evidence.get("min_current_free_vram_bytes_by_host", {}) if isinstance(evidence, dict) else {}
-    value = measured.get(host.key, 0) if isinstance(measured, dict) else 0
-    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
-        return max(floor, value)
-    return floor
+    """Retries use the same configured floor; OOM history is diagnostic only."""
+    del job
+    return admission_floor(host, index)
 
 
 def measured_device_admission_bar(host: Host, gpu: dict[str, Any], job: dict[str, Any],
@@ -933,7 +923,8 @@ def remote_attempt_status(host: Host, attempts: list[dict[str, Any]]) -> dict[st
         item = {"attempt_ids": [row["attempt_id"]],
                 "progress_specs": ({row["attempt_id"]: spec} if spec is not None else {})}
         encoded = json.dumps(item, separators=(",", ":"))
-        if batch and batch_bytes + len(encoded) > 48_000:
+        if batch and (batch_bytes + len(encoded) > 48_000
+                      or len(batch) >= MAX_ATTEMPTS_PER_STATUS_BATCH):
             payload = {"attempt_ids": [value["attempt_id"] for value in batch],
                        "progress_specs": {value["attempt_id"]: value["spec"]
                                           for value in batch if value["spec"] is not None}}
@@ -984,26 +975,48 @@ def recovery_dispatch_candidates(ready: list[dict[str, Any]], host_blocked: bool
 
 
 def retry_reuse_only(job: dict[str, Any]) -> bool:
-    """Recognize a receipt-only retry with measured headroom below its 1 GiB reservation."""
+    """Recognize a strict-valid output that needs a receipt-only retry."""
     if job.get("state") != "RETRY_READY":
         return False
     try:
         details = json.loads(job.get("reason") or "{}")
         evidence = details.get("evidence", {})
-        peak_kib = evidence.get("reuse_validator_peak_rss_kib")
         return bool(
             evidence.get("reuse_output_strictly_valid") is True
-            and isinstance(peak_kib, int) and not isinstance(peak_kib, bool)
-            # A 1 GiB RAM reservation covers the measured validator peak plus
-            # headroom. 512 MiB was below a real 529 MiB peak and incorrectly
-            # turned an artifact-only retry into a full training rerun.
-            and 0 < peak_kib <= 768 * 1024
             and evidence.get("receipt_valid") is False
             and evidence.get("receipt_artifact_count") == 0
             and evidence.get("expected_artifact_count", 0) > 0
         )
     except (TypeError, ValueError, json.JSONDecodeError):
         return False
+
+
+def authorized_retry_device(job: dict[str, Any]) -> tuple[str, int] | None:
+    """Read an explicit retry placement recorded with the retry diagnosis.
+
+    Retries without placement evidence retain the campaign's normal placement
+    behavior. A partial or malformed placement fails closed so a retry cannot
+    silently move to another host or GPU.
+    """
+    if job.get("state") != "RETRY_READY":
+        return None
+    try:
+        evidence = json.loads(job.get("reason") or "{}").get("evidence", {})
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return None
+    host = evidence.get("authorized_host")
+    index = evidence.get("authorized_device_index")
+    if host is None and index is None:
+        return None
+    if (not isinstance(host, str) or not host.strip()
+            or not isinstance(index, int) or isinstance(index, bool) or index < 0):
+        return ("", -1)
+    return host, index
+
+
+def receipt_only_retry_candidates(ready: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Select retries whose existing artifacts can be checked without GPU work."""
+    return [row for row in ready if retry_reuse_only(row)]
 
 
 def next_h100_device_index(last_index: int | None) -> int:
@@ -1215,7 +1228,7 @@ def remote_launch(host: Host, suite: str, job_id: str, attempt_id: str,
                "--runtime-commit", runtime_commit,
                "--expected-job-sha256", expected_job_sha256]
     manifest_path = None
-    manifest_setup = ""
+    manifest_input = None
     if dependency_manifest_json is not None:
         if not dependency_manifest_sha256:
             raise ValueError("secondary-host launch lacks a dependency manifest digest")
@@ -1223,11 +1236,15 @@ def remote_launch(host: Host, suite: str, job_id: str, attempt_id: str,
                             f"{attempt_id}.json")
         command += ["--dependency-manifest", manifest_path,
                     "--dependency-manifest-sha256", dependency_manifest_sha256]
-        import base64
-        encoded = base64.b64encode(dependency_manifest_json.encode("utf-8")).decode("ascii")
-        manifest_setup = (f"mkdir -p {shlex.quote(str(Path(manifest_path).parent))} && "
+        manifest_tmp = manifest_path + ".tmp"
+        manifest_setup = ("umask 077 && "
+                          f"mkdir -p {shlex.quote(str(Path(manifest_path).parent))} && "
                           f"test ! -e {shlex.quote(manifest_path)} && "
-                          f"printf %s {shlex.quote(encoded)} | base64 -d > {shlex.quote(manifest_path)} && ")
+                          f"cat > {shlex.quote(manifest_tmp)} && "
+                          f"mv {shlex.quote(manifest_tmp)} {shlex.quote(manifest_path)} && ")
+        manifest_input = dependency_manifest_json
+    else:
+        manifest_setup = ""
     if gpu_index is not None:
         command += ["--gpu-id", str(gpu_index)]
     if reuse_only:
@@ -1242,7 +1259,13 @@ def remote_launch(host: Host, suite: str, job_id: str, attempt_id: str,
     remote = (manifest_setup + f"mkdir -p {shlex.quote(str(Path(launch_log).parent))} && "
               f"cd {shlex.quote(host.root)} && tmux new-session -d -s {shlex.quote(session)} -- "
               + "bash -lc " + shlex.quote(wrapper))
-    ssh(host, remote, timeout=30)
+    # Dependency manifests can contain the complete artifact receipt set for
+    # an entire diagnostic fan-in.  A 30-second SSH deadline caused a V100
+    # launch to be recorded as failed while the remote command was still
+    # transferring the manifest.  Keep this bounded, but allow the approved
+    # routed connection enough time to finish setup before reconciling the
+    # detached tmux worker.
+    ssh(host, remote, timeout=120, input_text=manifest_input)
     pane = ssh(host, f"tmux display-message -p -t {shlex.quote(session)} '#{{pane_pid}}'",
                timeout=15, check=False).strip()
     pid = int(pane) if pane.isdigit() else None
@@ -1349,21 +1372,8 @@ class Coordinator:
                 raise RuntimeError(f"local {suite} source ledger has {count} rows")
             expected_suite_digests[Path(relative).name] = digest
         results: dict[str, Any] = {}
-        for key, host in HOSTS.items():
-            if key in DISABLED_EXECUTION_HOSTS:
-                results[key] = {"host": key, "disabled_by_user": True,
-                                "inventory_error": "execution host withdrawn by user",
-                                "root_exists": False, "commit": None, "gpus": [],
-                                "workers": [], "sessions": [], "ram_total_bytes": 0,
-                                "ram_available_bytes": 0, "disk_total_bytes": 0,
-                                "disk_available_bytes": 0, "python": None, "tmux": None,
-                                "worker_sha256": None,
-                                "ledger_check": {"valid": False,
-                                                  "error": "execution host withdrawn by user"},
-                                "checkout_current": False, "checkout_compatible": False,
-                                "ledger_current": False, "worker_current": False,
-                                "device_floors_bytes": []}
-                continue
+        for key in inventory_host_keys():
+            host = HOSTS[key]
             if key == "v100" and (self.cpu_sample is None or time.monotonic() - self.cpu_sample[0] > 300):
                 try:
                     cores, busy, window = cpu_busy_sample(host)
@@ -1621,9 +1631,10 @@ class Coordinator:
         if job["kind"] in ("generate", "validate", "analysis"):
             ram = 2 * GIB
         elif retry_reuse_only(job):
-            # Measured strict validator peak was ~49 MiB. The worker streams
-            # artifact hashes and --reuse-only fails closed before training.
-            ram = GIB
+            # Receipt-only retries do not claim host RAM admission or reserve
+            # forecast memory. The worker fails closed if artifacts are no
+            # longer strict-valid and will never start training.
+            ram = 0
         else:
             ram = 4 * GIB
         return ram, disk
@@ -1659,18 +1670,28 @@ class Coordinator:
                                      job: dict[str, Any]) -> dict[str, Any] | None:
         """Build a host-path-mapped manifest from authoritative verified receipts.
 
-        Primary suite hosts continue to revalidate their local dependency
-        outputs in the worker. Secondary hosts receive the exact artifact
-        digests already accepted by the central ledger; this avoids copying
-        large checkpoint files merely to re-prove the same dependency.
+        A suite's current primary host may still lack artifacts from jobs that
+        completed on another host before placement changed. Use central receipts
+        whenever any dependency was produced elsewhere; this avoids treating a
+        valid cross-host dependency as missing and avoids copying large files
+        merely to re-prove the already accepted artifact digests. When all
+        dependencies were produced on this host, the worker continues to
+        revalidate their local files directly.
         """
-        primary = self.suite_hosts.get(job["suite"])
-        if primary == host.key:
-            return None
         conn = sqlite3.connect(self.db)
         conn.row_factory = sqlite3.Row
         entries: dict[str, Any] = {}
         try:
+            dependency_hosts: set[str] = set()
+            for dep_id in job.get("dependencies", []):
+                attempt = conn.execute(
+                    "SELECT host FROM attempts WHERE job_id=? AND state='VERIFIED_COMPLETE' "
+                    "ORDER BY attempt_no DESC LIMIT 1", (dep_id,)).fetchone()
+                if attempt is None:
+                    raise ValueError(f"dependency {dep_id} lacks an authoritative verified artifact receipt")
+                dependency_hosts.add(attempt["host"])
+            if not dependency_hosts or dependency_hosts == {host.key}:
+                return None
             for dep_id in job.get("dependencies", []):
                 dep_row = conn.execute("SELECT job_json,source_commit FROM jobs WHERE job_id=?",
                                        (dep_id,)).fetchone()
@@ -1860,7 +1881,17 @@ class Coordinator:
                                          expected_job_sha256, dependency_manifest_json,
                                          dependency_manifest_sha256,
                                          reuse_only=reuse_only,
-                                         resume_checkpoint=job.get("state") == "RETRY_READY")
+                                         # A retry state does not prove that an
+                                         # existing checkpoint matches this job's
+                                         # current run signature. The engine checks
+                                         # that only after it has opened and begun
+                                         # preparing the run, which turns stale
+                                         # checkpoints into repeated failed retries.
+                                         # Keep the old output intact by letting the
+                                         # worker archive it and start fresh unless a
+                                         # dedicated verified-checkpoint receipt is
+                                         # implemented and supplied here.
+                                         resume_checkpoint=False)
             launched_at = utc_now()
             update_attempt(self.db, attempt, "STARTING", pid=pid, session_id=session,
                            process_start=launched_at)
@@ -2114,9 +2145,15 @@ class Coordinator:
                 "WHERE a.host IN ('l40','v100') AND a.device_index IS NOT NULL "
                 "AND j.kind='train' ORDER BY a.claimed_at DESC LIMIT 1").fetchone()
             priority = dispatch_host_priority(row[0] if row else None)
+            row = conn.execute(
+                "SELECT a.host FROM attempts a JOIN jobs j USING(job_id) "
+                "WHERE a.device_index IS NULL AND j.kind IN ('generate','validate','analysis') "
+                "ORDER BY a.claimed_at DESC LIMIT 1").fetchone()
+            last_cpu_host = row[0] if row else None
         finally:
             conn.close()
-        next_cpu_host = 0
+        next_cpu_host = (priority.index(last_cpu_host) + 1
+                         if last_cpu_host in priority else 0)
 
         def recovery_blocked_hosts() -> set[str]:
             conn = sqlite3.connect(self.db)
@@ -2177,11 +2214,22 @@ class Coordinator:
             retry_hosts = {host_key for host_key, rows in ready_by_host.items()
                            if any(row["state"] == "RETRY_READY" for row in rows)}
             host_order = retry_first_host_order(priority, retry_hosts)
+            # A retry whose exact existing output now passes the strict
+            # validator needs only a receipt refresh. Dispatch that work as a
+            # CPU-only worker so it cannot consume or touch any GPU, even while
+            # every device is below its current-free floor.
+            for host_key in host_order:
+                reuse = receipt_only_retry_candidates(ready_by_host.get(host_key, []))
+                if reuse and self.launch(host_key, reuse[0], None):
+                    return
             # Fill both H100 devices first, alternating devices while they are
             # above their independent floors. Then use Mtech, L40, and V100.
             for host_key in host_order:
                 candidates = ready_by_host.get(host_key, [])
                 if not candidates:
+                    continue
+                retry_target = authorized_retry_device(candidates[0])
+                if retry_target is not None and retry_target[0] != host_key:
                     continue
                 host = HOSTS[host_key]
                 try:
@@ -2211,6 +2259,8 @@ class Coordinator:
                 for gpu in info.get("gpus", []):
                     if (host_key, int(gpu["index"])) in DISABLED_EXECUTION_DEVICES:
                         continue
+                    if retry_target is not None and int(gpu["index"]) != retry_target[1]:
+                        continue
                     live_peak_bytes = active_campaign_vram_high_water_bytes(
                         self.db, host_key, gpu, live_campaign_pids)
                     bar, bar_evidence = measured_device_admission_bar(
@@ -2221,6 +2271,8 @@ class Coordinator:
                         available.append(gpu)
                 if not available:
                     for gpu in info.get("gpus", []):
+                        if retry_target is not None and int(gpu["index"]) != retry_target[1]:
+                            continue
                         live_peak_bytes = active_campaign_vram_high_water_bytes(
                             self.db, host_key, gpu, live_campaign_pids)
                         bar, bar_evidence = measured_device_admission_bar(
@@ -2267,6 +2319,11 @@ class Coordinator:
                         break
                 if launched_any:
                     break
+            if launched_any:
+                # CPU-only analysis launches obey the same global cooldown as
+                # GPU jobs. Return to the full fleet cycle after each launch
+                # so active GPU workers are reconciled while the queue drains.
+                return
             if not launched_any:
                 retry_hosts = {host_key for host_key, rows in ready_by_host.items()
                                if any(row["state"] == "RETRY_READY" for row in rows)}
@@ -2290,6 +2347,11 @@ class Coordinator:
             result = []
             for row in rows:
                 if not suite_host_authorized(conn, row["suite"], host_key):
+                    continue
+                retry_target = authorized_retry_device(dict(row))
+                if retry_target == ("", -1):
+                    continue
+                if retry_target is not None and retry_target[0] != host_key:
                     continue
                 if conn.execute("SELECT 1 FROM attempts WHERE job_id=? AND state IN "
                                 "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",

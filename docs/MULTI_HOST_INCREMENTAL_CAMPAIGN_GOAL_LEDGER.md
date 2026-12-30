@@ -1,9 +1,9 @@
 # Multi-Host Incremental FCL Campaign Goal Ledger
 
-**Status:** User activated execution on 2026-12-21. The campaign source is pinned to `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`. At the 2026-12-22 04:30 IST check, 20 jobs were verified complete, 14 were recorded running, 794 were pending, and 84,168 were held on evidence gates. Five H100 runs that had failed the stale validator now have verified replacement attempts that reused their complete outputs without retraining. Nine H100 jobs remain active and show round progress; Mtech's 3 and V100's 2 recorded running attempts cannot currently be reconciled because SSH through B550 requires Tailscale authorization. Four older V100 attempt-1 audit flags also have verified attempt-2 replacements. The persistent coordinator is active. See the live SQLite ledger for current counts.
+**Status (2026-12-30):** The user-authorized campaign remains active but is not currently dispatching. The authoritative SQLite ledger has 84,996 logical jobs: 504 `VERIFIED_COMPLETE`, 324 `PENDING`, 84,168 `BLOCKED_DEPENDENCY`, and zero active attempts. The 324 pending rows are 108 diagnostics and 216 dependent offline analyses; the Class-IL mandatory stages are complete. The 34 H100 GPU 1 completions reconciled on 2026-12-30 passed strict receipt and artifact checks, and all H100 suite-local status mirrors match their attempt IDs. See [the dated reconciliation record](LEDGER_RECONCILIATION_20261230.md).
 **Execution boundary:** No experiment, data-generation, smoke, training, or analysis jobs may run on Kakarot or B550; those hosts are control/coordination only.
-**Runtime revision observed:** repository `main`, runtime `08213d1809152fc14bd67fe325e74e2834c32793` loaded by the active Kakarot coordinator since 04:21 IST. Progress-counter, stalled-reservation, live-attempt uniqueness, audit-state, start-to-start polling, and persistent H100 SSH alias changes are pushed to GitHub and synced to L40 and H100. They pass the focused coordinator (16 tests) and ledger (16 tests) suites. B550, Mtech, and V100 remain inaccessible pending Tailscale authorization. The campaign source revision remains `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`.
-**Live inventory snapshot:** 2026-12-22 04:30 Asia/Kolkata. Nine H100 attempts had round counters at 39–40/50, with five additional H100 outputs strictly verified by replacement attempts. Mtech/V100 progress is unverified due to the SSH authorization blocker; do not treat their ledger `RUNNING` state as current host progress. L40 was below its 15 GB free-VRAM floor. Refresh every host and GPU before each admission decision.
+**Runtime revision observed:** campaign data and scientific jobs remain pinned to `d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0`. The coordinator is inactive. Local coordinator/ledger changes are under review and have passed 40 focused coordinator tests, 25 ledger tests, and Python compilation; the safety correction excludes L40 from all inventory and limits H100 telemetry to GPU 1. Remote deployment has not occurred.
+**Latest route state:** Tailscale reports `NeedsLogin`; a fresh login URL was issued. No new campaign job was launched. H100 GPU 0 was not queried or managed. L40 was not contacted. The current checkout/runtime and data/storage evidence on Mtech, V100, and H100 must be refreshed after the route is restored.
 
 ## Current execution evidence — 2026-12-24 02:22 IST
 
@@ -117,27 +117,27 @@ and call out hardware differences in analyses that compare runs across hosts.
 
 ## 5. Host and free-VRAM policy
 
-GPU admission uses **free VRAM and pending reservations**, not GPU utilization. Before every launch, calculate whether the candidate’s measured or justified peak plus remaining growth of active campaign jobs can fit while retaining the applicable floor. Do not double-count memory already reflected in the device’s current free-VRAM reading. Refresh after launches and reconcile reservations as device allocation appears.
+**Current authoritative admission rule:** compare a fresh current free-VRAM reading directly with that device's configured floor. Do not add candidate peaks, live-process reserves, pending reservations, forecasts, historical OOM floors, or a safety margin. Do not query GPU utilization. RAM is not an admission gate. Keep the V100 CPU ceiling and writable-storage/process limits as separate host checks. Leave at least 60 seconds between fleet-wide launches.
 
-| Device/host | User-specified admission rule | Latest observed free VRAM (2026-12-21 21:24 Asia/Kolkata) | Current interpretation/action |
+| Device/host | Current campaign rule | Last historical reading in this ledger (not live evidence) | Current action |
 |---|---|---:|---|
-| MtechDEServer V100 | Keep at least **0 GB** free | 32,497 MiB | A candidate may use capacity only if projected free remains nonnegative and no OOM is expected from its peak/reservation |
-| V100-server V100 | “Half CPU cores being used” | 21,178 MiB | Separate CPU ceiling: at most 20 busy logical-core equivalents on its 40 logical CPUs, measured by `/proc/stat` deltas over 60 seconds. No V100 free-VRAM floor was specified |
-| L40 | Keep at least **15 GB** free | 7,404 MiB | Below floor; no new job can be admitted until a fresh reading and reservation calculation meet the floor |
-| H100 NVL GPU 0 | Keep at least **15 GB** free (latest user instruction, 2026-12-21) | 94,739 MiB | Candidate capacity is bounded by measured free VRAM less 15,000,000,000 bytes (14,306 MiB) and active/reserved growth; preserve the unrelated process |
-| H100 NVL GPU 1 | Keep at least **15 GB** free (latest user instruction, 2026-12-21) | 95,312 MiB | Same floor, independently applied to GPU 1 |
-| Kakarot RTX 3050 | Experiment work prohibited by user | 5,721 MiB | Never admit campaign GPU, data, training, or analysis jobs |
-| B550 | Experiment work prohibited by user; no NVIDIA GPU detected | N/A | Control/coordination only; never admit campaign jobs |
+| MtechDEServer V100 | 0-byte free-VRAM floor | 32,497 MiB | Dispatch only if a fresh reading is above 0 bytes and other host checks pass |
+| V100-server V100 | No configured free-VRAM floor; at most 20 busy logical-core equivalents on 40 logical CPUs, measured over 60 seconds | 21,178 MiB | Apply the CPU ceiling separately; dispatch only after current host evidence is refreshed |
+| L40 | Permanently excluded by user | 7,404 MiB | Do not inventory, reconcile, launch, resume, or otherwise manage campaign work here |
+| H100 NVL GPU 0 | Reserved for other projects | 94,739 MiB | Do not inventory, reconcile, launch, resume, stop, or otherwise manage workloads here |
+| H100 NVL GPU 1 | 0-byte free-VRAM floor | 95,312 MiB | Dispatch only if a fresh reading is above the configured floor and other host checks pass |
+| Kakarot RTX 3050 | Experiment work prohibited | 5,721 MiB | Coordinator/control only; no campaign experiment execution |
+| B550 | Experiment work prohibited; gateway/control only | N/A | No campaign experiment execution |
 
 ### Authorized fleet routes
 
 Use the existing SSH aliases/routes; keep authentication material only in the approved local credential mechanism. Kakarot is local. B550 is reached from Kakarot and is the gateway for the remote GPU machines. Mtech, V100-server, and L40 use their existing aliases through B550. H100 is reached through B550 using its configured host route. Do not place passwords or private keys in this document, a command log, a ledger, or a shared artifact. Server checkouts were found at `$HOME/Projects/FedQCL_Task`, branch `main`; Kakarot is the repository/source checkout.
 
-The latest user instruction sets **15 GB free on each H100 GPU**, superseding the earlier 20 GB value in the attached objective. Interpret GB as decimal for the conservative 15,000,000,000-byte threshold. The current 1-second V100 sample is provisional; record a 60-second CPU measurement before a launch decision. Do not use GPU utilization. Floors are hard admission limits, not targets that authorize oversubscription. A 0 GB floor still requires peak-memory accounting to avoid OOM.
+The currently applicable instruction is 0 GB free on H100 GPU 1. GPU 0 is excluded from campaign observation and management. Mtech's floor is 0 bytes; V100-server has no VRAM floor. Do not silently impose a stricter hidden threshold on retries. OOM evidence is retained for diagnosis and placement, not admission. Obtain the required 60-second V100 CPU sample before dispatch.
 
 The master directive also requires host RAM, disk, process-limit, and authorized-storage safety checks as independent hard prerequisites. This does not introduce GPU-utilization scheduling. Preserve all unrelated workloads and do not terminate them to create capacity.
 
-**Current-only admission and launch spacing (user instruction, 2026-12-22):** GPU admission is based strictly on a fresh current free-VRAM reading compared with the device floor. Do not include candidate peak, active reservations, estimated growth, or a safety margin in that admission decision. Stop dispatching when current free VRAM is at or below the floor; dispatch is allowed only when it is above. Host RAM/disk and the V100 CPU ceiling remain separate host constraints. Leave at least 60 seconds between every fleet launch attempt, including CPU-only campaign jobs; persist the latest accepted launch time across supervisor restarts and refresh GPU memory after the wait. Rotate the device scan after each successful launch so eligible GPUs, including both H100 GPUs, receive dispatch opportunities before one GPU is drained to its floor. The coordinator records `current_free_floor` in the attempt evidence and sets projected peak/reservation fields to zero for these new attempts. Historical attempts keep their original evidence.
+**Current-only admission and launch spacing:** GPU admission uses the fresh free-VRAM value and configured floor only. L40 and H100 GPU 0 are excluded as stated above. Leave at least 60 seconds between every fleet launch attempt, including CPU-only campaign jobs; persist the latest accepted launch time across coordinator restarts and refresh eligible GPU memory after the wait. Historical attempts retain their original evidence; new attempt admission records the current reading and configured floor.
 
 ## 6. Preliminary placement strategy
 

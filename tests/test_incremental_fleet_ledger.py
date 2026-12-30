@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import json
 import sqlite3
 import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
@@ -13,12 +14,15 @@ from incremental_fleet_ledger import (
     import_campaign,
     initialize,
     prepare_retry,
+    record_retry_admission_floors,
+    record_retry_reuse_evidence,
     record_progress_snapshot,
     record_gpu_snapshot,
     record_host_snapshot,
     ready_jobs,
     release_gate,
     set_suite_host,
+    set_suite_data_host,
     status,
     update_attempt,
 )
@@ -137,6 +141,46 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         self.assertNotEqual(first["attempt_id"], second["attempt_id"])
         self.assertEqual(second["attempt_no"], 2)
 
+    def test_user_reauthorized_not_eligible_attempt_can_be_retried_without_rewriting_history(self):
+        first = claim_job(self.db, "data", host="mtech")
+        update_attempt(self.db, first["attempt_id"], "STARTING", pid=120)
+        update_attempt(self.db, first["attempt_id"], "INTERRUPTED", exit_code=143,
+                       failure_class="user_requested_pause", root_cause="user-held run")
+        conn = sqlite3.connect(self.db)
+        conn.execute("UPDATE jobs SET state='NOT_ELIGIBLE',reason=? WHERE job_id='data'",
+                     (json.dumps({"reason": "user hold"}),))
+        conn.commit()
+        original_finished = conn.execute(
+            "SELECT finished_at FROM attempts WHERE attempt_id=?", (first["attempt_id"],)
+        ).fetchone()[0]
+        conn.close()
+        with self.assertRaisesRegex(ValueError, "explicit user reauthorization"):
+            prepare_retry(self.db, "data", diagnosis="user hold removed",
+                          correction="start a fresh attempt", evidence={})
+        evidence = {
+            "prior_attempt_id": first["attempt_id"],
+            "user_reauthorization": "explicitly authorized retry on H100 GPU 1",
+            "authorized_host": "h100",
+            "authorized_device_index": 1,
+        }
+        prepare_retry(self.db, "data", diagnosis="the prior attempt was user-paused",
+                      correction="queue a fresh attempt on the newly authorized device",
+                      evidence=evidence, allow_user_reauthorized=True)
+        conn = sqlite3.connect(self.db)
+        state = conn.execute("SELECT state FROM jobs WHERE job_id='data'").fetchone()[0]
+        attempt_state, finished_at = conn.execute(
+            "SELECT state,finished_at FROM attempts WHERE attempt_id=?", (first["attempt_id"],)
+        ).fetchone()
+        event = conn.execute(
+            "SELECT details_json FROM events WHERE job_id='data' "
+            "AND event='RETRY_DIAGNOSED_AND_QUEUED' ORDER BY event_id DESC LIMIT 1"
+        ).fetchone()[0]
+        conn.close()
+        self.assertEqual(state, "RETRY_READY")
+        self.assertEqual(attempt_state, "INTERRUPTED")
+        self.assertEqual(finished_at, original_finished)
+        self.assertIn("user hold", event)
+
     def test_audited_invalid_receipt_can_be_retried_after_correction(self):
         first = claim_job(self.db, "data", host="mtech")
         update_attempt(self.db, first["attempt_id"], "STARTING", pid=120)
@@ -148,6 +192,104 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         second = claim_job(self.db, "data", host="mtech")
         self.assertNotEqual(first["attempt_id"], second["attempt_id"])
         self.assertEqual(second["attempt_no"], 2)
+
+    def test_stale_failed_attempt_cannot_roll_back_a_verified_retry(self):
+        first = claim_job(self.db, "data", host="mtech")
+        update_attempt(self.db, first["attempt_id"], "STARTING", pid=120)
+        update_attempt(self.db, first["attempt_id"], "NEEDS_AUDIT", exit_code=1,
+                       root_cause="checkpoint configuration mismatch")
+        prepare_retry(self.db, "data", diagnosis="checkpoint signature mismatched",
+                      correction="preserve the old output and retry from a fresh run",
+                      evidence={"checkpoint_resume_verified": False})
+        second = claim_job(self.db, "data", host="v100")
+        update_attempt(self.db, second["attempt_id"], "STARTING", pid=121)
+        update_attempt(self.db, second["attempt_id"], "RUNNING")
+        update_attempt(self.db, second["attempt_id"], "AWAITING_VERIFICATION", exit_code=0)
+        update_attempt(self.db, second["attempt_id"], "VERIFIED_COMPLETE", exit_code=0,
+                       verification={"valid": True, "source_commit": self.commit},
+                       artifacts={"result.json": "b" * 64})
+
+        update_attempt(self.db, first["attempt_id"], "FAILED", exit_code=1,
+                       failure_class="incompatible_checkpoint",
+                       root_cause="superseded by the verified fresh retry")
+
+        self.assertEqual(status(self.db)["jobs_by_state"]["VERIFIED_COMPLETE"], 1)
+        conn = sqlite3.connect(self.db)
+        try:
+            self.assertEqual(conn.execute(
+                "SELECT state FROM attempts WHERE attempt_id=?", (first["attempt_id"],)
+            ).fetchone()[0], "FAILED")
+        finally:
+            conn.close()
+
+    def test_retry_reuse_profile_is_durable_and_only_updates_retry_ready_job(self):
+        first = claim_job(self.db, "data", host="mtech")
+        update_attempt(self.db, first["attempt_id"], "STARTING", pid=120)
+        update_attempt(self.db, first["attempt_id"], "NEEDS_AUDIT", exit_code=0,
+                       root_cause="valid output lacked a receipt")
+        prepare_retry(self.db, "data", diagnosis="receipt mismatch",
+                      correction="reuse strict-valid artifacts",
+                      evidence={"expected_artifact_count": 2})
+        record_retry_reuse_evidence(
+            self.db, "data", {"reuse_output_strictly_valid": True,
+                               "reuse_validator_peak_rss_kib": 50292})
+        conn = sqlite3.connect(self.db)
+        try:
+            state, reason = conn.execute(
+                "SELECT state,reason FROM jobs WHERE job_id='data'").fetchone()
+            self.assertEqual(state, "RETRY_READY")
+            self.assertTrue(json.loads(reason)["evidence"]["reuse_output_strictly_valid"])
+            self.assertEqual(conn.execute(
+                "SELECT event FROM events WHERE job_id='data' ORDER BY event_id DESC LIMIT 1"
+            ).fetchone()[0], "RETRY_REUSE_PROFILED")
+        finally:
+            conn.close()
+
+    def test_retry_admission_floors_are_recorded_and_never_lowered(self):
+        first = claim_job(self.db, "data", host="mtech")
+        update_attempt(self.db, first["attempt_id"], "STARTING", pid=120)
+        update_attempt(self.db, first["attempt_id"], "FAILED", exit_code=1,
+                       failure_class="oom", root_cause="verified CUDA OOM")
+        prepare_retry(self.db, "data", diagnosis="verified CUDA OOM",
+                      correction="wait for measured free VRAM on an authorized host",
+                      evidence={"min_current_free_vram_bytes_by_host": {"mtech": 4}})
+        record_retry_admission_floors(
+            self.db, "data", {"mtech": 8, "v100": 8}, basis="reproduced OOM under low headroom")
+        record_retry_admission_floors(
+            self.db, "data", {"mtech": 2, "v100": 9}, basis="later evidence")
+        conn = sqlite3.connect(self.db)
+        try:
+            reason = json.loads(conn.execute(
+                "SELECT reason FROM jobs WHERE job_id='data'").fetchone()[0])
+            self.assertEqual(reason["evidence"]["min_current_free_vram_bytes_by_host"],
+                             {"mtech": 8, "v100": 9})
+            self.assertEqual(conn.execute(
+                "SELECT event FROM events WHERE job_id='data' ORDER BY event_id DESC LIMIT 1"
+            ).fetchone()[0], "RETRY_ADMISSION_FLOORS_UPDATED")
+        finally:
+            conn.close()
+
+    def test_stale_audit_reconciliation_cannot_erase_retry_ready_state(self):
+        first = claim_job(self.db, "data", host="mtech")
+        update_attempt(self.db, first["attempt_id"], "STARTING", pid=120)
+        update_attempt(self.db, first["attempt_id"], "NEEDS_AUDIT", exit_code=0,
+                       root_cause="receipt failed before strict artifact check")
+        prepare_retry(self.db, "data", diagnosis="remote strict validator passed",
+                      correction="reuse exact existing artifacts",
+                      evidence={"reuse_output_strictly_valid": True})
+
+        # Simulate an old coordinator cycle applying its stale snapshot to the
+        # already-terminal attempt after the job has been queued for retry.
+        update_attempt(self.db, first["attempt_id"], "NEEDS_AUDIT", exit_code=0,
+                       root_cause="stale coordinator snapshot")
+        conn = sqlite3.connect(self.db)
+        try:
+            state, reason = conn.execute(
+                "SELECT state,reason FROM jobs WHERE job_id='data'").fetchone()
+            self.assertEqual(state, "RETRY_READY")
+            self.assertIn("strict validator passed", reason)
+        finally:
+            conn.close()
 
     def test_diagnosed_retry_precedes_earlier_global_order_work(self):
         data = claim_job(self.db, "data", host="mtech")
@@ -171,6 +313,26 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         set_suite_host(self.db, "task_il", "mtech")
         with self.assertRaisesRegex(ValueError, "placement is immutable"):
             set_suite_host(self.db, "task_il", "h100")
+
+    def test_secondary_host_requires_verified_unchanged_dataset_attestation(self):
+        set_suite_host(self.db, "task_il", "mtech")
+        with self.assertRaisesRegex(ValueError, "verified suite data"):
+            claim_job(self.db, "data", host="l40")
+        manifest = "a" * 64
+        receipt = "b" * 64
+        set_suite_data_host(self.db, "task_il", "l40",
+                            manifest_sha256=manifest, receipt_sha256=receipt)
+        self.assertEqual([row["job_id"] for row in ready_jobs(self.db, host="l40")], ["data"])
+        attempt = claim_job(self.db, "data", host="l40")
+        self.assertEqual(attempt["host"], "l40")
+        with self.assertRaisesRegex(ValueError, "already differs"):
+            set_suite_data_host(self.db, "task_il", "l40",
+                                manifest_sha256="c" * 64, receipt_sha256=receipt)
+
+    def test_secondary_data_attestation_requires_existing_primary_placement(self):
+        with self.assertRaisesRegex(ValueError, "no primary host placement"):
+            set_suite_data_host(self.db, "task_il", "l40",
+                                manifest_sha256="a" * 64, receipt_sha256="b" * 64)
 
     def test_gpu_claim_uses_current_free_bytes_and_ignores_peak_estimates(self):
         data = claim_job(self.db, "data", host="mtech")
@@ -226,6 +388,29 @@ class IncrementalFleetLedgerTests(unittest.TestCase):
         ).fetchall()
         conn.close()
         self.assertEqual(values, [(0, 0), (0, 0)])
+
+    def test_atomic_retry_claim_uses_user_configured_vram_floor_not_oom_recommendation(self):
+        data = claim_job(self.db, "data", host="mtech")
+        self._complete(data, "data")
+        release_gate(self.db, "held", "released", evidence={"valid": True})
+        first = claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0",
+                          device_index=0, free_vram_bytes=9)
+        update_attempt(self.db, first["attempt_id"], "FAILED", exit_code=1,
+                       failure_class="CUDA_OUT_OF_MEMORY", root_cause="measured OOM")
+        recommended = 8_000_000_000
+        prepare_retry(
+            self.db, "held", diagnosis="counterfactual training OOM",
+            correction="retry using the user-configured floor; retain OOM as diagnosis",
+            evidence={"min_current_free_vram_bytes_by_host": {"mtech": recommended}},
+        )
+        retry = claim_job(self.db, "held", host="mtech", gpu_uuid="gpu-0", device_index=0,
+                          free_vram_bytes=1)
+        conn = sqlite3.connect(self.db)
+        floor = conn.execute("SELECT json_extract(details_json,'$.vram_floor_bytes') FROM events "
+                             "WHERE attempt_id=? AND event='ATTEMPT_CLAIMED'",
+                             (retry["attempt_id"],)).fetchone()[0]
+        conn.close()
+        self.assertEqual(floor, 0)
 
     def test_stalled_attempt_is_live_but_legacy_reservation_does_not_gate_current_free(self):
         data = claim_job(self.db, "data", host="mtech")

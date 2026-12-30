@@ -24,15 +24,13 @@ Dispatch corrected retries first once their preceding attempt is confirmed termi
 
 ## 4. Admit jobs using measured VRAM
 
-Read fresh current device free VRAM immediately before each launch. Do not query GPU utilization or use model-based VRAM forecasts. Admission compares the fresh free-VRAM reading with the configured floor plus a reserve derived from observed live campaign-process VRAM. Continue recording memory observations for diagnosis and retry planning. Check writable storage and other retained host constraints separately. RAM is not an admission criterion; observe it only to diagnose actual OOM events.
-
-The configured per-device floor is the base admission threshold. A prior OOM and its observed free-VRAM value may raise the base threshold for that exact retry. For active campaign jobs, persist per-process VRAM snapshots and use the largest current or observed high-water allocation for a still-live campaign PID. Require fresh current free VRAM to exceed the exact-retry/configured floor plus twice that measured allocation. This reserves room for an incoming peer and an additional equal-sized growth or phase-spike margin. Preserve the job's scientific configuration.
+Read fresh current device free VRAM immediately before each launch. Do not query GPU utilization or use model-based VRAM forecasts. Admission compares only the fresh current free-VRAM reading with the configured floor. Do not add OOM-derived floors, active-process reserves, pending reservations, forecasts, or safety margins. Memory observations and prior OOM evidence remain useful for diagnosis and retry placement, but they do not alter this admission comparison. Check writable storage and other retained host constraints separately. RAM is not an admission criterion; observe it only to diagnose actual OOM events.
 
 ```text
-admit if fresh current device-reported free VRAM > max(configured floor, retry OOM floor) + 2 * largest observed VRAM allocation of a currently live campaign process on that GPU
+admit if fresh current device-reported free VRAM > configured floor
 ```
 
-Use the fresh current free reading as reported by the device, including visible allocations and unrelated processes. Query per-process VRAM, but never GPU utilization. Only campaign-owned processes on the target device set the live-process reserve; unrelated allocations already reduce current free VRAM and are not used to inflate it. Persist each snapshot, the active-PID high-water evidence, and the threshold used for each claim. The two-footprint reserve is a conservative empirical margin, not a mathematical guarantee against OOM. Refresh the reading and live-process bar after the 60-second fleet launch spacing and immediately before claiming; stop dispatching to that device if free VRAM is at or below the effective threshold.
+Current campaign floors: Mtech 0 bytes; V100-server has no configured VRAM floor (its CPU ceiling is separate); H100 GPU 1 has a 0-byte floor. L40 is permanently excluded from this campaign, and H100 GPU 0 is reserved for other projects and must not be inventoried or managed. Refresh current free VRAM after the fleet-wide 60-second launch spacing and immediately before claiming. Stop dispatching to a device if free VRAM is at or below its configured floor.
 
 ### Repeat on every eligible GPU
 

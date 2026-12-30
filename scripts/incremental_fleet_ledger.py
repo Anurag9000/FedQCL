@@ -413,7 +413,74 @@ def ready_jobs(db_path: Path, *, host: str | None = None) -> list[dict[str, Any]
 
 def _host_has_suite_affinity(conn: sqlite3.Connection, suite: str, host: str) -> bool:
     row = conn.execute("SELECT value FROM campaign_meta WHERE key=?", (f"suite_host:{suite}",)).fetchone()
-    return row is None or row[0] == host
+    if row is None or row[0] == host:
+        return True
+    # Additional execution hosts are allowed only after their suite bundle has
+    # been copied and independently verified. The primary suite_host remains
+    # immutable and continues to identify the original data/dependency host.
+    return conn.execute(
+        "SELECT 1 FROM campaign_meta WHERE key=?",
+        (f"suite_data_host:{suite}:{host}",),
+    ).fetchone() is not None
+
+
+def suite_host_authorized(conn: sqlite3.Connection, suite: str, host: str) -> bool:
+    """Whether primary placement or a verified secondary bundle permits work."""
+    return _host_has_suite_affinity(conn, suite, host)
+
+
+def suite_data_host_attestation(conn: sqlite3.Connection, suite: str, host: str) -> dict[str, Any] | None:
+    row = conn.execute("SELECT value FROM campaign_meta WHERE key=?",
+                       (f"suite_data_host:{suite}:{host}",)).fetchone()
+    return json.loads(row[0]) if row else None
+
+
+def set_suite_data_host(db_path: Path, suite: str, host: str, *,
+                        manifest_sha256: str, receipt_sha256: str) -> None:
+    """Authorize a secondary host after exact dataset and receipt verification.
+
+    Hashes are supplied by the coordinator only after comparing the full source
+    and destination bundle. Re-registration is idempotent for the same hashes
+    and rejected if it would silently change the attested data.
+    """
+    for label, digest in (("manifest", manifest_sha256), ("receipt", receipt_sha256)):
+        if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest.lower()):
+            raise ValueError(f"{label} SHA-256 must contain 64 hexadecimal characters")
+    conn = connect(db_path)
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("SELECT 1 FROM jobs WHERE suite=? LIMIT 1", (suite,)).fetchone() is None:
+            raise ValueError(f"unknown suite {suite}")
+        primary = conn.execute("SELECT value FROM campaign_meta WHERE key=?",
+                               (f"suite_host:{suite}",)).fetchone()
+        if primary is None:
+            raise ValueError(f"suite {suite} has no primary host placement")
+        if primary[0] == host:
+            raise ValueError("primary suite host does not need a secondary data attestation")
+        key = f"suite_data_host:{suite}:{host}"
+        value = canonical_json({"manifest_sha256": manifest_sha256.lower(),
+                                "receipt_sha256": receipt_sha256.lower(),
+                                "verified_at": utc_now()})
+        existing = conn.execute("SELECT value FROM campaign_meta WHERE key=?", (key,)).fetchone()
+        if existing is not None:
+            previous = json.loads(existing[0])
+            if (previous.get("manifest_sha256") != manifest_sha256.lower()
+                    or previous.get("receipt_sha256") != receipt_sha256.lower()):
+                raise ValueError(f"suite data attestation for {suite} on {host} already differs")
+        else:
+            conn.execute("INSERT INTO campaign_meta(key,value) VALUES(?,?)", (key, value))
+        _event(conn, "SUITE_DATA_HOST_VERIFIED", details={
+            "suite": suite, "host": host,
+            "manifest_sha256": manifest_sha256.lower(),
+            "receipt_sha256": receipt_sha256.lower(),
+        })
+        conn.execute("COMMIT")
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()
 
 
 def claim_job(db_path: Path, job_id: str, *, host: str, gpu_uuid: str | None = None,
@@ -434,10 +501,12 @@ def claim_job(db_path: Path, job_id: str, *, host: str, gpu_uuid: str | None = N
             raise ValueError("job has no release decision")
         if row["state"] not in ("PENDING", "READY", "RETRY_READY"):
             raise ValueError(f"job is not claimable from state {row['state']}")
-        affinity = conn.execute("SELECT value FROM campaign_meta WHERE key=?",
-                                (f"suite_host:{row['suite']}",)).fetchone()
-        if affinity is not None and affinity[0] != host:
-            raise ValueError(f"suite {row['suite']} is assigned to {affinity[0]}, not {host}")
+        if not _host_has_suite_affinity(conn, row["suite"], host):
+            affinity = conn.execute("SELECT value FROM campaign_meta WHERE key=?",
+                                    (f"suite_host:{row['suite']}",)).fetchone()
+            assigned = affinity[0] if affinity else "no execution host"
+            raise ValueError(f"suite {row['suite']} is assigned to {assigned}, not {host}; "
+                             "secondary host requires verified suite data")
         deps = _dependencies_verified(conn, job_id)
         if row["kind"] == "train" and gpu_uuid is None:
             raise ValueError("training attempts require an explicitly assigned GPU UUID")
@@ -605,6 +674,10 @@ def update_attempt(db_path: Path, attempt_id: str, state: str, *, pid: int | Non
         if state != current and state not in allowed.get(current, set()):
             raise ValueError(f"invalid attempt transition {current} -> {state}")
         job_id = attempt["job_id"]
+        job = conn.execute("SELECT state FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        if job is None:
+            raise KeyError(job_id)
+        logical_job_state = job["state"]
         if state == "VERIFIED_COMPLETE":
             _dependencies_verified(conn, job_id)
             if not verification or verification.get("valid") is not True:
@@ -643,8 +716,23 @@ def update_attempt(db_path: Path, attempt_id: str, state: str, *, pid: int | Non
         else:
             job_state = state
         reason = root_cause if state in ("FAILED", "INTERRUPTED", "NEEDS_AUDIT") else None
-        conn.execute("UPDATE jobs SET state=?,reason=?,updated_at=? WHERE job_id=?",
-                     (job_state, reason, stamp, job_id))
+        # A coordinator can hold a stale terminal-attempt snapshot while a
+        # newer attempt is queued, running, or already verified. Updating that
+        # older attempt must not roll the logical job back from the newer state.
+        latest = conn.execute(
+            "SELECT attempt_id FROM attempts WHERE job_id=? ORDER BY attempt_no DESC LIMIT 1",
+            (job_id,),
+        ).fetchone()
+        stale_terminal = latest is not None and latest["attempt_id"] != attempt_id
+        # A delayed terminal update for the same attempt can arrive after an
+        # operator/coordinator has diagnosed it and queued a retry. Preserve
+        # RETRY_READY (and its diagnosis) unless a strict completion receipt
+        # validly upgrades the logical job. The attempt record and event above
+        # still retain the late observation for audit.
+        queued_retry = logical_job_state == "RETRY_READY"
+        if not ((stale_terminal or queued_retry) and state != "VERIFIED_COMPLETE"):
+            conn.execute("UPDATE jobs SET state=?,reason=?,updated_at=? WHERE job_id=?",
+                         (job_state, reason, stamp, job_id))
         _event(conn, "ATTEMPT_STATE", job_id=job_id, attempt_id=attempt_id,
                details={"previous_state": current, "state": state, "pid": pid,
                         "session_id": session_id, "exit_code": exit_code,
@@ -660,18 +748,45 @@ def update_attempt(db_path: Path, attempt_id: str, state: str, *, pid: int | Non
 
 
 def prepare_retry(db_path: Path, job_id: str, *, diagnosis: str,
-                  correction: str, evidence: dict[str, Any]) -> None:
-    """Queue a retry only after preserving a diagnosis and applied correction."""
+                  correction: str, evidence: dict[str, Any],
+                  allow_user_reauthorized: bool = False) -> None:
+    """Queue a diagnosed retry, including an explicitly reauthorized hold.
+
+    ``NOT_ELIGIBLE`` normally remains terminal. It may be reopened only when
+    the user explicitly reauthorizes the same logical job and the evidence
+    identifies its preserved terminal attempt and the newly authorized target.
+    """
     if not diagnosis.strip() or not correction.strip():
         raise ValueError("retry requires a nonempty diagnosis and correction")
     conn = connect(db_path)
     try:
         conn.execute("BEGIN IMMEDIATE")
-        row = conn.execute("SELECT state FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        row = conn.execute("SELECT state,reason FROM jobs WHERE job_id=?", (job_id,)).fetchone()
         if row is None:
             raise KeyError(job_id)
-        if row["state"] not in ("FAILED", "INTERRUPTED", "NEEDS_AUDIT"):
+        if row["state"] not in ("FAILED", "INTERRUPTED", "NEEDS_AUDIT", "NOT_ELIGIBLE"):
             raise ValueError(f"job is not diagnosed-terminal: {row['state']}")
+        if row["state"] == "NOT_ELIGIBLE":
+            if not allow_user_reauthorized:
+                raise ValueError("NOT_ELIGIBLE retry requires explicit user reauthorization")
+            latest = conn.execute(
+                "SELECT attempt_id,state,host,device_index FROM attempts "
+                "WHERE job_id=? ORDER BY attempt_no DESC LIMIT 1", (job_id,)
+            ).fetchone()
+            if (not latest or latest["state"] != "INTERRUPTED"
+                    or evidence.get("prior_attempt_id") != latest["attempt_id"]
+                    or not isinstance(evidence.get("user_reauthorization"), str)
+                    or not evidence["user_reauthorization"].strip()
+                    or not isinstance(evidence.get("authorized_host"), str)
+                    or not evidence["authorized_host"].strip()
+                    or not isinstance(evidence.get("authorized_device_index"), int)
+                    or isinstance(evidence.get("authorized_device_index"), bool)):
+                raise ValueError(
+                    "NOT_ELIGIBLE retry requires its latest interrupted attempt and explicit target authorization"
+                )
+            evidence = {**evidence, "previous_not_eligible_reason": row["reason"]}
+        elif allow_user_reauthorized:
+            raise ValueError("user reauthorization override applies only to NOT_ELIGIBLE jobs")
         live = conn.execute("SELECT 1 FROM attempts WHERE job_id=? AND state IN "
                             "('CLAIMED','STARTING','RUNNING','STALLED_SUSPECTED','AWAITING_VERIFICATION')",
                             (job_id,)).fetchone()
@@ -682,6 +797,89 @@ def prepare_retry(db_path: Path, job_id: str, *, diagnosis: str,
         conn.execute("UPDATE jobs SET state='RETRY_READY',reason=?,updated_at=? WHERE job_id=?",
                      (canonical_json(details), stamp, job_id))
         _event(conn, "RETRY_DIAGNOSED_AND_QUEUED", job_id=job_id, details=details)
+        conn.execute("COMMIT")
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()
+
+
+def record_retry_reuse_evidence(db_path: Path, job_id: str,
+                               evidence: dict[str, Any]) -> None:
+    """Attach measured verification-only resource evidence to a queued retry."""
+    if not isinstance(evidence, dict) or not evidence:
+        raise ValueError("retry reuse evidence must be a nonempty object")
+    conn = connect(db_path)
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT state,reason FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        if row is None:
+            raise KeyError(job_id)
+        if row["state"] != "RETRY_READY":
+            raise ValueError(f"job is not retry-ready: {row['state']}")
+        details = json.loads(row["reason"] or "{}")
+        if not isinstance(details, dict):
+            raise ValueError("retry diagnosis is not a JSON object")
+        prior = details.setdefault("evidence", {})
+        if not isinstance(prior, dict):
+            raise ValueError("retry evidence is not a JSON object")
+        prior.update(evidence)
+        stamp = utc_now()
+        conn.execute("UPDATE jobs SET reason=?,updated_at=? WHERE job_id=?",
+                     (canonical_json(details), stamp, job_id))
+        _event(conn, "RETRY_REUSE_PROFILED", job_id=job_id,
+               details={"evidence": evidence})
+        conn.execute("COMMIT")
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()
+
+
+def record_retry_admission_floors(db_path: Path, job_id: str,
+                                 floors_by_host: dict[str, int], *,
+                                 basis: str) -> None:
+    """Preserve measured retry-floor recommendations as diagnostic evidence.
+
+    Dispatch and atomic claims still use only the user-configured device floor.
+    """
+    if not floors_by_host or not basis.strip():
+        raise ValueError("retry admission floors require host values and evidence basis")
+    if any(not isinstance(host, str) or not host
+           or not isinstance(value, int) or isinstance(value, bool) or value < 0
+           for host, value in floors_by_host.items()):
+        raise ValueError("retry admission floors must map host names to nonnegative bytes")
+    conn = connect(db_path)
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT state,reason FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        if row is None:
+            raise KeyError(job_id)
+        if row["state"] != "RETRY_READY":
+            raise ValueError(f"job is not retry-ready: {row['state']}")
+        details = json.loads(row["reason"] or "{}")
+        if not isinstance(details, dict):
+            raise ValueError("retry diagnosis is not a JSON object")
+        evidence = details.setdefault("evidence", {})
+        if not isinstance(evidence, dict):
+            raise ValueError("retry evidence is not a JSON object")
+        previous = evidence.setdefault("min_current_free_vram_bytes_by_host", {})
+        if not isinstance(previous, dict):
+            raise ValueError("retry admission floors are not a JSON object")
+        for host, value in floors_by_host.items():
+            old = previous.get(host, 0)
+            previous[host] = max(int(old) if isinstance(old, int) and not isinstance(old, bool) else 0,
+                                 value)
+        evidence["admission_floor_basis"] = basis
+        stamp = utc_now()
+        conn.execute("UPDATE jobs SET reason=?,updated_at=? WHERE job_id=?",
+                     (canonical_json(details), stamp, job_id))
+        _event(conn, "RETRY_ADMISSION_FLOORS_UPDATED", job_id=job_id,
+               details={"floors_by_host": floors_by_host, "basis": basis})
         conn.execute("COMMIT")
     except BaseException:
         if conn.in_transaction:

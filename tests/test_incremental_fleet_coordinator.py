@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,18 +13,99 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from incremental_fleet_coordinator import (  # noqa: E402
     ACTIVE_POLL_SECONDS, DEVICE_INVENTORY_INDICES, DISABLED_EXECUTION_DEVICES, DISABLED_EXECUTION_HOSTS,
-    HOSTS, Coordinator, GIB, STALE_HEARTBEAT_SECONDS,
-    REMOTE_ATTEMPT_STATUS_READER,
+    HOSTS, Coordinator, GIB, SSH_CONNECT_TIMEOUT_SECONDS, STALE_HEARTBEAT_SECONDS, ssh,
+    REMOTE_ATTEMPT_STATUS_READER, remote_attempt_status,
     rebased_artifact_digests, references_dependency_outputs, stall_progress_threshold,
     progress_event_observed,
     active_campaign_vram_high_water_bytes, device_floor, admission_floor, retry_admission_floor,
     measured_device_admission_bar, next_poll_delay, recovery_barrier_required,
     recovery_dispatch_candidates,
-    dispatch_host_priority, retry_first_host_order, retry_reuse_only,
+    dispatch_host_priority, remote_launch, retry_first_host_order, retry_reuse_only,
+    receipt_only_retry_candidates, authorized_retry_device,
+    inventory_host_keys,
 )
 from incremental_fleet_ledger import (  # noqa: E402
     claim_job, initialize, update_attempt,
 )
+
+
+class SSHConnectionTests(unittest.TestCase):
+    def test_ssh_uses_transport_timeout_long_enough_for_proxy_route(self):
+        with patch("incremental_fleet_coordinator.subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, "", "")
+            self.assertEqual(ssh(HOSTS["mtech"], "true"), "")
+        command = run.call_args.args[0]
+        self.assertIn(f"ConnectTimeout={SSH_CONNECT_TIMEOUT_SECONDS}", command)
+        self.assertEqual(SSH_CONNECT_TIMEOUT_SECONDS, 30)
+
+    def test_remote_attempt_status_splits_slow_host_reconciliation_batches(self):
+        attempts = [{"attempt_id": f"attempt-{i}"} for i in range(7)]
+        with patch("incremental_fleet_coordinator.attempt_progress_spec", return_value=None), \
+             patch("incremental_fleet_coordinator.ssh", return_value="{}") as ssh_call:
+            self.assertEqual(remote_attempt_status(HOSTS["mtech"], attempts), {})
+        self.assertEqual(ssh_call.call_count, 3)
+
+
+class CPUDispatchCycleTests(unittest.TestCase):
+    def test_cpu_only_launch_returns_for_fleet_reconciliation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = Path(temp) / "fleet.sqlite3"
+            initialize(db)
+            coordinator = Coordinator.__new__(Coordinator)
+            coordinator.db = db
+            coordinator.assign_suites = lambda: None
+            coordinator.host_is_dispatchable = lambda _host: True
+            coordinator.ready_for = lambda _host: [{"kind": "analysis", "state": "PENDING",
+                                                    "job_id": "analysis-job"}]
+            coordinator.reserve_disk_ram_ok = lambda _host, _job: (True, {})
+            launched = []
+
+            def launch(host, job, gpu):
+                launched.append((host, job["job_id"], gpu))
+                return len(launched) == 1
+
+            coordinator.launch = launch
+            with patch("incremental_fleet_coordinator.dispatch_host_priority",
+                       return_value=["mtech"]), \
+                 patch("incremental_fleet_coordinator.retry_first_host_order",
+                       return_value=["mtech"]):
+                coordinator.schedule()
+            self.assertEqual(launched, [("mtech", "analysis-job", None)])
+
+    def test_cpu_only_dispatch_rotates_after_the_last_host_across_cycles(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = Path(temp) / "fleet.sqlite3"
+            initialize(db)
+            conn = sqlite3.connect(db)
+            conn.execute(
+                "INSERT INTO jobs(job_id,semantic_id,suite,stage,kind,global_order,execution_status,"
+                "gate_decision,source_commit,config_hash,config_json,dependencies_json,job_json,state,"
+                "reason,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("previous", "previous", "class_il", "offline-only", "analysis", 1,
+                 "offline_only", None, "a" * 40, "hash", "{}", "[]",
+                 json.dumps({"command": ["python", "analysis.py"]}), "PENDING",
+                 None, "now", "now"),
+            )
+            conn.commit()
+            conn.close()
+            claim_job(db, "previous", host="mtech", environment={})
+
+            coordinator = Coordinator.__new__(Coordinator)
+            coordinator.db = db
+            coordinator.assign_suites = lambda: None
+            coordinator.host_is_dispatchable = lambda _host: True
+            coordinator.ready_for = lambda host: ([{"kind": "analysis", "state": "PENDING",
+                                                    "job_id": "analysis-job"}]
+                                                   if host == "v100" else [])
+            coordinator.reserve_disk_ram_ok = lambda _host, _job: (True, {})
+            launched = []
+            coordinator.launch = lambda host, job, gpu: launched.append((host, job["job_id"], gpu)) or True
+            with patch("incremental_fleet_coordinator.dispatch_host_priority",
+                       return_value=("h100", "mtech", "v100")), \
+                 patch("incremental_fleet_coordinator.retry_first_host_order",
+                       side_effect=lambda priority, _retry_hosts: priority):
+                coordinator.schedule()
+            self.assertEqual(launched, [("v100", "analysis-job", None)])
 
 
 class HostReservationTests(unittest.TestCase):
@@ -245,20 +327,37 @@ class CounterfactualStallThresholdTests(unittest.TestCase):
 
 
 class RecoveryBarrierTests(unittest.TestCase):
-    def test_h100_gpu0_is_excluded_from_fedqcl_execution(self):
+    def test_explicit_retry_placement_is_enforced_and_malformed_target_fails_closed(self):
+        retry = {"state": "RETRY_READY", "reason": json.dumps({"evidence": {
+            "authorized_host": "h100", "authorized_device_index": 1,
+        }})}
+        self.assertEqual(authorized_retry_device(retry), ("h100", 1))
+        retry["reason"] = json.dumps({"evidence": {"authorized_host": "h100"}})
+        self.assertEqual(authorized_retry_device(retry), ("", -1))
+        retry["state"] = "PENDING"
+        self.assertIsNone(authorized_retry_device(retry))
+
+    def test_h100_gpu0_is_not_inventoried_or_used_for_fedqcl(self):
         self.assertIn(("h100", 0), DISABLED_EXECUTION_DEVICES)
         self.assertEqual(DEVICE_INVENTORY_INDICES["h100"], (1,))
 
+    def test_l40_is_not_inventoried_or_used_for_fedqcl(self):
+        self.assertIn("l40", DISABLED_EXECUTION_HOSTS)
+        self.assertNotIn("l40", inventory_host_keys())
+        self.assertIn("mtech", inventory_host_keys())
+        self.assertIn("v100", inventory_host_keys())
+        self.assertIn("h100", inventory_host_keys())
+
     def test_admission_uses_the_configured_current_free_floor(self):
         self.assertEqual(device_floor(HOSTS["mtech"], 0), 0)
-        self.assertEqual(admission_floor(HOSTS["mtech"], 0), 7_000_000_000)
+        self.assertEqual(admission_floor(HOSTS["mtech"], 0), 0)
         self.assertEqual(admission_floor(HOSTS["l40"], 0), HOSTS["l40"].floors[0])
         self.assertEqual(device_floor(HOSTS["v100"], 0), 0)
-        self.assertEqual(admission_floor(HOSTS["v100"], 0), 5_000_000_000)
+        self.assertEqual(admission_floor(HOSTS["v100"], 0), 0)
         self.assertEqual(admission_floor(HOSTS["h100"], 0), 0)
-        self.assertEqual(admission_floor(HOSTS["h100"], 1), 10_000_000_000)
+        self.assertEqual(admission_floor(HOSTS["h100"], 1), 0)
 
-    def test_retry_uses_measured_oom_free_vram_guard_without_changing_host_floor(self):
+    def test_retry_uses_only_configured_floor_not_historical_oom_free_vram(self):
         floor = 2_444_230_656
         job = {
             "state": "RETRY_READY",
@@ -266,18 +365,18 @@ class RecoveryBarrierTests(unittest.TestCase):
                 "min_current_free_vram_bytes_by_host": {"mtech": floor, "v100": 1_184_890_880}
             }}),
         }
-        self.assertEqual(retry_admission_floor(HOSTS["mtech"], 0, job), 7_000_000_000)
-        self.assertEqual(retry_admission_floor(HOSTS["v100"], 0, job), 5_000_000_000)
+        self.assertEqual(retry_admission_floor(HOSTS["mtech"], 0, job), 0)
+        self.assertEqual(retry_admission_floor(HOSTS["v100"], 0, job), 0)
         self.assertEqual(retry_admission_floor(HOSTS["h100"], 0, job), 0)
-        self.assertEqual(retry_admission_floor(HOSTS["h100"], 1, job), 10_000_000_000)
+        self.assertEqual(retry_admission_floor(HOSTS["h100"], 1, job), 0)
         job["state"] = "PENDING"
-        self.assertEqual(retry_admission_floor(HOSTS["mtech"], 0, job), 7_000_000_000)
+        self.assertEqual(retry_admission_floor(HOSTS["mtech"], 0, job), 0)
 
     def test_live_process_vram_is_recorded_without_raising_current_free_floor(self):
         gpu = {"index": 0, "process_memory": [{"pid": 1, "used_mib": 3400},
                                                {"pid": 2, "used_mib": 1000}]}
         bar, evidence = measured_device_admission_bar(HOSTS["mtech"], gpu, {"state": "PENDING"})
-        self.assertEqual(bar, 7_000_000_000)
+        self.assertEqual(bar, 0)
         self.assertEqual(evidence["live_worker_footprints_reserved"], 0.0)
         self.assertEqual(evidence["live_process_reserve_bytes"], 0)
         self.assertEqual(evidence["largest_current_live_process_vram_bytes"], 3400 * 1024**2)
@@ -286,7 +385,7 @@ class RecoveryBarrierTests(unittest.TestCase):
         gpu = {"index": 0, "process_memory": [{"pid": 1, "used_mib": 3400},
                                                {"pid": 99, "used_mib": 10900}]}
         bar, evidence = measured_device_admission_bar(HOSTS["v100"], gpu, {"state": "PENDING"}, {1})
-        self.assertEqual(bar, 5_000_000_000)
+        self.assertEqual(bar, 0)
         self.assertEqual(evidence["largest_current_live_process_vram_bytes"], 3400 * 1024**2)
 
     def test_admission_bar_preserves_floor_despite_live_worker_high_water(self):
@@ -372,7 +471,7 @@ class RecoveryBarrierTests(unittest.TestCase):
         )
         self.assertEqual(recovery_dispatch_candidates(v100_ready, True), [])
 
-    def test_reuse_only_retry_uses_measured_small_ram_reservation(self):
+    def test_reuse_only_retry_has_no_ram_admission_or_gpu_requirement(self):
         evidence = {"reuse_output_strictly_valid": True,
                     "reuse_validator_peak_rss_kib": 542300,
                     "receipt_valid": False, "receipt_artifact_count": 0,
@@ -380,11 +479,11 @@ class RecoveryBarrierTests(unittest.TestCase):
         job = {"state": "RETRY_READY", "reason": json.dumps({"evidence": evidence}),
                "kind": "train"}
         self.assertTrue(retry_reuse_only(job))
-        self.assertEqual(Coordinator.resource_estimate(job)[0], GIB)
+        self.assertEqual(Coordinator.resource_estimate(job)[0], 0)
         evidence["reuse_validator_peak_rss_kib"] = 768 * 1024 + 1
         job["reason"] = json.dumps({"evidence": evidence})
-        self.assertFalse(retry_reuse_only(job))
-        evidence["reuse_validator_peak_rss_kib"] = 542300
+        self.assertTrue(retry_reuse_only(job))
+        self.assertEqual(receipt_only_retry_candidates([job]), [job])
         job["reason"] = json.dumps({"evidence": evidence})
         job["state"] = "PENDING"
         self.assertFalse(retry_reuse_only(job))
@@ -392,6 +491,120 @@ class RecoveryBarrierTests(unittest.TestCase):
 
 
 class CrossHostDependencyTests(unittest.TestCase):
+    def test_primary_suite_host_uses_manifest_for_cross_host_dependencies(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "fleet.sqlite3"
+            initialize(db)
+            dep_path = (Path(HOSTS["mtech"].root) / "research_results" / "dep" /
+                        "final_summary.json")
+            dep_job = {
+                "id": "dep", "semantic_id": "dep", "source_commit": "a" * 40,
+                "implementation_sha256": "d" * 64,
+                "artifacts": [str(dep_path)], "command": ["python", "main.py"],
+                "config": {},
+            }
+            target_job = {
+                "id": "target", "semantic_id": "target", "source_commit": "a" * 40,
+                "implementation_sha256": "d" * 64,
+                "artifacts": [str(Path(HOSTS["v100"].root) / "research_results" /
+                                   "target" / "final_summary.json")],
+                "command": ["python", "main.py"], "config": {},
+            }
+            conn = sqlite3.connect(db)
+            for order, row, deps in ((1, dep_job, []), (2, target_job, ["dep"])):
+                conn.execute(
+                    "INSERT INTO jobs(job_id,semantic_id,suite,stage,kind,global_order,"
+                    "execution_status,gate_decision,source_commit,config_hash,config_json,"
+                    "dependencies_json,job_json,state,created_at,updated_at) "
+                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (row["id"], row["semantic_id"], "class_il", "pilot", "train", order,
+                     "released", "released", "a" * 40, "config", "{}", json.dumps(deps),
+                     json.dumps(row), "VERIFIED_COMPLETE" if row["id"] == "dep" else "PENDING",
+                     "now", "now"),
+                )
+            conn.execute(
+                "INSERT INTO attempts(attempt_id,job_id,attempt_no,host,state,command_json,"
+                "environment_json,claimed_at,finished_at,verification_json,artifacts_json) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                ("dep-attempt", "dep", 1, "mtech", "VERIFIED_COMPLETE", "[]", "{}",
+                 "now", "now", "{}", json.dumps({str(dep_path): "e" * 64})),
+            )
+            conn.commit()
+            conn.close()
+
+            coordinator = Coordinator.__new__(Coordinator)
+            coordinator.db = db
+            coordinator.source_commit = "a" * 40
+            coordinator.suite_hosts = {"class_il": "v100"}
+            coordinator.host_inventories = {
+                "v100": {"ledger_check": {"suite_fingerprints": {}}}
+            }
+            manifest = coordinator.verified_dependency_manifest(
+                HOSTS["v100"], {"job_id": "target", "suite": "class_il",
+                                "dependencies": ["dep"]})
+            self.assertIsNotNone(manifest)
+            mapped = manifest["dependencies"]["dep"]["artifact_sha256"]
+            expected = str(Path(HOSTS["v100"].root) / "research_results" / "dep" /
+                           "final_summary.json")
+            self.assertEqual(mapped, {expected: "e" * 64})
+
+    def test_retry_does_not_resume_unverified_checkpoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            coordinator = Coordinator.__new__(Coordinator)
+            coordinator.db = Path(directory) / "fleet.sqlite3"
+            coordinator.source_commit = "a" * 40
+            coordinator.runtime_commit = "b" * 40
+            coordinator.host_inventories = {
+                "mtech": {"commit": "b" * 40, "gpus": [], "ledger_check": {"valid": True}}
+            }
+            coordinator.last_cycle = {}
+            coordinator.last_launch_at = None
+            coordinator.wait_for_launch_spacing = lambda: None
+            coordinator.reserve_disk_ram_ok = lambda _host, _job: (True, "disk okay")
+            coordinator.verified_dependency_manifest = lambda _host, _job: None
+            job = {
+                "job_id": "retry-job", "suite": "task_il", "state": "RETRY_READY",
+                "kind": "train", "job": {"command": ["python", "main.py"]},
+                "dependencies": [], "config": {}, "config_hash": "config-hash",
+                "source_commit": "a" * 40,
+            }
+            gpu = {"index": 0, "uuid": "gpu-mtech", "free_mib": 20_000}
+            fresh = {"commit": "b" * 40, "gpus": [gpu], "ledger_check": {"valid": True}}
+            with (
+                patch("incremental_fleet_coordinator.inventory", return_value=fresh),
+                patch("incremental_fleet_coordinator.carry_forward_ledger_validation", return_value=True),
+                patch("incremental_fleet_coordinator.active_campaign_pids", return_value=set()),
+                patch("incremental_fleet_coordinator.active_campaign_vram_high_water_bytes", return_value=0),
+                patch("incremental_fleet_coordinator.measured_device_admission_bar",
+                      return_value=(0, {"measured_admission_bar_bytes": 0})),
+                patch("incremental_fleet_coordinator.campaign_runtime_compatible", return_value=True),
+                patch("incremental_fleet_coordinator.expected_host_job_sha256", return_value="c" * 64),
+                patch("incremental_fleet_coordinator.suite_data_host_attestation", return_value=None),
+                patch("incremental_fleet_coordinator.claim_job", return_value={"attempt_id": "attempt-1"}),
+                patch("incremental_fleet_coordinator.update_attempt"),
+                patch("incremental_fleet_coordinator.remote_launch", return_value=("fcl_attempt", 123)) as launch,
+            ):
+                coordinator.launch("mtech", job, gpu)
+            self.assertFalse(launch.call_args.kwargs["resume_checkpoint"])
+
+    def test_large_dependency_manifest_is_streamed_over_ssh_stdin(self):
+        manifest = json.dumps({"payload": "x" * (300 * 1024)})
+        digest = __import__("hashlib").sha256(manifest.encode()).hexdigest()
+        with patch("incremental_fleet_coordinator.ssh", side_effect=["", "1234"]) as call:
+            session, pid = remote_launch(
+                HOSTS["v100"], "task_il", "job", "a" * 32, 0,
+                "b" * 40, "c" * 40, "d" * 64,
+                dependency_manifest_json=manifest,
+                dependency_manifest_sha256=digest,
+            )
+        self.assertEqual(session, "fcl_" + "a" * 24)
+        self.assertEqual(pid, 1234)
+        launch_args = call.call_args_list[0]
+        self.assertEqual(launch_args.kwargs["input_text"], manifest)
+        self.assertLess(len(launch_args.args[1]), 2000)
+        self.assertIn("cat >", launch_args.args[1])
+        self.assertNotIn("x" * 100, launch_args.args[1])
+
     def test_verified_dependency_paths_rebase_to_consumer_checkout(self):
         source = str(Path(HOSTS["v100"].root) / "research_results" / "control" / "summary.json")
         target = str(Path(HOSTS["l40"].root) / "research_results" / "control" / "summary.json")

@@ -20,7 +20,7 @@ def encode_vector(v,precision):
 def precision_for(a,prior):
     # Only previous decisions influence the next requested representation.
     reason=prior[-1].get("utility",{}).get("reason") if prior else None
-    return ("int8",min(256,a.sync_sketch_dim)) if reason=="utility" else (a.sync_utility_precision,a.sync_sketch_dim)
+    return ("int8",a.sync_sketch_dim) if reason=="utility" else (a.sync_utility_precision,a.sync_sketch_dim)
 
 def proxy_gradient(x,y,task,classes,total,ex):
     """Common zero-logit classifier head on deterministic pooled input features."""

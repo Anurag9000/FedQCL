@@ -118,7 +118,7 @@ def build(output, source_commit_override=None):
                           "legacy_selector_id": selector, "signal": tick["signal"], "mechanism": method,
                           "policy": policy, "k": selection_k, "selection_mode": "fixed", "threshold": 0.1,
                           "max_skip": 4, "backbone": BACKBONE, "memory": 500,
-                          "replay_batch": 13, "training_seed": 42, "learning_rate": 0.005,
+                          "replay_batch": 13, "training_seed": 42, "learning_rate": 0.01, "fresh_start": True, "sketch_dim": 2048,
                           "evaluation_split": "validation", "tasks": tasks, "rounds": rounds,
                           "flags": flags, "selection_timing": "pretrain",
                           "public_probe_per_class": public_per_class,
@@ -132,20 +132,20 @@ def build(output, source_commit_override=None):
                           "runtime_block_reason": None if runtime_ok else "no native comparison registry/dispatch entry"}
                 command = [sys.executable, "main.py", "-data", str(data_root), "-m", "resnet18",
                            "-algo", "FedAvg", "-tasks", str(tasks), "-nb", str(classes), "-nc", str(clients),
-                           "-gr", str(rounds - 1), "-lbs", "13", "-lr", "0.005", "-ls", "5",
+                           "-gr", str(rounds - 1), "-lbs", "13", "-lr", "0.01", "-ls", "5",
                            "-memory_size", str(config["memory"]), "-memory_batch_size", "13", "-seed", "42",
                            "--sync-er", "--sync-memory-profile", "uniform", "--sync-aggregation", "complete",
                            "--sync-weighting", "current", "--sync-local-capture", "--sync-policy", policy,
                            "--sync-k", str(selection_k), "--sync-mode", "fixed", "--sync-threshold", "0.1",
                            "--sync-max-skip", "4", "--sync-output", str(out), "--sync-checkpoint",
-                           "--sync-eval-split", "validation", *flags]
+                           "--sync-eval-split", "validation",
+                           "--sync-fresh-start", "--sync-sketch-dim", "2048", *flags]
                 add(STAGES[disposition], "train", semantic, config, command, [validation],
                     [out / name for name in ("final_summary.json", "status.json", "communication_events.jsonl",
                                              "server_metrics.jsonl", "server.pt", "provenance.json", "rounds.jsonl",
                                              "config.json", "decisions.jsonl", "report_arrivals.jsonl",
                                              "counterfactuals.jsonl", *COMM_ARTIFACTS,
-                                             "heldout_test_metrics.json", "matched_byte_plan.json",
-                                             "matched_byte_count_schedule.json",
+                                             "heldout_test_metrics.json",
                                              "analysis/ground_truth_comparison.json",
                                              *[f"ground_truth/{name}" for name in
                                                ("dataset_manifest.json", "validation_receipt.json",
@@ -174,8 +174,7 @@ def build(output, source_commit_override=None):
         for flag, value in (("--sync-policy", policy), ("--sync-k", str(k)), ("--sync-output", str(out))):
             command[command.index(flag)+1] = value
         source_out = Path(template["artifacts"][0]).parent
-        artifacts = [out / Path(p).relative_to(source_out) for p in template["artifacts"]
-                     if Path(p).name not in {"matched_byte_plan.json", "matched_byte_count_schedule.json"}]
+        artifacts = [out / Path(p).relative_to(source_out) for p in template["artifacts"]]
         baseline_ids[policy, k] = add("controls", "train", semantic, config, command, [validation], artifacts)
     stage_order = {STAGES[name]: index for index, name in enumerate(DISPOSITION_ORDER)}
     for job in sorted(all_train, key=lambda row: stage_order[row["stage"]]):

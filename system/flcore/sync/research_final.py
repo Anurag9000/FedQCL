@@ -132,7 +132,7 @@ def tracin_capture(ex,c,t,r,cost):
             if halves is None:continue
             x,y=halves
             u=gradients(m,x,k,params,cost);v=gradients(m,y,k,params,cost)
-            rows[k]=float(dot(u,v))*float(getattr(ex.args,"local_learning_rate",.005))
+            rows[k]=float(dot(u,v))*float(getattr(ex.args,"local_learning_rate",.01))
     hist=c.signal_history.setdefault("tracin_completed",[])
     hist.append({"round":r,"task":t,"values":rows})
     del hist[:-max(1,int(getattr(ex.args,"sync_bank_age",5)))]
@@ -234,7 +234,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
             v=None
             if a in train:
                 v=copy.deepcopy(m)
-                with torch.enable_grad():er_step(v,{a:train[a]},a,c.batch_size,cost,float(getattr(ex.args,"local_learning_rate",.005)))
+                with torch.enable_grad():er_step(v,{a:train[a]},a,c.batch_size,cost,float(getattr(ex.args,"local_learning_rate",.01)))
             for b in range(t+1):
                 q=[float(loss(v,test[b],b,c.batch_size,cost)-baseline[b])] if v is not None and b in test else None
                 put(f"source{a}:target{b}","current" if b==t else "past",1,"comparison_profile" if op!="default" else "relative",q,len(test[b][0]) if q is not None else 0)
@@ -273,7 +273,7 @@ def extract(name,ex,c,m,groups,t,r,cost,put,d):
                 if halves:
                     with torch.enable_grad():
                         u=gradients(m,halves[0],k,shared_params(m),cost);v=gradients(m,halves[1],k,shared_params(m),cost)
-                    current=float(dot(u,v))*float(getattr(ex.args,"local_learning_rate",.005))
+                    current=float(dot(u,v))*float(getattr(ex.args,"local_learning_rate",.01))
                     q=[sum(v["values"][k] for v in hist),len(hist),current];n=len(anchor[0])
                     cost.setdefault("tracin_source_rounds",{})[str(k)]=[v["round"] for v in hist]
         elif i in (0,1,2) and anchor is not None:

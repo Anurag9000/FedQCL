@@ -328,7 +328,7 @@ def valid(job):
             from flcore.sync.matched_budget import verify_match,verify_source_plan
             if cfg.get("selection_mode") in ("matched_count","matched_bytes"):
                 verify_match(cfg["source_output"],out,cfg["selection_mode"],cfg["training_seed"],cfg.get("max_skip",4),cfg["clients"])
-            elif not baseline:verify_source_plan(out,cfg["training_seed"],cfg.get("max_skip",4),cfg["clients"])
+            elif not baseline and not resolved_config.get("sync_fresh_start"):verify_source_plan(out,cfg["training_seed"],cfg.get("max_skip",4),cfg["clients"])
             held=json.loads((out/"heldout_test_metrics.json").read_text());test=held["rows"]
             if held["evaluation_split"]!="test" or held["ground_truth_hash"]!=summary["ground_truth_hash"] or [x["task"] for x in test]!=list(range(cfg["tasks"])) or sum(x["count"] for x in test)!=10000:return False
             if any(x["round"]!=cfg["rounds"]-1 or x["version"]!=rounds[-1]["version"] or x["count"]!=sum(x["class_counts"]) or x["accuracy"]!=sum(x["class_correct"])/x["count"] for x in test):return False

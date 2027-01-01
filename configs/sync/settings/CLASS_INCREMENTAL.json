@@ -20,9 +20,9 @@
   "rotation_degrees": null,
   "permutation": null,
   "private_dirichlet": {
-    "alpha": 0.1,
+    "alpha": 10,
     "min_window_examples": 32,
-    "min_pairwise_label_tv": 0.35
+    "min_pairwise_label_tv": 0
   },
   "selection_ks": [
     3,

@@ -32,9 +32,9 @@
     "signal_distance": 0.1
   },
   "private_dirichlet": {
-    "alpha": 0.1,
+    "alpha": 10,
     "min_window_examples": 32,
-    "min_pairwise_label_tv": 0.35
+    "min_pairwise_label_tv": 0
   },
   "classes_per_task": 20,
   "num_classes": 100,

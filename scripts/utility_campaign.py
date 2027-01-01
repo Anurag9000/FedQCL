@@ -134,7 +134,7 @@ def build(output):
         canonical_job_name=name if case.get("selector_axes") is not None else f"selection-{name}"
         mode=case["mode"];budget=case["budget"]
         ident=training_id(case);out=root/ident
-        flags=[*CORE_RUNTIME_FLAGS,"--sync-utility",mode,"--sync-sketch-dim","1024","--sync-observation-size","64","--sync-min-observation","1","--sync-utility-budget",str(budget)]
+        flags=[*CORE_RUNTIME_FLAGS,"--sync-utility",mode,"--sync-sketch-dim","2048","--sync-observation-size","64","--sync-min-observation","1","--sync-utility-budget",str(budget)]
         if n==5:flags+=["--sync-all-subsets"]
         if case["fresh"]:flags+=["--sync-fresh-start"]
         if case["policy"]=="server":flags+=["--sync-bank-reference","aggregate"]

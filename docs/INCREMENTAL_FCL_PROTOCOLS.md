@@ -8,11 +8,11 @@ relabel the Task-IL stream.
 ## Protocols
 
 All three settings use CIFAR-100, ResNet-18, ten clients, five sequential
-tasks, 50 communication rounds (10 windows per task), seed 42, SGD at 0.005,
+tasks, 50 communication rounds (10 windows per task), seed 42, SGD at 0.01,
 five local epochs, batch size 13, uniform experience replay, a 500-example
-memory per client (5,000 slots across ten clients), and sample-weighted complete-state FedAvg. By default the
-client model retains its last synchronized state between selections, matching
-the reference selective-participation implementation. Replay remains private
+memory per client (5,000 slots across ten clients), and sample-weighted complete-state FedAvg. Every selected
+client downloads the current global model before training (fresh start). Signal
+sketches have 2048 coordinates. Replay remains private
 to each client. Validation and public probes are analysis inputs. Class-IL
 reports validation metrics only: its archived test shards have a known
 image/label alignment defect, so the Class-IL trainer and validator do not
@@ -22,9 +22,9 @@ write or accept test metrics. Domain-IL retains a separate terminal test report.
 
 The five tasks expose disjoint consecutive groups of 20 global CIFAR-100
 classes. Each class is split across clients with an independent Dirichlet
-draw at α = 0.1. A client may have zero examples of a task class. The shared
+draw at α = 10. A client may have zero examples of a task class. The shared
 Task-IL and Class-IL allocation requires at least 32 images per client per
-window and a minimum pairwise task label distance of 0.35 in total variation.
+window. No minimum pairwise label distance is imposed.
 Client quotas stay fixed within each task and client sample totals can differ. A single shared classifier grows from 20 to 40,
 60, 80, and 100 outputs at task boundaries. Labels remain global CIFAR-100
 labels, and inference does not receive a task ID. The model has no separate
@@ -53,11 +53,11 @@ validation and five for public probes. For Class-IL, the remaining 450 images
 of a class belong to its one task. For Domain-IL, those 450 images are divided
 into five disjoint groups of 90, one per domain. In each domain, reserve one
 private example per class for each client, then split the remaining 80 per class
-with independent Dirichlet draws at α = 0.1. Both Domain-IL suites reuse the same
+with independent Dirichlet draws at α = 10. Both Domain-IL suites reuse the same
 client and window quotas in all five domains. Each client sees all 100 labels
 over the domain, and individual windows can omit labels. The allocator requires
-at least 32 examples per client per window and at least 0.35 total variation
-between each pair of client label distributions over the domain. Client
+at least 32 examples per client per window. No minimum pairwise label distance
+is imposed. Client
 workloads can differ, so FedAvg weights can differ. The held-out CIFAR-100 test
 split has 10,000 examples separate from the training source identities.
 Class-IL does not use its test shards for reported results; Domain-IL uses its

@@ -15,7 +15,7 @@ LEDGER = ROOT / "configs/task_il/job_ledger.jsonl"
 DEFAULTS = dict(backbone=BACKBONE,clients=5, width=2, curriculum="disjoint", offline=0, syncs=5,
                 epochs=2, sharing=0, recurrence=0, outage=0, overlap=0, delay=None,
                 seed=42, selection_seed=42, batch=13, replay_batch=13, memory=500,
-                lr=0.005, validation_per_class=50, split="test")
+                lr=0.01, validation_per_class=50, split="test")
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

@@ -27,10 +27,10 @@
   "memory_per_client": 500,
   "replay_batch": 13,
   "private_dirichlet": {
-    "alpha": 0.1,
+    "alpha": 10,
     "min_class_examples_per_client": 1,
     "min_window_examples": 32,
-    "min_pairwise_label_tv": 0.35
+    "min_pairwise_label_tv": 0
   },
   "selection_ks": [
     3,

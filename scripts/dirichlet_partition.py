@@ -8,7 +8,7 @@ def validate_partition(spec):
             or not math.isfinite(spec["alpha"]) or spec["alpha"] <= 0
             or type(spec["min_window_examples"]) is not int
             or spec["min_window_examples"] < 32
-            or not 0 < spec["min_pairwise_label_tv"] < 1):
+            or not 0 <= spec["min_pairwise_label_tv"] < 1):
         raise ValueError("invalid Dirichlet partition parameters")
 
 

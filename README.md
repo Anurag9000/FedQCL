@@ -131,7 +131,7 @@ python main.py \
   -data ../dataset/CIFAR10_NONIID_alpha10.0_clients5_tasks5 \
   -m resnet18 -algo FedAvg \
   -tasks 5 -nb 2 -nc 5 -jr 1.0 \
-  -gr 49 -lbs 13 -lr 0.005 -ls 5 \
+  -gr 49 -lbs 13 -lr 0.01 -ls 5 \
   -V 20 -delta 1 -memory_size 500 -memory_batch_size 13
 ```
 
@@ -149,7 +149,7 @@ python main.py \
 | `-gr` | Total global communication rounds (split evenly across tasks) | `2000` |
 | `-ls` | Local epochs per round | `1` |
 | `-lbs` | Local batch size | `10` |
-| `-lr` | Local learning rate | `0.005` |
+| `-lr` | Local learning rate | `0.01` |
 | `-V` | Penalty weight on the current-task loss | `1` |
 | `-delta` | Target drift / slack in the queue update | `0` |
 | `-memory_size` | Per-client episodic memory budget (samples, shared across seen tasks) | `10` |

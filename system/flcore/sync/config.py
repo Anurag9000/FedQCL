@@ -97,7 +97,7 @@ def add_arguments(parser):
     p.add_argument("--sync-comparison",choices=("default",*OPERATORS),default="default")
     p.add_argument("--sync-comparison-view",choices=("native",),default="native")
     p.add_argument("--sync-histogram-distance",choices=["tv","js","hellinger"],default="tv")
-    p.add_argument("--sync-sketch-dim",type=int,default=128)
+    p.add_argument("--sync-sketch-dim",type=int,default=2048)
     p.add_argument("--sync-research-quantiles",type=int,choices=(11,21,41),default=21)
     p.add_argument("--sync-research-quantile-estimator",choices=("exact","compact16","compact32"),default="exact")
     p.add_argument("--sync-monitor-mode",choices=("hybrid","label_free","delayed"),default="hybrid")
@@ -137,8 +137,8 @@ def validate(a):
     protocol=getattr(a,"sync_incremental_protocol",None)
     if protocol and (a.tasks!=5 or a.num_classes!=100 or
                      a.num_clients not in (5, 10) or a.global_rounds!=49 or not a.sync_windowed or
-                     a.sync_fresh_start or a.sync_refresh):
-        raise ValueError("incremental benchmarks require CIFAR-100, five or ten clients, five tasks, 50 windowed rounds, 100 classes, and retained starts")
+                     a.sync_refresh):
+        raise ValueError("incremental benchmarks require CIFAR-100, five or ten clients, five tasks, 50 windowed rounds, 100 classes, without refresh")
     from .protocol import M3_PROTOCOL,M3_POLICIES
     if a.sync_policy in M3_POLICIES:
         if a.sync_peer_transport in ("sparse","distributed_sparse") or a.sync_dynamic_topology or a.sync_gossip_fault!="none":
@@ -146,7 +146,7 @@ def validate(a):
         a.sync_m3_protocol=M3_PROTOCOL
     import math
     fresh=getattr(a,"sync_fresh_start",False);utility=getattr(a,"sync_utility","off")
-    if fresh and (not a.sync_controlled_stream or not a.sync_bandwidth_audit or a.sync_refresh or a.sync_posttrain or a.sync_failures):
+    if fresh and (not (a.sync_controlled_stream or protocol) or not a.sync_bandwidth_audit or a.sync_refresh or a.sync_posttrain or a.sync_failures):
         raise ValueError("fresh-start requires reliable audited controlled pretraining")
     if getattr(a,"sync_delta_aggregation",False) and (fresh or utility!="off" or not a.sync_bandwidth_audit or not a.sync_controlled_stream or a.sync_refresh):
         raise ValueError("delta aggregation is a separate reliable stale-base ablation")

@@ -114,6 +114,7 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
         by_signal.setdefault(entry["id"].split("-")[0],entry)
     groups=signal_groups()
     protocol_flags=["--sync-incremental-protocol",protocol,"--sync-windowed"]
+    run_flags=["--sync-fresh-start","--sync-sketch-dim","2048"]
     train_ids=[]
     for tick in ticks:
         sid=tick["signal_id"];num=int(sid[1:]);op=tick["operator"]
@@ -137,7 +138,7 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
                 out=result_root/semantic
                 train_flags=["--sync-incremental-protocol",protocol,"--sync-windowed",
                              *entry_flags,"--sync-comparison",op,"--sync-comparison-view","native",
-                             *method_flags]
+                             *method_flags,*run_flags]
                 cfg={**common_stream,"campaign":"incremental_fcl","incremental_protocol":protocol,
                     "experiment_id":semantic,"legacy_selector_id":selector,
                     "canonical_selector_name":canonical,**dims,"selector_id":canonical,
@@ -145,7 +146,7 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
                     "comparison_operator":op,"mechanism":method,"policy":policy,"k":selection_k,
                     "selection_mode":"fixed","threshold":.1,"max_skip":4,"backbone":BACKBONE,
                     "memory":500,"memory_per_client":500,"replay_batch":13,"training_seed":42,
-                    "learning_rate":.005,"evaluation_split":"validation","rounds":rounds,
+                    "learning_rate":.01,"fresh_start":True,"sketch_dim":2048,"evaluation_split":"validation","rounds":rounds,
                     "flags":train_flags,"selection_timing":"pretrain",
                     "audit_source_sha256":audit_hash,"runtime_compatible":is_native,
                     "runtime_block_reason":None if is_native else "missing native signal/operator dispatch",
@@ -153,7 +154,7 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
                     "scientific_disposition":stage.upper(),"setting_id":setting["setting_id"]}
                 command=[sys.executable,"main.py","-data",str(data_root),"-m","resnet18",
                     "-algo","FedAvg","-tasks",str(tasks),"-nb",str(classes),"-nc",str(clients),"-gr",str(rounds-1),
-                    "-lbs","13","-lr","0.005","-ls","5","-memory_size","500",
+                    "-lbs","13","-lr","0.01","-ls","5","-memory_size","500",
                     "-memory_batch_size","13","-seed","42","--sync-er","--sync-memory-profile",
                     "uniform","--sync-aggregation","complete","--sync-weighting","current",
                     "--sync-local-capture","--sync-policy",policy,"--sync-k",str(selection_k),"--sync-mode",
@@ -175,15 +176,16 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
         cfg={**common_stream,"campaign":"incremental_fcl","incremental_protocol":protocol,
              "experiment_id":semantic,"selector_id":selector,"signal":"none","operator":"none",
              "mechanism":"baseline","policy":policy,"k":k,"training_seed":42,
-             "memory":500,"evaluation_split":"validation","rounds":rounds,"runtime_compatible":True}
+             "memory":500,"evaluation_split":"validation","rounds":rounds,"runtime_compatible":True,
+             "learning_rate":.01,"fresh_start":True,"sketch_dim":2048}
         command=[sys.executable,"main.py","-data",str(data_root),"-m","resnet18","-algo","FedAvg",
-            "-tasks",str(tasks),"-nb",str(classes),"-nc",str(clients),"-gr",str(rounds-1),"-lbs","13","-lr","0.005",
+            "-tasks",str(tasks),"-nb",str(classes),"-nc",str(clients),"-gr",str(rounds-1),"-lbs","13","-lr","0.01",
             "-ls","5","-memory_size","500","-memory_batch_size","13","-seed","42",
             "--sync-er","--sync-memory-profile","uniform","--sync-aggregation","complete",
             "--sync-weighting","current","--sync-local-capture","--sync-incremental-protocol",protocol,
             "--sync-windowed","--sync-policy",policy,"--sync-k",str(k),"--sync-mode","fixed",
             "--sync-threshold","0.1","--sync-max-skip","4","--sync-checkpoint",
-            "--sync-bandwidth-audit","--sync-charge-control","--sync-audit-references","--sync-wire-format","binary","--sync-eval-split","validation","--sync-output",str(out)]
+            "--sync-bandwidth-audit","--sync-charge-control","--sync-audit-references","--sync-wire-format","binary","--sync-eval-split","validation","--sync-output",str(out),*run_flags]
         if policy=="random":
             command.append("--sync-offline-probes")
             cfg["offline_probes"]=True

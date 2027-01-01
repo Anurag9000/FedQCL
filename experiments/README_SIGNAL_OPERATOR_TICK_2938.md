@@ -16,9 +16,9 @@ sample-weighted FedAvg.
 Five tasks each introduce 20 disjoint classes over ten rounds. For each class,
 reserve 45 validation images and five public probe images. Shuffle the 450
 remaining private images and split them across ten clients using independent
-Dirichlet draws with α = 0.1. Accept a task partition only when each client can
-supply at least 32 images per round and every pair of task-level client label
-distributions is at least 0.35 apart in total variation.
+Dirichlet draws with α = 10. Accept a task partition only when each client can
+supply at least 32 images per round. Training uses SGD at 0.01, fresh start and
+2048-coordinate sketches.
 
 Keep the assignment fixed within the task and spread each client's class
 counts across its ten disjoint windows. Integer rounding can change individual

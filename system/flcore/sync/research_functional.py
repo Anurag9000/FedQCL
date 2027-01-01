@@ -57,7 +57,7 @@ def er_step(m,train,t,batch,cost,lr,part="all"):
 
 def virtual_models(name,m,train,t,c,ex,cost):
     if t not in train:return []
-    lr=float(getattr(ex.args,"local_learning_rate",.005))
+    lr=float(getattr(ex.args,"local_learning_rate",.01))
     if name=="batch_order_sensitivity":
         # Every branch receives exactly the same two disjoint current/replay
         # minibatches, merely in opposite order; no live optimizer is touched.

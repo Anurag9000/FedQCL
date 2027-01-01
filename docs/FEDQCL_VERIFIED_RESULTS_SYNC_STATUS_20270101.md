@@ -7,6 +7,7 @@
 - Locally verified logical jobs: **460** — 384 training, 72 offline analysis, 2 generation, and 2 validation jobs.
 - Every one of the 384 training jobs has local `final_summary.json`, `communication_summary.json`, `status.json`, `config.json`, `provenance.json`, and `participation_schedule.json`. Class-IL results use the aligned validation metrics retained in `final_summary.json` and per-sync `server_metrics.jsonl`; the misaligned Class-IL held-out test artifacts and test-labelled summary fields were removed. All 72 offline-analysis jobs have `offline_analysis.json`.
 - GitHub target is configured `anurag9000/main`. Its tip matched local `main` before this results-sync work. `origin` is a different repository and is not the selected target.
+- Current logical ledger states: **460 VERIFIED_COMPLETE**, **10 RETRY_READY** (nine graceful pauses recorded here plus one previously retry-ready), **358 PENDING**, and **84,168 BLOCKED_DEPENDENCY**. The attempt table still contains 41 rows marked `RUNNING` on H100 (39) and V100 (2); those hosts are unavailable/out of scope, so their current liveness was not checked or changed.
 
 ## Artifact inventory and boundaries
 

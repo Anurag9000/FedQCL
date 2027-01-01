@@ -189,7 +189,7 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
         if policy=="random":
             command.append("--sync-offline-probes")
             cfg["offline_probes"]=True
-        controls[policy, k]=add("controls","train",semantic,cfg,command,[out/name for name in training_artifact_names()])
+        controls[policy, k]=add("controls","train",semantic,cfg,command,[val],[out/name for name in training_artifact_names()])
     for job in jobs:
         if job["stage"]=="pilot":
             k=job["config"]["k"]

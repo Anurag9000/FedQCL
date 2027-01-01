@@ -18,19 +18,19 @@ There are **384 declared artifact paths absent locally**, all outside the final-
 
 ## Mtech graceful pause
 
-The Mtech-only coordinator service was stopped before pausing workers, preventing new dispatch. Exactly nine recorded training children received SIGTERM after an atomic checkpoint was confirmed. All nine wrappers wrote terminal receipts (`exit_code=-15`, `valid=false`) and `NEEDS_AUDIT` heartbeats. The local authoritative ledger now records each attempt as `INTERRUPTED` and each logical job as `RETRY_READY`, with checkpoint path, byte size, SHA-256, and same-configuration resume instructions in the job diagnosis. No `.tmp` checkpoint was present beside any of the nine files. No retries or new jobs were launched.
+The Mtech-only coordinator service was stopped before pausing workers, preventing new dispatch. Exactly nine recorded training children received SIGTERM after an atomic checkpoint was confirmed. All nine wrappers wrote terminal receipts (`exit_code=-15`, `valid=false`) and `NEEDS_AUDIT` heartbeats. The local authoritative ledger now records each attempt as `INTERRUPTED` and each logical job as `RETRY_READY`, with checkpoint path, byte size, SHA-256, and same-configuration resume instructions in the job diagnosis. No `.tmp` checkpoint was present beside any of the nine files. All nine checkpoints were then loaded successfully with the Mtech campaign Python environment on CPU; each had the complete required state keys. Saved rounds were 20, 10, 20, 20, 12, 12, 20, 10, and 20 in table order. The recorded runtime commit `ece8cdcdf7bbe082a2b0eec4d529484f3544e0c0` matches the interrupted attempts. No retries or new jobs were launched.
 
-| Logical job | Attempt | Checkpoint bytes | SHA-256 |
+| Logical job | Attempt | Checkpoint bytes | SHA-256 | Loaded / saved round |
 |---|---|---:|---|
-| TASK_ONLY-seed42-k3-signal-A05-operator-angular-M1 | 3a2a2b79-92a6-4201-9a73-b42c54514de1 | 609,508,676 | d702c47e1238b81690b0bdf3fdc1aa097c304e0b6fa4236db693339f6a10ae85 |
-| TASK_ONLY-seed42-k5-signal-A05-operator-angular-M1 | c6894afe-f9a9-49dd-ad05-02d1256462c7 | 605,685,090 | b2127971b8b0597a4de0de071d1a2f7e2a0e673609e8bf2a6bf0894f7e46060c |
-| TASK_ONLY-seed42-k3-signal-A04-operator-bray_curtis-M2 | f47e7628-9367-4db0-ac49-7ada3fab02bd | 559,794,942 | bc079691bc06adb61428496afe379eb9444127bb93c72776a68b69a338b86532 |
-| TASK_ONLY-seed42-k7-signal-A04-operator-bray_curtis-M1 | 6bd0592a-fadd-489c-85f0-48137001da02 | 559,825,598 | 3fd452ba945820338c59b9abb7fbf0d30f7a4797735ac3306fcfaa4224eac91b |
-| TASK_ONLY-seed42-k5-signal-A04-operator-bray_curtis-M1 | 597f067d-717e-4805-8d71-082476b625ba | 559,160,028 | afb76f24f352a6fc4782d271c042f16e57e52427211437093b7a29e23066acb2 |
-| TASK_ONLY-seed42-k5-signal-A04-operator-bray_curtis-M2 | 643f264b-40c1-4199-a644-c27dfa9f003d | 559,239,580 | 79e3a832e0e12e76b981efd3dcc0a023f8b5b82d3d7ed625b067a13929b06428 |
-| TASK_ONLY-seed42-k3-signal-A04-operator-bray_curtis-M3 | cdd5d20b-cfa3-40b2-b218-010f3d5c0550 | 559,859,326 | 9e3f9c89d1d1f628d07ff91d54367bb18b334495235129a3fb98b74b49801d91 |
-| TASK_ONLY-seed42-k5-signal-A04-operator-bray_curtis-M3 | c15d0cd6-1bf6-44ae-b47b-5c1af4878737 | 559,011,932 | f3d4c42f6c895530f13e63b0c1fc14d07a0e470b3a640176bb98b6fb9d198959 |
-| TASK_ONLY-seed42-k7-signal-A04-operator-bray_curtis-M2 | 4f78fe48-5ed0-48f1-9830-1b02d2617dfd | 560,136,574 | 9af9390235615a7a503e8f5a63b6be3e12f60e1d8f0d1613abf746fd4afad24c |
+| TASK_ONLY-seed42-k3-signal-A05-operator-angular-M1 | 3a2a2b79-92a6-4201-9a73-b42c54514de1 | 609,508,676 | d702c47e1238b81690b0bdf3fdc1aa097c304e0b6fa4236db693339f6a10ae85  Loaded; round 20 |
+| TASK_ONLY-seed42-k5-signal-A05-operator-angular-M1 | c6894afe-f9a9-49dd-ad05-02d1256462c7 | 605,685,090 | b2127971b8b0597a4de0de071d1a2f7e2a0e673609e8bf2a6bf0894f7e46060c  Loaded; round 10 |
+| TASK_ONLY-seed42-k3-signal-A04-operator-bray_curtis-M2 | f47e7628-9367-4db0-ac49-7ada3fab02bd | 559,794,942 | bc079691bc06adb61428496afe379eb9444127bb93c72776a68b69a338b86532  Loaded; round 20 |
+| TASK_ONLY-seed42-k7-signal-A04-operator-bray_curtis-M1 | 6bd0592a-fadd-489c-85f0-48137001da02 | 559,825,598 | 3fd452ba945820338c59b9abb7fbf0d30f7a4797735ac3306fcfaa4224eac91b  Loaded; round 20 |
+| TASK_ONLY-seed42-k5-signal-A04-operator-bray_curtis-M1 | 597f067d-717e-4805-8d71-082476b625ba | 559,160,028 | afb76f24f352a6fc4782d271c042f16e57e52427211437093b7a29e23066acb2  Loaded; round 12 |
+| TASK_ONLY-seed42-k5-signal-A04-operator-bray_curtis-M2 | 643f264b-40c1-4199-a644-c27dfa9f003d | 559,239,580 | 79e3a832e0e12e76b981efd3dcc0a023f8b5b82d3d7ed625b067a13929b06428  Loaded; round 12 |
+| TASK_ONLY-seed42-k3-signal-A04-operator-bray_curtis-M3 | cdd5d20b-cfa3-40b2-b218-010f3d5c0550 | 559,859,326 | 9e3f9c89d1d1f628d07ff91d54367bb18b334495235129a3fb98b74b49801d91  Loaded; round 20 |
+| TASK_ONLY-seed42-k5-signal-A04-operator-bray_curtis-M3 | c15d0cd6-1bf6-44ae-b47b-5c1af4878737 | 559,011,932 | f3d4c42f6c895530f13e63b0c1fc14d07a0e470b3a640176bb98b6fb9d198959  Loaded; round 10 |
+| TASK_ONLY-seed42-k7-signal-A04-operator-bray_curtis-M2 | 4f78fe48-5ed0-48f1-9830-1b02d2617dfd | 560,136,574 | 9af9390235615a7a503e8f5a63b6be3e12f60e1d8f0d1613abf746fd4afad24c  Loaded; round 20 |
 
 The checkpoints remain on Mtech, where the output trees are already located. Resume should use each existing `checkpoint.pt` with its original command/configuration plus `--sync-resume`; no scientific setting changed. Dispatch remains disabled until an operator restarts the coordinator.
 

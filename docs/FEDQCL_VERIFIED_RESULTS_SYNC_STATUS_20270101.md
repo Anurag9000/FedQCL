@@ -11,7 +11,7 @@
 
 ## Artifact inventory and boundaries
 
-The accompanying CSV inventories every artifact path declared by the 460 verified jobs. It records each owning job, local presence, size, SHA-256 for GitHub-eligible files, and the inclusion or exclusion reason. Eligible result and provenance files are placed in the existing suite/job directories; no new result folder is introduced.
+The accompanying CSV inventories the retained artifact paths declared by the 460 verified jobs; misaligned Class-IL held-out test-result paths are excluded. It records each owning job, local presence, size, SHA-256 for GitHub-eligible files, and the inclusion or exclusion reason. Eligible result and provenance files are placed in the existing suite/job directories; no new result folder is introduced.
 
 The following remain local and are not added to GitHub: model/checkpoint files (`.pt`/`.pth`/`.ckpt`), binary data (`.npz`), dataset and ground-truth bundle paths, per-round/event trace files that would add multiple gigabytes (`rounds.jsonl`, `communication_events.jsonl`, and `report_arrivals.jsonl`), and any individual file above GitHub’s 100 MiB limit. They remain present at their recorded paths where available. The exact inventory is in [`FEDQCL_VERIFIED_RESULTS_ARTIFACT_INVENTORY_20270101.csv`](FEDQCL_VERIFIED_RESULTS_ARTIFACT_INVENTORY_20270101.csv).
 
@@ -39,7 +39,7 @@ The checkpoints remain on Mtech, where the output trees are already located. Res
 
 Eligible files are checksummed in the CSV and were committed explicitly by existing result root in separate commits, together with this status report and CSV. The result-root commits are `f97acb5b` (class incremental), `ed236f15` (permuted domain incremental), `596730e7` (rotated domain incremental), and `7ddc1371` (task incremental); the first documentation/inventory commit is `5bfd0d25`. No LFS, checkpoint, dataset, ground-truth bundle, unrelated dirty worktree file, cache, or file over 100 MiB is included. Detailed multi-gigabyte traces remain local at the paths recorded in the inventory.
 
-Inventory: **7279** job-artifact references / **7279** unique paths; **5302** GitHub-candidate files totaling **591,244,369 bytes**; **384** declared paths missing locally.
+Inventory: **7146** retained job-artifact references / **7146** unique paths; **5169** GitHub-candidate files totaling **589,532,479 bytes**; **384** remaining declared paths missing locally. Misaligned Class-IL held-out test result rows were removed.
 
 ## Push verification
 

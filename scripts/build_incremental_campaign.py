@@ -85,6 +85,15 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
              "setting_sha256":setting_hash,"schema":1}
         jobs.append(row);return jid
 
+    def training_artifact_names():
+        names=["final_summary.json","incremental_metrics.json","status.json",
+               "communication_events.jsonl","server_metrics.jsonl","server.pt",
+               "provenance.json","rounds.jsonl","config.json","decisions.jsonl",
+               "report_arrivals.jsonl",*COMM_ARTIFACTS]
+        if protocol!="class_il":
+            names.append("heldout_test_metrics.json")
+        return names
+
     common_stream={"campaign":setting["setting_id"],"setting_id":setting["setting_id"],
         "protocol":protocol,"seed":42,"clients":clients,"tasks":tasks,"windows":windows,
         "dataset":"cifar100","dataset_root":str(data_root),"stream_spec_sha256":setting_hash}
@@ -152,10 +161,7 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
                     "--sync-bandwidth-audit","--sync-charge-control","--sync-audit-references","--sync-wire-format","binary","--sync-eval-split","validation","--sync-output",str(out),
                     *train_flags]
                 jid=add(stage,"train",semantic,cfg,command,[val],
-                    [out/name for name in ("final_summary.json","incremental_metrics.json","status.json",
-                     "communication_events.jsonl","server_metrics.jsonl","server.pt","provenance.json",
-                     "rounds.jsonl","config.json","decisions.jsonl","report_arrivals.jsonl",
-                     "heldout_test_metrics.json",*COMM_ARTIFACTS)])
+                    [out/name for name in training_artifact_names()])
                 train_ids.append(jid);all_candidate.append((num,op,method))
                 audit_rows.append({"protocol":protocol,"signal_id":sid,"signal":tick["signal"],
                     "operator":op,"mechanism":method,"k":selection_k,"stage":stage,"reason":reason,
@@ -181,10 +187,7 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
         if policy=="random":
             command.append("--sync-offline-probes")
             cfg["offline_probes"]=True
-        controls[policy, k]=add("controls","train",semantic,cfg,command,[val],
-            [out/name for name in ("final_summary.json","incremental_metrics.json","status.json",
-             "communication_events.jsonl","server_metrics.jsonl","server.pt","provenance.json",
-             "rounds.jsonl","config.json","heldout_test_metrics.json",*COMM_ARTIFACTS)])
+        controls[policy, k]=add("controls","train",semantic,cfg,command,[out/name for name in training_artifact_names()])
     for job in jobs:
         if job["stage"]=="pilot":
             k=job["config"]["k"]

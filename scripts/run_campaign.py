@@ -261,14 +261,21 @@ def valid(job):
             if len(rounds)!=50 or [r.get("round") for r in rounds]!=list(range(50)):return False
             if not incremental_metrics_use_validation(metrics,summary,resolved_config):return False
             incremental_metrics=json.loads((out/"incremental_metrics.json").read_text())
-            held=json.loads((out/"heldout_test_metrics.json").read_text())
-            if held.get("evaluation_split")!="test" or len(held.get("rows",[]))!=5:return False
-            expected_test_total=10000 if incremental=="class_il" else 50000
-            expected_per_domain=2000 if incremental=="class_il" else 10000
-            if sum(row.get("count",0) for row in held["rows"])!=expected_test_total:return False
-            if any(row.get("count")!=expected_per_domain for row in held["rows"]):return False
-            if any(len(row.get("class_counts",[]))!=100 or len(row.get("class_correct",[]))!=100
-                   for row in held["rows"]):return False
+            if incremental=="class_il":
+                # Class-IL has no valid held-out test result until its test
+                # image/label alignment is independently repaired and
+                # regenerated. Its reportable metrics come from validation.
+                if (out/"heldout_test_metrics.json").exists():return False
+                if any(key.startswith("test_") for key in summary):return False
+                if summary.get("evaluation_split")!="validation":return False
+                if resolved_config.get("sync_eval_split")!="validation":return False
+            else:
+                held=json.loads((out/"heldout_test_metrics.json").read_text())
+                if held.get("evaluation_split")!="test" or len(held.get("rows",[]))!=5:return False
+                if sum(row.get("count",0) for row in held["rows"])!=50000:return False
+                if any(row.get("count")!=10000 for row in held["rows"]):return False
+                if any(len(row.get("class_counts",[]))!=100 or len(row.get("class_correct",[]))!=100
+                       for row in held["rows"]):return False
             for key in ("average_accuracy","first_task_average_accuracy","average_forgetting",
                         "first_task_forgetting","lowest_class_accuracy"):
                 if key not in incremental_metrics or key not in summary:return False

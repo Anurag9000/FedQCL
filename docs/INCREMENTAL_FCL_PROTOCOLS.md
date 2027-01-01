@@ -13,8 +13,10 @@ five local epochs, batch size 13, uniform experience replay, a 500-example
 memory per client (5,000 slots across ten clients), and sample-weighted complete-state FedAvg. By default the
 client model retains its last synchronized state between selections, matching
 the reference selective-participation implementation. Replay remains private
-to each client. Validation and public probes are analysis inputs; test data is
-used only for terminal reporting.
+to each client. Validation and public probes are analysis inputs. Class-IL
+reports validation metrics only: its archived test shards have a known
+image/label alignment defect, so the Class-IL trainer and validator do not
+write or accept test metrics. Domain-IL retains a separate terminal test report.
 
 ### Class-IL
 
@@ -58,6 +60,8 @@ at least 32 examples per client per window and at least 0.35 total variation
 between each pair of client label distributions over the domain. Client
 workloads can differ, so FedAvg weights can differ. The held-out CIFAR-100 test
 split has 10,000 examples separate from the training source identities.
+Class-IL does not use its test shards for reported results; Domain-IL uses its
+aligned transformed test views for terminal test reporting.
 
 The generated manifest and every compressed shard carry SHA-256 fingerprints.
 Validation checks the manifest, all shard hashes, per-client/task/window row
@@ -248,9 +252,10 @@ protocol-specific `research_results` root named in its ledger.
 
 ## Reported metrics
 
-Terminal validation and held-out test reports include Average Accuracy (AA),
-First-Task Average Accuracy (AA1), Lowest Class Accuracy (LCA), signed Average
-Forgetting (AF), and First-Task Forgetting. Forgetting is task-end accuracy
+Class-IL validation reports include Average Accuracy (AA), First-Task Average
+Accuracy (AA1), Lowest Class Accuracy (LCA), signed Average Forgetting (AF),
+and First-Task Forgetting. Domain-IL reports these validation metrics and its
+separate aligned held-out test metrics. Forgetting is task-end accuracy
 minus final accuracy for each class, averaged over previously encountered
 classes; a negative value indicates backward transfer. Domain-IL additionally
 reports the lowest class-by-domain accuracy. Communication records are

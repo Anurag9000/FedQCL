@@ -767,9 +767,11 @@ def run_research(args):
                 write_plan(out,rounds,by_round,audited_schema,a.seed,a.sync_max_skip,a.num_clients)
             summary.update({k:comm[k] for k in ("model_bytes","statistics_bytes","control_bytes","upload_bytes","download_bytes","peer_bytes","model_tensor_bytes","statistic_vector_bytes","full_model_payload_bytes","model_uploads","model_downloads","initial_downloads","model_refreshes","skipped_client_rounds","no_aggregation_rounds","mean_participants","participation_fraction")})
             summary["accounting"]="audited dense native tensor bytes plus serialized envelopes; initialization, controls and per-recipient deliveries included; no physical network"
-        if a.sync_bandwidth_audit:
-            # Only the final trained model is evaluated on the held-out split.
-            # No test metric is available to admission or counterfactual selection.
+        if a.sync_bandwidth_audit and incremental_protocol != "class_il":
+            # Class-IL results are validation-only. Its archived test shards
+            # were built with mismatched image/label indices, so never evaluate
+            # them or write test-labelled metrics for this protocol.
+            # Domain-IL and non-incremental campaigns retain their test report.
             test_loaders={}
             for u in range(a.tasks):
                 for i in range(a.num_clients):verify_shard(a,u,"test",i)

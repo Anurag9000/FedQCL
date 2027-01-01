@@ -66,7 +66,7 @@ def build(output,seeds=(42,),split="test",suite="core"):
     for row in entries:
         for seed in seeds:
             c=resolve(row,seed,split)
-            if c["backbone"]!=BACKBONE or c["memory"]!=500 or c["replay_batch"]!=13 or c["batch"]!=13 or c["lr"]!=.005:
+            if c["backbone"]!=BACKBONE or c["memory"]!=500 or c["replay_batch"]!=13 or c["batch"]!=13 or c["lr"]!=.01:
                 raise ValueError("Task-IL entry violates fixed production backbone")
             s=make_schedule(c);plan=data_plan(c,s)
             key=digest([commit,plan])[:20]

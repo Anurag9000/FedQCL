@@ -29,7 +29,7 @@ class JointSchedule(unittest.TestCase):
         for r in self.rows:
             cfg=self.cfg[r["id"]]
             self.assertEqual(cfg,{**resolve(original[r["mirror_of"]]),"temporal_overlap":True})
-            self.assertEqual((cfg["backbone"],cfg["memory"],cfg["batch"],cfg["replay_batch"],cfg["lr"]),(BACKBONE,500,13,13,.005))
+            self.assertEqual((cfg["backbone"],cfg["memory"],cfg["batch"],cfg["replay_batch"],cfg["lr"]),(BACKBONE,500,13,13,.01))
         self.assertEqual(self.cfg["J05-05"],{**resolve(original["E10-02"]),"temporal_overlap":True})
 
     def test_every_local_transition_and_communication_budget(self):

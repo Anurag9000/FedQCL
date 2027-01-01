@@ -1,0 +1,676 @@
+{
+  "counts": [
+    10,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "max_skip": 4,
+  "rounds": [
+    {
+      "cumulative_bytes": 449194140,
+      "expected_bytes": 449194140,
+      "round": -1,
+      "slack": 0,
+      "source_cap": 449194140
+    },
+    {
+      "cumulative_bytes": 1347586574,
+      "expected_bytes": 898392434,
+      "round": 0,
+      "selected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "slack": 1340,
+      "source_cap": 1347587914
+    },
+    {
+      "cumulative_bytes": 1617107041,
+      "expected_bytes": 269520467,
+      "round": 1,
+      "selected": [
+        0,
+        3,
+        4
+      ],
+      "slack": 8141,
+      "source_cap": 1617115182
+    },
+    {
+      "cumulative_bytes": 1886627509,
+      "expected_bytes": 269520468,
+      "round": 2,
+      "selected": [
+        1,
+        5,
+        7
+      ],
+      "slack": 15000,
+      "source_cap": 1886642509
+    },
+    {
+      "cumulative_bytes": 2156147976,
+      "expected_bytes": 269520467,
+      "round": 3,
+      "selected": [
+        0,
+        8,
+        9
+      ],
+      "slack": 21921,
+      "source_cap": 2156169897
+    },
+    {
+      "cumulative_bytes": 2425668444,
+      "expected_bytes": 269520468,
+      "round": 4,
+      "selected": [
+        5,
+        7,
+        8
+      ],
+      "slack": 28892,
+      "source_cap": 2425697336
+    },
+    {
+      "cumulative_bytes": 2695188910,
+      "expected_bytes": 269520466,
+      "round": 5,
+      "selected": [
+        2,
+        4,
+        6
+      ],
+      "slack": 35884,
+      "source_cap": 2695224794
+    },
+    {
+      "cumulative_bytes": 2964709378,
+      "expected_bytes": 269520468,
+      "round": 6,
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "slack": 42876,
+      "source_cap": 2964752254
+    },
+    {
+      "cumulative_bytes": 3234229846,
+      "expected_bytes": 269520468,
+      "round": 7,
+      "selected": [
+        3,
+        8,
+        9
+      ],
+      "slack": 49731,
+      "source_cap": 3234279577
+    },
+    {
+      "cumulative_bytes": 3503750312,
+      "expected_bytes": 269520466,
+      "round": 8,
+      "selected": [
+        0,
+        4,
+        9
+      ],
+      "slack": 56589,
+      "source_cap": 3503806901
+    },
+    {
+      "cumulative_bytes": 3773270785,
+      "expected_bytes": 269520473,
+      "round": 9,
+      "selected": [
+        3,
+        5,
+        7
+      ],
+      "slack": 63448,
+      "source_cap": 3773334233
+    },
+    {
+      "cumulative_bytes": 4042791311,
+      "expected_bytes": 269520526,
+      "round": 10,
+      "selected": [
+        4,
+        5,
+        6
+      ],
+      "slack": 74049,
+      "source_cap": 4042865360
+    },
+    {
+      "cumulative_bytes": 4312311836,
+      "expected_bytes": 269520525,
+      "round": 11,
+      "selected": [
+        1,
+        2,
+        8
+      ],
+      "slack": 84714,
+      "source_cap": 4312396550
+    },
+    {
+      "cumulative_bytes": 4581832363,
+      "expected_bytes": 269520527,
+      "round": 12,
+      "selected": [
+        0,
+        4,
+        7
+      ],
+      "slack": 95438,
+      "source_cap": 4581927801
+    },
+    {
+      "cumulative_bytes": 4851352890,
+      "expected_bytes": 269520527,
+      "round": 13,
+      "selected": [
+        5,
+        7,
+        9
+      ],
+      "slack": 106225,
+      "source_cap": 4851459115
+    },
+    {
+      "cumulative_bytes": 5120873418,
+      "expected_bytes": 269520528,
+      "round": 14,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "slack": 117030,
+      "source_cap": 5120990448
+    },
+    {
+      "cumulative_bytes": 5390393947,
+      "expected_bytes": 269520529,
+      "round": 15,
+      "selected": [
+        2,
+        5,
+        6
+      ],
+      "slack": 125680,
+      "source_cap": 5390519627
+    },
+    {
+      "cumulative_bytes": 5659914475,
+      "expected_bytes": 269520528,
+      "round": 16,
+      "selected": [
+        6,
+        8,
+        9
+      ],
+      "slack": 134208,
+      "source_cap": 5660048683
+    },
+    {
+      "cumulative_bytes": 5929435003,
+      "expected_bytes": 269520528,
+      "round": 17,
+      "selected": [
+        1,
+        3,
+        4
+      ],
+      "slack": 142718,
+      "source_cap": 5929577721
+    },
+    {
+      "cumulative_bytes": 6198955531,
+      "expected_bytes": 269520528,
+      "round": 18,
+      "selected": [
+        1,
+        7,
+        8
+      ],
+      "slack": 151287,
+      "source_cap": 6199106818
+    },
+    {
+      "cumulative_bytes": 6468476059,
+      "expected_bytes": 269520528,
+      "round": 19,
+      "selected": [
+        0,
+        7,
+        8
+      ],
+      "slack": 159856,
+      "source_cap": 6468635915
+    },
+    {
+      "cumulative_bytes": 6737996588,
+      "expected_bytes": 269520529,
+      "round": 20,
+      "selected": [
+        2,
+        5,
+        9
+      ],
+      "slack": 172892,
+      "source_cap": 6738169480
+    },
+    {
+      "cumulative_bytes": 7007517118,
+      "expected_bytes": 269520530,
+      "round": 21,
+      "selected": [
+        1,
+        5,
+        6
+      ],
+      "slack": 185990,
+      "source_cap": 7007703108
+    },
+    {
+      "cumulative_bytes": 7277037646,
+      "expected_bytes": 269520528,
+      "round": 22,
+      "selected": [
+        1,
+        3,
+        4
+      ],
+      "slack": 199147,
+      "source_cap": 7277236793
+    },
+    {
+      "cumulative_bytes": 7546558174,
+      "expected_bytes": 269520528,
+      "round": 23,
+      "selected": [
+        0,
+        1,
+        8
+      ],
+      "slack": 212363,
+      "source_cap": 7546770537
+    },
+    {
+      "cumulative_bytes": 7816078701,
+      "expected_bytes": 269520527,
+      "round": 24,
+      "selected": [
+        0,
+        4,
+        7
+      ],
+      "slack": 225600,
+      "source_cap": 7816304301
+    },
+    {
+      "cumulative_bytes": 8085599230,
+      "expected_bytes": 269520529,
+      "round": 25,
+      "selected": [
+        1,
+        2,
+        9
+      ],
+      "slack": 235855,
+      "source_cap": 8085835085
+    },
+    {
+      "cumulative_bytes": 8355119759,
+      "expected_bytes": 269520529,
+      "round": 26,
+      "selected": [
+        5,
+        6,
+        7
+      ],
+      "slack": 245976,
+      "source_cap": 8355365735
+    },
+    {
+      "cumulative_bytes": 8624640287,
+      "expected_bytes": 269520528,
+      "round": 27,
+      "selected": [
+        3,
+        4,
+        5
+      ],
+      "slack": 256099,
+      "source_cap": 8624896386
+    },
+    {
+      "cumulative_bytes": 8894160814,
+      "expected_bytes": 269520527,
+      "round": 28,
+      "selected": [
+        2,
+        7,
+        8
+      ],
+      "slack": 266225,
+      "source_cap": 8894427039
+    },
+    {
+      "cumulative_bytes": 9163681342,
+      "expected_bytes": 269520528,
+      "round": 29,
+      "selected": [
+        0,
+        6,
+        8
+      ],
+      "slack": 276406,
+      "source_cap": 9163957748
+    },
+    {
+      "cumulative_bytes": 9433201870,
+      "expected_bytes": 269520528,
+      "round": 30,
+      "selected": [
+        1,
+        7,
+        9
+      ],
+      "slack": 291864,
+      "source_cap": 9433493734
+    },
+    {
+      "cumulative_bytes": 9702722398,
+      "expected_bytes": 269520528,
+      "round": 31,
+      "selected": [
+        3,
+        6,
+        8
+      ],
+      "slack": 307384,
+      "source_cap": 9703029782
+    },
+    {
+      "cumulative_bytes": 9972242926,
+      "expected_bytes": 269520528,
+      "round": 32,
+      "selected": [
+        4,
+        5,
+        8
+      ],
+      "slack": 322962,
+      "source_cap": 9972565888
+    },
+    {
+      "cumulative_bytes": 10241763455,
+      "expected_bytes": 269520529,
+      "round": 33,
+      "selected": [
+        0,
+        2,
+        8
+      ],
+      "slack": 338598,
+      "source_cap": 10242102053
+    },
+    {
+      "cumulative_bytes": 10511283983,
+      "expected_bytes": 269520528,
+      "round": 34,
+      "selected": [
+        0,
+        5,
+        7
+      ],
+      "slack": 354249,
+      "source_cap": 10511638232
+    },
+    {
+      "cumulative_bytes": 10780804510,
+      "expected_bytes": 269520527,
+      "round": 35,
+      "selected": [
+        1,
+        3,
+        9
+      ],
+      "slack": 366116,
+      "source_cap": 10781170626
+    },
+    {
+      "cumulative_bytes": 11050325038,
+      "expected_bytes": 269520528,
+      "round": 36,
+      "selected": [
+        3,
+        6,
+        8
+      ],
+      "slack": 377869,
+      "source_cap": 11050702907
+    },
+    {
+      "cumulative_bytes": 11319845565,
+      "expected_bytes": 269520527,
+      "round": 37,
+      "selected": [
+        4,
+        5,
+        6
+      ],
+      "slack": 389608,
+      "source_cap": 11320235173
+    },
+    {
+      "cumulative_bytes": 11589366093,
+      "expected_bytes": 269520528,
+      "round": 38,
+      "selected": [
+        2,
+        3,
+        6
+      ],
+      "slack": 401346,
+      "source_cap": 11589767439
+    },
+    {
+      "cumulative_bytes": 11858886621,
+      "expected_bytes": 269520528,
+      "round": 39,
+      "selected": [
+        0,
+        5,
+        7
+      ],
+      "slack": 413139,
+      "source_cap": 11859299760
+    },
+    {
+      "cumulative_bytes": 12128407148,
+      "expected_bytes": 269520527,
+      "round": 40,
+      "selected": [
+        1,
+        3,
+        9
+      ],
+      "slack": 431056,
+      "source_cap": 12128838204
+    },
+    {
+      "cumulative_bytes": 12397927677,
+      "expected_bytes": 269520529,
+      "round": 41,
+      "selected": [
+        2,
+        4,
+        8
+      ],
+      "slack": 449033,
+      "source_cap": 12398376710
+    },
+    {
+      "cumulative_bytes": 12667448206,
+      "expected_bytes": 269520529,
+      "round": 42,
+      "selected": [
+        4,
+        6,
+        7
+      ],
+      "slack": 467066,
+      "source_cap": 12667915272
+    },
+    {
+      "cumulative_bytes": 12936968734,
+      "expected_bytes": 269520528,
+      "round": 43,
+      "selected": [
+        0,
+        1,
+        6
+      ],
+      "slack": 485157,
+      "source_cap": 12937453891
+    },
+    {
+      "cumulative_bytes": 13206489264,
+      "expected_bytes": 269520530,
+      "round": 44,
+      "selected": [
+        2,
+        4,
+        5
+      ],
+      "slack": 503262,
+      "source_cap": 13206992526
+    },
+    {
+      "cumulative_bytes": 13476009792,
+      "expected_bytes": 269520528,
+      "round": 45,
+      "selected": [
+        3,
+        4,
+        9
+      ],
+      "slack": 516778,
+      "source_cap": 13476526570
+    },
+    {
+      "cumulative_bytes": 13745530319,
+      "expected_bytes": 269520527,
+      "round": 46,
+      "selected": [
+        0,
+        1,
+        8
+      ],
+      "slack": 530166,
+      "source_cap": 13746060485
+    },
+    {
+      "cumulative_bytes": 14015050846,
+      "expected_bytes": 269520527,
+      "round": 47,
+      "selected": [
+        3,
+        7,
+        9
+      ],
+      "slack": 543554,
+      "source_cap": 14015594400
+    },
+    {
+      "cumulative_bytes": 14284571375,
+      "expected_bytes": 269520529,
+      "round": 48,
+      "selected": [
+        5,
+        6,
+        7
+      ],
+      "slack": 556999,
+      "source_cap": 14285128374
+    },
+    {
+      "cumulative_bytes": 14554091903,
+      "expected_bytes": 269520528,
+      "round": 49,
+      "selected": [
+        2,
+        7,
+        9
+      ],
+      "slack": 570441,
+      "source_cap": 14554662344
+    }
+  ],
+  "schema": 1,
+  "seed": 42,
+  "source_total_bytes": 14554662344,
+  "total_bytes": 14554091903,
+  "unused_bytes": 570441
+}

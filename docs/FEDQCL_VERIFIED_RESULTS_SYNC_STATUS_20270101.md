@@ -36,6 +36,10 @@ The checkpoints remain on Mtech, where the output trees are already located. Res
 
 ## GitHub push scope
 
-Eligible files are checksummed in the CSV and will be staged explicitly by existing result root in separate commits, together with this status report and CSV. No LFS, checkpoint, dataset, ground-truth bundle, unrelated dirty worktree file, cache, or file over 100 MiB is included. Detailed multi-gigabyte traces remain local at the paths recorded in the inventory.
+Eligible files are checksummed in the CSV and were committed explicitly by existing result root in separate commits, together with this status report and CSV. The result-root commits are `f97acb5b` (class incremental), `ed236f15` (permuted domain incremental), `596730e7` (rotated domain incremental), and `7ddc1371` (task incremental); the first documentation/inventory commit is `5bfd0d25`. No LFS, checkpoint, dataset, ground-truth bundle, unrelated dirty worktree file, cache, or file over 100 MiB is included. Detailed multi-gigabyte traces remain local at the paths recorded in the inventory.
 
 Inventory: **7279** job-artifact references / **7279** unique paths; **5302** GitHub-candidate files totaling **591,244,369 bytes**; **384** declared paths missing locally.
+
+## Push verification
+
+At verification, all **5,302** eligible result paths were present in the local `main` tree, none had a Git LFS filter, and `anurag9000/main` matched local commit `5bfd0d25baba89b193bf346d1a894471880ce62c`. A final documentation commit records this verification and is pushed afterward.

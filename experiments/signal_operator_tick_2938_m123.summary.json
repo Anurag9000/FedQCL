@@ -1,10 +1,10 @@
 {
   "ledger": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/signal_operator_tick_2938_m123.jsonl.gz",
-  "source_commit": "d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0",
+  "source_commit": "603d268e261b76645ce758178bd7f93a71f6b5c0",
   "audit_tick_pairs": 2360,
   "setting_id": "TASK_ONLY",
-  "stream_spec_sha256": "dac15395e819f31572fd824e0952899d8e58f6bceedcf8d016e74d5a70dbb313",
-  "data_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_data/TASK_ONLY-seed42-tick2938-dac15395e819",
+  "stream_spec_sha256": "01cf8406a3d6b2ad614decf3e5d091f369d07b20da3507c5274d2f4443113921",
+  "data_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_data/TASK_ONLY-seed42-tick2938-01cf8406a3d6",
   "audit_source_sha256": "6dc6f2a23acad6d1537ab57456111733cd07e83ec579622cf58a53eb85217ea6",
   "mechanisms": [
     "M1",
@@ -34,5 +34,5 @@
   "shared_data_jobs": 2,
   "total_ledger_jobs": 21249,
   "blocked_tick_pairs": 0,
-  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-d0f55b6cb6ed-dac15395e819"
+  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/signal-operator-tick-2938-task-only-603d268e261b-01cf8406a3d6"
 }

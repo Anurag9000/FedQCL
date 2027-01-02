@@ -4,8 +4,8 @@
   "candidate_training_jobs": 21168,
   "controls": 7,
   "data_jobs": 2,
-  "data_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_data/class_incremental-seed42-bdea0a77af75",
-  "implementation_sha256": "b0e21b3bbac3ee47dc26272ed49f913447492d51d5710b874c29328212610bfb",
+  "data_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_data/class_incremental-seed42-7b522e29c4e7",
+  "implementation_sha256": "0016e952aca0bd2016a66ce4548ff829c82971ac78d4fa7c33088ca862d50486",
   "ledger": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/experiments/class_incremental_signal_operator_2938_m123.jsonl.gz",
   "mechanisms": {
     "M1": 7080,
@@ -14,7 +14,7 @@
   },
   "offline_analysis_jobs": 72,
   "protocol": "class_il",
-  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/class_incremental-signal-operator-2938-d0f55b6cb6ed-bdea0a77af",
+  "result_root": "/home/anurag-basistha/Projects/Untapped/FedQCL_Task/research_results/class_incremental-signal-operator-2938-603d268e261b-7b522e29c4",
   "runtime_blocked_jobs": 0,
   "runtime_enabled_jobs": 21240,
   "selection_ks": [
@@ -23,8 +23,8 @@
     7
   ],
   "setting_id": "CLASS_INCREMENTAL",
-  "setting_sha256": "bdea0a77af75992efe97c76e5b287ee7ac2d75460be405d856d7019958fcda6a",
-  "source_commit": "d0f55b6cb6ed90995a4ad958ca9ff39d7feab0e0",
+  "setting_sha256": "7b522e29c4e7ae3bf0fd3ad4eee0b976051c10db10b5a7ac8022b9d610212da4",
+  "source_commit": "603d268e261b76645ce758178bd7f93a71f6b5c0",
   "stage_counts": {
     "controls": 7,
     "data": 2,

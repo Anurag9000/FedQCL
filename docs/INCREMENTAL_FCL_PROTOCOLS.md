@@ -14,9 +14,15 @@ memory per client (5,000 slots across ten clients), and sample-weighted complete
 client downloads the current global model before training (fresh start). Signal
 sketches have 2048 coordinates. Replay remains private
 to each client. Validation and public probes are analysis inputs. Class-IL
-reports validation metrics only: its archived test shards have a known
-image/label alignment defect, so the Class-IL trainer and validator do not
-write or accept test metrics. Domain-IL retains a separate terminal test report.
+reports validation metrics only: archived Class-IL test shards generated
+before the source-alignment fix are invalid, so the trainer and result
+validator do not write or accept their test metrics. New test shards must
+select pixels and labels with the same source IDs. Run stream validation with
+`--verify-source` to compare every stored test image and label against its
+CIFAR-100 source ID after the configured transform. Generation refuses to
+overwrite an existing manifest; regenerate corrected shards into a new dataset
+root and update the corresponding data-ledger references before using them.
+Domain-IL retains a separate terminal test report.
 
 ### Class-IL
 

@@ -132,6 +132,19 @@ def _cifar(raw_root: Path, download: bool):
         np.asarray(test.data), np.asarray(test.targets, dtype=np.int64)
 
 
+def evaluation_view(images, labels, protocol: str, task: int, classes_per_task: int,
+                   permutation=None):
+    """Select and transform aligned evaluation rows, retaining source IDs."""
+    import numpy as np
+    if protocol == "class_il":
+        ids = np.flatnonzero((labels >= task * classes_per_task) &
+                             (labels < (task + 1) * classes_per_task))
+    else:
+        ids = np.arange(len(labels), dtype=np.int64)
+    ids = ids.astype(np.int64, copy=False)
+    return transform_images(images[ids], protocol, task, permutation), labels[ids], ids
+
+
 def generate(protocol: str, output: Path, seed: int = 42,
              raw_root: Path | None = None, download: bool = False) -> dict:
     import numpy as np
@@ -234,14 +247,10 @@ def generate(protocol: str, output: Path, seed: int = 42,
         # Evaluation and public-probe shards exist for every task/domain.
         test_task = task_i
         eval_transform = transform_parameters(protocol, seed, test_task)
-        if protocol == "class_il":
-            test_ids = np.flatnonzero((test_y >= task_i * task_classes) & (test_y < (task_i + 1) * task_classes))
-        else:
-            test_ids = np.arange(len(test_y), dtype=np.int64)
-        test_ids = test_ids.astype(np.int64)
-        test_labels = test_y[test_ids]
-        test_pixels = transform_images(test_x, protocol, test_task,
-            np.asarray(eval_transform["permutation"], dtype=np.int32) if eval_transform.get("permutation") else None)
+        test_pixels, test_labels, test_ids = evaluation_view(
+            test_x, test_y, protocol, test_task, task_classes,
+            np.asarray(eval_transform["permutation"], dtype=np.int32)
+            if eval_transform.get("permutation") else None)
         for split, source_x, source_y, source_ids in (("test", test_pixels, test_labels, test_ids),):
             for client, piece in enumerate(np.array_split(np.arange(len(source_ids)), clients)):
                 rel, checksum = write_shard(root, task_i, split, client,
@@ -292,7 +301,8 @@ def transform_parameters(protocol: str, seed: int, task: int) -> dict:
     return {"protocol": protocol, "task": task}
 
 
-def validate(root: Path, protocol: str) -> dict:
+def validate(root: Path, protocol: str, raw_root: Path | None = None,
+             verify_source: bool = False) -> dict:
     import numpy as np
     root = root.resolve(); m = json.loads((root / "manifest.json").read_text())
     if m.get("protocol") != protocol or m.get("seed") != 42:
@@ -321,6 +331,12 @@ def validate(root: Path, protocol: str) -> dict:
     if m.get("private_dirichlet") != setting["private_dirichlet"]:
         raise ValueError("stream Dirichlet configuration mismatch")
     private_ids = set()
+    source_test = None
+    if verify_source:
+        _, _, test_x, test_y = _cifar((raw_root or ROOT / "data/raw").resolve(), False)
+        if len(test_y) != 10000:
+            raise ValueError("unexpected CIFAR-100 test source inventory")
+        source_test = (test_x, test_y)
     for t in range(tasks):
         for split in splits:
             for i in range(clients):
@@ -347,7 +363,18 @@ def validate(root: Path, protocol: str) -> dict:
                     if len(ids) != expected_rows or ids & private_ids:
                         raise ValueError(f"duplicate private training IDs in {path}")
                     private_ids.update(ids)
+                elif split == "test" and source_test is not None:
+                    test_x, test_y = source_test
+                    source_ids = np.asarray(data["ids"], dtype=np.int64)
+                    transform = transform_parameters(protocol, m["seed"], t)
+                    expected_x = transform_images(test_x[source_ids], protocol, t,
+                        np.asarray(transform["permutation"], dtype=np.int32)
+                        if transform.get("permutation") else None)
+                    if (not np.array_equal(data["y"], test_y[source_ids]) or
+                            not np.array_equal(data["x"], normalized(expected_x))):
+                        raise ValueError(f"test image/label/source-ID alignment mismatch: {path.relative_to(root)}")
     receipt = {"valid": True, "protocol": protocol, "manifest_id": m["manifest_id"],
+               "source_test_alignment_verified": source_test is not None,
                "shards": len(m["shards"]), "train_examples": int(expected_counts.sum()),
                "validation_views": tasks * eval_totals["validation"],
                "public_probe_views": tasks * eval_totals["public_probe"],
@@ -370,13 +397,15 @@ def main() -> None:
     p.add_argument("--raw-root", type=Path, default=ROOT / "data/raw")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--download", action="store_true")
+    p.add_argument("--verify-source", action="store_true",
+                   help="compare held-out test shard pixels and labels with their CIFAR source IDs")
     a = p.parse_args()
     if a.action == "generate":
         train_alloc.clear(); train_alloc_slots.clear()
         m = generate(a.protocol, a.output, a.seed, a.raw_root, a.download)
         print(json.dumps({"manifest_id": m["manifest_id"], "root": str(a.output.resolve())}))
     else:
-        print(json.dumps(validate(a.output, a.protocol), sort_keys=True))
+        print(json.dumps(validate(a.output, a.protocol, a.raw_root, a.verify_source), sort_keys=True))
 
 
 if __name__ == "__main__":

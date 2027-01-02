@@ -102,7 +102,8 @@ def build(protocol: str, output: Path, source_commit_override: str | None = None
          "--seed","42","--output",str(data_root),"--download"],[],[data_root/"manifest.json"])
     val=add("data","validate",f"{setting['setting_id']}-seed42-validate",common_stream,
         [sys.executable,"scripts/incremental_streams.py","validate","--protocol",protocol,
-         "--seed","42","--output",str(data_root)],[gen],[data_root/"validation_receipt.json"])
+         "--seed","42","--output",str(data_root),"--verify-source"],[gen],
+         [data_root/"validation_receipt.json"])
 
     from core_suite import read_core_signal_entries,CORE_RUNTIME_FLAGS
     from selector_naming import canonical_selector_name,selector_dimensions
